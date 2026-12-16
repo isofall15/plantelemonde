@@ -121,6 +121,34 @@ describe("consumeRateLimit", () => {
 
     await expect(consumeRateLimit("cle", rule)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
   });
+
+  const outage = (status: number) => ({
+    data: null,
+    error: { message: "An invalid response was received from the upstream server" },
+    status,
+  });
+
+  // Une connexion fermée entre la passerelle et PostgREST donne une 502 isolée.
+  it.each([0, 502, 503, 504])("réessaie une fois après une panne de passerelle (%i)", async (status) => {
+    rpc.mockResolvedValueOnce(outage(status)).mockResolvedValueOnce(allowed);
+
+    await expect(consumeRateLimit("cle", rule)).resolves.toEqual({ allowed: true, retryAfterSeconds: 0 });
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it("refuse de laisser passer quand la panne se répète, sans insister", async () => {
+    rpc.mockResolvedValue(outage(502));
+
+    await expect(consumeRateLimit("cle", rule)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+    expect(rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([400, 401, 500])("ne réessaie pas une erreur qui ne vient pas de la passerelle (%i)", async (status) => {
+    rpc.mockResolvedValue(outage(status));
+
+    await expect(consumeRateLimit("cle", rule)).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+    expect(rpc).toHaveBeenCalledOnce();
+  });
 });
 
 describe("enforceRateLimit", () => {

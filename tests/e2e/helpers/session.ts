@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { test, type Cookie } from "@playwright/test";
 
 // Comptes du seed (supabase/seed.sql). Ils n'existent que dans la base locale.
@@ -18,7 +19,7 @@ export type Account = keyof typeof accounts;
  * playwright.config.ts l'appelle une fois ; les processus de test héritent du résultat.
  * Sans Supabase local, les tests des pages privées sont ignorés (ils sont obligatoires en CI).
  */
-export function localSupabase(): { url: string; anonKey: string; serviceRoleKey: string } | null {
+export function localSupabase(): { url: string; dbUrl: string; anonKey: string; serviceRoleKey: string } | null {
   if (process.env.E2E_SUPABASE !== undefined) {
     return process.env.E2E_SUPABASE ? (JSON.parse(process.env.E2E_SUPABASE) as ReturnType<typeof localSupabase>) : null;
   }
@@ -31,9 +32,10 @@ export function localSupabase(): { url: string; anonKey: string; serviceRoleKey:
       stdio: ["ignore", "pipe", "pipe"],
     });
     const status = JSON.parse(output.slice(output.indexOf("{"), output.lastIndexOf("}") + 1)) as Record<string, string>;
-    const { API_URL: url, ANON_KEY: anonKey, SERVICE_ROLE_KEY: serviceRoleKey } = status;
-    if (url && anonKey && serviceRoleKey && ["127.0.0.1", "localhost"].includes(new URL(url).hostname)) {
-      found = { url, anonKey, serviceRoleKey };
+    const { API_URL: url, DB_URL: dbUrl, ANON_KEY: anonKey, SERVICE_ROLE_KEY: serviceRoleKey } = status;
+    const local = (address: string) => ["127.0.0.1", "localhost"].includes(new URL(address).hostname);
+    if (url && dbUrl && anonKey && serviceRoleKey && local(url) && local(dbUrl)) {
+      found = { url, dbUrl, anonKey, serviceRoleKey };
     }
   } catch {
     // La sortie de la CLI contient des clés : elle n'est recopiée nulle part.
@@ -59,8 +61,12 @@ async function openSession(account: Account, baseURL: string): Promise<Cookie[]>
       },
     },
   });
-  const { error } = await client.auth.signInWithPassword({ email: accounts[account], password: PASSWORD });
-  if (error) throw new Error(`Connexion du compte de test « ${account} » impossible : ${error.message}`);
+  // Supabase Auth exige un captcha, dont seule la clé Service Role est dispensée.
+  const trusted = createClient(supabase.url, supabase.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const signedIn = await trusted.auth.signInWithPassword({ email: accounts[account], password: PASSWORD });
+  if (signedIn.error) throw new Error(`Connexion du compte de test « ${account} » impossible : ${signedIn.error.message}`);
+  const { error } = await client.auth.setSession(signedIn.data.session);
+  if (error) throw new Error(`Session du compte de test « ${account} » impossible : ${error.message}`);
   for (let wait = 0; jar.size === 0 && wait < 40; wait++) await new Promise((done) => setTimeout(done, 50));
 
   return [...jar].map(([name, value]) => ({

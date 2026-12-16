@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { AccountArea } from "@/components/auth/account-area";
 import {
   accountNavigation,
   quickNavigation,
@@ -39,6 +40,7 @@ function LinkList({ entries, className }: { entries: readonly Entry[]; className
 /** Contenu du menu hamburger. `children` reçoit le sélecteur de langue. */
 export function MenuLinks({ children }: { children: ReactNode }) {
   const a11y = useTranslations("a11y");
+  const account = useTranslations("auth.account");
 
   return (
     <>
@@ -46,7 +48,17 @@ export function MenuLinks({ children }: { children: ReactNode }) {
         {/* Sur téléphone, ces entrées sont déjà dans la barre du bas. */}
         <LinkList entries={quickNavigation} className="border-b pb-4 max-md:hidden" />
         <LinkList entries={visibleEntries(secondaryNavigation)} />
-        <LinkList entries={accountNavigation} className="border-t pt-4" />
+        <AccountArea
+          variant="list"
+          labels={{
+            menu: account("menu"),
+            dashboard: account("dashboard"),
+            logOut: account("logOut"),
+            logOutFailed: account("logOutFailed"),
+          }}
+        >
+          <LinkList entries={accountNavigation} className="border-t pt-4" />
+        </AccountArea>
       </nav>
       <div className="flex justify-center border-t pt-4">{children}</div>
     </>

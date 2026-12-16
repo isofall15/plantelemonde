@@ -174,6 +174,50 @@ describe("proxy", () => {
     expect(i18n).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ["/fr/connexion", "/fr/dashboard"],
+    ["/fr/inscription", "/fr/dashboard"],
+    ["/en/login", "/en/dashboard"],
+    ["/en/signup", "/en/dashboard"],
+    ["/fr/connexion?next=%2Ffr%2Fplanter", "/fr/planter"],
+    ["/fr/connexion?next=%2F%2Fevil.com", "/fr/dashboard"],
+    ["/fr/connexion?next=https%3A%2F%2Fevil.com", "/fr/dashboard"],
+    ["/fr/connexion?next=%2Ffr%2Finscription", "/fr/dashboard"],
+  ])("renvoie une personne connectée de %s vers %s", async (path, destination) => {
+    const response = await proxy(request(path, signedIn));
+
+    expect(response.status).toBe(307);
+    expect(location(response)).toBe(destination);
+    expect(i18n).not.toHaveBeenCalled();
+  });
+
+  it.each(["/fr/connexion", "/fr/inscription", "/en/login"])("laisse un visiteur sur %s", async (path) => {
+    expect(location(await proxy(request(path)))).toBeNull();
+    expect(i18n).toHaveBeenCalledOnce();
+  });
+
+  it.each(["/fr/verification", "/fr/mot-de-passe-oublie", "/fr/reinitialiser-mot-de-passe"])(
+    "laisse une personne connectée sur %s",
+    async (path) => {
+      expect(location(await proxy(request(path, signedIn)))).toBeNull();
+    },
+  );
+
+  it("ne détourne pas une action serveur envoyée depuis la page de connexion", async () => {
+    const post = new NextRequest(`${origin}/fr/connexion`, {
+      method: "POST",
+      headers: { cookie: `${sessionCookie}=jeton` },
+    });
+
+    expect(location(await proxy(post))).toBeNull();
+  });
+
+  it("laisse la page de connexion quand Supabase ne répond pas", async () => {
+    auth.getUser.mockResolvedValue({ data: { user: null }, error: new AuthRetryableFetchError("coupé", 0) });
+
+    expect(location(await proxy(request("/fr/connexion", signedIn)))).toBeNull();
+  });
+
   it("confie une page publique à next-intl, avec la CSP des pages statiques", async () => {
     const response = await proxy(request("/fr/carte"));
 

@@ -440,6 +440,9 @@ isOneToOne: false
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
                            },
+"pending_signup_id":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "rebuild_stats":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            }

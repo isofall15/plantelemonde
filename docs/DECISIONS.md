@@ -270,3 +270,26 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** `/planter` devient privée. Ne la tester qu'en visiteur aurait retiré ses contrôles d'affichage, d'accessibilité et de liens, et la CSP à nonce ne se vérifie que dans un vrai navigateur.
 - **Décision :** Playwright lit les clés du Supabase local, les donne au serveur testé et ouvre les pages privées avec les comptes du seed. En CI, Supabase reste allumé pendant les tests end-to-end. Sans Supabase local, ces tests sont ignorés sur la machine de développement, jamais en CI.
 - **Source :** Prompt 06.
+
+## D-035 — Captcha : vérifié par nos actions serveur, imposé par Supabase Auth aux appels directs
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 07 veut Turnstile sur l'inscription et le mot de passe oublié, et à la connexion seulement après plusieurs essais. Or le captcha de Supabase Auth est tout ou rien : une fois activé, il l'exige à chaque inscription et à chaque connexion. Le désactiver laisserait n'importe qui appeler Supabase Auth avec la clé publique, sans passer par le site.
+- **Décision :** le captcha de Supabase Auth est activé. Les actions serveur vérifient elles-mêmes le jeton Turnstile quand il est dû, puis appellent Supabase Auth avec la clé Service Role, à laquelle il ne demande pas de jeton. La vérification d'un code reçu par e-mail, qui n'est pas soumise au captcha, se fait avec la clé anonyme.
+- **Conséquences :** les limites de débit de Supabase Auth par adresse IP voient l'adresse de nos serveurs : ce sont nos compteurs, par IP et par adresse e-mail, qui protègent. Les tests ouvrent leurs sessions avec la clé Service Role locale.
+- **Source :** Prompt 07.
+
+## D-036 — Une inscription en attente est liée au navigateur qui l'a faite
+
+- **Date :** 2026-12-16
+- **Contexte :** constaté sur Supabase Auth : réinscrire une adresse jamais confirmée renvoie un code, mais **garde le mot de passe de la première inscription**. Quelqu'un pouvait donc inscrire l'adresse d'une autre personne avec un mot de passe de son choix, attendre qu'elle s'inscrive et saisisse son code, puis entrer dans son compte.
+- **Décision :** deux mesures. Une nouvelle inscription supprime l'inscription jamais confirmée de la même adresse (`public.pending_signup_id`, réservée à la clé Service Role) avant de créer la sienne. Et chaque inscription dépose une preuve aléatoire dans un cookie HttpOnly, dont l'empreinte est gardée dans les métadonnées du compte : un code saisi sans cette preuve confirme l'adresse, mais le mot de passe est remplacé, les sessions sont fermées et la personne est envoyée choisir son mot de passe.
+- **Conséquences :** quelqu'un qui s'inscrit sur un appareil et saisit son code sur un autre devra choisir son mot de passe une seconde fois, par « mot de passe oublié ». Couvert par `tests/integration/auth/auth.test.ts`.
+- **Source :** Prompt 07.
+
+## D-037 — Comptes de personnes seulement, avec une adresse e-mail
+
+- **Date :** 2026-12-16
+- **Contexte :** questions ouvertes Q5 (comptes d'organisation : école, association) et Q6 (personnes sans adresse e-mail, ou ne sachant pas lire un code reçu par e-mail).
+- **Décision :** la version 1 n'ouvre que des comptes de personnes, avec cinq champs : nom, prénoms, adresse e-mail, mot de passe, confirmation. Le code arrive par e-mail uniquement. Qui n'y arrive pas seul se fait aider : chaque écran d'authentification porte un bouton d'écoute des consignes et un bouton « Besoin d'aide ? » qui appelle le numéro de contact de PlanteleMonde.
+- **Source :** décision du porteur de projet.

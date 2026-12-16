@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { anonClient, closePool, PASSWORD, pool, sql } from "./helpers/db";
+import { closePool, PASSWORD, pool, sql, trustedAuth } from "./helpers/db";
 
 afterAll(closePool);
 
@@ -94,7 +94,7 @@ const accounts = [
 
 describe("comptes de test locaux", () => {
   it.each(accounts)("%s se connecte avec le mot de passe documenté", async (email) => {
-    const { error } = await anonClient().auth.signInWithPassword({ email, password: PASSWORD });
+    const { error } = await trustedAuth().signInWithPassword({ email, password: PASSWORD });
     expect(error).toBeNull();
   });
 

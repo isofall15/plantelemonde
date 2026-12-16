@@ -159,3 +159,39 @@ Cookies de session : `HttpOnly`, `SameSite=Lax`, `Secure` en production, imposé
 - `dangerouslySetInnerHTML` est interdit par ESLint. Seule exception : la feuille de style constante de `no-script-styles.tsx`.
 - Les textes saisis passent par `sanitizeText` avant d'être enregistrés : normalisation Unicode, caractères de contrôle et caractères invisibles trompeurs retirés.
 - Turnstile (`turnstile.ts`) : un jeton non vérifié ne passe pas, y compris quand Cloudflare ne répond pas.
+
+## 7. Authentification (Prompt 07)
+
+Les huit actions sont dans `src/services/auth/actions.ts`, la logique dans `src/services/auth/`.
+
+### 7.1. Limites d'essais
+
+Deux compteurs indépendants : par adresse IP (`route-policy.ts`, appliqué par `withAction`) et par adresse e-mail (`src/services/auth/limits.ts`, qui n'enregistre que l'empreinte de l'adresse).
+
+| Action | Par adresse IP | Par adresse e-mail | Turnstile |
+|---|---|---|---|
+| Inscription | 10 par heure | 5 par heure | Toujours |
+| Saisie du code d'inscription | 30 par 10 min | 5 par 10 min | Non |
+| Renvoi du code | 10 par heure | 5 par heure | Non |
+| Connexion | 30 par 15 min | 10 par 15 min | À partir du 4e essai sur une adresse, ou du 11e depuis une IP, en 15 min |
+| Mot de passe oublié | 5 par heure | 5 par heure | Toujours |
+| Code et nouveau mot de passe | 15 par 15 min | 5 par 10 min | Non |
+| Modification du mot de passe | 10 par 15 min, et par compte | 5 par 15 min | Non, session exigée |
+
+### 7.2. Ce qui est dit, et à qui
+
+- Inscription, renvoi du code et mot de passe oublié répondent de la même façon, que l'adresse ait un compte ou non. L'inscription et le mot de passe oublié ont en plus une durée de réponse minimale.
+- Connexion : « adresse ou mot de passe incorrect » pour une adresse inconnue comme pour un mauvais mot de passe. « Compte suspendu » et « adresse à confirmer » ne sont dits qu'après un bon mot de passe.
+- Un code faux, expiré ou déjà utilisé reçoit la même réponse.
+
+### 7.3. Sessions
+
+- Les jetons ne sont jamais rendus au navigateur dans une réponse : l'action serveur les pose en cookies HttpOnly, seulement après avoir vérifié que le compte est actif.
+- `ptm_signed_in` est un témoin lisible par la page, qui vaut « 1 » et ne donne aucun droit : il évite aux visiteurs d'interroger `/api/auth/session` à chaque page.
+- Mot de passe réinitialisé : toutes les sessions sont fermées. Mot de passe modifié : toutes sauf une neuve, rendue au navigateur qui l'a modifié. Dans les deux cas, Supabase Auth prévient la personne par e-mail.
+- Déconnexion : les cookies sont effacés même si Supabase Auth ne répond pas, puis le navigateur vide `sessionStorage`, les clés `ptm*` de `localStorage` et Cache Storage.
+- Un jeton d'accès déjà émis reste accepté par l'API de données jusqu'à son expiration (une heure). `getCurrentUser` interroge Supabase Auth à chaque requête : nos pages, routes et actions refusent une session révoquée tout de suite.
+
+### 7.4. Inscription en attente
+
+Voir D-036 : une adresse inscrite par quelqu'un d'autre avant sa propriétaire ne donne pas accès au compte.

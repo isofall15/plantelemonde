@@ -39,10 +39,16 @@ export function networkOf(address: string): string {
   return `${prefix.join(":")}::/64`;
 }
 
+/**
+ * Empreinte salée d'une donnée personnelle, pour la compter ou la comparer sans l'enregistrer en
+ * clair. Préfixer la valeur par sa nature (`email:…`), pour que deux natures ne se confondent pas.
+ */
+export function hashIdentifier(value: string): string {
+  return createHmac("sha256", getServerEnv().IP_HASH_SALT).update(value).digest("hex");
+}
+
 /** Empreinte salée du client : c'est la seule forme sous laquelle une adresse est enregistrée. */
 export function clientIpHash(headers: Headers): string {
   const address = getClientIp(headers);
-  return createHmac("sha256", getServerEnv().IP_HASH_SALT)
-    .update(address ? networkOf(address) : "inconnue")
-    .digest("hex");
+  return hashIdentifier(address ? networkOf(address) : "inconnue");
 }

@@ -3,7 +3,6 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 
 import {
-  anonClient,
   cleanup,
   closePool,
   createActor,
@@ -11,6 +10,7 @@ import {
   PASSWORD,
   sql,
   trackUser,
+  trustedAuth,
 } from "./helpers/db";
 
 afterAll(async () => {
@@ -46,7 +46,7 @@ const profileFor = async (metadata: Record<string, unknown>) =>
 
 describe("handle_new_user", () => {
   it("crée le profil et le rôle user à l'inscription publique", async () => {
-    const { data, error } = await anonClient().auth.signUp({
+    const { data, error } = await trustedAuth().signUp({
       email: `test-${randomUUID()}@plantelemonde.test`,
       password: PASSWORD,
       options: { data: { first_name: "Ndèye", last_name: "Sagna", country_code: "SN" } },

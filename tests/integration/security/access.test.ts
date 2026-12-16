@@ -13,7 +13,7 @@ import { createWithApi } from "@/lib/security/api-handler";
 import { staffRoles, type ApiPolicy } from "@/lib/security/route-policy";
 import { refreshSession } from "@/lib/supabase/proxy-session";
 
-import { cleanup, closePool, createActor, PASSWORD, sql, type Actor, type AppRole } from "../db/helpers/db";
+import { cleanup, closePool, createActor, PASSWORD, sql, trustedAuth, type Actor, type AppRole } from "../db/helpers/db";
 
 type Cookie = { name: string; value: string };
 
@@ -72,7 +72,9 @@ async function sessionOf(actor: Actor): Promise<Cookie[]> {
       },
     },
   });
-  const { error } = await client.auth.signInWithPassword({ email: actor.email, password: PASSWORD });
+  const signedIn = await trustedAuth().signInWithPassword({ email: actor.email, password: PASSWORD });
+  if (signedIn.error) throw signedIn.error;
+  const { error } = await client.auth.setSession(signedIn.data.session);
   if (error) throw error;
   await vi.waitFor(() => expect(jar.size).toBeGreaterThan(0));
   return [...jar].map(([name, value]) => ({ name, value }));

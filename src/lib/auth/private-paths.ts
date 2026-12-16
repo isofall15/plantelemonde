@@ -37,6 +37,27 @@ export function matchPrivateArea(pathname: string): { area: PrivateArea; locale:
   return null;
 }
 
+// Pages qui n'ont de sens que pour un visiteur.
+const guestOnlyPages = ["/connexion", "/inscription"] as const;
+
+/** Langue de la page de connexion ou d'inscription visée, ou `null` pour toute autre URL. */
+export function matchGuestOnlyPage(pathname: string): { locale: Locale } | null {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // Encodage cassé : on compare le chemin brut.
+  }
+  path = path.toLowerCase().replace(/\/{2,}/g, "/").replace(/\/+$/, "");
+
+  for (const locale of routing.locales) {
+    for (const page of guestOnlyPages) {
+      if (path === localizedPath(page, locale) || path === `/${locale}${page}`) return { locale };
+    }
+  }
+  return null;
+}
+
 /** Page de connexion dans la langue voulue, avec la destination de retour si elle est sûre. */
 export function loginPath(locale: Locale, next: string): string {
   const login = localizedPath("/connexion", locale);

@@ -28,6 +28,8 @@ type FormFieldProps<
   name: TName;
   label: ReactNode;
   hint?: ReactNode;
+  /** Traduit le message d'une erreur, quand le schéma ne porte que sa clé. */
+  formatError?: (message: string) => string;
   children: (
     field: ControllerRenderProps<TValues, TName>,
     attributes: FieldAttributes,
@@ -38,11 +40,12 @@ export function FormField<
   TValues extends FieldValues,
   TName extends FieldPath<TValues>,
   TOutput = TValues,
->({ control, name, label, hint, children }: FormFieldProps<TValues, TName, TOutput>) {
+>({ control, name, label, hint, formatError, children }: FormFieldProps<TValues, TName, TOutput>) {
   const id = useId();
   const { field, fieldState } = useController<TValues, TName, TOutput>({ control, name });
 
-  const message = fieldState.error?.message;
+  const raw = fieldState.error?.message;
+  const message = raw && formatError ? formatError(raw) : raw;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const describedBy = [hint && hintId, message && errorId].filter(Boolean).join(" ");

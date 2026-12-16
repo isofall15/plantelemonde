@@ -56,6 +56,12 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase?.anonKey ?? "e2e-placeholder",
       SUPABASE_SERVICE_ROLE_KEY: supabase?.serviceRoleKey ?? "e2e-placeholder",
       IP_HASH_SALT: "sel-des-tests-end-to-end",
+      // Clés de test publiées par Cloudflare : elles acceptent toujours le jeton factice.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+      TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+      // Le serveur lit l'adresse du client comme derrière Vercel : chaque test d'authentification
+      // se donne la sienne, et ne partage pas les limites de débit des autres.
+      VERCEL: "1",
     },
   },
 });

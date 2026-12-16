@@ -22,6 +22,14 @@ export function anonClient(): Client {
   return createClient<Database>(config.apiUrl, config.anonKey, options);
 }
 
+/**
+ * Supabase Auth avec la clé Service Role, la seule que le captcha (supabase/config.toml) dispense
+ * de jeton. Un client neuf à chaque appel : une connexion remplace la clé par le jeton de la personne.
+ */
+export function trustedAuth(): Client["auth"] {
+  return createClient<Database>(config.apiUrl, config.serviceRoleKey, options).auth;
+}
+
 export const pool = new pg.Pool({ connectionString: config.dbUrl, max: 12 });
 
 /** Requête SQL en propriétaire de la base, pour préparer un état ou le vérifier. */
@@ -62,9 +70,11 @@ export async function createActor(roles: AppRole[] = []): Promise<Actor> {
   for (const role of roles) {
     await sql("insert into public.user_roles (user_id, role) values ($1, $2)", [id, role]);
   }
-  const client = anonClient();
-  const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
+  const { data, error } = await trustedAuth().signInWithPassword({ email, password: PASSWORD });
   if (error) throw new Error(`Connexion du compte de test impossible : ${error.message}`);
+  const client = anonClient();
+  const opened = await client.auth.setSession(data.session);
+  if (opened.error) throw new Error(`Session du compte de test impossible : ${opened.error.message}`);
   return { id, email, client };
 }
 

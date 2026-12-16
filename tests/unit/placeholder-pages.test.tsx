@@ -54,11 +54,6 @@ const pages = [
   ["contact", "contact"],
   ["don", "donate"],
   ["profil", "profile"],
-  ["connexion", "login"],
-  ["inscription", "signup"],
-  ["verification", "verification"],
-  ["mot-de-passe-oublie", "forgotPassword"],
-  ["reinitialiser-mot-de-passe", "resetPassword"],
   ["mentions-legales", "legalNotice"],
   ["politique-de-confidentialite", "privacy"],
 ] as const;
@@ -80,8 +75,18 @@ async function renderPage(segment: string, locale: Locale) {
 }
 
 describe("pages provisoires", () => {
-  it("couvrent toutes les adresses déclarées, hormis l'accueil et « À propos »", () => {
-    const declared = Object.keys(routing.pathnames).filter((path) => path !== "/" && path !== "/a-propos");
+  it("couvrent toutes les adresses déclarées, hormis les pages déjà construites", () => {
+    // L'accueil, « À propos », et les pages d'authentification (testées dans auth/pages.test.tsx).
+    const built = new Set([
+      "/",
+      "/a-propos",
+      "/connexion",
+      "/inscription",
+      "/verification",
+      "/mot-de-passe-oublie",
+      "/reinitialiser-mot-de-passe",
+    ]);
+    const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 
     expect([...pages, ...gated].map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
   });

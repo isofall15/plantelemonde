@@ -29,14 +29,28 @@ export const staffRoles = ["moderator", "admin", "superadmin"] as const satisfie
  *
  * `auth: "webhook"` n'est permis que sous /api/webhooks/, avec vérification de signature.
  */
-export const apiRoutes = {} as const satisfies Record<string, ApiPolicy>;
+export const apiRoutes = {
+  // État de connexion affiché par l'en-tête des pages statiques.
+  "GET /api/auth/session": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+} as const satisfies Record<string, ApiPolicy>;
 
 /**
  * Actions serveur. Clé : le nom passé à withAction.
  *
  *   "profile.update": { auth: "user", rateLimit: { max: 20, windowSeconds: 600 } },
  */
-export const serverActions = {} as const satisfies Record<string, ActionPolicy>;
+export const serverActions = {
+  // Limites par adresse IP. Celles par adresse e-mail sont dans src/services/auth/limits.ts.
+  "auth.signUp": { auth: "public", rateLimit: { max: 10, windowSeconds: 3600 } },
+  "auth.verifyCode": { auth: "public", rateLimit: { max: 30, windowSeconds: 600, blockSeconds: 600 } },
+  "auth.resendCode": { auth: "public", rateLimit: { max: 10, windowSeconds: 3600 } },
+  "auth.logIn": { auth: "public", rateLimit: { max: 30, windowSeconds: 900, blockSeconds: 900 } },
+  // Public : un compte suspendu doit lui aussi pouvoir se déconnecter.
+  "auth.logOut": { auth: "public", rateLimit: { max: 60, windowSeconds: 600 } },
+  "auth.requestPasswordReset": { auth: "public", rateLimit: { max: 5, windowSeconds: 3600, blockSeconds: 3600 } },
+  "auth.resetPassword": { auth: "public", rateLimit: { max: 15, windowSeconds: 900, blockSeconds: 900 } },
+  "auth.changePassword": { auth: "user", rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 } },
+} as const satisfies Record<string, ActionPolicy>;
 
 /**
  * Zones privées. Clé : le chemin interne sous src/app/[locale]/, avant traduction de l'URL.

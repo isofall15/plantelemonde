@@ -21,7 +21,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 |---|---|---|---|---|---|
 | 05 | Base de données noyau, RLS et stockage | `feature/04-database-core` | ✅ Terminé | 2026-12-16 | 15 tables, 2 vues publiques, 3 buckets, RLS partout, tests d’intégration sur Supabase local (D-029 à D-031). Une déclaration = un arbre (D-027). Points reportés aux Prompts 08, 10, 11 et 18 : `docs/SECURITY.md`, section 5. |
 | 06 | Couche de sécurité transverse | `feature/05-security-layer` | ✅ Terminé | 2026-12-16 | Clients Supabase, gardes d’accès, `withApi` / `withAction`, `check:routes` actif, en-têtes et CSP (D-032 à D-034), voir `docs/SECURITY.md`, section 6. `/planter` demande désormais un compte : un visiteur arrive sur la page de connexion, provisoire jusqu’au Prompt 07. Nouvelle variable à renseigner sur Vercel avant déploiement : `IP_HASH_SALT`. |
-| 07 | Authentification complète | `feature/06-auth` | ⬜ À faire | | Accès SMTP et Turnstile à fournir. |
+| 07 | Authentification complète | `feature/06-auth` | ✅ Terminé | 2026-12-16 | Inscription et code à six chiffres par e-mail, connexion, déconnexion, mot de passe oublié, Turnstile (D-035 à D-037), voir `docs/SECURITY.md`, section 7. Testé sur Supabase local, avec les clés de test de Cloudflare. **Avant déploiement :** clés Turnstile, SMTP (Resend) et réglages Auth du projet hébergé, voir `docs/SUPABASE_SETUP.md`, section 7. Le changement de mot de passe d’une personne connectée a son action serveur ; son écran viendra avec l’espace personnel (Prompt 10). |
 | 08 | Plantations : backend | `feature/07-plantations-backend` | ⬜ À faire | | |
 | 09 | Plantations : formulaire « Planter un arbre » | `feature/08-plant-form` | ⬜ À faire | | |
 | 10 | Espace personnel du planteur | `feature/09-dashboard` | ⬜ À faire | | |
@@ -52,8 +52,6 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 | # | Question | À trancher avant |
 |---|---|---|
-| Q5 | Faut-il des comptes d'organisation (école, association) ? Le Prompt 05 n'en prévoit pas. | Prompt 07 |
-| Q6 | Parcours des personnes sans adresse e-mail ou ne sachant pas lire un code reçu par e-mail. | Prompt 07 |
 | Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |
 | Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |

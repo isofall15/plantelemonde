@@ -27,7 +27,103 @@
     "slogan": "Ensemble, reboisons le monde 🌍",
     "signature": "Un arbre, un geste, un avenir pour le Monde."
   },
-  "auth": {},
+  "auth": {
+    "help": "Besoin d’aide ? Appelez-nous",
+    "listen": "Écouter les consignes",
+    "stopListening": "Arrêter la lecture",
+    "fields": {
+      "lastName": "Nom",
+      "firstName": "Prénom(s)",
+      "email": "Adresse e-mail",
+      "password": "Mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Encore une fois le mot de passe",
+      "code": "Code à 6 chiffres"
+    },
+    "passwordHint": "8 caractères au moins, avec des lettres et des chiffres.",
+    "showPassword": "Voir ce que j’écris",
+    "hidePassword": "Cacher ce que j’écris",
+    "strength": {
+      "weak": "Mot de passe faible",
+      "medium": "Mot de passe correct",
+      "strong": "Très bon mot de passe"
+    },
+    "validation": {
+      "required": "Remplissez cette case.",
+      "nameInvalid": "Écrivez avec des lettres, sans chiffres.",
+      "nameTooLong": "C’est trop long.",
+      "emailInvalid": "Cette adresse n’est pas complète. Exemple : awa@exemple.com",
+      "passwordTooShort": "Il faut 8 caractères au moins.",
+      "passwordTooLong": "Ce mot de passe est trop long.",
+      "passwordNeedsLetter": "Ajoutez au moins une lettre.",
+      "passwordNeedsDigit": "Ajoutez au moins un chiffre.",
+      "passwordMismatch": "Les deux mots de passe ne sont pas pareils.",
+      "codeInvalid": "Le code a 6 chiffres."
+    },
+    "errors": {
+      "network": "Pas de connexion. Rien n’est perdu : réessayez.",
+      "INVALID_CREDENTIALS": "Adresse e-mail ou mot de passe incorrect.",
+      "INVALID_CODE": "Ce code ne marche pas. Vérifiez les chiffres, ou demandez un nouveau code.",
+      "CAPTCHA_REQUIRED": "Attendez la fin de la vérification anti-robot, puis réessayez.",
+      "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Appelez-nous pour en parler.",
+      "RATE_LIMITED": "Trop d’essais. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "SERVICE_UNAVAILABLE": "Le service ne répond pas pour le moment. Réessayez dans un instant.",
+      "generic": "Quelque chose n’a pas marché. Rechargez la page, puis réessayez."
+    },
+    "captcha": {
+      "label": "Vérification anti-robot",
+      "loadError": "La vérification anti-robot ne s’est pas chargée. Vérifiez votre connexion.",
+      "retry": "Réessayer"
+    },
+    "signUp": {
+      "lead": "C’est gratuit.",
+      "speech": "Pour créer votre compte, écrivez votre nom, vos prénoms et votre adresse e-mail. Choisissez un mot de passe avec des lettres et des chiffres, et écrivez-le deux fois. Puis appuyez sur le bouton vert : Créer mon compte.",
+      "submit": "Créer mon compte",
+      "haveAccount": "J’ai déjà un compte"
+    },
+    "logIn": {
+      "lead": "Heureux de vous revoir.",
+      "speech": "Pour entrer, écrivez votre adresse e-mail et votre mot de passe, puis appuyez sur le bouton vert : Me connecter. Si vous ne connaissez plus votre mot de passe, appuyez sur : Mot de passe oublié.",
+      "submit": "Me connecter",
+      "forgot": "Mot de passe oublié",
+      "createAccount": "Créer un compte",
+      "passwordChanged": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
+    },
+    "verify": {
+      "lead": "Regardez vos e-mails.",
+      "speech": "Un code de six chiffres arrive dans vos e-mails. Ouvrez vos e-mails, trouvez le code, écrivez les six chiffres ici, puis appuyez sur le bouton vert : Vérifier.",
+      "sentTo": "Si cette adresse est nouvelle, un code arrive à {email}",
+      "notReceived": "Rien reçu ? Regardez dans les indésirables. Vous avez peut-être déjà un compte.",
+      "submit": "Vérifier",
+      "resend": "Renvoyer le code",
+      "resendIn": "Renvoyer le code ({seconds} s)",
+      "resent": "Si cette adresse attend un code, il vient de partir.",
+      "missingEmail": "Nous ne savons pas quelle adresse vérifier. Connectez-vous pour recevoir un code.",
+      "logIn": "Me connecter"
+    },
+    "forgot": {
+      "lead": "Nous vous envoyons un code.",
+      "speech": "Écrivez votre adresse e-mail, puis appuyez sur le bouton vert : Recevoir un code. Si cette adresse a un compte, un code de six chiffres arrive dans vos e-mails.",
+      "submit": "Recevoir un code",
+      "addressConfirmed": "Votre adresse est confirmée. Pour finir, choisissez votre mot de passe : demandez un code.",
+      "back": "Revenir à la connexion"
+    },
+    "reset": {
+      "lead": "Le code, puis le nouveau mot de passe.",
+      "speech": "Ouvrez vos e-mails et trouvez le code de six chiffres. Écrivez le code ici. Choisissez ensuite un nouveau mot de passe, écrivez-le deux fois, puis appuyez sur le bouton vert : Changer mon mot de passe.",
+      "sentTo": "Si {email} a un compte, un code vient de partir.",
+      "submit": "Changer mon mot de passe",
+      "newCode": "Demander un nouveau code",
+      "missingEmail": "Commencez par demander un code.",
+      "askCode": "Recevoir un code"
+    },
+    "account": {
+      "menu": "Mon compte",
+      "dashboard": "Mon espace",
+      "logOut": "Me déconnecter",
+      "logOutFailed": "Pas de connexion : vous êtes encore connecté. Réessayez."
+    }
+  },
   "plant": {},
   "map": {},
   "gallery": {},

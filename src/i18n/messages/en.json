@@ -27,7 +27,103 @@
     "slogan": "Together, let’s reforest the world 🌍",
     "signature": "One tree, one action, one future for the world."
   },
-  "auth": {},
+  "auth": {
+    "help": "Need help? Call us",
+    "listen": "Listen to the instructions",
+    "stopListening": "Stop reading",
+    "fields": {
+      "lastName": "Last name",
+      "firstName": "First name(s)",
+      "email": "Email address",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Password again",
+      "code": "6-digit code"
+    },
+    "passwordHint": "At least 8 characters, with letters and digits.",
+    "showPassword": "Show what I type",
+    "hidePassword": "Hide what I type",
+    "strength": {
+      "weak": "Weak password",
+      "medium": "Fair password",
+      "strong": "Very good password"
+    },
+    "validation": {
+      "required": "Fill in this box.",
+      "nameInvalid": "Write with letters, without digits.",
+      "nameTooLong": "This is too long.",
+      "emailInvalid": "This address is not complete. Example: awa@example.com",
+      "passwordTooShort": "It needs at least 8 characters.",
+      "passwordTooLong": "This password is too long.",
+      "passwordNeedsLetter": "Add at least one letter.",
+      "passwordNeedsDigit": "Add at least one digit.",
+      "passwordMismatch": "The two passwords are not the same.",
+      "codeInvalid": "The code has 6 digits."
+    },
+    "errors": {
+      "network": "No connection. Nothing is lost: try again.",
+      "INVALID_CREDENTIALS": "Wrong email address or password.",
+      "INVALID_CODE": "This code does not work. Check the digits, or ask for a new code.",
+      "CAPTCHA_REQUIRED": "Wait for the robot check to finish, then try again.",
+      "ACCOUNT_SUSPENDED": "This account is suspended. Call us to talk about it.",
+      "RATE_LIMITED": "Too many tries. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "SERVICE_UNAVAILABLE": "The service is not responding right now. Try again in a moment.",
+      "generic": "Something did not work. Reload the page, then try again."
+    },
+    "captcha": {
+      "label": "Robot check",
+      "loadError": "The robot check did not load. Check your connection.",
+      "retry": "Try again"
+    },
+    "signUp": {
+      "lead": "It is free.",
+      "speech": "To create your account, write your last name, your first names and your email address. Choose a password with letters and digits, and write it twice. Then press the green button: Create my account.",
+      "submit": "Create my account",
+      "haveAccount": "I already have an account"
+    },
+    "logIn": {
+      "lead": "Good to see you again.",
+      "speech": "To come in, write your email address and your password, then press the green button: Log me in. If you no longer know your password, press: Forgot password.",
+      "submit": "Log me in",
+      "forgot": "Forgot password",
+      "createAccount": "Create an account",
+      "passwordChanged": "Your password has been changed. Log in with the new one."
+    },
+    "verify": {
+      "lead": "Check your email.",
+      "speech": "A six-digit code is coming to your email. Open your email, find the code, write the six digits here, then press the green button: Verify.",
+      "sentTo": "If this address is new, a code is on its way to {email}",
+      "notReceived": "Nothing yet? Look in your junk mail. You may already have an account.",
+      "submit": "Verify",
+      "resend": "Send the code again",
+      "resendIn": "Send the code again ({seconds} s)",
+      "resent": "If this address is waiting for a code, it has just been sent.",
+      "missingEmail": "We do not know which address to verify. Log in to receive a code.",
+      "logIn": "Log me in"
+    },
+    "forgot": {
+      "lead": "We will send you a code.",
+      "speech": "Write your email address, then press the green button: Get a code. If this address has an account, a six-digit code will arrive in your email.",
+      "submit": "Get a code",
+      "addressConfirmed": "Your address is confirmed. One last step, choose your password: ask for a code.",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "lead": "The code, then the new password.",
+      "speech": "Open your email and find the six-digit code. Write the code here. Then choose a new password, write it twice, and press the green button: Change my password.",
+      "sentTo": "If {email} has an account, a code has just been sent.",
+      "submit": "Change my password",
+      "newCode": "Ask for a new code",
+      "missingEmail": "Start by asking for a code.",
+      "askCode": "Get a code"
+    },
+    "account": {
+      "menu": "My account",
+      "dashboard": "My space",
+      "logOut": "Log me out",
+      "logOutFailed": "No connection: you are still logged in. Try again."
+    }
+  },
   "plant": {},
   "map": {},
   "gallery": {},

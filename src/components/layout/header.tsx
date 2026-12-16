@@ -1,6 +1,7 @@
 import { HeartHandshake, Menu, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { AccountArea } from "@/components/auth/account-area";
 import { buttonVariants } from "@/components/ui/button";
 import { accountNavigation, DONATE_HREF } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
@@ -16,12 +17,13 @@ import { SiteLogo } from "./site-logo";
 import { Wordmark } from "./wordmark";
 
 /**
- * En-tête du site, rendu par le serveur. Ses deux seuls îlots clients sont le menu mobile
- * et le sélecteur de langue. Le bouton de don reste visible à toutes les tailles.
+ * En-tête du site, rendu par le serveur. Ses îlots clients sont le menu mobile, le sélecteur
+ * de langue et la place du compte. Le bouton de don reste visible à toutes les tailles.
  */
 export function Header() {
   const t = useTranslations("nav");
   const a11y = useTranslations("a11y");
+  const account = useTranslations("auth.account");
 
   const [login, signup] = accountNavigation;
   const switcher = (
@@ -40,18 +42,28 @@ export function Header() {
 
         <div className="ms-auto flex items-center gap-2">
           <div className="max-lg:hidden">{switcher}</div>
-          <Link
-            href={login.href}
-            className={cn(buttonVariants({ variant: "ghost" }), "px-3 max-lg:hidden")}
+          <AccountArea
+            variant="header"
+            labels={{
+              menu: account("menu"),
+              dashboard: account("dashboard"),
+              logOut: account("logOut"),
+              logOutFailed: account("logOutFailed"),
+            }}
           >
-            {t(login.key)}
-          </Link>
-          <Link
-            href={signup.href}
-            className={cn(buttonVariants({ variant: "secondary" }), "px-4 max-lg:hidden")}
-          >
-            {t(signup.key)}
-          </Link>
+            <Link
+              href={login.href}
+              className={cn(buttonVariants({ variant: "ghost" }), "px-3 max-lg:hidden")}
+            >
+              {t(login.key)}
+            </Link>
+            <Link
+              href={signup.href}
+              className={cn(buttonVariants({ variant: "secondary" }), "px-4 max-lg:hidden")}
+            >
+              {t(signup.key)}
+            </Link>
+          </AccountArea>
           <Link href={DONATE_HREF} className={cn(buttonVariants({ variant: "accent" }), "px-3 md:px-4")}>
             <HeartHandshake aria-hidden className="size-5 shrink-0" />
             {t("donate")}

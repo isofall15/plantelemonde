@@ -10,7 +10,7 @@ Ne jamais inscrire dans ce fichier de clé, de mot de passe de production ni de 
 | 4. Schéma et migrations | Prompt 05 |
 | 5. Stockage | Prompt 05 |
 | 6. Comptes de test locaux | Prompt 05 |
-| 7. Authentification : OTP, modèles d'e-mail, SMTP, redirections, Captcha | À rédiger au Prompt 07 |
+| 7. Authentification : OTP, modèles d'e-mail, SMTP, redirections, Captcha | Prompt 07 |
 | 8. Premier superadministrateur | À rédiger au Prompt 11 |
 | 9. Sauvegardes et restauration | À rédiger aux Prompts 18 et 25 |
 
@@ -82,6 +82,8 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publique, droits limités par la RLS | `npx supabase status` | Project Settings > API |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secrète**, contourne la RLS | `npx supabase status` | Project Settings > API |
 | `IP_HASH_SALT` | **Secrète**, sel des empreintes d'adresses IP | 32 caractères au hasard, de votre choix | 32 caractères au hasard, différents par environnement. Ne vient pas de Supabase |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Publique, clé de site du widget anti-robot | `1x00000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
+| `TURNSTILE_SECRET_KEY` | **Secrète** | `1x0000000000000000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
 
 En local, les valeurs vont dans `.env.local`, ignoré par Git. Sur Vercel, dans *Project Settings > Environment Variables*, avec les valeurs du projet de développement pour *Preview* et celles du projet de production pour *Production*.
 
@@ -178,3 +180,64 @@ Ce mot de passe est public, puisqu'il est dans le dépôt : ces comptes ne doive
 - ou si elle contient déjà un compte dont l'adresse n'est pas en `@plantelemonde.test`.
 
 Les deux cas sont vérifiés par `tests/integration/db/seed.test.ts`.
+
+## 7. Authentification
+
+En local, tout est déjà réglé par `supabase/config.toml`. Après une modification de ce fichier ou d'un modèle dans `supabase/templates/`, redémarrer : `npm run db:stop`, puis `npm run db:start`. Les e-mails envoyés en local n'arrivent à personne : ils se lisent sur `http://127.0.0.1:57324`.
+
+Un projet hébergé ne lit **pas** `config.toml` : les réglages ci-dessous sont à faire à la main, dans le tableau de bord de chaque projet (développement, puis production), **avant** d'y ouvrir les inscriptions.
+
+### 7.1. Réglages
+
+| Où | Réglage | Valeur |
+|---|---|---|
+| Authentication > Sign In / Providers | Allow new users to sign up | Activé |
+| | Confirm email | Activé |
+| | Allow anonymous sign-ins | Désactivé |
+| Authentication > Sign In / Providers > Email | Secure password change | Activé |
+| | Minimum password length | 8 |
+| | Password requirements | Letters and digits |
+| | Email OTP length | 6 |
+| | Email OTP expiration | 600 secondes (10 minutes) |
+| Authentication > URL Configuration | Site URL | `https://www.plantelemonde.com` en production, l'adresse de préproduction en développement |
+| | Redirect URLs | Aucune : les e-mails portent un code, jamais un lien |
+| Authentication > Attack Protection | Enable Captcha protection | Activé, fournisseur **Turnstile by Cloudflare**, avec la clé secrète du widget (7.3) |
+
+Le captcha est ce qui empêche d'appeler Supabase Auth directement avec la clé publique, sans passer par le site (`docs/DECISIONS.md`, D-035). Ne pas le désactiver.
+
+### 7.2. Modèles d'e-mail et envoi
+
+Dans **Authentication > Emails**, coller le contenu du fichier en face de chaque modèle, avec son objet :
+
+| Modèle | Objet | Fichier |
+|---|---|---|
+| Confirm signup | `Votre code PlanteleMonde / Your PlanteleMonde code` | `supabase/templates/confirmation.html` |
+| Reset password | `Nouveau mot de passe PlanteleMonde / New PlanteleMonde password` | `supabase/templates/recovery.html` |
+| Password changed (notification, à activer) | `Votre mot de passe PlanteleMonde a changé / Your PlanteleMonde password has changed` | `supabase/templates/password-changed.html` |
+
+Les deux premiers doivent contenir `{{ .Token }}` et aucun `{{ .ConfirmationURL }}` : le site demande le code à six chiffres.
+
+Le service d'envoi fourni par Supabase est réservé aux essais (quelques e-mails par heure, et seulement vers les membres de l'équipe). Il faut un SMTP à soi, dans **Project Settings > Authentication > SMTP Settings**. Avec Resend, par exemple :
+
+1. Vérifier le domaine `plantelemonde.com` chez Resend (enregistrements SPF et DKIM à ajouter au DNS), puis créer une clé d'API limitée à l'envoi.
+2. Host `smtp.resend.com`, port `465`, user `resend`, password : la clé d'API.
+3. Sender email : une adresse du domaine vérifié, par exemple `no-reply@plantelemonde.com`. Sender name : `PlanteleMonde`.
+4. Dans **Authentication > Rate Limits**, relever « emails sent per hour » au volume attendu.
+
+La clé d'API se colle dans le tableau de bord Supabase, nulle part dans le dépôt.
+
+### 7.3. Turnstile
+
+1. Sur Cloudflare, **Turnstile > Add widget**, mode *Managed*, avec les noms de domaine du site. Un widget par environnement.
+2. Sur Vercel : `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (clé de site) et `TURNSTILE_SECRET_KEY` (clé secrète), puis redéployer. La première est intégrée au build.
+3. Sur Supabase, la même clé secrète dans **Authentication > Attack Protection**.
+
+Sans ces clés, personne ne peut créer de compte ni demander un nouveau mot de passe : en cas de doute, c'est non.
+
+### 7.4. Limites de débit de Supabase Auth
+
+Les appels partent de nos serveurs, donc de peu d'adresses IP : dans **Authentication > Rate Limits**, les limites « sign ups and sign ins » et « token verifications » comptent tous les visiteurs ensemble. Les relever au trafic attendu. La protection par visiteur et par adresse e-mail est faite par l'application (`docs/SECURITY.md`, section 7.1).
+
+### 7.5. Vérifier
+
+Sur le projet de développement, avec une vraie adresse : créer un compte, recevoir le code, le saisir, se déconnecter, puis « mot de passe oublié ». Le dernier e-mail reçu doit être « Votre mot de passe PlanteleMonde a changé ».

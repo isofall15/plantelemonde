@@ -63,17 +63,47 @@ enable_anonymous_sign_ins = false
 minimum_password_length = 8
 password_requirements = "letters_digits"
 
-# Valeur locale et CI seulement : les tests d'intégration ouvrent des dizaines de sessions
-# depuis la même adresse. Les projets hébergés gardent leurs propres limites.
+# Valeurs locales et CI seulement : les tests ouvrent des dizaines de sessions et envoient des
+# dizaines de codes depuis la même adresse. Celles des projets hébergés sont dans
+# docs/SUPABASE_SETUP.md, section 7.
 [auth.rate_limit]
 sign_in_sign_ups = 1000
 token_refresh = 1000
+token_verifications = 1000
+email_sent = 1000
+
+# Tout appel direct à Supabase Auth avec la clé anonyme doit présenter un jeton Turnstile. Le
+# serveur du site vérifie lui-même Turnstile, puis appelle Auth avec la clé Service Role (D-035).
+# La valeur ci-dessous est la clé de TEST publiée par Cloudflare : elle ne protège rien et ne sert
+# qu’en local. Un projet hébergé reçoit sa propre clé, dans son tableau de bord.
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 enabled = true
 double_confirm_changes = true
-enable_confirmations = false
+enable_confirmations = true
+# Changer de mot de passe demande une session ouverte depuis moins de 24 heures.
+secure_password_change = true
 otp_length = 6
+otp_expiry = 600
+# Délai minimal entre deux e-mails vers la même adresse. Plus long sur les projets hébergés.
+max_frequency = "1s"
+
+[auth.email.template.confirmation]
+subject = "Votre code PlanteleMonde · Your PlanteleMonde code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Nouveau mot de passe PlanteleMonde · New PlanteleMonde password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.notification.password_changed]
+enabled = true
+subject = "Votre mot de passe PlanteleMonde a changé · Your PlanteleMonde password changed"
+content_path = "./supabase/templates/password-changed.html"
 
 [edge_runtime]
 enabled = false

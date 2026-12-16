@@ -16,7 +16,7 @@ export function BottomNav() {
         { href: "/carte", label: t("map"), icon: <MapIcon className="size-7" /> },
         { href: "/planter", label: t("plantShort"), icon: <Sprout className="size-8" />, featured: true },
         { href: "/galerie", label: t("gallery"), icon: <Images className="size-7" /> },
-        // Mène à la connexion jusqu'au Prompt 07, puis à l'espace personnel.
+        // Une personne connectée est emmenée par le proxy de la connexion à son espace.
         { href: "/connexion", label: t("account"), icon: <UserRound className="size-7" /> },
       ]}
     />
