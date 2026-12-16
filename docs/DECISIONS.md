@@ -169,3 +169,11 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** les fonctions de `src/lib/utils/format.ts` remplacent U+202F par U+00A0.
 - **Justification :** le Prompt 03 fixe U+00A0, et un texte différent entre le serveur et le navigateur provoquerait une erreur d'hydratation.
 - **Source :** Prompt 03.
+
+## D-022 — Destination du bouton « Faire un don »
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 04 affiche le bouton « Faire un don » sur toutes les pages, alors que le module de dons n'arrive qu'au Prompt 21 (question ouverte Q9).
+- **Décision :** le bouton est conservé et mène à la page « don » (`/fr/don`, `/en/donate`). Jusqu'à l'arrivée de la vraie page de dons, il mène à une page d'attente.
+- **Justification :** le bouton et sa destination sont en place dès le Prompt 04 ; au Prompt 21, seul le contenu de la page sera remplacé.
+- **Source :** décision du porteur de projet.

@@ -55,7 +55,6 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | Q6 | Parcours des personnes sans adresse e-mail ou ne sachant pas lire un code reçu par e-mail. | Prompt 07 |
 | Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |
 | Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
-| Q9 | Destination du bouton « Faire un don » entre la version 1 (Prompt 18) et le module de dons (Prompt 21). | Prompt 04 |
 | Q10 | Le site `plantelemonde.vercel.app` contient-il des comptes ou des données à migrer ? | Prompt 05 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
 | Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |
