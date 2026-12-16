@@ -208,6 +208,16 @@ describe("StepIndicator", () => {
     expect(items[2]).not.toHaveAttribute("aria-current");
   });
 
+  it("en version compacte, garde les libellés pour les lecteurs d'écran sur téléphone", () => {
+    render(<StepIndicator compact steps={steps} current={0} label="Étapes" completedLabel="terminée" />);
+    for (const { label } of steps) expect(screen.getByText(label)).toHaveClass("max-md:sr-only");
+  });
+
+  it("sans le demander, les libellés restent visibles", () => {
+    renderAt(0);
+    expect(screen.getByText("Lieu")).not.toHaveClass("max-md:sr-only");
+  });
+
   it("signale une étape terminée par une coche et un texte", () => {
     const [done, current, upcoming] = renderAt(1);
     expect(done).toHaveTextContent("Photo (terminée)");

@@ -71,7 +71,8 @@ export async function createPlantation(
   const photo = await processPhoto(file);
   const reasons = [
     countryReason(input.country_code, input),
-    photoLocationReason(input, photo.location),
+    // Le navigateur compresse la photo, ce qui efface son EXIF : il joint alors ce qu'il y a lu.
+    photoLocationReason(input, photo.location ?? input.photo_location ?? null),
   ].filter((reason) => reason !== null);
 
   // L'identifiant est tiré avant le dépôt : il est dans le chemin des fichiers.

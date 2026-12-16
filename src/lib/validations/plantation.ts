@@ -6,6 +6,7 @@
 
 import { z } from "zod";
 
+import { locales, previewLocales } from "@/i18n/locales";
 import { sanitizeText } from "@/lib/security/sanitize";
 import type { Database } from "@/types/supabase";
 
@@ -112,6 +113,11 @@ export const createPlantationSchema = z
     accuracy_m: fields.accuracy_m.optional(),
     planted_on: newPlantingDate,
     message: fields.message.optional(),
+    /**
+     * Position lue dans la photo par le navigateur, avant la compression qui l'efface. Elle ne
+     * sert qu'au contrôle de cohérence : elle n'est pas enregistrée.
+     */
+    photo_location: z.strictObject({ latitude: fields.latitude, longitude: fields.longitude }).optional(),
   })
   .refine((value) => value.tree_type_id !== undefined || value.other_tree_label !== undefined, {
     path: ["other_tree_label"],
@@ -139,6 +145,13 @@ export const updatePlantationSchema = z
     path: ["longitude"],
     message: message("required"),
   });
+
+/** Listes proposées par le formulaire, dans la langue de la page. */
+export const referenceQuerySchema = z.strictObject({
+  locale: z.enum([...locales, ...previewLocales], message("invalid")),
+});
+
+export const pointSchema = z.strictObject({ latitude: fields.latitude, longitude: fields.longitude });
 
 export const listPlantationsQuerySchema = z.strictObject({
   status: z.enum(plantationStatuses, message("invalid")).optional(),

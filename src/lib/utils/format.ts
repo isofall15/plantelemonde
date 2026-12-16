@@ -29,6 +29,14 @@ export function formatDate(
   return normalizeSpaces(new Intl.DateTimeFormat(locale, { ...format, timeZone }).format(new Date(date)));
 }
 
+/** Poids d'un fichier : « 280 ko », « 4,2 Mo ». */
+export function formatBytes(bytes: number, locale: string): string {
+  const megabytes = bytes / (1024 * 1024);
+  return megabytes >= 1
+    ? formatNumber(megabytes, locale, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 })
+    : formatNumber(Math.max(1, Math.round(bytes / 1024)), locale, { style: "unit", unit: "kilobyte" });
+}
+
 export type LanguageOption<L extends string = string> = { locale: L; label: string };
 
 /** Liste de langues, chacune nommée en toutes lettres dans sa propre langue : « Français », « English ». */

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { iso1A2Codes } from "@rapideditor/country-coder";
+import { iso1A2Code, iso1A2Codes } from "@rapideditor/country-coder";
 
 import { plantationLimits } from "@/constants/limits";
 
@@ -18,6 +18,11 @@ export function countryReason(countryCode: string, point: Coordinates): ReviewRe
   const codes = iso1A2Codes([point.longitude, point.latitude]);
   if (codes.length === 0) return "country_unknown";
   return codes.includes(countryCode) ? null : "country_mismatch";
+}
+
+/** Code du pays ou du territoire qui contient ce point, ou `null` en mer. */
+export function countryCodeAt(point: Coordinates): string | null {
+  return iso1A2Code([point.longitude, point.latitude]);
 }
 
 const EARTH_RADIUS_KM = 6371;

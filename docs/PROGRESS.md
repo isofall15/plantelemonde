@@ -23,7 +23,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | 06 | Couche de sécurité transverse | `feature/05-security-layer` | ✅ Terminé | 2026-12-16 | Clients Supabase, gardes d’accès, `withApi` / `withAction`, `check:routes` actif, en-têtes et CSP (D-032 à D-034), voir `docs/SECURITY.md`, section 6. `/planter` demande désormais un compte : un visiteur arrive sur la page de connexion, provisoire jusqu’au Prompt 07. Nouvelle variable à renseigner sur Vercel avant déploiement : `IP_HASH_SALT`. |
 | 07 | Authentification complète | `feature/06-auth` | ✅ Terminé | 2026-12-16 | Inscription et code à six chiffres par e-mail, connexion, déconnexion, mot de passe oublié, Turnstile (D-035 à D-037), voir `docs/SECURITY.md`, section 7. Testé sur Supabase local, avec les clés de test de Cloudflare. **Avant déploiement :** clés Turnstile, SMTP (Resend) et réglages Auth du projet hébergé, voir `docs/SUPABASE_SETUP.md`, section 7. Le changement de mot de passe d’une personne connectée a son action serveur ; son écran viendra avec l’espace personnel (Prompt 10). |
 | 08 | Plantations : backend | `feature/07-plantations-backend` | ✅ Terminé | 2026-12-16 | API de déclaration idempotente, photos contrôlées et ré-encodées en WebP sans EXIF, historique, modération, limite de 50 arbres par jour (D-038 à D-040), voir `docs/SECURITY.md`, section 8. Pas encore d’écran : formulaire au Prompt 09, modération au Prompt 11. **Avant déploiement :** appliquer la migration `20261216140000_declaration_des_plantations.sql`. |
-| 09 | Plantations : formulaire « Planter un arbre » | `feature/08-plant-form` | ⬜ À faire | | |
+| 09 | Plantations : formulaire « Planter un arbre » | `feature/08-plant-form` | ✅ Terminé | 2026-12-16 | Assistant en six écrans, photo compressée dans le téléphone (1280 px, 300 Ko visés), brouillon de session, envoi derrière `PlantationSubmitter` pour le Prompt 16 (D-041 à D-043), voir `docs/SECURITY.md`, section 9. Aucune migration. « Voir mes arbres » mène à l’espace personnel, provisoire jusqu’au Prompt 10. |
 | 10 | Espace personnel du planteur | `feature/09-dashboard` | ⬜ À faire | | |
 | 11 | Administration : validation des plantations | `feature/10-admin-validation` | ⬜ À faire | | |
 | 12 | Statistiques et compteur mondial | `feature/11-statistics` | ⬜ À faire | | |
@@ -52,8 +52,8 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 | # | Question | À trancher avant |
 |---|---|---|
-| Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |
+| Q7 | Langues de la lecture vocale : français et anglais depuis le Prompt 09 (D-043). Restent le wolof et le diola, qui demandent des enregistrements audio : aucun téléphone n’a ces voix. | Prompt 15 |
 | Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
 | Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |
-| Q13 | La couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc, sous les 3:1 que WCAG 1.4.11 demande pour repérer le contour d'un champ, surtout en plein soleil. Autoriser une bordure dérivée plus foncée pour les champs de saisie seulement ? | Prompt 09 |
+| Q13 | La couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc, sous les 3:1 que WCAG 1.4.11 demande pour repérer le contour d'un champ, surtout en plein soleil. Autoriser une bordure dérivée plus foncée pour les champs de saisie seulement ? Le Prompt 09 garde la bordure officielle, en attendant la réponse. | Prompt 15 |

@@ -11,6 +11,9 @@ import { POST as moderateRoute } from "@/app/api/plantations/[id]/moderation/rou
 import { POST as resubmitRoute } from "@/app/api/plantations/[id]/resubmit/route";
 import { DELETE as deleteRoute, GET as getRoute, PATCH as patchRoute } from "@/app/api/plantations/[id]/route";
 import { GET as listRoute, POST as createRoute } from "@/app/api/plantations/route";
+import { GET as countriesRoute } from "@/app/api/references/countries/route";
+import { POST as countryAtRoute } from "@/app/api/references/country-at/route";
+import { GET as treeTypesRoute } from "@/app/api/references/tree-types/route";
 import { moderatePlantation } from "@/services/plantations/moderation";
 
 import {
@@ -443,10 +446,102 @@ describe("déclarations à vérifier", () => {
     expect((await row(answer.data.id))?.review_reasons).toEqual(["photo_location_mismatch"]);
   });
 
+  describe("photo compressée par le navigateur, donc sans EXIF", () => {
+    // Une personne à part : `awa` approche de sa limite de déclarations du jour.
+    let khady: Person;
+    beforeAll(async () => {
+      khady = await person();
+    });
+
+    const compressed = () =>
+      sharp({ create: { width: 1280, height: 960, channels: 3, background: { r: 30, g: 130, b: 50 } } })
+        .webp()
+        .toBuffer();
+
+    it("sa position d'origine, annoncée loin du point déclaré, est signalée", async () => {
+      const answer = await declare(khady, { photo_location: { latitude: 48.8566, longitude: 2.3508 } }, await compressed());
+
+      expect(answer.status, answer.raw).toBe(201);
+      expect((await row(answer.data.id))?.review_reasons).toEqual(["photo_location_mismatch"]);
+    });
+
+    it("annoncée près du point déclaré : rien à signaler, et l'API ne la rend pas", async () => {
+      const answer = await declare(khady, { photo_location: exact }, await compressed());
+
+      expect(answer.status, answer.raw).toBe(201);
+      expect((await row(answer.data.id))?.review_reasons).toEqual([]);
+      expect(answer.raw).not.toContain("photo_location");
+    });
+
+    it("une position impossible est refusée", async () => {
+      const answer = await declare(khady, { photo_location: { latitude: 120, longitude: 0 } }, await compressed());
+
+      expect(answer.status).toBe(400);
+    });
+  });
+
   it("les signalements ne sont pas dans ce que l'API rend à l'auteur", async () => {
     const answer = await declare(awa, { latitude: 13.4549, longitude: -16.5775 });
     expect(answer.raw).not.toContain("country_mismatch");
     expect(answer.raw).not.toContain("review_reasons");
+  });
+});
+
+describe("listes du formulaire", () => {
+  const get = (handler: unknown, path: string) =>
+    (handler as Handler)(new Request(`${origin}${path}`, { headers: { "x-vercel-forwarded-for": "10.7.7.7" } }), {
+      params: Promise.resolve({}),
+    });
+
+  it("les types d'arbres se lisent sans compte, « Autre » en dernier, et se gardent une heure", async () => {
+    const response = await get(treeTypesRoute, "/api/references/tree-types?locale=fr");
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+    const { data } = (await response.json()) as { data: { id: number; name: string; other?: true }[] };
+    expect(data).toContainEqual({ id: mango, name: "Manguier" });
+    expect(data.at(-1)).toEqual({ id: other, name: "Autre", other: true });
+  });
+
+  it("les pays viennent avec leur continent, nommés dans la langue demandée", async () => {
+    const response = await get(countriesRoute, "/api/references/countries?locale=en");
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+    const { data } = (await response.json()) as {
+      data: { countries: { code: string; continent: string; name: string }[]; continents: Record<string, string> };
+    };
+    expect(data.countries).toContainEqual({ code: "SN", continent: "AF", name: "Senegal" });
+    expect(data.continents.AF).toBe("Africa");
+  });
+
+  it.each(["", "?locale=xx"])("sans langue connue (« %s ») : 400, non gardé en cache", async (query) => {
+    const response = await get(treeTypesRoute, `/api/references/tree-types${query}`);
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+
+  const locate = (as: Person | null, point: object) =>
+    call<{ code: string | null }>(countryAtRoute as Handler, as, "POST", "/api/references/country-at", {
+      body: JSON.stringify(point),
+      headers: { "content-type": "application/json" },
+    });
+
+  it.each([
+    ["Kafountine", { latitude: 12.9234, longitude: -16.7432 }, "SN"],
+    ["Banjul", { latitude: 13.4549, longitude: -16.5775 }, "GM"],
+    ["en plein océan", { latitude: 20, longitude: -35 }, null],
+  ])("le pays proposé pour %s est %s", async (_name, point, code) => {
+    expect(await locate(awa, point)).toMatchObject({ status: 200, data: { code } });
+  });
+
+  it("le pays d'une position ne se demande pas sans compte", async () => {
+    expect(await locate(null, exact)).toMatchObject({ status: 401, error: { code: "UNAUTHENTICATED" } });
+  });
+
+  it("une position impossible est refusée", async () => {
+    expect(await locate(awa, { latitude: 200, longitude: 0 })).toMatchObject({ status: 400 });
   });
 });
 

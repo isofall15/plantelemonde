@@ -1,10 +1,23 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { formatCurrency, formatDate, formatNumber, listLanguages } from "@/lib/utils/format";
+import { formatBytes, formatCurrency, formatDate, formatNumber, listLanguages } from "@/lib/utils/format";
 
 // U+00A0, l'espace insécable. Écrite en échappement pour rester visible dans le code.
 const nbsp = " ";
+
+describe("formatBytes", () => {
+  it.each([
+    [280 * 1024, "fr", /^280.ko$/],
+    [280 * 1024, "en", /^280.kB$/],
+    [4.24 * 1024 * 1024, "fr", /^4,2.Mo$/],
+    [4.24 * 1024 * 1024, "en", /^4.2.MB$/],
+    [1024 * 1024, "fr", /^1.Mo$/],
+    [120, "fr", /^1.ko$/],
+  ])("%d octets en %s", (bytes, locale, expected) => {
+    expect(formatBytes(bytes, locale)).toMatch(expected);
+  });
+});
 
 describe("formatNumber", () => {
   it.each([
