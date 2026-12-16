@@ -1,1 +1,188 @@
 @import "tailwindcss";
+
+/*
+ * Jetons de design. Les règles d'usage sont dans docs/DESIGN.md.
+ * Les couleurs doivent rester identiques à src/constants/color-pairs.ts (vérifié par un test).
+ * Les échelles par défaut de Tailwind sont effacées : seules les valeurs ci-dessous existent.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Palette officielle */
+  --color-primary: #1A7A4A;
+  --color-primary-light: #2E9E65;
+  --color-background: #F8FAF9;
+  --color-surface: #FFFFFF;
+  --color-dark: #1A2B22;
+  --color-gray: #4A5568;
+  --color-accent: #F0A500;
+  --color-border: #C0D9CB;
+  --color-error: #E53E3E;
+  --color-success: #38A169;
+
+  /* Variantes dérivées */
+  --color-primary-dark: #14613B;
+  --color-error-text: #C53030;
+  --color-success-text: #276749;
+  --color-primary-soft: #E8F3ED;
+  --color-accent-soft: #FEF3DC;
+  --color-error-soft: #FDECEC;
+  --color-success-soft: #E9F5EE;
+
+  /* Les tailles de texte sont fournies par les classes text-h1 à text-caption. */
+  --text-*: initial;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 3px rgb(26 43 34 / 0.06);
+  --shadow-modal: 0 12px 32px rgb(26 43 34 / 0.14);
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+}
+
+@theme inline {
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+}
+
+/* Échelle typographique. Les tailles sont en rem pour suivre le réglage du navigateur. */
+@utility text-h1 {
+  font-size: 2rem; /* 32 px */
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+  @variant md {
+    font-size: 3rem; /* 48 px */
+  }
+  @variant lg {
+    font-size: 3.5rem; /* 56 px */
+  }
+}
+
+@utility text-h2 {
+  font-size: 1.625rem; /* 26 px */
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  @variant md {
+    font-size: 2rem; /* 32 px */
+  }
+  @variant lg {
+    font-size: 2.25rem; /* 36 px */
+  }
+}
+
+@utility text-h3 {
+  font-size: 1.375rem; /* 22 px */
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+  @variant md {
+    font-size: 1.5rem; /* 24 px */
+  }
+  @variant lg {
+    font-size: 1.75rem; /* 28 px */
+  }
+}
+
+@utility text-body {
+  font-size: 1rem; /* 16 px */
+  font-weight: 400;
+  line-height: 1.6;
+  @variant md {
+    font-size: 1.125rem; /* 18 px */
+  }
+}
+
+@utility text-button {
+  font-size: 1rem; /* 16 px */
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@utility text-caption {
+  font-size: 0.875rem; /* 14 px */
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Conteneur de page : 1200 px au maximum, marges de 16, 24 puis 32 px. */
+@utility container-page {
+  width: 100%;
+  max-width: 75rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2rem;
+  }
+}
+
+/* Espacement vertical d'une section : 48 px, puis 80 px sur desktop. */
+@utility section-y {
+  padding-block: 3rem;
+  @variant lg {
+    padding-block: 5rem;
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-dark);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    @variant md {
+      font-size: 1.125rem;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+
+  /* Le préréglage de Tailwind met `small` à 80 %, hors de l'échelle. */
+  small {
+    font-size: 0.875rem;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Le préréglage de Tailwind éclaircit les textes indicatifs sous le contraste minimal. */
+  ::placeholder {
+    color: var(--color-gray);
+    opacity: 1;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SITE_NAME } from "@/constants/site";
 import { locales } from "@/i18n/locales";
+import { poppins } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const { locale } = await params;
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={poppins.variable}>
       <body>{children}</body>
     </html>
   );

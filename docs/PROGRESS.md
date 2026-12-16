@@ -10,7 +10,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 |---|---|---|---|---|---|
 | 00 | Règles permanentes et documentation | `main` | ✅ Terminé | 2026-12-16 | Aucun code applicatif. Supabase CLI absente et Docker non démarré au moment de la vérification. |
 | 01 | Initialisation du projet, outillage et CI | `feature/00-init` | ✅ Terminé | 2026-12-16 | Next.js 16.5.2, TypeScript 6.0.3 (D-010). Scripts `check:i18n`, `check:routes` et `check:bundle` en squelette. Page d'accueil provisoire. `public/manifest.json` sera créé au Prompt 16. |
-| 02 | Design system (charte graphique) | `feature/01-design-system` | ⬜ À faire | | Crée `docs/DESIGN.md`. |
+| 02 | Design system (charte graphique) | `feature/01-design-system` | ✅ Terminé | 2026-12-16 | Jetons, Poppins, composants, page `/styleguide`, `docs/DESIGN.md`. Les captures visuelles de référence seront produites à la première exécution de la CI, puis à committer (D-017). |
 | 03 | Internationalisation | `feature/02-i18n` | ⬜ À faire | | |
 | 04 | Layout global et pages de base | `feature/03-layout` | ⬜ À faire | | |
 
@@ -59,3 +59,4 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | Q10 | Le site `plantelemonde.vercel.app` contient-il des comptes ou des données à migrer ? | Prompt 05 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
 | Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |
+| Q13 | La couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc, sous les 3:1 que WCAG 1.4.11 demande pour repérer le contour d'un champ, surtout en plein soleil. Autoriser une bordure dérivée plus foncée pour les champs de saisie seulement ? | Prompt 09 |

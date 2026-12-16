@@ -5,6 +5,8 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Références visuelles : une par taille d'écran, produites sous Linux uniquement.
+  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
@@ -36,6 +38,8 @@ export default defineConfig({
     // Valeurs factices : elles satisfont la validation au démarrage, rien de plus.
     env: {
       NEXT_TELEMETRY_DISABLED: "1",
+      // La page /styleguide est absente d'un build de production sans ce drapeau.
+      STYLEGUIDE_ENABLED: "1",
       NEXT_PUBLIC_SITE_URL: baseURL,
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-placeholder",

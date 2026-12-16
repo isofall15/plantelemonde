@@ -105,3 +105,35 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** le nom s'écrit « PlanteleMonde » dans tous les textes. Le logo est tiré de `design/logos/logos.pdf`, sur fond blanc ou détouré en fond transparent lorsque c'est nécessaire. Aucun autre fichier de logo n'est attendu : le logo provisoire envisagé au Prompt 04 n'a pas lieu d'être.
 - **Justification :** le PDF est la seule source disponible. La palette officielle de l'interface ne change pas (voir `docs/ANNEXES.md`, notes de conception).
 - **Source :** décision du porteur de projet.
+
+## D-014 — Radix pour la modale seulement
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 02 demande des composants de type shadcn/ui, avec Radix « quand l'accessibilité l'exige ».
+- **Décision :** une seule dépendance Radix, `@radix-ui/react-dialog`, utilisée par `Modal`. `Select` est la liste native du navigateur ; `Label`, `Toast`, `Avatar` et les autres sont écrits sans bibliothèque.
+- **Justification :** piège à focus, touche Échap, inertie du reste de la page et retour du focus sont difficiles à réussir à la main. Le reste est déjà accessible en HTML natif, et chaque primitive évitée allège les pages. `Modal` étant un composant client à part, seules les pages qui l'importent la chargent.
+- **Source :** Prompt 02 ; `CLAUDE.md`, section 7.
+
+## D-015 — Lecture vocale avec les voix locales uniquement
+
+- **Date :** 2026-12-16
+- **Contexte :** `speechSynthesis` propose aussi, selon le navigateur, des voix synthétisées sur un serveur distant.
+- **Décision :** `SpeakButton` n'utilise que les voix déclarées `localService`. Sans voix locale dans la langue de la page, le bouton ne s'affiche pas.
+- **Justification :** le Prompt 02 exige qu'aucune donnée ne soit téléchargée. Une voix distante consommerait le forfait mobile, ne fonctionnerait pas hors ligne et enverrait le texte à un tiers.
+- **Source :** Prompt 02.
+
+## D-016 — Page `/styleguide` exclue des builds de production
+
+- **Date :** 2026-12-16
+- **Contexte :** la page doit répondre 404 en production, mais Playwright teste un build de production.
+- **Décision :** la page appelle `notFound()` quand `NODE_ENV` vaut `production`, sauf si `STYLEGUIDE_ENABLED=1` est défini au build. Seul `playwright.config.ts` pose ce drapeau. Les textes de cette page restent en français, hors next-intl.
+- **Justification :** les tests portent sur le CSS et le JavaScript réellement livrés. La page est un outil interne : la traduire n'apporterait rien.
+- **Source :** Prompt 02.
+
+## D-017 — Captures visuelles de référence produites sous Linux
+
+- **Date :** 2026-12-16
+- **Contexte :** le rendu des polices diffère entre Windows et Linux ; une référence produite sur la machine de développement échouerait en CI.
+- **Décision :** le test de captures est ignoré hors Linux. Tant que `tests/e2e/__screenshots__/` n'existe pas, la CI produit les références et les publie en artefact, pour relecture puis commit ; ensuite elle compare.
+- **Justification :** une référence n'a de valeur que comparée dans l'environnement qui l'a produite, et elle doit être regardée par une personne avant de faire foi.
+- **Source :** Prompt 02.

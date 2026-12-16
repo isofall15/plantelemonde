@@ -2,12 +2,86 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
+// Règles du design system (docs/DESIGN.md).
+
+// Début d'une classe Tailwind : début de chaîne, espace, variante (`md:`) ou `!`.
+const classStart = String.raw`(?:^|[\s:!])`;
+
+const forbiddenClasses = [
+  {
+    pattern: classStart + String.raw`text-\[(?:length:|-?\.?[0-9]|calc\(|clamp\(|min\(|max\()`,
+    message:
+      "Taille de texte arbitraire interdite : utilisez text-h1, text-h2, text-h3, text-body, text-button ou text-caption.",
+  },
+  {
+    pattern: classStart + String.raw`text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![\w-])`,
+    message:
+      "Taille de texte hors échelle : utilisez text-h1, text-h2, text-h3, text-body, text-button ou text-caption.",
+  },
+  {
+    pattern: String.raw`\[font-size:`,
+    message: "Taille de texte arbitraire interdite : utilisez les classes de l'échelle typographique.",
+  },
+  {
+    pattern: classStart + String.raw`rounded(?:-[a-z]{1,2})?-\[`,
+    message: "Rayon arbitraire interdit : utilisez rounded-sm, -md, -lg, -xl ou -full.",
+  },
+];
+
+// Une classe peut apparaître dans une chaîne simple ou dans un gabarit de chaîne.
+const classRestrictions = forbiddenClasses.flatMap(({ pattern, message }) => [
+  { selector: `Literal[value=/${pattern}/]`, message },
+  { selector: `TemplateElement[value.raw=/${pattern}/]`, message },
+]);
+
+const styleRestrictions = [
+  {
+    selector: "JSXAttribute[name.name='style'] Property[key.name='fontSize']",
+    message: "Taille de texte en ligne interdite : utilisez les classes de l'échelle typographique.",
+  },
+];
+
+const imageRestrictions = [
+  {
+    selector: "JSXOpeningElement[name.name='img']",
+    message: "Balise <img> interdite : utilisez MediaFrame, ou Avatar pour un portrait.",
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...classRestrictions,
+        ...styleRestrictions,
+        ...imageRestrictions,
+      ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: ["next/image", "next/legacy/image"].map((name) => ({
+            name,
+            message: "Import interdit : les images s'affichent avec MediaFrame ou Avatar.",
+          })),
+        },
+      ],
+    },
+  },
+  {
+    // Seuls endroits autorisés à écrire une balise <img>.
+    files: ["src/components/ui/media-frame.tsx", "src/components/ui/avatar.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", ...classRestrictions, ...styleRestrictions],
+      "@next/next/no-img-element": "off",
     },
   },
   globalIgnores([

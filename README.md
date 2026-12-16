@@ -17,7 +17,7 @@ cp .env.example .env.local   # PowerShell : Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Le site est servi sur http://localhost:3000, qui redirige vers `/fr`.
+Le site est servi sur http://localhost:3000, qui redirige vers `/fr`. Les couleurs, la typographie et les composants se consultent sur http://localhost:3000/fr/styleguide (en développement uniquement).
 
 Les variables d'environnement sont décrites dans [.env.example](.env.example) et validées au démarrage par [src/lib/env.ts](src/lib/env.ts) :
 
@@ -68,5 +68,6 @@ docs/             cahier des charges, architecture, décisions, avancement
 - Règles permanentes du projet : [CLAUDE.md](CLAUDE.md)
 - Avancement : [docs/PROGRESS.md](docs/PROGRESS.md)
 - Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Design system : [docs/DESIGN.md](docs/DESIGN.md)
 - Décisions techniques : [docs/DECISIONS.md](docs/DECISIONS.md)
 - Branches : `main` (production), `development`, `feature/*`

@@ -56,4 +56,29 @@ jobs:
       # lancer `supabase start` et exposer ses variables aux étapes suivantes.
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
+      # Tant que les références visuelles ne sont pas dans le dépôt, on les produit ici
+      # et on les publie, pour qu'elles soient relues puis committées.
+      - name: Produire les références visuelles manquantes
+        id: references
+        run: |
+          if [ ! -d tests/e2e/__screenshots__ ]; then
+            echo "::warning::Aucune référence visuelle dans le dépôt : téléchargez l'artefact « references-visuelles » et committez-le dans tests/e2e/__screenshots__/."
+            npm run test:e2e -- --grep @visual --update-snapshots=all
+            echo "generees=true" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm run test:e2e
+      - name: Publier les références visuelles produites
+        if: steps.references.outputs.generees == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: references-visuelles
+          path: tests/e2e/__screenshots__
+      - name: Publier le rapport Playwright en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-playwright
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore

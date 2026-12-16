@@ -38,7 +38,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Variables d'environnement | 01 | ✅ `tests/unit/env.test.ts`, `env-example.test.ts` | — | — | Variable manquante, secret absent du schéma public, `.env.example` synchronisé |
 | Détection de secrets | 01 | ✅ `tests/unit/check-secrets.test.ts` | — | — | Fichier `.env` suivi par Git, valeur jamais affichée |
 | Socle Next.js | 01 | ✅ `tests/unit/home-page.test.tsx`, `next-config.test.ts` | — | ✅ `tests/e2e/home.spec.ts` | Statut 200 aux trois tailles, pas de `X-Powered-By` |
-| Design system | 02 | ⬜ | — | ⬜ | Ratios de contraste WCAG AA |
+| Design system | 02 | ✅ `tests/unit/design-tokens.test.ts`, `design-lint.test.ts`, `cn.test.ts`, `ui-utils.test.ts`, `styleguide.test.tsx`, `ui/` | — | ✅ `tests/e2e/styleguide.spec.ts`, `styleguide.visual.spec.ts` (Linux) | Ratios de contraste WCAG AA, couleurs officielles inchangées, `alt` obligatoire, axe sans violation, zones de 48 px |
 | Internationalisation | 03 | ⬜ | — | ⬜ | Clés manquantes entre `fr` et `en`, URL localisées, RTL |
 | Layout | 04 | ⬜ | — | ⬜ | 375, 768 et 1280 px, bouton Don toujours visible |
 | Schéma et RLS | 05 | — | ⬜ | — | Chaque table × chaque rôle × chaque opération |
