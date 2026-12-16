@@ -60,7 +60,7 @@ export const colorPairs: readonly ColorPair[] = [
 
   // Boutons
   { foreground: "surface", background: "primary", kind: "text", usage: "Bouton principal" },
-  { foreground: "surface", background: "primary-dark", kind: "text", usage: "Bouton principal au survol, pied de page" },
+  { foreground: "surface", background: "primary-dark", kind: "text", usage: "Bouton principal au survol" },
   { foreground: "dark", background: "accent", kind: "text", usage: "Bouton « Faire un don »" },
   { foreground: "primary", background: "primary-soft", kind: "text", usage: "Bouton secondaire ou discret au survol, badge d'information, initiales d'avatar" },
   { foreground: "error-text", background: "surface", kind: "text", usage: "Bouton destructif, message d'erreur sur une carte" },
@@ -79,7 +79,6 @@ export const colorPairs: readonly ColorPair[] = [
   // Composants d'interface et icônes
   { foreground: "primary", background: "background", kind: "ui", usage: "Anneau de focus sur la page" },
   { foreground: "primary", background: "surface", kind: "ui", usage: "Anneau de focus sur une carte" },
-  { foreground: "surface", background: "primary-dark", kind: "ui", usage: "Anneau de focus sur le pied de page" },
   { foreground: "primary-light", background: "background", kind: "ui", usage: "Icône ou accent sans texte sur la page" },
   { foreground: "primary-light", background: "surface", kind: "ui", usage: "Icône ou accent sans texte sur une carte" },
   { foreground: "error", background: "background", kind: "ui", usage: "Bordure d'un champ en erreur, sur la page" },

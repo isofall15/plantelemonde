@@ -56,7 +56,7 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `primary` | `background` | 5,10 | 4,5 | Lien sur la page |
 | `primary` | `surface` | 5,35 | 4,5 | Lien sur une carte, bouton secondaire |
 | `surface` | `primary` | 5,35 | 4,5 | Bouton principal |
-| `surface` | `primary-dark` | 7,49 | 4,5 | Bouton principal au survol, pied de page |
+| `surface` | `primary-dark` | 7,49 | 4,5 | Bouton principal au survol |
 | `dark` | `accent` | 7,14 | 4,5 | Bouton « Faire un don » |
 | `primary` | `primary-soft` | 4,70 | 4,5 | Bouton clair au survol, badge d'information, initiales d'avatar |
 | `error-text` | `surface` | 5,47 | 4,5 | Bouton destructif, erreur sur une carte |
@@ -71,7 +71,6 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `dark` | `success-soft` | 13,28 | 4,5 | Texte d'une alerte de succès |
 | `primary` | `background` | 5,10 | 3 | Anneau de focus sur la page |
 | `primary` | `surface` | 5,35 | 3 | Anneau de focus sur une carte |
-| `surface` | `primary-dark` | 7,49 | 3 | Anneau de focus sur le pied de page |
 | `primary-light` | `background` | 3,23 | 3 | Icône ou accent sans texte |
 | `primary-light` | `surface` | 3,39 | 3 | Icône ou accent sans texte |
 | `error` | `background` | 3,94 | 3 | Bordure d'un champ en erreur |
@@ -92,7 +91,7 @@ Une nouvelle combinaison texte/fond s'ajoute d'abord à `color-pairs.ts`, où le
 - Liens en `primary`, **soulignés au repos**, avec un focus visible. Les entrées d'un menu (en-tête, menu mobile, barre du bas) font exception : elles ne sont pas soulignées.
 - Erreur : bordure `error`, message en `error-text`, **toujours une icône et un texte**. Succès : de même, avec `success-text`. La couleur ne porte jamais seule une information.
 - Bordures et séparateurs en `border`.
-- Focus clavier : anneau de 3 px en `primary`, à 2 px de l'élément, sur tout élément interactif. Il est posé globalement ; ne pas le retirer. Sur un fond foncé, `data-on-dark` sur le conteneur le passe en blanc.
+- Focus clavier : anneau de 3 px en `primary`, à 2 px de l'élément, sur tout élément interactif. Il est posé globalement ; ne pas le retirer. Sur un fond foncé, `data-on-dark` sur le conteneur le passe en blanc ; sur le pied de page, c'est la paire `surface` sur `primary-dark`, déjà mesurée.
 
 ## 2. Typographie
 
