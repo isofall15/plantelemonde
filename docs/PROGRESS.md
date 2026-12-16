@@ -51,8 +51,6 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 | # | Question | À trancher avant |
 |---|---|---|
-| Q1 | Graphie de la marque : « PlanteleMonde » (documents) ou « Plante le Monde » (logo) ? | Prompt 02 |
-| Q2 | Logo en SVG ou en PNG transparent, plus une version « symbole seul » ; les verts du logo ne semblent pas être ceux de la palette officielle. | Prompt 02 |
 | Q5 | Une déclaration = un arbre, ou un champ « nombre d'arbres » ? Comptes d'organisation ? | Prompt 05 |
 | Q6 | Parcours des personnes sans adresse e-mail ou ne sachant pas lire un code reçu par e-mail. | Prompt 07 |
 | Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |

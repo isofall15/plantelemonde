@@ -97,3 +97,11 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** `src/lib/env.ts` déclare les deux schémas Zod et lit les variables publiques ; `src/lib/env.server.ts`, marqué `server-only`, lit les secrets. La validation a lieu au démarrage du serveur (`src/instrumentation.ts`) : bloquante en production, simple avertissement en développement. Le build ne demande aucune variable.
 - **Justification :** un seul fichier marqué `server-only` rendrait les variables publiques inutilisables côté client. Les variables des modules à venir (Turnstile, saspay, e-mail, cron) restent facultatives jusqu'au prompt qui les utilise.
 - **Source :** Prompt 01.
+
+## D-013 — Nom de la marque et source du logo
+
+- **Date :** 2026-12-16
+- **Contexte :** les documents écrivent « PlanteleMonde » et le logo « Plante le Monde » (question ouverte Q1) ; le logo n'est disponible qu'en PDF, sur fond blanc (question ouverte Q2).
+- **Décision :** le nom s'écrit « PlanteleMonde » dans tous les textes. Le logo est tiré de `design/logos/logos.pdf`, sur fond blanc ou détouré en fond transparent lorsque c'est nécessaire. Aucun autre fichier de logo n'est attendu : le logo provisoire envisagé au Prompt 04 n'a pas lieu d'être.
+- **Justification :** le PDF est la seule source disponible. La palette officielle de l'interface ne change pas (voir `docs/ANNEXES.md`, notes de conception).
+- **Source :** décision du porteur de projet.

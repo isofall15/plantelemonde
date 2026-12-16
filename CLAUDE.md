@@ -5,13 +5,13 @@ Document de référence : `docs/CAHIER_DES_CHARGES.md`. Annexes de travail : `do
 
 ## 1. Identité du projet
 
-- **Nom :** PlanteleMonde — plateforme internationale de plantation d'arbres et de reboisement participatif
+- **Nom :** PlanteleMonde, en un seul mot dans tous les textes — plateforme internationale de plantation d'arbres et de reboisement participatif
 - **Domaine :** www.plantelemonde.com
 - **Slogan :** « Ensemble, reboisons le monde 🌍 »
 - **Signature :** « Un arbre, un geste, un avenir pour le Monde. »
 - **Contact :** contact@plantelemonde.com — +221 77 133 14 82
 - **Localisation :** Diannah, Kafountine, Ziguinchor, Sénégal
-- **Logo officiel :** `design/logos/logos.pdf`
+- **Logo officiel :** `design/logos/logos.pdf`, sur fond blanc ; en tirer une version à fond transparent au besoin (voir `docs/DECISIONS.md`, D-013)
 
 ## 2. Priorités absolues (dans cet ordre)
 
