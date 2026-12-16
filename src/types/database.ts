@@ -85,6 +85,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"plantation_history": {
+                  Row: {
+                    "actor_id": string | null,"created_at": string,"id": number,"plantation_id": string,"previous": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"created_at"?: string,"id"?: never,"plantation_id": string,"previous": NonNullable<Json>
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"created_at"?: string,"id"?: never,"plantation_id"?: string,"previous"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plantation_history_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantation_history_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"plantation_photos": {
                   Row: {
                     "created_at": string,"dominant_color": string | null,"height": number,"id": string,"medium_path": string,"plantation_id": string,"size_bytes": number,"storage_path": string,"thumbnail_path": string,"width": number
@@ -113,14 +139,14 @@ isOneToOne: false
                   ]
                 },"plantations": {
                   Row: {
-                    "accuracy_m": number | null,"approved_at": string | null,"approved_by": string | null,"city": string | null,"client_id": string,"continent_code": string,"correction_requested_at": string | null,"country_code": string,"declared_at": string,"id": string,"latitude": number,"location": unknown,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message": string | null,"moderation_note": string | null,"other_tree_label": string | null,"planted_on": string,"primary_photo_id": string | null,"public_location": unknown,"status": Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at": string,"user_id": string | null
+                    "accuracy_m": number | null,"approved_at": string | null,"approved_by": string | null,"city": string | null,"client_id": string,"continent_code": string,"correction_requested_at": string | null,"country_code": string,"declared_at": string,"id": string,"latitude": number,"location": unknown,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message": string | null,"moderation_note": string | null,"other_tree_label": string | null,"planted_on": string,"primary_photo_id": string | null,"public_location": unknown,"review_reasons": (string)[],"status": Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id": string,"continent_code": string,"correction_requested_at"?: string | null,"country_code": string,"declared_at"?: string,"id"?: string,"latitude": number,"location"?: never,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on": string,"primary_photo_id"?: string | null,"public_location": unknown,"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at"?: string,"user_id"?: string | null
+                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id": string,"continent_code": string,"correction_requested_at"?: string | null,"country_code": string,"declared_at"?: string,"id"?: string,"latitude": number,"location"?: never,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on": string,"primary_photo_id"?: string | null,"public_location": unknown,"review_reasons"?: (string)[],"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id"?: string,"continent_code"?: string,"correction_requested_at"?: string | null,"country_code"?: string,"declared_at"?: string,"id"?: string,"latitude"?: number,"location"?: never,"location_source"?: Database["public"]['Enums']["location_source"],"longitude"?: number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on"?: string,"primary_photo_id"?: string | null,"public_location"?: unknown,"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id"?: number,"updated_at"?: string,"user_id"?: string | null
+                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id"?: string,"continent_code"?: string,"correction_requested_at"?: string | null,"country_code"?: string,"declared_at"?: string,"id"?: string,"latitude"?: number,"location"?: never,"location_source"?: Database["public"]['Enums']["location_source"],"longitude"?: number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on"?: string,"primary_photo_id"?: string | null,"public_location"?: unknown,"review_reasons"?: (string)[],"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id"?: number,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -440,11 +466,22 @@ isOneToOne: false
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
                            },
+"create_plantation":
+{ Args: { "p_content": Json,"p_id": string,"p_photo": Json,"p_review_reasons": (string)[],"p_user_id": string }; Returns: {
+              "created": boolean,"declaration_id": string
+            }[]
+                           },
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
                            },
 "rebuild_stats":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"revise_plantation":
+{ Args: { "p_content"?: Json,"p_expected_updated_at"?: string,"p_id": string,"p_photo"?: Json,"p_resubmit": boolean,"p_review_reasons"?: (string)[],"p_user_id": string }; Returns: undefined
+                           },
+"stale_pending_files":
+{ Args: { "p_limit": number,"p_user_id": string }; Returns: string[]
                            }
           }
           Enums: {

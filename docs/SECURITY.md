@@ -79,12 +79,14 @@ Points à préciser lors des prompts concernés :
 
 | Point | À traiter au |
 |---|:-:|
-| Un utilisateur peut déposer directement des fichiers dans son dossier de `plantation-pending`, sans passer par l'API (2 Mio par fichier, type vérifié d'après la déclaration). Ils ne sont jamais publiés, mais occupent de la place : prévoir un quota et le ménage des fichiers sans ligne `plantation_photos`. | Prompt 08 |
 | Le Prompt 05 demande que chacun puisse écrire dans son dossier d'`avatars`, qui est un bucket public. Une image déposée sans passer par le serveur garde ses métadonnées EXIF, position GPS comprise. Retirer ce droit d'écriture quand l'envoi d'avatar passera par le serveur. | Prompt 10 |
 | À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Prompt 10 |
 | Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Prompt 11 |
 | `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Prompt 10 |
 | `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |
+| Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Prompt 10 |
+| Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | Prompt 11 |
+| Relevé au Prompt 08. Une correction écrite directement en base par l'auteur d'une déclaration en attente ne refait pas les contrôles de cohérence. `review_reasons` est une aide : l'écran de modération montre le point sur la carte dans tous les cas. | Prompt 11 |
 
 ## 6. Couche de sécurité (Prompt 06)
 
@@ -195,3 +197,34 @@ Deux compteurs indépendants : par adresse IP (`route-policy.ts`, appliqué par 
 ### 7.4. Inscription en attente
 
 Voir D-036 : une adresse inscrite par quelqu'un d'autre avant sa propriétaire ne donne pas accès au compte.
+
+## 8. Déclaration des plantations (Prompt 08)
+
+### 8.1. Qui peut quoi
+
+| Route | Qui | Sur quelles déclarations |
+|---|---|---|
+| `POST /api/plantations` | Compte actif | Une nouvelle, à son nom, en attente |
+| `GET /api/plantations`, `GET /api/plantations/[id]` | Compte actif | Les siennes. Celle d'un autre répond 404, modération comprise |
+| `PATCH /api/plantations/[id]` | Compte actif | Les siennes : en attente, refusées, ou avec une correction demandée. Elles repassent en attente |
+| `POST /api/plantations/[id]/resubmit` | Compte actif | Les siennes : refusées ou à corriger |
+| `DELETE /api/plantations/[id]` | Compte actif | Les siennes, tant qu'elles ne sont pas approuvées. Au journal d'audit |
+| `POST /api/plantations/[id]/moderation` | `moderator`, `admin`, `superadmin` | Toutes. Rôle vérifié par `withApi`, par le service, puis par la RLS. Au journal d'audit |
+
+Un champ inconnu dans l'envoi est refusé : ni `user_id`, ni `status` ne se choisissent. Ce que l'API rend à l'auteur est une liste fermée de colonnes (`src/services/plantations/view.ts`), sans `user_id`, sans `review_reasons` et sans chemin de stockage.
+
+### 8.2. Ce que subit une photo
+
+1. Le corps de la requête n'est lu que jusqu'à la limite, quel que soit le `Content-Length` annoncé ; la photo fait 2 Mio au plus.
+2. Le format est lu dans les octets : JPEG, PNG, WebP ou AVIF. Le nom du fichier et son `Content-Type` ne comptent pas.
+3. Le fichier doit s'arrêter là où l'image s'arrête : des octets en plus (archive, page, script) le font refuser.
+4. 6000 px de côté et 25 millions de pixels au plus ; une image que le décodeur ne lit qu'à moitié est refusée.
+5. La position GPS de l'EXIF est comparée au point déclaré, puis les deux variantes sont reconstruites à partir des pixels. Aucune métadonnée ne passe.
+6. Les variantes restent dans `plantation-pending`, servies à l'auteur par une adresse signée de 10 minutes. Elles ne sont copiées dans `plantation-public` qu'à l'approbation, et en sont retirées quand l'arbre quitte l'état approuvé.
+
+### 8.3. Abus et concurrence
+
+- 50 déclarations par personne sur 24 heures, comptées en base sous verrou, en plus des limites de débit par compte et par adresse.
+- Idempotence sur `(user_id, client_id)`, sous le même verrou : des envois simultanés du même arbre ne laissent qu'une ligne et qu'une photo.
+- Une décision de modération porte `seen_at`, le `updated_at` que la personne a vu : si le planteur a changé sa déclaration ou sa photo depuis, la décision est refusée (409). On n'approuve pas ce qu'on n'a pas regardé.
+- Les fichiers déposés dans `plantation-pending` sans passer par l'API sont limités à 20 par personne et retirés au bout de 24 heures, à sa déclaration suivante.

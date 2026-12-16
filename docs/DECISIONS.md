@@ -293,3 +293,24 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** questions ouvertes Q5 (comptes d'organisation : école, association) et Q6 (personnes sans adresse e-mail, ou ne sachant pas lire un code reçu par e-mail).
 - **Décision :** la version 1 n'ouvre que des comptes de personnes, avec cinq champs : nom, prénoms, adresse e-mail, mot de passe, confirmation. Le code arrive par e-mail uniquement. Qui n'y arrive pas seul se fait aider : chaque écran d'authentification porte un bouton d'écoute des consignes et un bouton « Besoin d'aide ? » qui appelle le numéro de contact de PlanteleMonde.
 - **Source :** décision du porteur de projet.
+
+## D-038 — `sharp` pour les photos, côté serveur seulement
+
+- **Date :** 2026-12-16
+- **Contexte :** une photo envoyée par un téléphone porte la position GPS exacte de la prise de vue, et un fichier reçu peut être autre chose qu'une image. Le Prompt 08 demande de ré-encoder chaque photo en deux variantes WebP, sans métadonnées.
+- **Décision :** `sharp` 0.35 en dépendance de l'application, importée seulement par `src/lib/images/` (`server-only`) : rien ne part vers le navigateur. C'est la bibliothèque que Next.js utilise déjà, avec des binaires prêts pour Windows, Linux et Vercel. Avant de décoder, le format est lu dans les octets et le fichier doit s'arrêter là où l'image s'arrête ; la position GPS est lue par une centaine de lignes dans `src/lib/images/exif.ts`, sans bibliothèque EXIF.
+- **Source :** Prompt 08.
+
+## D-039 — Vérifier le pays d'un point sans service extérieur
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 08 demande de vérifier « lorsque c'est possible » que le point déclaré est dans le pays déclaré. Un service de géocodage recevrait la position exacte des planteurs, et serait une panne de plus.
+- **Décision :** `@rapideditor/country-coder` 6 (licence ISC, 2,2 Mo dont les frontières), en mémoire sur le serveur, importé seulement par `src/lib/geolocation/plantation-checks.ts` (`server-only`). Ses frontières sont simplifiées : un désaccord ne refuse jamais une déclaration, il ajoute une raison dans `plantations.review_reasons`, pour la modération.
+- **Source :** Prompt 08.
+
+## D-040 — Une déclaration s'écrit par le serveur, en une transaction
+
+- **Date :** 2026-12-16
+- **Contexte :** une déclaration, sa photo et sa photo principale sont trois écritures. Le navigateur ne doit pas pouvoir désigner lui-même le fichier qui sera publié. Et le Prompt 08 permet de corriger une déclaration refusée, alors que la RLS du Prompt 05 la ferme au navigateur.
+- **Décision :** deux fonctions réservées à la clé Service Role, `create_plantation` et `revise_plantation`, appelées après contrôle et ré-encodage de la photo. La RLS du Prompt 05 ne change pas : une déclaration refusée sans demande de correction ne se rouvre que par l'API. L'historique est tenu par déclencheur, et la limite de 50 déclarations par 24 heures est posée en base, pour valoir aussi sans passer par l'API. Une décision de modération, elle, s'écrit avec la session de la personne qui modère, pour que la RLS revérifie son rôle.
+- **Source :** Prompt 08.

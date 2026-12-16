@@ -32,6 +32,21 @@ export const staffRoles = ["moderator", "admin", "superadmin"] as const satisfie
 export const apiRoutes = {
   // État de connexion affiché par l'en-tête des pages statiques.
   "GET /api/auth/session": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+
+  // Déclarations de la personne connectée. Les limites valent aussi par adresse IP, que se
+  // partagent les abonnés d'un même opérateur mobile : elles laissent passer une file d'envois
+  // accumulée hors ligne. La limite d'arbres par jour est ailleurs : src/constants/limits.ts.
+  "GET /api/plantations": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  "POST /api/plantations": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
+  "GET /api/plantations/[id]": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  "PATCH /api/plantations/[id]": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "DELETE /api/plantations/[id]": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "POST /api/plantations/[id]/resubmit": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "POST /api/plantations/[id]/moderation": {
+    auth: "user",
+    roles: staffRoles,
+    rateLimit: { max: 600, windowSeconds: 600 },
+  },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

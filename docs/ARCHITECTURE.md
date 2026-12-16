@@ -128,6 +128,7 @@ Toutes ont la RLS activée. « Personne » veut dire : aucun accès depuis le na
 | `user_roles` | Rôles | La personne, les administrateurs | Les administrateurs ; `admin` et `superadmin`, un superadministrateur seulement |
 | `plantations` | Un arbre par ligne | La personne, la modération. Le public par la vue `public_plantations` : arbres approuvés, position arrondie | La personne : sa déclaration, tant qu'elle est en attente ou à corriger. La modération : la décision |
 | `plantation_photos` | Chemins et dimensions des photos | La personne, la modération | Personne |
+| `plantation_history` | Valeurs d'avant chaque modification d'une déclaration ou de sa décision | La modération | Personne. Tenue par déclencheur |
 | `notifications` | Événements adressés à une personne | La personne | La personne : « lue », rien d'autre |
 | `audit_logs` | Actions sensibles | Les administrateurs | Personne. Le serveur ajoute ; nul ne modifie ni ne supprime |
 | `rate_limits` | Limitation de débit, par `check_rate_limit()` | Personne | Personne |
@@ -155,12 +156,12 @@ navigateur ──▶ serveur ──▶ plantation-pending ──▶ modération 
 
 1. **Envoi.** Le navigateur compresse la photo et l'envoie à l'API, jamais directement au public (Prompts 08 et 09).
 2. **Contrôle.** Le serveur vérifie le fichier, le ré-encode en WebP (480 px et 960 px de large) et en retire toutes les métadonnées, dont la position GPS.
-3. **En attente.** Il dépose les variantes dans `plantation-pending/{user_id}/{plantation_id}/…`, enregistre la ligne `plantation_photos` et la désigne comme `primary_photo_id`. L'auteur ne peut ni remplacer ni supprimer un fichier déposé : ce que la modération a vu est ce qui sera publié.
+3. **En attente.** Il dépose les variantes dans `plantation-pending/{user_id}/{plantation_id}/{nom aléatoire}-480.webp` et `-960.webp`, puis écrit en une transaction la déclaration, la ligne `plantation_photos` et `primary_photo_id` (`create_plantation`, `revise_plantation`). `storage_path` est la variante moyenne : le fichier reçu n'est pas conservé. L'auteur ne peut ni remplacer ni supprimer un fichier déposé : ce que la modération a vu est ce qui sera publié.
 4. **Approbation.** Le serveur copie les variantes dans `plantation-public`, **au même chemin**, pour que les chemins enregistrés valent dans les deux buckets, puis passe la plantation en `approved`. La vue `public_plantations` donne alors ces chemins.
 5. **Refus ou correction.** Rien n'est copié. Une nouvelle photo est un nouveau fichier et une nouvelle ligne.
 6. **Retrait.** Quand une plantation quitte l'état `approved` ou est supprimée, le serveur retire ses fichiers de `plantation-public`. Les lignes `plantation_photos` suivent la plantation en cascade ; **les fichiers, non** : c'est au service de les supprimer.
 
-Seule une ligne de `plantation_photos`, que le serveur est seul à écrire, peut désigner un fichier à publier. Un fichier déposé directement dans `plantation-pending` n'est donc jamais publié.
+Seule une ligne de `plantation_photos`, que le serveur est seul à écrire, peut désigner un fichier à publier. Un fichier déposé directement dans `plantation-pending` n'est donc jamais publié : une personne ne peut en garder que 20, et le serveur les retire de son dossier, au bout de 24 heures, à sa déclaration suivante.
 
 ## 6. Internationalisation
 

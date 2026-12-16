@@ -4,7 +4,6 @@
  */
 import { randomUUID } from "node:crypto";
 
-import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { z } from "zod";
@@ -13,9 +12,8 @@ import { createWithApi } from "@/lib/security/api-handler";
 import { staffRoles, type ApiPolicy } from "@/lib/security/route-policy";
 import { refreshSession } from "@/lib/supabase/proxy-session";
 
-import { cleanup, closePool, createActor, PASSWORD, sql, trustedAuth, type Actor, type AppRole } from "../db/helpers/db";
-
-type Cookie = { name: string; value: string };
+import { cleanup, closePool, createActor, sql, type Actor, type AppRole } from "../db/helpers/db";
+import { sessionOf, type Cookie } from "../db/helpers/session";
 
 // Ce que verrait `cookies()` de Next.js pour la requête en cours.
 const request = vi.hoisted(() => ({ cookies: [] as { name: string; value: string }[] }));
@@ -59,25 +57,6 @@ function handlerFor(method: string, name: string) {
       return { data: "ok", entityId: run };
     },
   );
-}
-
-/** Ouvre une vraie session et rend ses cookies, tels que le navigateur les enverrait. */
-async function sessionOf(actor: Actor): Promise<Cookie[]> {
-  const jar = new Map<string, string>();
-  const client = createServerClient(config.apiUrl, config.anonKey, {
-    cookies: {
-      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-      setAll: (list) => {
-        for (const { name, value } of list) jar.set(name, value);
-      },
-    },
-  });
-  const signedIn = await trustedAuth().signInWithPassword({ email: actor.email, password: PASSWORD });
-  if (signedIn.error) throw signedIn.error;
-  const { error } = await client.auth.setSession(signedIn.data.session);
-  if (error) throw error;
-  await vi.waitFor(() => expect(jar.size).toBeGreaterThan(0));
-  return [...jar].map(([name, value]) => ({ name, value }));
 }
 
 async function get(name: string, cookies: Cookie[] = []) {

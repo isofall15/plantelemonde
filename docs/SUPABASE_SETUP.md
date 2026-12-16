@@ -152,11 +152,11 @@ select email from auth.users where email like '%@plantelemonde.test';
 
 ## 5. Stockage
 
-Les buckets et leurs politiques sont créés par la migration `20261216121200_stockage.sql`. Le premier segment du chemin est toujours l'identifiant de la personne.
+Les buckets et leurs politiques sont créés par la migration `20261216121200_stockage.sql` ; `20261216140000_declaration_des_plantations.sql` y ajoute le quota de 20 fichiers déposés hors de l'API. Le premier segment du chemin est toujours l'identifiant de la personne.
 
 | Bucket | Lecture | Écriture | Poids maximal | Types acceptés |
 |---|---|---|---|---|
-| `plantation-pending` | Privé : l'auteur et la modération | Dépôt par l'auteur dans son dossier ; ni remplacement ni suppression | 2 Mio | JPEG, PNG, WebP, AVIF |
+| `plantation-pending` | Privé : l'auteur et la modération | Le serveur ; l'auteur dans son dossier, 20 fichiers au plus hors photos déclarées, sans remplacement ni suppression | 2 Mio | JPEG, PNG, WebP, AVIF |
 | `plantation-public` | Publique, par adresse | Serveur seul, à l'approbation | 2 Mio | WebP |
 | `avatars` | Publique, par adresse | La personne, dans son dossier | 512 Kio | JPEG, PNG, WebP |
 

@@ -9,6 +9,7 @@ import { requireRole, requireUser } from "@/lib/auth/guards";
 import { recordAudit } from "./audit";
 import { AppError, toPublicError } from "./errors";
 import { logger } from "./logger";
+import { readMultipart, type UploadRule } from "./multipart";
 import { isSameOrigin } from "./origin";
 import { enforceRateLimit } from "./rate-limit";
 import { apiRoutes, type ApiPolicy } from "./route-policy";
@@ -21,7 +22,9 @@ type Schemas = { body?: z.ZodType; query?: z.ZodType; params?: z.ZodType };
 type Parsed<S extends Schemas, Part extends keyof Schemas> =
   S[Part] extends z.ZodType ? z.output<S[Part]> : undefined;
 
-export type ApiContext<S extends Schemas, U> = {
+type FileFor<F> = F extends { required: true } ? Uint8Array : F extends UploadRule ? Uint8Array | null : undefined;
+
+export type ApiContext<S extends Schemas, U, F = undefined> = {
   request: Request;
   requestId: string;
   /** La personne connectée sur une route `auth: "user"`, `null` ailleurs. */
@@ -29,6 +32,8 @@ export type ApiContext<S extends Schemas, U> = {
   body: Parsed<S, "body">;
   query: Parsed<S, "query">;
   params: Parsed<S, "params">;
+  /** Le fichier reçu, sur une route qui déclare `upload`. */
+  file: FileFor<F>;
 };
 
 export type ApiResult = {
@@ -38,11 +43,16 @@ export type ApiResult = {
   entityId?: string | null;
 };
 
-type ApiOptions<K, S extends Schemas> = {
+type ApiOptions<K, S extends Schemas, F> = {
   /** Clé de la route dans route-policy.ts : elle donne la méthode, l'accès, les rôles et la limite de débit. */
   route: K;
   /** Ce qui n'a pas de schéma n'est pas lu : le handler reçoit `undefined`. */
   schema?: S;
+  /**
+   * Corps `multipart/form-data` au lieu de JSON : les champs en JSON dans la partie `data`, validés
+   * par `schema.body`, et un fichier. Le contenu du fichier est à vérifier par le service.
+   */
+  upload?: F;
   /** À renseigner pour toute action sensible. */
   audit?: { action: string; entity: string };
   /** Obligatoire sur une route `auth: "webhook"`, à la place de la session. */
@@ -113,9 +123,13 @@ function validate(part: keyof Schemas, schema: z.ZodType | undefined, value: unk
  * de route-policy.ts ; les tests en fabriquent un avec leurs propres routes.
  */
 export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) {
-  return function withApi<K extends keyof R & string, S extends Schemas = Record<never, never>>(
-    options: ApiOptions<K, S>,
-    handler: (context: ApiContext<S, UserFor<R[K]>>) => Promise<ApiResult>,
+  return function withApi<
+    K extends keyof R & string,
+    S extends Schemas = Record<never, never>,
+    const F extends UploadRule | undefined = undefined,
+  >(
+    options: ApiOptions<K, S, F>,
+    handler: (context: ApiContext<S, UserFor<R[K]>, F>) => Promise<ApiResult>,
   ) {
     const { route } = options;
     const method = route.split(" ", 1)[0] ?? "";
@@ -153,7 +167,12 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
 
         // 6. Validation.
         let body: unknown;
-        if (options.schema?.body) {
+        let file: Uint8Array | null | undefined;
+        if (options.upload) {
+          const parts = await readMultipart(request, options.upload, MAX_BODY_BYTES);
+          body = validate("body", options.schema?.body, parseJson(parts.data));
+          file = parts.file;
+        } else if (options.schema?.body) {
           if (rawBody === undefined) {
             const type = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
             if (type !== "application/json") throw new AppError("UNSUPPORTED_MEDIA_TYPE");
@@ -172,6 +191,7 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
           body: body as Parsed<S, "body">,
           query: query as Parsed<S, "query">,
           params: params as Parsed<S, "params">,
+          file: file as FileFor<F>,
         });
 
         if (options.audit) {

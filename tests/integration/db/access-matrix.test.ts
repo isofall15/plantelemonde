@@ -38,6 +38,7 @@ let plantationId: string;
 let photoId: string;
 let notificationId: string;
 let auditId: string;
+let historyId: number;
 const rateKey = "matrice:test";
 
 type Case = {
@@ -224,6 +225,16 @@ async function resetAudit() {
     "insert into public.audit_logs (action, entity) values ('test.matrice', 'test') returning id",
   );
   auditId = rows[0]!.id;
+}
+
+async function resetHistory() {
+  await resetPlantation();
+  const rows = await sql<{ id: string }>(
+    `insert into public.plantation_history (plantation_id, previous)
+     values ($1, '{"message":"plus ancien"}') returning id`,
+    [plantationId],
+  );
+  historyId = Number(rows[0]!.id);
 }
 
 async function resetRateLimit() {
@@ -619,6 +630,55 @@ const cases: Case[] = [
     attempt: async (client) => {
       await client.from("audit_logs").delete().eq("id", Number(auditId));
       return !(await exists("select 1 from public.audit_logs where id = $1", [auditId]));
+    },
+  },
+
+  // plantation_history
+  {
+    table: "plantation_history",
+    operation: "select",
+    allowed: staff,
+    reset: resetHistory,
+    attempt: async (client) => {
+      const { data } = await client.from("plantation_history").select("id").eq("id", historyId);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "plantation_history",
+    operation: "insert",
+    allowed: nobody,
+    reset: resetHistory,
+    attempt: async (client) => {
+      await client
+        .from("plantation_history")
+        .insert({ plantation_id: plantationId, previous: { message: "inventé" } } as never);
+      return exists("select 1 from public.plantation_history where previous ->> 'message' = 'inventé'", []);
+    },
+  },
+  {
+    table: "plantation_history",
+    operation: "update",
+    allowed: nobody,
+    reset: resetHistory,
+    attempt: async (client) => {
+      await client
+        .from("plantation_history")
+        .update({ previous: { message: "falsifié" } } as never)
+        .eq("id", historyId);
+      return exists("select 1 from public.plantation_history where id = $1 and previous ->> 'message' = 'falsifié'", [
+        historyId,
+      ]);
+    },
+  },
+  {
+    table: "plantation_history",
+    operation: "delete",
+    allowed: nobody,
+    reset: resetHistory,
+    attempt: async (client) => {
+      await client.from("plantation_history").delete().eq("id", historyId);
+      return !(await exists("select 1 from public.plantation_history where id = $1", [historyId]));
     },
   },
 
