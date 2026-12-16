@@ -15,6 +15,11 @@ type StepIndicatorProps = {
   label: string;
   /** Annoncé aux lecteurs d'écran après le libellé d'une étape terminée. */
   completedLabel: string;
+  /**
+   * Pour un parcours de plus de quatre étapes : sur téléphone, pastilles plus petites et libellés
+   * réservés aux lecteurs d'écran. Le nom de l'étape en cours est alors à afficher à côté.
+   */
+  compact?: boolean;
 };
 
 const markers = {
@@ -28,9 +33,9 @@ function stateOf(index: number, current: number): keyof typeof markers {
   return index === current ? "current" : "upcoming";
 }
 
-export function StepIndicator({ steps, current, label, completedLabel }: StepIndicatorProps) {
+export function StepIndicator({ steps, current, label, completedLabel, compact = false }: StepIndicatorProps) {
   return (
-    <ol aria-label={label} className="flex items-start gap-2">
+    <ol aria-label={label} className={cn("flex items-start", compact ? "gap-1 md:gap-2" : "gap-2")}>
       {steps.map((step, index) => {
         const state = stateOf(index, current);
         const Icon = state === "completed" ? Check : step.icon;
@@ -44,7 +49,8 @@ export function StepIndicator({ steps, current, label, completedLabel }: StepInd
           >
             <span
               className={cn(
-                "flex size-12 items-center justify-center rounded-full border",
+                "flex items-center justify-center rounded-full border",
+                compact ? "size-10 md:size-12" : "size-12",
                 markers[state],
               )}
             >
@@ -53,6 +59,7 @@ export function StepIndicator({ steps, current, label, completedLabel }: StepInd
             <span
               className={cn(
                 "text-caption break-words hyphens-auto",
+                compact && "max-md:sr-only",
                 state === "current" ? "font-semibold text-dark" : "text-gray",
               )}
             >

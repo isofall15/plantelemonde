@@ -17,9 +17,18 @@ import { messages } from "./helpers/render-with-intl";
 
 const request = vi.hoisted(() => ({ locale: "" }));
 // La garde elle-même est testée dans auth/auth.test.ts : ici, on vérifie qu'elle est appelée.
-const guardPage = vi.hoisted(() => vi.fn());
+const guardPage = vi.hoisted(() => vi.fn(async () => ({ id: "awa" })));
 
 vi.mock("@/lib/auth/page-guard", () => ({ guardPage }));
+
+// La page « Planter » est construite : son assistant a ses propres tests (plantations/).
+vi.mock("@/services/plantations/planter", () => ({
+  getPlanter: async () => ({ name: "Awa Diatta", countryCode: "SN" }),
+}));
+vi.mock("@/components/plantations/plant-wizard", () => ({ PlantWizard: () => null }));
+vi.mock("@/components/layout/client-messages", () => ({
+  ClientMessages: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -46,7 +55,6 @@ type PageModule = {
 };
 
 const pages = [
-  ["planter", "plant"],
   ["carte", "map"],
   ["galerie", "gallery"],
   ["statistiques", "statistics"],
@@ -76,10 +84,12 @@ async function renderPage(segment: string, locale: Locale) {
 
 describe("pages provisoires", () => {
   it("couvrent toutes les adresses déclarées, hormis les pages déjà construites", () => {
-    // L'accueil, « À propos », et les pages d'authentification (testées dans auth/pages.test.tsx).
+    // L'accueil, « À propos », « Planter » (testée plus bas, avec les zones privées) et les pages
+    // d'authentification (testées dans auth/pages.test.tsx).
     const built = new Set([
       "/",
       "/a-propos",
+      "/planter",
       "/connexion",
       "/inscription",
       "/verification",

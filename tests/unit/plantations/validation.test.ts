@@ -8,6 +8,8 @@ import {
   moderationSchema,
   plantationParamsSchema,
   plantedOnBounds,
+  pointSchema,
+  referenceQuerySchema,
   updatePlantationSchema,
 } from "@/lib/validations/plantation";
 
@@ -57,6 +59,44 @@ describe("déclaration", () => {
       expect(create({ [field]: "quelque chose" }).success).toBe(false);
     },
   );
+});
+
+describe("position inscrite dans la photo, lue par le navigateur", () => {
+  const parse = (photo_location: unknown) => create({ photo_location }).success;
+
+  it("est facultative", () => {
+    expect(create({}).success).toBe(true);
+  });
+
+  it.each([
+    ["un point", { latitude: 12.9, longitude: -16.7 }, true],
+    ["une latitude impossible", { latitude: 91, longitude: 0 }, false],
+    ["une longitude impossible", { latitude: 0, longitude: -181 }, false],
+    ["un point incomplet", { latitude: 12.9 }, false],
+    ["un champ en trop", { latitude: 12.9, longitude: -16.7, altitude: 3 }, false],
+    ["null", null, false],
+  ])("%s", (_name, value, accepted) => {
+    expect(parse(value)).toBe(accepted);
+  });
+});
+
+describe("listes du formulaire", () => {
+  it.each(["fr", "en", "ar"])("la langue « %s » est connue", (locale) => {
+    expect(referenceQuerySchema.safeParse({ locale }).success).toBe(true);
+  });
+
+  it.each([{}, { locale: "xx" }, { locale: "fr", page: "2" }])("%j est refusé", (query) => {
+    expect(referenceQuerySchema.safeParse(query).success).toBe(false);
+  });
+
+  it.each([
+    [{ latitude: 12.9234, longitude: -16.7432 }, true],
+    [{ latitude: 95, longitude: 0 }, false],
+    [{ latitude: 12.9234 }, false],
+    [{ latitude: "12.9", longitude: "-16.7" }, false],
+  ])("point %j : %s", (point, accepted) => {
+    expect(pointSchema.safeParse(point).success).toBe(accepted);
+  });
 });
 
 describe("client_id", () => {

@@ -8,7 +8,6 @@ import {
   Map as MapIcon,
   Scale,
   ShieldCheck,
-  Sprout,
   Store,
   UserCog,
   UserRound,
@@ -34,7 +33,6 @@ type PlaceholderConfig = {
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  plant: { icon: Sprout, scenery: false },
   map: { icon: MapIcon, scenery: false },
   gallery: { icon: Images, scenery: true },
   statistics: { icon: ChartColumn, scenery: true },

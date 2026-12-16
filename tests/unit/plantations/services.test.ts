@@ -507,6 +507,39 @@ describe("createPlantation", () => {
     expect(db.remove).not.toHaveBeenCalled();
   });
 
+  describe("position de la photo lue par le navigateur, avant compression", () => {
+    const paris = { latitude: 48.85, longitude: 2.35 };
+
+    async function reasonsFor(inPhoto: typeof processed.location, inRequest: typeof processed.location) {
+      answerChecks();
+      answerOwnRead();
+      processPhoto.mockResolvedValue({ ...processed, location: inPhoto });
+      db.rpc.mockResolvedValueOnce({ data: [{ declaration_id: id, created: true }], error: null });
+
+      await createPlantation(user, { ...input, ...(inRequest ? { photo_location: inRequest } : {}) }, file);
+
+      return db.rpc.mock.calls[0]![1].p_review_reasons as string[];
+    }
+
+    it("loin du point déclaré : signalée", async () => {
+      expect(await reasonsFor(null, paris)).toEqual(["photo_location_mismatch"]);
+    });
+
+    it("près du point déclaré : rien à signaler", async () => {
+      expect(await reasonsFor(null, kafountine)).toEqual([]);
+    });
+
+    it("la position encore inscrite dans le fichier l'emporte sur celle annoncée", async () => {
+      expect(await reasonsFor(paris, kafountine)).toEqual(["photo_location_mismatch"]);
+    });
+
+    it("n'est pas enregistrée avec la déclaration", async () => {
+      await reasonsFor(null, paris);
+
+      expect(db.rpc.mock.calls[0]![1].p_content).not.toHaveProperty("photo_location");
+    });
+  });
+
   it("refus de la base : les fichiers déposés sont retirés", async () => {
     answerChecks();
     db.rpc.mockResolvedValueOnce({ data: null, error: refused });

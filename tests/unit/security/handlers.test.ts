@@ -287,6 +287,36 @@ describe("withApi", () => {
     expect((await created(new Request("http://localhost:3000/api/public"), context())).status).toBe(201);
   });
 
+  describe("cache", () => {
+    const get = (path: string) => new Request(`http://localhost:3000${path}`);
+    const cached = async () => ({ data: [], maxAgeSeconds: 3600 });
+
+    it("une lecture publique qui le demande peut être gardée en cache", async () => {
+      const response = await api({ route: "GET /api/public" }, cached)(get("/api/public"), context());
+
+      expect(response.headers.get("cache-control")).toBe("public, max-age=3600");
+    });
+
+    it("sans le demander, elle ne l'est pas", async () => {
+      const response = await api({ route: "GET /api/public" }, async () => ({ data: [] }))(get("/api/public"), context());
+
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+
+    it("une lecture privée ne l'est jamais, même si la route le demande", async () => {
+      const response = await api({ route: "GET /api/me" }, cached)(get("/api/me"), context());
+
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+
+    it("une écriture publique non plus", async () => {
+      const response = await api({ route: "POST /api/public-form" }, cached)(post("{}", {}, "/api/public-form"), context());
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+  });
+
   describe("audit", () => {
     const audit = { action: "tree.decide", entity: "plantation" };
 

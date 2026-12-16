@@ -1,9 +1,9 @@
-import "server-only";
-
 import type { Coordinates } from "@/lib/geolocation/plantation-checks";
 
 // Lecture de la seule position GPS d'un bloc EXIF (un fichier TIFF : des répertoires d'étiquettes
 // de 12 octets). Elle sert au contrôle de cohérence, puis le ré-encodage efface le bloc entier.
+// Utilisé des deux côtés : par le navigateur avant de compresser une photo (la compression efface
+// l'EXIF), et par le serveur sur la photo reçue.
 
 const GPS_DIRECTORY = 0x8825;
 const LATITUDE_REF = 1;
@@ -11,6 +11,25 @@ const LATITUDE = 2;
 const LONGITUDE_REF = 3;
 const LONGITUDE = 4;
 const RATIONAL = 5;
+
+/** Le bloc EXIF d'un fichier JPEG, ou de son début, ou `null` s'il n'en porte pas. */
+export function findJpegExif(bytes: Uint8Array): Uint8Array | null {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+
+  let offset = 2;
+  while (offset + 4 <= bytes.length && bytes[offset] === 0xff) {
+    const marker = bytes[offset + 1];
+    // 0xDA ouvre les pixels, 0xD9 ferme le fichier : il n'y a plus d'en-tête à lire.
+    if (marker === 0xda || marker === 0xd9) return null;
+
+    const length = (bytes[offset + 2]! << 8) | bytes[offset + 3]!;
+    if (length < 2) return null;
+    const payload = bytes.subarray(offset + 4, offset + 2 + length);
+    if (marker === 0xe1 && String.fromCharCode(...payload.subarray(0, 6)) === "Exif\0\0") return payload;
+    offset += 2 + length;
+  }
+  return null;
+}
 
 export function readGpsLocation(exif: Uint8Array): Coordinates | null {
   try {

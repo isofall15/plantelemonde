@@ -47,6 +47,12 @@ export const apiRoutes = {
     roles: staffRoles,
     rateLimit: { max: 600, windowSeconds: 600 },
   },
+
+  // Listes du formulaire « Planter un arbre » : publiques, et gardées une heure par le navigateur.
+  "GET /api/references/tree-types": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  "GET /api/references/countries": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  // Pays proposé d'après la position du téléphone.
+  "POST /api/references/country-at": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

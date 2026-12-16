@@ -228,3 +228,17 @@ Un champ inconnu dans l'envoi est refusé : ni `user_id`, ni `status` ne se choi
 - Idempotence sur `(user_id, client_id)`, sous le même verrou : des envois simultanés du même arbre ne laissent qu'une ligne et qu'une photo.
 - Une décision de modération porte `seen_at`, le `updated_at` que la personne a vu : si le planteur a changé sa déclaration ou sa photo depuis, la décision est refusée (409). On n'approuve pas ce qu'on n'a pas regardé.
 - Les fichiers déposés dans `plantation-pending` sans passer par l'API sont limités à 20 par personne et retirés au bout de 24 heures, à sa déclaration suivante.
+
+## 9. Formulaire « Planter un arbre » (Prompt 09)
+
+La page `/planter` appelle `guardPage` ; le formulaire n’ajoute aucun droit, et le serveur revalide tout ce qu’il envoie.
+
+| Route | Qui | Ce qu’elle rend |
+|---|---|---|
+| `GET /api/references/tree-types` | Tout le monde | Identifiant et nom des types d’arbres actifs, dans la langue demandée. Cache d’une heure |
+| `GET /api/references/countries` | Tout le monde | Code, continent et nom des pays. Cache d’une heure |
+| `POST /api/references/country-at` | Compte actif | Le code du pays qui contient le point envoyé. En POST, pour que la position ne soit dans aucune adresse ; elle n’est ni enregistrée ni journalisée |
+
+- `withApi` n’autorise un cache (`maxAgeSeconds`) que sur un GET déclaré `public`. Toute autre réponse reste en `no-store`.
+- `photo_location`, la position lue dans la photo avant compression, vient du navigateur : elle ne sert qu’à ajouter ou non `photo_location_mismatch` aux raisons de vérifier, et n’est pas enregistrée (D-041).
+- Le brouillon (champs et photo compressée) est en `sessionStorage`, sous une clé par compte. Il ne contient ni jeton ni adresse e-mail, et `clearLocalData()` l’efface à la déconnexion.

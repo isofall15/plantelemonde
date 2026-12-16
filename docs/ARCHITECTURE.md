@@ -60,8 +60,8 @@ Pour ajouter un point d'entrée privé (détail : `docs/SECURITY.md`, section 6)
 
 ### 3.3. Déclaration d'une plantation, en ligne ou hors ligne
 
-1. Le client génère un `client_id` (UUID).
-2. Sans réseau : formulaire et photo compressée sont conservés dans IndexedDB.
+1. L'assistant « Planter un arbre » génère un `client_id` (UUID v4) à son ouverture et compresse la photo dans le navigateur. Il envoie par `PlantationSubmitter` (`src/lib/offline/submitter.ts`), jamais directement à l'API.
+2. Sans réseau : la saisie reste à l'écran. Au Prompt 16, une seconde implémentation de `PlantationSubmitter` conservera formulaire et photo dans IndexedDB.
 3. Au retour du réseau : envoi séquentiel, nouvelles tentatives avec attente exponentielle.
 4. Le serveur traite l'envoi de façon idempotente sur `(user_id, client_id)` : aucun doublon.
 5. La plantation est créée en `pending`.

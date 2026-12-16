@@ -314,3 +314,24 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** une déclaration, sa photo et sa photo principale sont trois écritures. Le navigateur ne doit pas pouvoir désigner lui-même le fichier qui sera publié. Et le Prompt 08 permet de corriger une déclaration refusée, alors que la RLS du Prompt 05 la ferme au navigateur.
 - **Décision :** deux fonctions réservées à la clé Service Role, `create_plantation` et `revise_plantation`, appelées après contrôle et ré-encodage de la photo. La RLS du Prompt 05 ne change pas : une déclaration refusée sans demande de correction ne se rouvre que par l'API. L'historique est tenu par déclencheur, et la limite de 50 déclarations par 24 heures est posée en base, pour valoir aussi sans passer par l'API. Une décision de modération, elle, s'écrit avec la session de la personne qui modère, pour que la RLS revérifie son rôle.
 - **Source :** Prompt 08.
+
+## D-041 — La photo est compressée dans le téléphone, sa position lue avant
+
+- **Date :** 2026-12-16
+- **Contexte :** une photo de téléphone pèse 3 à 8 Mo, et l’API en refuse plus de 2. Mais la ré-encoder dans le navigateur efface son EXIF, donc la position GPS que le serveur compare au point déclaré (Prompt 08) : le contrôle « photo prise loin du lieu déclaré » aurait cessé de fonctionner sans que rien ne le signale.
+- **Décision :** les API du navigateur seulement (`createImageBitmap`, `OffscreenCanvas`, dans un worker quand il existe), sans bibliothèque : 1280 px sur le grand côté, WebP (JPEG à défaut), 300 Ko visés. La position est lue dans le fichier d’origine avant compression, par le lecteur déjà écrit (`src/lib/images/exif.ts`, désormais commun au serveur et au navigateur), et part dans `photo_location`, facultatif. Le serveur ne s’en sert que si le fichier reçu ne porte pas de position, ne la conserve pas, et n’en tire qu’un signalement pour la modération : comme un EXIF, elle vient du client et ne prouve rien.
+- **Source :** Prompt 09.
+
+## D-042 — L’envoi d’une déclaration passe par `PlantationSubmitter`
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 16 ajoutera l’envoi différé (IndexedDB) et ne doit pas réécrire le formulaire.
+- **Décision :** l’assistant ne connaît que `submit(draft)` (`src/lib/offline/submitter.ts`), qui ne lève jamais et rend `sent`, `queued` ou `failed` avec une raison. L’écran « gardé pour plus tard » existe déjà. Le `client_id` est tiré à l’entrée de l’assistant et vit avec le brouillon jusqu’à un envoi réussi : une réponse perdue puis un second appui retombent sur la même déclaration. Le brouillon est en `sessionStorage`, par personne : il survit à un rechargement, pas à la fermeture de l’onglet ni à la déconnexion.
+- **Source :** Prompt 09.
+
+## D-043 — Lecture vocale en français et en anglais
+
+- **Date :** 2026-12-16
+- **Contexte :** Q7 devait être tranchée avant le formulaire. Les voix viennent de l’appareil (D-015), et aucun téléphone courant n’a de voix wolof ou diola.
+- **Décision :** les consignes de chaque écran sont lues dans la langue de la page, français ou anglais, avec les textes de `plant.*.speech`. Le wolof et le diola demanderont des enregistrements audio ; rien dans les écrans ne l’empêche.
+- **Source :** choix par défaut au Prompt 09, à confirmer par le porteur de projet.

@@ -41,6 +41,11 @@ export type ApiResult = {
   status?: number;
   /** Identifiant de l'objet touché, pour le journal d'audit. */
   entityId?: string | null;
+  /**
+   * Durée pendant laquelle la réponse peut être gardée en cache, en secondes. Sans effet hors
+   * d'un GET public : tout le reste est en `no-store`.
+   */
+  maxAgeSeconds?: number;
 };
 
 type ApiOptions<K, S extends Schemas, F> = {
@@ -205,7 +210,13 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         }
 
         // 8. Réponse.
-        return jsonResponse({ data: result.data }, result.status ?? 200, requestId);
+        const cacheable = result.maxAgeSeconds !== undefined && policy.auth === "public" && method === "GET";
+        return jsonResponse(
+          { data: result.data },
+          result.status ?? 200,
+          requestId,
+          cacheable ? { "Cache-Control": `public, max-age=${result.maxAgeSeconds}` } : {},
+        );
       } catch (error) {
         // redirect() et notFound() sont des exceptions de Next.js : elles lui reviennent.
         unstable_rethrow(error);

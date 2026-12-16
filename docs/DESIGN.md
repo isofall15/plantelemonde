@@ -165,7 +165,7 @@ Deux ombres, toutes deux douces : `shadow-card` pour les cartes, `shadow-modal` 
 | `Alert` | `alert.tsx` | `info`, `success`, `warning`, `error`, chacune avec son icône. |
 | `Skeleton`, `Spinner` | `skeleton.tsx`, `spinner.tsx` | Attente. `Spinner` exige un libellé pour les lecteurs d'écran. |
 | `Avatar`, `MediaFrame` | `avatar.tsx`, `media-frame.tsx` | Voir la section 5. |
-| `StepIndicator` | `step-indicator.tsx` | Étapes d'un parcours, avec pictogramme ; une étape terminée porte une coche. |
+| `StepIndicator` | `step-indicator.tsx` | Étapes d'un parcours, avec pictogramme ; une étape terminée porte une coche. Au-delà de quatre étapes, `compact` : sur téléphone, pastilles de 40 px et libellés réservés aux lecteurs d'écran, avec le nom de l'étape en cours affiché dessous. |
 | `EmptyState` | `empty-state.tsx` | Icône, titre, description, action. |
 | `IconLabel` | `icon-label.tsx` | Pictogramme de 32 px au minimum et libellé court, pour les actions principales. À placer dans un bouton ou un lien. |
 | `SpeakButton` | `speak-button.tsx` | Lit un texte avec une voix **installée sur l'appareil**, dans la langue de la page. Absent si aucune voix locale n'existe pour cette langue : rien n'est téléchargé. |
