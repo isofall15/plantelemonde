@@ -1,0 +1,92 @@
+// En-têtes de sécurité (chaque choix est expliqué dans docs/SECURITY.md). Lu par le proxy et par
+// next.config.ts : aucun import par alias ici.
+
+const TURNSTILE = "https://challenges.cloudflare.com";
+// Fonds de carte (Prompt 13). L'hôte de SasPay s'ajoutera au Prompt 21.
+const MAP_TILES = ["https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org"];
+
+type CspOptions = {
+  /** Présent sur les pages rendues à chaque requête ; absent sur les pages statiques. */
+  nonce?: string | null;
+  supabaseUrl?: string | undefined;
+  dev?: boolean;
+};
+
+function originsOf(url: string | undefined): { http: string[]; ws: string[] } {
+  if (!url || !URL.canParse(url)) return { http: [], ws: [] };
+  const { origin } = new URL(url);
+  return { http: [origin], ws: [origin.replace(/^http/, "ws")] };
+}
+
+export function contentSecurityPolicy({
+  nonce = null,
+  supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  dev = process.env.NODE_ENV !== "production",
+}: CspOptions = {}): string {
+  const supabase = originsOf(supabaseUrl);
+
+  // Une page statique est la même pour tout le monde : elle ne peut pas porter de nonce, et
+  // Next.js y écrit des scripts en ligne.
+  const scripts = nonce
+    ? ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", TURNSTILE]
+    : ["'self'", "'unsafe-inline'", TURNSTILE];
+  // React a besoin d'eval en développement, pour ses messages d'erreur.
+  if (dev) scripts.push("'unsafe-eval'");
+
+  const directives: Record<string, readonly string[]> = {
+    "default-src": ["'self'"],
+    "script-src": scripts,
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "img-src": ["'self'", "data:", "blob:", ...supabase.http, ...MAP_TILES],
+    "font-src": ["'self'"],
+    "media-src": ["'self'", "blob:", ...supabase.http],
+    "connect-src": ["'self'", ...supabase.http, ...supabase.ws, ...(dev ? ["ws:"] : [])],
+    "frame-src": [TURNSTILE],
+    "worker-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "object-src": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "frame-ancestors": ["'none'"],
+  };
+
+  return Object.entries(directives)
+    .map(([name, values]) => `${name} ${values.join(" ")}`)
+    .join("; ");
+}
+
+export const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" } as const;
+
+type Header = { key: string; value: string };
+type HeaderRule = { source: string; headers: Header[] };
+
+/**
+ * Règles pour `headers()` de next.config.ts. Quand deux règles posent le même en-tête, la
+ * dernière l'emporte ; le proxy remplace ensuite la CSP des pages privées.
+ */
+export function headerRules(): HeaderRule[] {
+  return [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: contentSecurityPolicy() },
+        { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        {
+          key: "Permissions-Policy",
+          value: "geolocation=(self), camera=(self), microphone=(), payment=(), usb=(), browsing-topics=()",
+        },
+        { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      ],
+    },
+    {
+      source: "/api/:path*",
+      headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" }, noIndex],
+    },
+    // Les adresses sans préfixe de langue répondent par une redirection : elles aussi le disent.
+    { source: "/:area(dashboard|admin)/:path*", headers: [noIndex] },
+    { source: "/:locale/:area(dashboard|admin)/:path*", headers: [noIndex] },
+  ];
+}

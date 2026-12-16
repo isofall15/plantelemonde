@@ -9,7 +9,10 @@ const validPublic = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key",
 };
-const validServer = { SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key" };
+const validServer = {
+  SUPABASE_SERVICE_ROLE_KEY: "test-service-role-key",
+  IP_HASH_SALT: "sel-de-test-unitaire",
+};
 
 function stubAll(values: Record<string, string>) {
   for (const [key, value] of Object.entries(values)) vi.stubEnv(key, value);
@@ -28,6 +31,12 @@ describe("parseEnv", () => {
 
   it("signale explicitement l'absence d'une variable serveur obligatoire", () => {
     expect(() => parseEnv(serverEnvSchema, {})).toThrow("SUPABASE_SERVICE_ROLE_KEY : manquante");
+  });
+
+  it("refuse un sel d'empreinte IP trop court", () => {
+    expect(() => parseEnv(serverEnvSchema, { ...validServer, IP_HASH_SALT: "court" })).toThrow(
+      "IP_HASH_SALT : format invalide",
+    );
   });
 
   it.each(["", "   "])("traite la valeur %j comme une absence", (value) => {

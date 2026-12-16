@@ -248,3 +248,25 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** `latitude` et `longitude` sont les colonnes saisies, avec leurs CHECK ; `location` en est une colonne générée. `public_location` est le point ramené par déclencheur sur une grille de 0,01 degré, soit environ 1,1 km.
 - **Justification :** l'arrondi est déterministe : relire ou moyenner la position publique ne rapproche pas du point exact. Le pas pourra être élargi par une migration.
 - **Source :** Prompt 05.
+
+## D-032 — CSP à nonce sur les pages privées seulement
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 06 demande une CSP stricte, et `CLAUDE.md` des pages publiques statiques. Or un nonce change à chaque requête : l'imposer partout obligerait Next.js à rendre chaque page publique à la demande. Et Next.js écrit des scripts en ligne dans les pages statiques.
+- **Décision :** les pages privées, déjà rendues à chaque requête, reçoivent une CSP à nonce avec `'strict-dynamic'`. Les pages publiques reçoivent une CSP fixe qui autorise les scripts en ligne du site et aucun script d'un autre site, à part Turnstile.
+- **Justification :** le rendu statique passe avant (priorité 3, connexion faible, et coût d'hébergement), et les pages qui portent une session et des données personnelles gardent la protection forte. À revoir au Prompt 18, notamment pour les pages qui afficheront du contenu écrit par les utilisateurs (galerie, profils publics, commentaires).
+- **Source :** Prompt 06.
+
+## D-033 — Sel des empreintes d'adresses IP
+
+- **Date :** 2026-12-16
+- **Contexte :** la limitation de débit et le journal d'audit enregistrent une empreinte de l'adresse IP. Sans secret, l'empreinte d'une adresse IPv4 se retrouve en quelques minutes, en essayant les quatre milliards d'adresses.
+- **Décision :** nouvelle variable serveur obligatoire `IP_HASH_SALT` (16 caractères au minimum), clé d'un HMAC-SHA256. Différente par environnement. La changer remet à zéro les compteurs de débit et rompt le rapprochement avec les anciennes lignes du journal.
+- **Source :** Prompt 06.
+
+## D-034 — Les pages privées sont testées avec de vraies sessions
+
+- **Date :** 2026-12-16
+- **Contexte :** `/planter` devient privée. Ne la tester qu'en visiteur aurait retiré ses contrôles d'affichage, d'accessibilité et de liens, et la CSP à nonce ne se vérifie que dans un vrai navigateur.
+- **Décision :** Playwright lit les clés du Supabase local, les donne au serveur testé et ouvre les pages privées avec les comptes du seed. En CI, Supabase reste allumé pendant les tests end-to-end. Sans Supabase local, ces tests sont ignorés sur la machine de développement, jamais en CI.
+- **Source :** Prompt 06.

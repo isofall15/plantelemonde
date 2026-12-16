@@ -1,0 +1,206 @@
+import "server-only";
+
+import { unstable_rethrow } from "next/navigation";
+import type { z } from "zod";
+
+import type { CurrentUser } from "@/lib/auth/current-user";
+import { requireRole, requireUser } from "@/lib/auth/guards";
+
+import { recordAudit } from "./audit";
+import { AppError, toPublicError } from "./errors";
+import { logger } from "./logger";
+import { isSameOrigin } from "./origin";
+import { enforceRateLimit } from "./rate-limit";
+import { apiRoutes, type ApiPolicy } from "./route-policy";
+
+const MAX_BODY_BYTES = 100 * 1024;
+const safeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
+
+type Schemas = { body?: z.ZodType; query?: z.ZodType; params?: z.ZodType };
+
+type Parsed<S extends Schemas, Part extends keyof Schemas> =
+  S[Part] extends z.ZodType ? z.output<S[Part]> : undefined;
+
+export type ApiContext<S extends Schemas, U> = {
+  request: Request;
+  requestId: string;
+  /** La personne connectée sur une route `auth: "user"`, `null` ailleurs. */
+  user: U;
+  body: Parsed<S, "body">;
+  query: Parsed<S, "query">;
+  params: Parsed<S, "params">;
+};
+
+export type ApiResult = {
+  data: unknown;
+  status?: number;
+  /** Identifiant de l'objet touché, pour le journal d'audit. */
+  entityId?: string | null;
+};
+
+type ApiOptions<K, S extends Schemas> = {
+  /** Clé de la route dans route-policy.ts : elle donne la méthode, l'accès, les rôles et la limite de débit. */
+  route: K;
+  /** Ce qui n'a pas de schéma n'est pas lu : le handler reçoit `undefined`. */
+  schema?: S;
+  /** À renseigner pour toute action sensible. */
+  audit?: { action: string; entity: string };
+  /** Obligatoire sur une route `auth: "webhook"`, à la place de la session. */
+  verifySignature?: (rawBody: string, headers: Headers) => boolean | Promise<boolean>;
+};
+
+type UserFor<P> = P extends { auth: "user" } ? CurrentUser : null;
+
+type RouteContext = { params: Promise<Record<string, string | string[] | undefined>> };
+
+function jsonResponse(body: object, status: number, requestId: string, headers: Record<string, string> = {}) {
+  return Response.json(
+    { ...body, requestId },
+    { status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId, ...headers } },
+  );
+}
+
+function errorResponse(error: unknown, requestId: string, route: string, method: string): Response {
+  const known = error instanceof AppError ? error : new AppError("INTERNAL", { cause: error });
+  if (known.status >= 500) logger.error("api.error", { requestId, route, code: known.code, error });
+
+  const headers: Record<string, string> = {};
+  if (known.code === "METHOD_NOT_ALLOWED") headers.Allow = method;
+  if (known.retryAfterSeconds !== undefined) headers["Retry-After"] = String(known.retryAfterSeconds);
+
+  return jsonResponse({ error: toPublicError(known) }, known.status, requestId, headers);
+}
+
+async function readBody(request: Request): Promise<string> {
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > MAX_BODY_BYTES) throw new AppError("PAYLOAD_TOO_LARGE");
+
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) throw new AppError("PAYLOAD_TOO_LARGE");
+  return text;
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new AppError("VALIDATION_FAILED", { fields: ["body"] });
+  }
+}
+
+/** Les paramètres d'URL, en objet. Une clé répétée donne un tableau. */
+function readQuery(url: string): Record<string, string | string[]> {
+  const query = new Map<string, string | string[]>();
+  for (const [key, value] of new URL(url).searchParams) {
+    const previous = query.get(key);
+    query.set(key, previous === undefined ? value : [...[previous].flat(), value]);
+  }
+  return Object.fromEntries(query);
+}
+
+function validate(part: keyof Schemas, schema: z.ZodType | undefined, value: unknown): unknown {
+  if (!schema) return undefined;
+
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+
+  const fields = result.error.issues.map((issue) => [part, ...issue.path].map(String).join("."));
+  throw new AppError("VALIDATION_FAILED", { fields: [...new Set(fields)] });
+}
+
+/**
+ * Fabrique `withApi` pour un registre donné. L'application utilise `withApi`, lié au registre
+ * de route-policy.ts ; les tests en fabriquent un avec leurs propres routes.
+ */
+export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) {
+  return function withApi<K extends keyof R & string, S extends Schemas = Record<never, never>>(
+    options: ApiOptions<K, S>,
+    handler: (context: ApiContext<S, UserFor<R[K]>>) => Promise<ApiResult>,
+  ) {
+    const { route } = options;
+    const method = route.split(" ", 1)[0] ?? "";
+    const policy: ApiPolicy | undefined = Object.hasOwn(registry, route) ? registry[route] : undefined;
+
+    return async function handle(request: Request, context: RouteContext): Promise<Response> {
+      const requestId = crypto.randomUUID();
+      try {
+        // Défaut = refus : une route qui n'est pas au registre ne s'exécute pas.
+        if (!policy) throw new AppError("FORBIDDEN", { message: "route absente du registre" });
+
+        // 1. Méthode. Next.js répond à HEAD avec le handler de GET.
+        if (request.method !== method && !(method === "GET" && request.method === "HEAD")) {
+          throw new AppError("METHOD_NOT_ALLOWED");
+        }
+
+        // 2. Origine. Un webhook vient d'un autre serveur : sa signature en tient lieu.
+        if (policy.auth !== "webhook" && !safeMethods.has(request.method) && !isSameOrigin(request.headers)) {
+          throw new AppError("INVALID_ORIGIN");
+        }
+
+        // 3 et 4. Identité, puis rôle.
+        let user: CurrentUser | null = null;
+        let rawBody: string | undefined;
+        if (policy.auth === "user") {
+          user = policy.roles ? await requireRole(policy.roles) : await requireUser();
+        } else if (policy.auth === "webhook") {
+          rawBody = await readBody(request);
+          const signed = await options.verifySignature?.(rawBody, request.headers);
+          if (signed !== true) throw new AppError("UNAUTHENTICATED", { message: "signature de webhook refusée" });
+        }
+
+        // 5. Limitation de débit.
+        await enforceRateLimit(policy.rateLimit, { scope: route, headers: request.headers, userId: user?.id ?? null });
+
+        // 6. Validation.
+        let body: unknown;
+        if (options.schema?.body) {
+          if (rawBody === undefined) {
+            const type = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
+            if (type !== "application/json") throw new AppError("UNSUPPORTED_MEDIA_TYPE");
+            rawBody = await readBody(request);
+          }
+          body = validate("body", options.schema.body, parseJson(rawBody));
+        }
+        const params = validate("params", options.schema?.params, await context.params);
+        const query = validate("query", options.schema?.query, readQuery(request.url));
+
+        // 7. Exécution.
+        const result = await handler({
+          request,
+          requestId,
+          user: user as UserFor<R[K]>,
+          body: body as Parsed<S, "body">,
+          query: query as Parsed<S, "query">,
+          params: params as Parsed<S, "params">,
+        });
+
+        if (options.audit) {
+          await recordAudit({
+            ...options.audit,
+            entityId: result.entityId ?? null,
+            actorId: user?.id ?? null,
+            headers: request.headers,
+            metadata: { requestId },
+          });
+        }
+
+        // 8. Réponse.
+        return jsonResponse({ data: result.data }, result.status ?? 200, requestId);
+      } catch (error) {
+        // redirect() et notFound() sont des exceptions de Next.js : elles lui reviennent.
+        unstable_rethrow(error);
+        return errorResponse(error, requestId, route, method);
+      }
+    };
+  };
+}
+
+/**
+ * Enveloppe obligatoire de toute route d'API.
+ *
+ *   export const POST = withApi(
+ *     { route: "POST /api/plantations", schema: { body: declarationSchema } },
+ *     async ({ user, body }) => ({ data: await declarePlantation(user, body), status: 201 }),
+ *   );
+ */
+export const withApi = createWithApi(apiRoutes);

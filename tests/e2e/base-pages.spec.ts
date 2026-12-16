@@ -1,11 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { messages, publicPages } from "./helpers/pages";
+import { messages, privatePages, publicPages } from "./helpers/pages";
+import { useSession } from "./helpers/session";
 
-// Ces tests tournent dans les trois projets : 375, 768 et 1280 px.
-for (const { locale, path } of publicPages) {
+// Ces tests tournent dans les trois projets : 375, 768 et 1280 px. Les pages privées passent
+// les mêmes, avec la session d'un compte autorisé à les ouvrir.
+for (const { locale, path, account } of [...publicPages, ...privatePages]) {
   test.describe(path, () => {
+    useSession(account);
+
     test("tient dans l'écran, avec le bouton de don visible et la bonne navigation", async ({ page, viewport }) => {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);

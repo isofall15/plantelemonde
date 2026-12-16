@@ -3,8 +3,12 @@ import { createTranslator } from "next-intl";
 import type { ComponentType } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import * as AdminPage from "@/app/[locale]/(admin)/admin/page";
 import * as AdminLayout from "@/app/[locale]/(admin)/layout";
+import * as DashboardPage from "@/app/[locale]/(dashboard)/dashboard/page";
 import * as DashboardLayout from "@/app/[locale]/(dashboard)/layout";
+import * as PlantLayout from "@/app/[locale]/planter/layout";
+import * as PlantPage from "@/app/[locale]/planter/page";
 import { features } from "@/constants/features";
 import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
@@ -12,6 +16,10 @@ import { routing } from "@/i18n/routing";
 import { messages } from "./helpers/render-with-intl";
 
 const request = vi.hoisted(() => ({ locale: "" }));
+// La garde elle-même est testée dans auth/auth.test.ts : ici, on vérifie qu'elle est appelée.
+const guardPage = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/auth/page-guard", () => ({ guardPage }));
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -118,11 +126,50 @@ describe("pages provisoires", () => {
 });
 
 describe.each([
-  ["(dashboard)", DashboardLayout],
-  ["(admin)", AdminLayout],
-])("segment privé %s", (_name, layout) => {
-  it("refuse l'accès tant que l'authentification n'est pas branchée", () => {
-    expect(() => layout.default()).toThrow("NEXT_NOT_FOUND");
+  { area: "/dashboard", key: "dashboard", layout: DashboardLayout, page: DashboardPage },
+  { area: "/admin", key: "admin", layout: AdminLayout, page: AdminPage },
+  { area: "/planter", key: "plant", layout: PlantLayout, page: PlantPage },
+] as const)("zone privée $area", ({ area, key, layout, page }) => {
+  afterEach(() => {
+    guardPage.mockReset();
+  });
+
+  const children = "contenu privé";
+
+  it("le layout refuse l'accès quand la garde refuse", async () => {
+    guardPage.mockRejectedValue(new Error("NEXT_REDIRECT"));
+
+    await expect(layout.default({ children, ...props("fr") })).rejects.toThrow("NEXT_REDIRECT");
+  });
+
+  it("le layout n'affiche son contenu qu'après la garde de sa zone", async () => {
+    await expect(layout.default({ children, ...props("en") })).resolves.toBe(children);
+    expect(guardPage).toHaveBeenCalledExactlyOnceWith(area, "en");
+  });
+
+  it("la page refuse l'accès quand la garde refuse, sans compter sur le layout", async () => {
+    guardPage.mockRejectedValue(new Error("NEXT_NOT_FOUND"));
+
+    await expect(page.default(props("fr"))).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it.each(["fr", "en"] as const)("la page s'affiche après la garde de sa zone, en %s", async (locale) => {
+    render(await page.default(props(locale)));
+
+    expect(guardPage).toHaveBeenCalledExactlyOnceWith(area, locale);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(messages[locale].pages[key].title);
+  });
+
+  it.each(["fr", "en"] as const)("la page a ses métadonnées, en %s", async (locale) => {
+    expect(await page.generateMetadata(props(locale))).toEqual({
+      title: messages[locale].pages[key].title,
+      description: messages[locale].pages[key].description,
+    });
+  });
+
+  it("rien n'est rendu à l'avance ni mis en cache", () => {
+    expect(layout.dynamic).toBe("force-dynamic");
+    expect(page.dynamic).toBe("force-dynamic");
   });
 
   it("demande aux moteurs de recherche de ne pas l'indexer", () => {

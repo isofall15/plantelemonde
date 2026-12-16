@@ -168,7 +168,23 @@ test.describe("page introuvable", () => {
 });
 
 test.describe("accès refusé par défaut", () => {
-  for (const path of ["/fr/dashboard", "/fr/admin", "/en/dashboard", "/en/admin", "/fr/marketplace", "/en/shop"]) {
+  for (const [path, login] of [
+    ["/fr/dashboard", "/fr/connexion"],
+    ["/fr/admin", "/fr/connexion"],
+    ["/en/dashboard", "/en/login"],
+    ["/en/admin", "/en/login"],
+  ] as const) {
+    test(`${path} renvoie un visiteur vers ${login}`, async ({ request, baseURL }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(307);
+      const location = new URL(response.headers()["location"]!, baseURL);
+      expect(location.pathname).toBe(login);
+      expect(location.searchParams.get("next")).toBe(path);
+    });
+  }
+
+  for (const path of ["/fr/marketplace", "/en/shop"]) {
     test(`${path} répond 404`, async ({ request }) => {
       const response = await request.get(path);
 

@@ -1,6 +1,6 @@
 # Architecture de PlanteleMonde
 
-> État : architecture cible, issue du cahier des charges et des prompts. Existent déjà : le socle Next.js, les pages publiques de base (Prompts 01 à 04) et le schéma de base de données avec sa RLS et son stockage (Prompt 05). À mettre à jour à mesure que les modules sont construits.
+> État : architecture cible, issue du cahier des charges et des prompts. Existent déjà : le socle Next.js, les pages publiques de base (Prompts 01 à 04), le schéma de base de données avec sa RLS et son stockage (Prompt 05) et la couche de sécurité : clients Supabase, gardes d'accès, proxy (Prompt 06). À mettre à jour à mesure que les modules sont construits.
 
 ## 1. Vue d'ensemble
 
@@ -49,6 +49,14 @@ requête → validation Zod → getUser() → contrôle du rôle → service →
 ```
 
 Le proxy ou middleware peut rediriger tôt, mais ne constitue jamais le contrôle d'accès.
+
+Pour ajouter un point d'entrée privé (détail : `docs/SECURITY.md`, section 6) :
+
+- **route d'API :** la déclarer dans `apiRoutes` (`src/lib/security/route-policy.ts`), puis écrire `export const POST = withApi({ route: "POST /api/…", schema }, handler)` ;
+- **action serveur :** la déclarer dans `serverActions`, puis écrire `export const nom = withAction({ action: "…", schema }, handler)` dans un fichier `"use server"` ;
+- **page :** la placer sous une zone de `privateAreas`, avec `export const dynamic = "force-dynamic"` et `await guardPage(zone, locale)` en tête du layout et de la page.
+
+`npm run check:routes` refuse tout point d'entrée qui ne suit pas ces formes.
 
 ### 3.3. Déclaration d'une plantation, en ligne ou hors ligne
 
@@ -164,7 +172,7 @@ next-intl, avec la langue en tête de chaque URL (`/fr/a-propos`, `/en/about`).
 | URL de chaque page dans chaque langue, cookie `NEXT_LOCALE` | `src/i18n/routing.ts` |
 | Traductions, par espaces de noms | `src/i18n/messages/<langue>.json` |
 | `Link`, `redirect`, `usePathname`, `useRouter` localisés | `src/i18n/navigation.ts` |
-| Détection de la langue et réécriture des URL localisées | `src/proxy.ts` |
+| Détection de la langue et réécriture des URL localisées | `src/proxy.ts`, qui renouvelle aussi la session et pose la CSP |
 | Dates, nombres, devises, noms des langues | `src/lib/utils/format.ts` |
 
 Règles d'usage :

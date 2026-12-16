@@ -1,6 +1,6 @@
 # Sécurité de PlanteleMonde
 
-> État : modèle cible. Déjà en place : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI (Prompt 01) ; RLS sur toutes les tables, droits par défaut retirés, politiques de stockage et journal d'audit immuable, vérifiés par `tests/integration/db/` (Prompt 05). Les constats de l'audit seront ajoutés au Prompt 18.
+> État : modèle cible. Déjà en place : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI (Prompt 01) ; RLS sur toutes les tables, droits par défaut retirés, politiques de stockage et journal d'audit immuable, vérifiés par `tests/integration/db/` (Prompt 05) ; gardes d'accès, registre des points d'entrée, limitation de débit et en-têtes de sécurité (Prompt 06, section 6). Les constats de l'audit seront ajoutés au Prompt 18.
 
 ## 1. Actifs à protéger
 
@@ -85,3 +85,77 @@ Points à préciser lors des prompts concernés :
 | Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Prompt 11 |
 | `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Prompt 10 |
 | `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |
+
+## 6. Couche de sécurité (Prompt 06)
+
+### 6.1. Points d'entrée
+
+`src/lib/security/route-policy.ts` est le registre : routes d'API, actions serveur et zones privées, avec pour chacune qui peut entrer et à quel rythme. Ce qui n'y figure pas est refusé, deux fois : `npm run check:routes` fait échouer la CI, et `withApi` / `withAction` refusent la requête à l'exécution.
+
+| Point d'entrée | Enveloppe obligatoire | Déclaré dans |
+|---|---|---|
+| Route d'API (`route.ts`) | `withApi` | `apiRoutes`, clé `"POST /api/plantations"` |
+| Action serveur (fichier `"use server"`) | `withAction`. Les actions déclarées en ligne sont interdites | `serverActions`, clé `"profile.update"` |
+| Page ou layout privé | `await guardPage(zone, locale)`, dans le layout **et** dans chaque page | `privateAreas` |
+
+Zones privées aujourd'hui : `/dashboard` et `/planter` pour tout compte actif, `/admin` pour `moderator`, `admin` et `superadmin`.
+
+### 6.2. Ordre des contrôles de `withApi`
+
+1. Méthode HTTP, sinon 405.
+2. Origine, pour tout ce qui modifie des données : `Origin` doit être présent et correspondre à `Host`, et `Sec-Fetch-Site`, s'il est là, valoir `same-origin`. Sinon 403.
+3. Identité : `auth.getUser()`, puis le profil. Visiteur : 401. Compte suspendu : 403.
+4. Rôle, lu dans `user_roles` à chaque requête, jamais dans le jeton. Sinon 403. Les rôles ne s'impliquent pas : une route réservée à `moderator` refuse un `admin` qui n'est pas aussi modérateur.
+5. Limitation de débit, par empreinte d'adresse et, si la personne est connectée, par compte. Au-delà : 429 avec `Retry-After`. Si la base ne répond pas : 503, la requête ne passe pas.
+6. Validation Zod du corps (JSON, 100 Kio au plus), des paramètres de chemin et de l'URL. Sinon 400, avec les noms des champs en défaut.
+7. Exécution, puis écriture dans `audit_logs` si la route déclare `audit`.
+8. Réponse `{ data, requestId }` ou `{ error: { code }, requestId }`, avec `Cache-Control: no-store`. Le message et la cause d'une erreur restent dans les journaux du serveur.
+
+`withAction` suit les mêmes étapes, sans la première : une action serveur est toujours un POST.
+
+Seule exception à l'identité : une route `auth: "webhook"`, permise sous `/api/webhooks/` seulement. Elle doit vérifier la signature de l'appel, sur le corps brut, avec `verifySignature`.
+
+### 6.3. Proxy
+
+`src/proxy.ts` renouvelle la session, renvoie un visiteur d'une zone privée vers la connexion (`?next=` validé par `safe-redirect.ts`) et pose la CSP. **Il n'autorise rien** : retirer le proxy ne doit ouvrir aucune page, puisque chaque layout et chaque page rappelle sa garde. Quand Supabase ne répond pas, il ne déconnecte personne : la page répond par une erreur.
+
+À un compte suspendu ou sans le rôle requis, une page privée répond « introuvable ».
+
+### 6.4. En-têtes
+
+Définis dans `src/lib/security/headers.ts`, appliqués par `next.config.ts` et, pour la CSP, par le proxy.
+
+| En-tête | Valeur | Pourquoi |
+|---|---|---|
+| `Content-Security-Policy`, pages publiques | `script-src 'self' 'unsafe-inline'` + Turnstile | Ces pages sont statiques : le même HTML pour tous, donc pas de nonce possible, et Next.js y écrit des scripts en ligne. Aucun script d'un autre site ne s'y charge, à part Turnstile (D-032) |
+| `Content-Security-Policy`, pages privées | `script-src 'self' 'nonce-…' 'strict-dynamic'` + Turnstile | Rendues à chaque requête : un nonce neuf à chaque fois, et un script injecté dans la page ne s'exécute pas |
+| `Content-Security-Policy`, `/api` | `default-src 'none'` | Une réponse d'API n'a rien à exécuter ni à charger |
+| `img-src`, `media-src`, `connect-src` | Le site, le projet Supabase ; pour les images, les tuiles OpenStreetMap | Photos, API et carte. L'hôte de SasPay s'ajoutera au Prompt 21 |
+| `style-src` | `'self' 'unsafe-inline'` | Next.js et React posent des styles en ligne |
+| `frame-ancestors 'none'` et `X-Frame-Options: DENY` | | Contre le détournement de clic. Le second pour les navigateurs anciens |
+| `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` | | Pas de greffon, pas de base d'URL détournée, pas de formulaire envoyé ailleurs |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | HTTPS seulement, pendant deux ans, sous-domaines compris. Sans `preload`, difficile à défaire : à décider à la mise en production |
+| `X-Content-Type-Options` | `nosniff` | Un fichier envoyé comme image ne sera pas exécuté comme script |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` | Un site externe ne voit que le domaine, jamais le chemin ni les paramètres |
+| `Permissions-Policy` | `geolocation=(self), camera=(self)`, micro, paiement et USB coupés | Localiser et photographier un arbre, rien de plus |
+| `Cross-Origin-Opener-Policy` | `same-origin` | Une fenêtre ouverte par ou depuis un autre site n'a pas de prise sur la nôtre |
+| `X-Robots-Tag` | `noindex, nofollow` sur `/dashboard`, `/admin`, `/planter` et `/api` | Ni indexés, ni suivis, redirections comprises |
+
+### 6.5. Sessions et cookies
+
+Cookies de session : `HttpOnly`, `SameSite=Lax`, `Secure` en production, imposés quoi que propose la bibliothèque (`src/lib/supabase/cookie-options.ts`). Conséquence : le client Supabase du navigateur ne voit pas la session ; tout ce qui demande l'identité passe par le serveur.
+
+| Client | Clé | Session | Pour |
+|---|---|---|---|
+| `browser.ts` | Anonyme | Aucune | Composants clients |
+| `server.ts` | Anonyme | Cookies de la requête | Pages privées, routes, actions. La RLS s'applique |
+| `public.ts` | Anonyme | Aucune | Pages publiques en cache |
+| `admin.ts` | **Service Role** | Aucune | `src/services/` seulement : règle ESLint et `server-only` |
+
+### 6.6. Données enregistrées et journaux
+
+- Une adresse IP n'est enregistrée nulle part en clair : HMAC-SHA256 avec `IP_HASH_SALT`, après réduction d'une adresse IPv6 à son bloc /64. L'adresse n'est lue que derrière Vercel, dont les en-têtes font foi. **Sur un autre hébergeur, adapter `src/lib/security/ip.ts`** : sans cela, tous les visiteurs partageraient le même compteur de débit.
+- `logger.ts` masque les adresses e-mail, les jetons, les clés et toute propriété au nom sensible (`password`, `token`, `cookie`…). Les métadonnées de `audit_logs` passent par le même masque.
+- `dangerouslySetInnerHTML` est interdit par ESLint. Seule exception : la feuille de style constante de `no-script-styles.tsx`.
+- Les textes saisis passent par `sanitizeText` avant d'être enregistrés : normalisation Unicode, caractères de contrôle et caractères invisibles trompeurs retirés.
+- Turnstile (`turnstile.ts`) : un jeton non vérifié ne passe pas, y compris quand Cloudflare ne répond pas.

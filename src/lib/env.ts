@@ -22,6 +22,8 @@ export const publicEnvSchema = z.object({
 // Une variable facultative devient obligatoire dans le prompt qui l'utilise.
 export const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: required,
+  // Sans sel, l'empreinte d'une adresse IPv4 se retrouve en essayant toutes les adresses.
+  IP_HASH_SALT: z.preprocess(emptyAsUndefined, z.string().trim().min(16)),
   TURNSTILE_SECRET_KEY: optional,
   SASPAY_SECRET_KEY: optional,
   SASPAY_WEBHOOK_SECRET_HASH: optional,

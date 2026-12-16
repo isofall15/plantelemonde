@@ -81,6 +81,7 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 | `NEXT_PUBLIC_SUPABASE_URL` | Publique | `http://127.0.0.1:57321` | Project Settings > API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publique, droits limités par la RLS | `npx supabase status` | Project Settings > API |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secrète**, contourne la RLS | `npx supabase status` | Project Settings > API |
+| `IP_HASH_SALT` | **Secrète**, sel des empreintes d'adresses IP | 32 caractères au hasard, de votre choix | 32 caractères au hasard, différents par environnement. Ne vient pas de Supabase |
 
 En local, les valeurs vont dans `.env.local`, ignoré par Git. Sur Vercel, dans *Project Settings > Environment Variables*, avec les valeurs du projet de développement pour *Preview* et celles du projet de production pour *Production*.
 

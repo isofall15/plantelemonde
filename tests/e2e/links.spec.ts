@@ -1,9 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-import { publicPages } from "./helpers/pages";
+import { privatePages, publicPages } from "./helpers/pages";
+import { useSession } from "./helpers/session";
+
+const pages = [...publicPages, ...privatePages];
 
 test.describe("aucun lien mort", () => {
-  for (const { path } of publicPages) {
+  for (const { path, account } of pages) test.describe(() => {
+    useSession(account);
+
     test(`tous les liens internes de ${path} répondent`, async ({ page, request, baseURL }, testInfo) => {
       // Les liens sont les mêmes à toutes les tailles : ceux qu'un écran cache sont dans le HTML.
       test.skip(testInfo.project.name !== "desktop", "Vérifié une fois, les liens ne dépendent pas de la taille.");
@@ -31,11 +36,13 @@ test.describe("aucun lien mort", () => {
         );
       expect(fake).toEqual([]);
     });
-  }
+  });
 });
 
 test.describe("tous les boutons visibles sont cliquables", () => {
-  for (const { path } of publicPages) {
+  for (const { path, account } of pages) test.describe(() => {
+    useSession(account);
+
     test(path, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
@@ -52,5 +59,5 @@ test.describe("tous les boutons visibles sont cliquables", () => {
         await targets.nth(index).click({ trial: true, timeout: 10_000 });
       }
     });
-  }
+  });
 });

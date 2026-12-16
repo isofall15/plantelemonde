@@ -20,7 +20,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | Prompt | Objet | Branche | Statut | Date | Remarques |
 |---|---|---|---|---|---|
 | 05 | Base de données noyau, RLS et stockage | `feature/04-database-core` | ✅ Terminé | 2026-12-16 | 15 tables, 2 vues publiques, 3 buckets, RLS partout, tests d’intégration sur Supabase local (D-029 à D-031). Une déclaration = un arbre (D-027). Points reportés aux Prompts 08, 10, 11 et 18 : `docs/SECURITY.md`, section 5. |
-| 06 | Couche de sécurité transverse | `feature/05-security-layer` | ⬜ À faire | | |
+| 06 | Couche de sécurité transverse | `feature/05-security-layer` | ✅ Terminé | 2026-12-16 | Clients Supabase, gardes d’accès, `withApi` / `withAction`, `check:routes` actif, en-têtes et CSP (D-032 à D-034), voir `docs/SECURITY.md`, section 6. `/planter` demande désormais un compte : un visiteur arrive sur la page de connexion, provisoire jusqu’au Prompt 07. Nouvelle variable à renseigner sur Vercel avant déploiement : `IP_HASH_SALT`. |
 | 07 | Authentification complète | `feature/06-auth` | ⬜ À faire | | Accès SMTP et Turnstile à fournir. |
 | 08 | Plantations : backend | `feature/07-plantations-backend` | ⬜ À faire | | |
 | 09 | Plantations : formulaire « Planter un arbre » | `feature/08-plant-form` | ⬜ À faire | | |

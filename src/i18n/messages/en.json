@@ -106,6 +106,14 @@
     "privacy": {
       "title": "Privacy policy",
       "description": "How PlanteleMonde protects your data."
+    },
+    "dashboard": {
+      "title": "My space",
+      "description": "Your trees, your messages and your settings."
+    },
+    "admin": {
+      "title": "Administration",
+      "description": "Managing PlanteleMonde, for its team only."
     }
   },
   "partners": {},

@@ -24,6 +24,8 @@ Les variables d'environnement sont décrites dans [.env.example](.env.example) e
 - en développement, une variable obligatoire manquante produit un avertissement dans le terminal ;
 - en production, elle bloque le serveur, qui indique le nom de la variable à renseigner.
 
+`IP_HASH_SALT` est obligatoire et ne vient d’aucun service : mettez-y 32 caractères au hasard.
+
 ## Scripts
 
 | Commande | Rôle |

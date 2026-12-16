@@ -4,6 +4,7 @@ import {
   HeartHandshake,
   Images,
   KeyRound,
+  LayoutDashboard,
   LockKeyhole,
   LogIn,
   Mail,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
   Sprout,
   Store,
+  UserCog,
   UserPlus,
   UserRound,
   type LucideIcon,
@@ -54,6 +56,8 @@ export const placeholderPages = {
   resetPassword: { icon: LockKeyhole, scenery: false },
   legalNotice: { icon: Scale, scenery: false },
   privacy: { icon: ShieldCheck, scenery: false },
+  dashboard: { icon: LayoutDashboard, scenery: false },
+  admin: { icon: UserCog, scenery: false },
 } satisfies Record<string, PlaceholderConfig>;
 
 export type PlaceholderKey = keyof typeof placeholderPages;

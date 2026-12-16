@@ -1,6 +1,6 @@
 # Stratégie de tests
 
-> État : l'outillage est en place depuis le Prompt 01, les tests d'intégration de la base depuis le Prompt 05. Ces derniers tournent sur le Supabase local, avec de vrais jetons par rôle : lancez `npm run db:start` avant (voir `docs/SUPABASE_SETUP.md`).
+> État : l'outillage est en place depuis le Prompt 01, les tests d'intégration de la base depuis le Prompt 05. Ces derniers tournent sur le Supabase local, avec de vrais jetons par rôle : lancez `npm run db:start` avant (voir `docs/SUPABASE_SETUP.md`). Depuis le Prompt 06, Playwright s'en sert aussi, pour ouvrir les pages privées ; sans Supabase local, ces tests-là sont ignorés, sauf en CI où ils sont obligatoires.
 
 ## 1. Niveaux
 
@@ -41,9 +41,9 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Design system | 02 | ✅ `tests/unit/design-tokens.test.ts`, `design-lint.test.ts`, `cn.test.ts`, `ui-utils.test.ts`, `styleguide.test.tsx`, `ui/` | — | ✅ `tests/e2e/styleguide.spec.ts`, `styleguide.visual.spec.ts` (Linux) | Ratios de contraste WCAG AA, couleurs officielles inchangées, `alt` obligatoire, axe sans violation, zones de 48 px |
 | Internationalisation | 03 | ✅ `tests/unit/check-i18n.test.ts`, `format.test.ts`, `i18n-*.test.ts`, `messages.test.ts`, `language-switcher.test.tsx`, `no-hardcoded-text.test.ts` | — | ✅ `tests/e2e/i18n.spec.ts`, `tests/e2e/rtl/rtl.spec.ts` (`npm run test:e2e:rtl`) | Clés manquantes entre `fr` et `en`, URL localisées, RTL, texte codé en dur |
 | Habillage des pages | — | ✅ `tests/unit/page-design.test.tsx`, `design-assets.test.ts` | — | ✅ `tests/e2e/page-design.spec.ts` | Poids des images, texte jamais sur le paysage, 320 px, moins de mouvement |
-| Layout | 04 | ✅ `tests/unit/header.test.tsx`, `bottom-nav.test.tsx`, `mobile-menu.test.tsx`, `footer.test.tsx`, `layout-states.test.tsx`, `placeholder-pages.test.tsx`, `navigation-utils.test.ts` | — | ✅ `tests/e2e/base-pages.spec.ts`, `layout.spec.ts`, `mobile-menu.spec.ts`, `links.spec.ts`, `home.visual.spec.ts` (Linux) | 375, 768 et 1280 px, bouton Don toujours visible, aucun lien mort, focus piégé, segments privés en 404 |
+| Layout | 04 | ✅ `tests/unit/header.test.tsx`, `bottom-nav.test.tsx`, `mobile-menu.test.tsx`, `footer.test.tsx`, `layout-states.test.tsx`, `placeholder-pages.test.tsx`, `navigation-utils.test.ts` | — | ✅ `tests/e2e/base-pages.spec.ts`, `layout.spec.ts`, `mobile-menu.spec.ts`, `links.spec.ts`, `home.visual.spec.ts` (Linux) | 375, 768 et 1280 px, bouton Don toujours visible, aucun lien mort, focus piégé, segments privés fermés aux visiteurs |
 | Schéma et RLS | 05 | — | ✅ `tests/integration/db/` : `access-matrix`, `rls-guard`, `plantations`, `profiles-and-roles`, `handle-new-user`, `counters`, `audit-logs`, `rate-limits`, `storage`, `seed` | — | Chaque table × chaque rôle × chaque opération, table sans RLS, position exacte, compteurs sous accès concurrents, comptes de test hors local |
-| Couche de sécurité | 06 | ⬜ | ⬜ | ⬜ | Route non déclarée refusée, limitation de débit |
+| Couche de sécurité | 06 | ✅ `tests/unit/auth/`, `tests/unit/security/`, `check-routes.test.ts` | ✅ `tests/integration/security/access.test.ts` | ✅ `tests/e2e/security.spec.ts` ; pages privées dans `base-pages.spec.ts` et `links.spec.ts` | Route non déclarée refusée, limitation de débit, chaque rôle avec son jeton, compte suspendu, origine étrangère, redirection ouverte, secrets masqués dans les journaux, CSP à nonce |
 | Authentification | 07 | ⬜ | ⬜ | ⬜ | Code à six chiffres réel, code faux ou expiré, non-énumération |
 | Déclaration de plantation | 08, 09 | ⬜ | ⬜ | ⬜ | Double envoi du même `client_id`, GPS refusé, fichier invalide |
 | Espace personnel | 10 | ⬜ | ⬜ | ⬜ | Accès à la plantation d'un autre utilisateur |

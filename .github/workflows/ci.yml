@@ -58,9 +58,7 @@ jobs:
       - name: Démarrer Supabase local
         run: npm run db:start
       - run: npm run test:integration
-      # Playwright ne s'en sert pas encore : on lui rend la mémoire.
-      - name: Arrêter Supabase local
-        run: npm run db:stop
+      # Supabase reste allumé : Playwright ouvre les pages privées avec de vraies sessions.
       - run: npx playwright install --with-deps chromium
       # Il faut une référence par fichier `*.visual.spec.ts` et par taille d'écran. S'il en manque,
       # on produit ici les manquantes, sans toucher aux autres, et on les publie pour qu'elles

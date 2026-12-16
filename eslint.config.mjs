@@ -48,6 +48,21 @@ const imageRestrictions = [
   },
 ];
 
+// Imports interdits dans tout src/.
+const imageImports = ["next/image", "next/legacy/image"].map((name) => ({
+  name,
+  message: "Import interdit : les images s'affichent avec MediaFrame ou Avatar.",
+}));
+
+// La clé Service Role contourne la RLS : son client ne sort pas de src/services/ (docs/SECURITY.md).
+const adminClientImports = [
+  {
+    regex: String.raw`(?:^|/)supabase/admin(?:\.tsx?)?$`,
+    message:
+      "Import interdit : le client Service Role ne s'utilise que dans src/services/, jamais depuis un composant, une page ou un fichier client.",
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -65,15 +80,23 @@ const eslintConfig = defineConfig([
         ...styleRestrictions,
         ...imageRestrictions,
       ],
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: ["next/image", "next/legacy/image"].map((name) => ({
-            name,
-            message: "Import interdit : les images s'affichent avec MediaFrame ou Avatar.",
-          })),
-        },
-      ],
+      "no-restricted-imports": ["error", { paths: imageImports, patterns: adminClientImports }],
+      // Du HTML injecté tel quel, c'est une faille XSS en attente.
+      "react/no-danger": "error",
+    },
+  },
+  {
+    // Seuls endroits autorisés à importer le client Service Role.
+    files: ["src/services/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: imageImports }],
+    },
+  },
+  {
+    // Une feuille de style constante, écrite dans un <noscript> : aucune donnée n'y entre.
+    files: ["src/components/layout/no-script-styles.tsx"],
+    rules: {
+      "react/no-danger": "off",
     },
   },
   {

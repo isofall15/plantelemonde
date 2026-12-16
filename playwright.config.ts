@@ -1,7 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { localSupabase } from "./tests/e2e/helpers/session";
+
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
+
+// Avec le Supabase local, le serveur testé vérifie de vraies sessions. Sans lui, les valeurs
+// factices suffisent aux pages publiques.
+const supabase = localSupabase();
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -37,7 +43,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     timeout: 180_000,
-    // Valeurs factices : elles satisfont la validation au démarrage, rien de plus.
+    // Valeurs de test uniquement : le Supabase local, ou de quoi passer la validation au démarrage.
     env: {
       NEXT_TELEMETRY_DISABLED: "1",
       // La page /styleguide est absente d'un build de production sans ce drapeau.
@@ -46,9 +52,10 @@ export default defineConfig({
       NEXT_PUBLIC_I18N_PREVIEW_AR: "",
       NEXT_PUBLIC_SITE_URL: baseURL,
       // Port du Supabase local de ce projet (supabase/config.toml).
-      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:57321",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-placeholder",
-      SUPABASE_SERVICE_ROLE_KEY: "e2e-placeholder",
+      NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "http://127.0.0.1:57321",
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase?.anonKey ?? "e2e-placeholder",
+      SUPABASE_SERVICE_ROLE_KEY: supabase?.serviceRoleKey ?? "e2e-placeholder",
+      IP_HASH_SALT: "sel-des-tests-end-to-end",
     },
   },
 });
