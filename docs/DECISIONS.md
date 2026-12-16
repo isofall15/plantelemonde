@@ -66,3 +66,11 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** dépôt privé https://github.com/isofall15/plantelemonde, déclaré en `origin`. Seule la branche `development` est poussée à la création ; la publication de `main` revient au porteur de projet.
 - **Justification :** le cahier des charges impose un dépôt privé, et `CLAUDE.md` interdit à Claude Code de pousser sur `main`.
 - **Source :** cahier des charges, section 16.1 ; accord du porteur de projet.
+
+## D-009 — Le budget de 100 Ko s'entend hors socle React + Next.js
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 00 fixe un budget JavaScript initial de 100 Ko gzip par page publique, hors carte, sans dire si le socle React + Next.js est compté (question ouverte Q3).
+- **Décision :** les 100 Ko gzip s'entendent hors carte **et** hors socle React + Next.js. Ils mesurent ce que la page ajoute à ce socle : code de l'application et bibliothèques tierces.
+- **Justification :** le socle pèse à lui seul de l'ordre de 100 Ko gzip ; le compter rendrait le budget intenable. Cette précision s'applique aussi à la mesure du Prompt 17.
+- **Source :** décision du porteur de projet.

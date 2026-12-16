@@ -85,7 +85,7 @@ public/     images/, logos/, icons/, fonts/, manifest.json
 ## 7. Règles de performance permanentes
 
 - Mobile-first.
-- Budget JavaScript initial par page publique : ≤ 100 Ko gzip, hors carte.
+- Budget JavaScript initial par page publique : ≤ 100 Ko gzip, hors carte et hors socle React + Next.js (voir `docs/DECISIONS.md`, D-009).
 - Carte et graphiques chargés à la demande.
 - Images toujours redimensionnées et compressées.
 - Aucune bibliothèque lourde sans justification écrite dans `docs/DECISIONS.md`.
