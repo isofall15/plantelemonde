@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/locales";
 import { Link, usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
 import type { LanguageOption } from "@/lib/utils/format";
 import { searchParamsToQuery } from "@/lib/utils/search-params";
 
@@ -44,7 +45,7 @@ function LanguageLinks({
 
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap justify-center gap-2">
+      <ul className="flex flex-wrap justify-center gap-1 rounded-full border bg-surface p-1 shadow-card">
         {languages.map((language) => {
           const isCurrent = language.locale === current;
           // Les paramètres de la route courante correspondent toujours à son chemin.
@@ -58,7 +59,7 @@ function LanguageLinks({
                 hrefLang={language.locale}
                 lang={language.locale}
                 aria-current={isCurrent ? "true" : undefined}
-                className={buttonVariants({ variant: isCurrent ? "primary" : "secondary" })}
+                className={cn(buttonVariants({ variant: isCurrent ? "primary" : "ghost" }), "rounded-full px-4")}
               >
                 {isCurrent && <Check aria-hidden className="size-5 shrink-0" />}
                 {language.label}

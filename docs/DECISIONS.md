@@ -177,3 +177,12 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** le bouton est conservé et mène à la page « don » (`/fr/don`, `/en/donate`). Jusqu'à l'arrivée de la vraie page de dons, il mène à une page d'attente.
 - **Justification :** le bouton et sa destination sont en place dès le Prompt 04 ; au Prompt 21, seul le contenu de la page sera remplacé.
 - **Source :** décision du porteur de projet.
+
+## D-023 — Habillage des pages publiques
+
+- **Date :** 2026-12-16
+- **Contexte :** avant de poursuivre avec le Prompt 04, le porteur de projet demande des pages « très classe », d'un design simple mais élégant, attrayant, professionnel et luxuriant, dans la charte graphique et sans alourdir le chargement.
+- **Décision :** contenu centré sur fond clair, emblème du logo officiel, nom en deux tons, feuillage dans les coins du haut et paysage de Casamance en bas de page. L'emblème est détouré du logo officiel (D-013), en WebP à fond transparent et en deux tailles. `SiteLogo` rejoint les fichiers autorisés à écrire une balise `<img>` : un emblème détouré ne peut pas porter le cadre de `MediaFrame`. Les règles d'usage sont dans `docs/DESIGN.md`, section 10.
+- **Justification :** la nature est portée par deux dessins vectoriels d'environ 1 Ko plutôt que par des photos de plusieurs centaines de Ko. Coût mesuré sur mobile : 16 Ko de plus par page (225 → 241 Ko), aucun JavaScript ajouté.
+- **Conséquence pour le Prompt 04 :** le logo officiel est disponible dans `SiteLogo`. L'en-tête le réutilise ; aucun logo provisoire n'est à créer.
+- **Source :** décision du porteur de projet.

@@ -12,7 +12,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/a-propo
   return (
     <ProvisionalPage
       title={t("title")}
-      lines={[t("comingSoon")]}
+      lead={t("comingSoon")}
       languageSwitcherLabel={a11y("languageSwitcher")}
     />
   );

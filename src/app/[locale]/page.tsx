@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import { ProvisionalPage } from "@/components/layout/provisional-page";
-import { SITE_NAME } from "@/constants/site";
+import { Wordmark } from "@/components/layout/wordmark";
 import { initLocale } from "@/i18n/server";
 
 // Page provisoire : l'accueil définitif est construit au Prompt 15.
@@ -12,8 +12,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <ProvisionalPage
-      title={SITE_NAME}
-      lines={[t("slogan"), t("signature")]}
+      title={<Wordmark />}
+      lead={t("slogan")}
+      note={t("signature")}
       languageSwitcherLabel={a11y("languageSwitcher")}
     />
   );

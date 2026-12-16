@@ -78,7 +78,11 @@ const eslintConfig = defineConfig([
   },
   {
     // Seuls endroits autorisés à écrire une balise <img>.
-    files: ["src/components/ui/media-frame.tsx", "src/components/ui/avatar.tsx"],
+    files: [
+      "src/components/ui/media-frame.tsx",
+      "src/components/ui/avatar.tsx",
+      "src/components/layout/site-logo.tsx",
+    ],
     rules: {
       "no-restricted-syntax": ["error", ...classRestrictions, ...styleRestrictions],
       "@next/next/no-img-element": "off",

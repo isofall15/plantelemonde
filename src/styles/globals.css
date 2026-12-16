@@ -44,6 +44,14 @@
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --text-shadow-*: initial;
+
+  /* Entrée discrète d'un contenu. Sans opacité : le texte reste lisible dès la première image. */
+  --animate-rise: rise 0.7s ease-out both;
+  @keyframes rise {
+    from {
+      translate: 0 0.75rem;
+    }
+  }
 }
 
 @theme inline {
@@ -130,6 +138,57 @@
   padding-block: 3rem;
   @variant lg {
     padding-block: 5rem;
+  }
+}
+
+/*
+ * Ambiance des pages publiques : lumière douce et feuillage dans les deux coins du haut.
+ * Le feuillage est symétrique, ses positions valent donc aussi de droite à gauche.
+ */
+@utility page-ambiance {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background-image: linear-gradient(to bottom, var(--color-surface), var(--color-background) 60%);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    width: 7rem;
+    aspect-ratio: 320 / 300;
+    background: url(/images/decor/feuillage.svg) top left / contain no-repeat;
+    pointer-events: none;
+    @variant md {
+      width: 13rem;
+    }
+    @variant lg {
+      width: 19rem;
+    }
+  }
+
+  &::before {
+    left: 0;
+  }
+
+  &::after {
+    right: 0;
+    transform: scaleX(-1);
+  }
+}
+
+/*
+ * Paysage de bas de page. Sa hauteur est réservée avant le chargement de l'image,
+ * et suit la largeur sur les grands écrans pour ne pas couper la cime des arbres.
+ */
+@utility scenery {
+  flex-shrink: 0;
+  height: max(9rem, 16vw);
+  background: url(/images/decor/paysage.svg) bottom center / cover no-repeat;
+  @variant md {
+    height: max(12rem, 16vw);
   }
 }
 

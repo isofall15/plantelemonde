@@ -136,7 +136,7 @@ Deux ombres, toutes deux douces : `shadow-card` pour les cartes, `shadow-modal` 
 
 ## 5. Images
 
-`MediaFrame` est **la seule façon d'afficher une image**. Les portraits passent par `Avatar`. ESLint refuse la balise `<img>` partout ailleurs, ainsi que l'import de `next/image`.
+`MediaFrame` est **la seule façon d'afficher une image**. Les portraits passent par `Avatar`, et l'emblème du logo par `SiteLogo` (détouré, donc sans cadre : voir la section 10). ESLint refuse la balise `<img>` partout ailleurs, ainsi que l'import de `next/image`.
 
 `MediaFrame` impose :
 
@@ -246,6 +246,7 @@ Les composants ne contiennent aucun texte : libellés et noms accessibles arrive
 | Comportement et accessibilité des composants | `tests/unit/ui/` |
 | Aucune violation axe (WCAG 2.2 AA), échelle typographique, rayons, conteneur, zones de 48 px, anneau de focus | `tests/e2e/styleguide.spec.ts`, à 375, 768 et 1280 px |
 | Aspect général | `tests/e2e/styleguide.visual.spec.ts`, captures comparées sous Linux, dans la CI |
+| Habillage des pages : couleurs et poids des illustrations, texte jamais sur le paysage, pas de débordement à 320 px | `tests/unit/design-assets.test.ts`, `tests/unit/page-design.test.tsx`, `tests/e2e/page-design.spec.ts` |
 
 ## 9. La page `/styleguide`
 
@@ -260,3 +261,24 @@ Les références vivent dans `tests/e2e/__screenshots__/` et sont produites **so
 1. Tant que ce dossier n'existe pas, la CI les produit et les publie dans l'artefact « references-visuelles » de l'exécution.
 2. Télécharger l'artefact, **regarder les trois images**, puis les committer dans ce dossier.
 3. Après un changement visuel voulu, supprimer le dossier dans la même branche : la CI les reproduit.
+
+## 10. Habillage des pages publiques
+
+Sobre au centre, luxuriant sur les bords : de l'air autour du contenu, la nature en haut et en bas de la page. Une nouvelle page publique reprend ces éléments plutôt que d'en inventer d'autres.
+
+| Élément | Comment | Poids transféré |
+|---|---|---:|
+| Lumière douce et feuillage dans les deux coins du haut | classe `page-ambiance` sur l'élément qui englobe la page | 0,3 Ko |
+| Paysage de Casamance : baobab, palmiers, collines, soleil levant | `<div aria-hidden className="scenery" />`, après le contenu | 1,1 Ko |
+| Emblème du logo officiel | `<SiteLogo />` | 8 ou 13 Ko selon l'écran |
+| Nom de la plateforme en deux tons, comme sur le logo | `<Wordmark />`, dans le titre | rien |
+| Filet doré entre l'accroche et la phrase secondaire | `h-1 w-16 rounded-full bg-accent`, en `aria-hidden` | rien |
+| Entrée discrète du contenu | `motion-safe:animate-rise` : rien ne bouge pour qui demande moins de mouvement | rien |
+
+Règles :
+
+- Un texte ne repose que sur `surface` ou `background`. Le paysage vient **après** le contenu, jamais derrière lui.
+- Une illustration est un SVG dans les seules couleurs de la charte. Les variantes dérivées y sont permises, puisqu'elle ne porte aucun texte.
+- Une illustration est décorative (fond CSS ou `aria-hidden`) : elle ne porte jamais seule une information.
+- L'habillage ne coûte aucun JavaScript : ni bibliothèque d'animation, ni photo de décor.
+- Une page de travail (formulaire, carte, espace personnel, administration) reste sobre : pas de paysage.

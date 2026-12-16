@@ -12,6 +12,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | 01 | Initialisation du projet, outillage et CI | `feature/00-init` | ✅ Terminé | 2026-12-16 | Next.js 16.5.2, TypeScript 6.0.3 (D-010). Scripts `check:i18n`, `check:routes` et `check:bundle` en squelette. Page d'accueil provisoire. `public/manifest.json` sera créé au Prompt 16. |
 | 02 | Design system (charte graphique) | `feature/01-design-system` | ✅ Terminé | 2026-12-16 | Jetons, Poppins, composants, page `/styleguide`, `docs/DESIGN.md`. Captures visuelles de référence produites par la CI, validées par le porteur de projet (D-017). |
 | 03 | Internationalisation | `feature/02-i18n` | ✅ Terminé | 2026-12-16 | next-intl 4.17.3, fr/en, URL localisées, `check:i18n` actif. Arabe désactivé, testé par `npm run test:e2e:rtl` (D-019). Sélecteur de langue posé sur les pages provisoires `/` et `/a-propos`, à déplacer dans l’en-tête au Prompt 04. |
+| — | Habillage des pages, demandé avant le Prompt 04 | `feature/design-elegance` | ✅ Terminé | 2026-12-16 | Emblème du logo officiel, feuillage et paysage en SVG : +16 Ko par page, aucun JavaScript (D-023). Éléments réutilisables décrits dans `docs/DESIGN.md`, section 10. |
 | 04 | Layout global et pages de base | `feature/03-layout` | ⬜ À faire | | |
 
 ## Phase 1 — Cœur de la plateforme (MVP)

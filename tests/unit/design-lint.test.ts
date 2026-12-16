@@ -81,7 +81,11 @@ describe("règles ESLint du design system", { timeout: 60_000 }, () => {
     expect(await violations(code)).toHaveLength(1);
   });
 
-  it.each(["src/components/ui/media-frame.tsx", "src/components/ui/avatar.tsx"])(
+  it.each([
+    "src/components/ui/media-frame.tsx",
+    "src/components/ui/avatar.tsx",
+    "src/components/layout/site-logo.tsx",
+  ])(
     "autorise la balise img dans %s",
     async (filePath) => {
       const code = 'export const Fixture = () => <img src="/a.webp" alt="Un baobab" />;\n';
