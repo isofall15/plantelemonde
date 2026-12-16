@@ -1,0 +1,65 @@
+# Avancement de PlanteleMonde
+
+Statuts : ⬜ À faire · 🟡 En cours · ✅ Terminé · ⛔ Bloqué
+
+Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition de terminé de `CLAUDE.md` est respectée (le Prompt 00, sans code applicatif, fait exception).
+
+## Phase 0 — Fondations
+
+| Prompt | Objet | Branche | Statut | Date | Remarques |
+|---|---|---|---|---|---|
+| 00 | Règles permanentes et documentation | `main` | ✅ Terminé | 2026-12-16 | Aucun code applicatif. Supabase CLI absente et Docker non démarré au moment de la vérification. |
+| 01 | Initialisation du projet, outillage et CI | `feature/00-init` | ⬜ À faire | | |
+| 02 | Design system (charte graphique) | `feature/01-design-system` | ⬜ À faire | | Crée `docs/DESIGN.md`. |
+| 03 | Internationalisation | `feature/02-i18n` | ⬜ À faire | | |
+| 04 | Layout global et pages de base | `feature/03-layout` | ⬜ À faire | | |
+
+## Phase 1 — Cœur de la plateforme (MVP)
+
+| Prompt | Objet | Branche | Statut | Date | Remarques |
+|---|---|---|---|---|---|
+| 05 | Base de données noyau, RLS et stockage | `feature/04-database-core` | ⬜ À faire | | Trancher avant : une déclaration = un arbre ou plusieurs. |
+| 06 | Couche de sécurité transverse | `feature/05-security-layer` | ⬜ À faire | | |
+| 07 | Authentification complète | `feature/06-auth` | ⬜ À faire | | Accès SMTP et Turnstile à fournir. |
+| 08 | Plantations : backend | `feature/07-plantations-backend` | ⬜ À faire | | |
+| 09 | Plantations : formulaire « Planter un arbre » | `feature/08-plant-form` | ⬜ À faire | | |
+| 10 | Espace personnel du planteur | `feature/09-dashboard` | ⬜ À faire | | |
+| 11 | Administration : validation des plantations | `feature/10-admin-validation` | ⬜ À faire | | |
+| 12 | Statistiques et compteur mondial | `feature/11-statistics` | ⬜ À faire | | |
+| 13 | Carte mondiale | `feature/12-map` | ⬜ À faire | | |
+| 14 | Galerie et profils publics | `feature/13-gallery` | ⬜ À faire | | |
+| 15 | Accueil, À propos, Partenaires, Contact | `feature/14-public-pages` | ⬜ À faire | | Textes, équipe, partenaires, réseaux sociaux et horaires à fournir. |
+| 16 | PWA et fonctionnement hors ligne | `feature/15-pwa-offline` | ⬜ À faire | | |
+| 17 | Optimisation réseau et budget de performance | `feature/16-performance` | ⬜ À faire | | |
+| 18 | Durcissement, SEO de base et livraison de la version 1 | `feature/17-release-mvp` | ⬜ À faire | | Accès Supabase de production et Vercel à fournir. |
+
+## Phase 2 — Extensions
+
+| Prompt | Objet | Branche | Statut | Date | Remarques |
+|---|---|---|---|---|---|
+| 19 | Réseau social : commentaires, réactions, signalements, notifications | `feature/18-social` | ⬜ À faire | | Dépend d'une version 1 en ligne et stable. |
+| 20 | Messagerie privée | `feature/19-messaging` | ⬜ À faire | | |
+| 21 | Dons et paiements | `feature/20-donations` | ⬜ À faire | | Documentation officielle et accès saspay à fournir. |
+| 22 | Marketplace A : boutiques et abonnements | `feature/21-marketplace-shops` | ⬜ À faire | | |
+| 23 | Marketplace B : produits et tableau de bord vendeur | `feature/22-marketplace-products` | ⬜ À faire | | |
+| 24 | Administration complète | `feature/23-admin-complete` | ⬜ À faire | | |
+| 25 | Finalisation : langues futures, audit global et mise en production | `feature/24-final` | ⬜ À faire | | |
+
+## Questions ouvertes
+
+À retirer d'ici une fois tranchées, et à consigner dans `docs/DECISIONS.md`.
+
+| # | Question | À trancher avant |
+|---|---|---|
+| Q1 | Graphie de la marque : « PlanteleMonde » (documents) ou « Plante le Monde » (logo) ? | Prompt 02 |
+| Q2 | Logo en SVG ou en PNG transparent, plus une version « symbole seul » ; les verts du logo ne semblent pas être ceux de la palette officielle. | Prompt 02 |
+| Q3 | Le budget de 100 Ko gzip inclut-il le socle React + Next.js ? | Prompt 01 |
+| Q4 | Dépôt GitHub privé : existant ou à créer, et sous quel nom ? | Prompt 01 |
+| Q5 | Une déclaration = un arbre, ou un champ « nombre d'arbres » ? Comptes d'organisation ? | Prompt 05 |
+| Q6 | Parcours des personnes sans adresse e-mail ou ne sachant pas lire un code reçu par e-mail. | Prompt 07 |
+| Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |
+| Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
+| Q9 | Destination du bouton « Faire un don » entre la version 1 (Prompt 18) et le module de dons (Prompt 21). | Prompt 04 |
+| Q10 | Le site `plantelemonde.vercel.app` contient-il des comptes ou des données à migrer ? | Prompt 05 |
+| Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
+| Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |

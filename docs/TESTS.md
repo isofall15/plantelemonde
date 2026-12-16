@@ -1,0 +1,59 @@
+# Stratégie de tests
+
+> État : aucun test n'existe encore. L'outillage est mis en place au Prompt 01.
+
+## 1. Niveaux
+
+| Niveau | Outil | Dossier | Cible |
+|---|---|---|---|
+| Unitaire | Vitest | `tests/unit/` | Fonctions, validations Zod, services isolés, composants |
+| Intégration | Vitest + Supabase local (Docker) | `tests/integration/` | RLS, déclencheurs, fonctions SQL, routes API, Server Actions |
+| Bout en bout | Playwright | `tests/e2e/` | Parcours réels : inscription, plantation, modération, hors ligne, paiement simulé |
+
+## 2. Règles
+
+- Toute fonctionnalité reçoit ses tests de non-régression dans la même session.
+- Tout bug reçoit d'abord un test qui échoue, puis le correctif (voir `docs/ANNEXES.md`, annexe A).
+- Aucun test existant n'est supprimé, désactivé ou affaibli pour faire passer une étape.
+- Chaque politique RLS est testée dans les deux sens : ce qui est permis et ce qui est refusé.
+
+## 3. Seuils de couverture
+
+| Périmètre | Minimum |
+|---|---|
+| `src/lib`, `src/services` | 80 % |
+| Modules `auth`, `security`, `payments`, `offline` | 90 % |
+
+## 4. Commande de validation
+
+`npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build.
+Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé.
+
+## 5. Matrice fonctionnalité → tests
+
+Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de test au fur et à mesure.
+
+| Fonctionnalité | Prompt | Unitaire | Intégration | E2E | Cas à ne pas manquer |
+|---|:-:|:-:|:-:|:-:|---|
+| Design system | 02 | ⬜ | — | ⬜ | Ratios de contraste WCAG AA |
+| Internationalisation | 03 | ⬜ | — | ⬜ | Clés manquantes entre `fr` et `en`, URL localisées, RTL |
+| Layout | 04 | ⬜ | — | ⬜ | 375, 768 et 1280 px, bouton Don toujours visible |
+| Schéma et RLS | 05 | — | ⬜ | — | Chaque table × chaque rôle × chaque opération |
+| Couche de sécurité | 06 | ⬜ | ⬜ | ⬜ | Route non déclarée refusée, limitation de débit |
+| Authentification | 07 | ⬜ | ⬜ | ⬜ | Code à six chiffres réel, code faux ou expiré, non-énumération |
+| Déclaration de plantation | 08, 09 | ⬜ | ⬜ | ⬜ | Double envoi du même `client_id`, GPS refusé, fichier invalide |
+| Espace personnel | 10 | ⬜ | ⬜ | ⬜ | Accès à la plantation d'un autre utilisateur |
+| Modération | 11 | ⬜ | ⬜ | ⬜ | Double approbation, rôle insuffisant, écriture dans `audit_logs` |
+| Statistiques et compteur | 12 | ⬜ | ⬜ | ⬜ | Seules les `approved` sont comptées |
+| Carte | 13 | ⬜ | ⬜ | ⬜ | Aucune position exacte exposée, plafond de résultats |
+| Galerie et profils publics | 14 | ⬜ | ⬜ | ⬜ | Ni e-mail ni plantation non approuvée |
+| Pages publiques et contact | 15 | ⬜ | ⬜ | ⬜ | Honeypot, Turnstile invalide |
+| PWA et hors ligne | 16 | ⬜ | ⬜ | ⬜ | Coupure pendant l'envoi, reprise sans doublon |
+| Performance | 17 | ⬜ | — | ⬜ | Budget JavaScript par page publique |
+| Réseau social | 19 | ⬜ | ⬜ | ⬜ | XSS, anti-spam, signalements |
+| Messagerie | 20 | ⬜ | ⬜ | ⬜ | Lecture de la conversation d'un tiers |
+| Dons | 21 | ⬜ | ⬜ | ⬜ | Webhook non signé, rejoué, montant divergent |
+| Boutiques et abonnements | 22 | ⬜ | ⬜ | ⬜ | Sixième boutique, expiration, éligibilité |
+| Produits | 23 | ⬜ | ⬜ | ⬜ | Seizième produit, troisième photo, boutique suspendue |
+| Administration complète | 24 | ⬜ | ⬜ | ⬜ | Matrice rôle × action, dernier superadministrateur |
+| Finalisation | 25 | ⬜ | ⬜ | ⬜ | SEO, langues ajoutées, pages privées non indexées |
