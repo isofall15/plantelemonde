@@ -19,7 +19,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 | Prompt | Objet | Branche | Statut | Date | Remarques |
 |---|---|---|---|---|---|
-| 05 | Base de données noyau, RLS et stockage | `feature/04-database-core` | ⬜ À faire | | Trancher avant : une déclaration = un arbre ou plusieurs. |
+| 05 | Base de données noyau, RLS et stockage | `feature/04-database-core` | ⬜ À faire | | Une déclaration = un arbre (D-027). Aucun compte à reprendre de l’ancien site (D-028). |
 | 06 | Couche de sécurité transverse | `feature/05-security-layer` | ⬜ À faire | | |
 | 07 | Authentification complète | `feature/06-auth` | ⬜ À faire | | Accès SMTP et Turnstile à fournir. |
 | 08 | Plantations : backend | `feature/07-plantations-backend` | ⬜ À faire | | |
@@ -52,11 +52,10 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 | # | Question | À trancher avant |
 |---|---|---|
-| Q5 | Une déclaration = un arbre, ou un champ « nombre d'arbres » ? Comptes d'organisation ? | Prompt 05 |
+| Q5 | Faut-il des comptes d'organisation (école, association) ? Le Prompt 05 n'en prévoit pas. | Prompt 07 |
 | Q6 | Parcours des personnes sans adresse e-mail ou ne sachant pas lire un code reçu par e-mail. | Prompt 07 |
 | Q7 | Langues de la lecture vocale : français et anglais seulement, ou aussi wolof, diola ? | Prompt 09 |
 | Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
-| Q10 | Le site `plantelemonde.vercel.app` contient-il des comptes ou des données à migrer ? | Prompt 05 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
 | Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |
 | Q13 | La couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc, sous les 3:1 que WCAG 1.4.11 demande pour repérer le contour d'un champ, surtout en plein soleil. Autoriser une bordure dérivée plus foncée pour les champs de saisie seulement ? | Prompt 09 |

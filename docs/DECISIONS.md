@@ -211,3 +211,17 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** la CI ne produisait des captures de référence que si le dossier entier était absent. Ajouter celles de l'accueil aurait obligé à supprimer celles du styleguide, et donc à ne plus les comparer pendant une exécution.
 - **Décision :** la CI compare le nombre de captures à trois fois le nombre de fichiers `*.visual.spec.ts`. S'il en manque, elle lance Playwright avec `--update-snapshots=missing`, puis publie le dossier pour relecture.
 - **Source :** Prompt 04.
+
+## D-027 — Une déclaration de plantation concerne un seul arbre
+
+- **Date :** 2026-12-16
+- **Contexte :** avant le schéma de la base (Prompt 05), il fallait choisir entre une déclaration par arbre et un champ « nombre d'arbres » (question ouverte Q5).
+- **Décision :** une déclaration = un arbre. Chaque ligne de `plantations` est un arbre, avec sa photo et sa position. Il n'y a pas de champ « nombre d'arbres » : les compteurs comptent les déclarations approuvées.
+- **Source :** décision du porteur de projet.
+
+## D-028 — Aucun compte à reprendre de l'ancien site
+
+- **Date :** 2026-12-16
+- **Contexte :** avant le Prompt 05, il fallait savoir si le site `plantelemonde.vercel.app` contenait des comptes à migrer (question ouverte Q10).
+- **Décision :** il n'en contient pas. La base part de zéro, sans migration de comptes.
+- **Source :** décision du porteur de projet.
