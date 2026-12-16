@@ -1,6 +1,6 @@
 # Stratégie de tests
 
-> État : aucun test n'existe encore. L'outillage est mis en place au Prompt 01.
+> État : l'outillage est en place depuis le Prompt 01. Aucun test d'intégration n'existe encore.
 
 ## 1. Niveaux
 
@@ -35,6 +35,9 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 
 | Fonctionnalité | Prompt | Unitaire | Intégration | E2E | Cas à ne pas manquer |
 |---|:-:|:-:|:-:|:-:|---|
+| Variables d'environnement | 01 | ✅ `tests/unit/env.test.ts`, `env-example.test.ts` | — | — | Variable manquante, secret absent du schéma public, `.env.example` synchronisé |
+| Détection de secrets | 01 | ✅ `tests/unit/check-secrets.test.ts` | — | — | Fichier `.env` suivi par Git, valeur jamais affichée |
+| Socle Next.js | 01 | ✅ `tests/unit/home-page.test.tsx`, `next-config.test.ts` | — | ✅ `tests/e2e/home.spec.ts` | Statut 200 aux trois tailles, pas de `X-Powered-By` |
 | Design system | 02 | ⬜ | — | ⬜ | Ratios de contraste WCAG AA |
 | Internationalisation | 03 | ⬜ | — | ⬜ | Clés manquantes entre `fr` et `en`, URL localisées, RTL |
 | Layout | 04 | ⬜ | — | ⬜ | 375, 768 et 1280 px, bouton Don toujours visible |

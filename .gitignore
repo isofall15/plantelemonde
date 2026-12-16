@@ -1,0 +1,35 @@
+# Dépendances
+/node_modules
+
+# Next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+
+# Variables d'environnement : seul le modèle sans valeur est versionné
+.env*
+!.env.example
+
+# Rapports de tests et de couverture
+/coverage
+/playwright-report
+/test-results
+/blob-report
+/playwright/.cache
+
+# TypeScript
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# Supabase local
+/supabase/.temp
+/supabase/.branches
+
+# Divers
+.DS_Store
+Thumbs.db
+*.pem
+npm-debug.log*

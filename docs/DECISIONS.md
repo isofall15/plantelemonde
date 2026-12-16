@@ -74,3 +74,26 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** les 100 Ko gzip s'entendent hors carte **et** hors socle React + Next.js. Ils mesurent ce que la page ajoute à ce socle : code de l'application et bibliothèques tierces.
 - **Justification :** le socle pèse à lui seul de l'ordre de 100 Ko gzip ; le compter rendrait le budget intenable. Cette précision s'applique aussi à la mesure du Prompt 17.
 - **Source :** décision du porteur de projet.
+
+## D-010 — TypeScript 6.0 et ESLint 9, plutôt que leurs dernières versions majeures
+
+- **Date :** 2026-12-16
+- **Contexte :** TypeScript 7.0 et ESLint 10 sont publiés. `eslint-config-next` 16.5.2 dépend de `typescript-eslint` 8 (TypeScript < 6.1) et de greffons (`react`, `import`, `jsx-a11y`) qui ne déclarent pas ESLint 10.
+- **Décision :** TypeScript `~6.0.3` et ESLint `^9.39.5`.
+- **Justification :** ce sont les versions les plus récentes compatibles avec l'outillage de Next.js, sans `--force` ni `--legacy-peer-deps`. ESLint 9 est signalé en fin de support : réévaluer les deux dès qu'`eslint-config-next` accepte les nouvelles majeures.
+- **Source :** Prompt 01 ; plages `peerDependencies` du registre npm.
+
+## D-011 — `cacheComponents` désactivé
+
+- **Date :** 2026-12-16
+- **Contexte :** `create-next-app` 16.5 active `cacheComponents` par défaut. Cette option interdit les réglages de segment `dynamic` et `revalidate`.
+- **Décision :** ne pas l'activer.
+- **Justification :** `CLAUDE.md` impose `export const dynamic = 'force-dynamic'` pour les routes privées et l'ISR pour les pages publiques.
+- **Source :** Prompt 01 ; `CLAUDE.md`, section 8.
+
+## D-012 — Validation des variables d'environnement en deux fichiers
+
+- **Date :** 2026-12-16
+- **Décision :** `src/lib/env.ts` déclare les deux schémas Zod et lit les variables publiques ; `src/lib/env.server.ts`, marqué `server-only`, lit les secrets. La validation a lieu au démarrage du serveur (`src/instrumentation.ts`) : bloquante en production, simple avertissement en développement. Le build ne demande aucune variable.
+- **Justification :** un seul fichier marqué `server-only` rendrait les variables publiques inutilisables côté client. Les variables des modules à venir (Turnstile, saspay, e-mail, cron) restent facultatives jusqu'au prompt qui les utilise.
+- **Source :** Prompt 01.

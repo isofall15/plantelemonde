@@ -9,7 +9,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | Prompt | Objet | Branche | Statut | Date | Remarques |
 |---|---|---|---|---|---|
 | 00 | Règles permanentes et documentation | `main` | ✅ Terminé | 2026-12-16 | Aucun code applicatif. Supabase CLI absente et Docker non démarré au moment de la vérification. |
-| 01 | Initialisation du projet, outillage et CI | `feature/00-init` | ⬜ À faire | | |
+| 01 | Initialisation du projet, outillage et CI | `feature/00-init` | ✅ Terminé | 2026-12-16 | Next.js 16.5.2, TypeScript 6.0.3 (D-010). Scripts `check:i18n`, `check:routes` et `check:bundle` en squelette. Page d'accueil provisoire. `public/manifest.json` sera créé au Prompt 16. |
 | 02 | Design system (charte graphique) | `feature/01-design-system` | ⬜ À faire | | Crée `docs/DESIGN.md`. |
 | 03 | Internationalisation | `feature/02-i18n` | ⬜ À faire | | |
 | 04 | Layout global et pages de base | `feature/03-layout` | ⬜ À faire | | |

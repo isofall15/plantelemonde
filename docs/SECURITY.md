@@ -1,6 +1,6 @@
 # Sécurité de PlanteleMonde
 
-> État : modèle cible. Aucune mesure n'est encore implémentée. Les constats de l'audit et les risques résiduels seront ajoutés au Prompt 18.
+> État : modèle cible. Déjà en place depuis le Prompt 01 : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI. Les constats de l'audit et les risques résiduels seront ajoutés au Prompt 18.
 
 ## 1. Actifs à protéger
 

@@ -4,7 +4,7 @@
 
 | Section | Contenu attendu | Complétée au |
 |---|---|:-:|
-| 1. Environnement local | Prérequis (Docker, Supabase CLI), démarrage, arrêt, réinitialisation | Prompt 01 |
+| 1. Environnement local | Prérequis (Docker, Supabase CLI), démarrage, arrêt, réinitialisation | Prompt 05 |
 | 2. Schéma et migrations | Création et application des migrations, extension PostGIS | Prompt 05 |
 | 3. Stockage | Buckets, visibilité, limites de taille et de type | Prompt 05 |
 | 4. Comptes de test locaux | Comptes par rôle, garde-fou contre leur création en production | Prompt 05 |

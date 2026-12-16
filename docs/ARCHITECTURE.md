@@ -1,6 +1,6 @@
 # Architecture de PlanteleMonde
 
-> État : architecture cible, issue du cahier des charges et des prompts. Aucun code n'existe encore. À mettre à jour à mesure que les modules sont construits.
+> État : architecture cible, issue du cahier des charges et des prompts. Depuis le Prompt 01 existent le socle Next.js, l'arborescence vide, la validation de l'environnement, les tests et la CI. À mettre à jour à mesure que les modules sont construits.
 
 ## 1. Vue d'ensemble
 
