@@ -108,3 +108,24 @@ Les noms de dossiers ci-dessus sont les noms internes. Les URL visibles sont loc
 ## 5. Tables principales
 
 Liste de référence : section 12 du cahier des charges. Le schéma détaillé sera documenté ici au Prompt 05, puis complété aux Prompts 15, 19 à 24.
+
+## 6. Internationalisation
+
+next-intl, avec la langue en tête de chaque URL (`/fr/a-propos`, `/en/about`).
+
+| Quoi | Où |
+|---|---|
+| Langues servies, direction du texte | `src/i18n/locales.ts` |
+| URL de chaque page dans chaque langue, cookie `NEXT_LOCALE` | `src/i18n/routing.ts` |
+| Traductions, par espaces de noms | `src/i18n/messages/<langue>.json` |
+| `Link`, `redirect`, `usePathname`, `useRouter` localisés | `src/i18n/navigation.ts` |
+| Détection de la langue et réécriture des URL localisées | `src/proxy.ts` |
+| Dates, nombres, devises, noms des langues | `src/lib/utils/format.ts` |
+
+Règles d'usage :
+
+- **Page ou layout public :** appeler `await initLocale(params)` (`src/i18n/server.ts`) avant toute traduction. Sans cet appel, la page perd son rendu statique.
+- **Nouvelle page :** ranger le dossier sous son nom français, puis déclarer ses URL dans `pathnames`. Un test échoue si un dossier public n'y figure pas.
+- **Îlot client qui traduit :** l'envelopper dans `ClientMessages` avec la liste de ses espaces de noms. Le layout racine n'envoie aucun message au navigateur.
+- **Clé de traduction :** espace de noms écrit en toutes lettres dans `getTranslations("…")` ou `useTranslations("…")`, sans quoi `check:i18n` ne peut pas suivre son usage.
+- **Nouvelle langue :** ajouter son fichier de messages et ses URL dans `pathnames`, l'essayer d'abord dans `previewLocales`, puis la passer dans `locales` et dans `completeLocales` (`scripts/check-i18n.mjs`) une fois relue.

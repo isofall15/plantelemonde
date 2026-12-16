@@ -137,3 +137,35 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** le test de captures est ignoré hors Linux. Tant que `tests/e2e/__screenshots__/` n'existe pas, la CI produit les références et les publie en artefact, pour relecture puis commit ; ensuite elle compare.
 - **Justification :** une référence n'a de valeur que comparée dans l'environnement qui l'a produite, et elle doit être regardée par une personne avant de faire foi.
 - **Source :** Prompt 02.
+
+## D-018 — Choix de langue gardé un an
+
+- **Date :** 2026-12-16
+- **Contexte :** depuis sa version 4, next-intl pose par défaut `NEXT_LOCALE` en cookie de session : le choix de la personne serait oublié à la fermeture du navigateur.
+- **Décision :** `maxAge` d'un an, `SameSite=Lax`, `Secure` en production. Le cookie ne contient que le code de la langue, et il n'est posé que si la langue affichée diffère de celle du navigateur ou d'un choix précédent. Il n'est pas `HttpOnly`, next-intl l'écrivant aussi depuis le navigateur.
+- **Justification :** le Prompt 03 demande de mémoriser le choix, sans fuite de donnée personnelle.
+- **Source :** Prompt 03.
+
+## D-019 — Arabe activé seulement par un build d'essai
+
+- **Date :** 2026-12-16
+- **Contexte :** le RTL doit être testé alors que l'arabe n'est pas validé, et les pages publiques sont générées au build.
+- **Décision :** `ar` n'entre dans `routing.ts` que si `NEXT_PUBLIC_I18N_PREVIEW_AR=1` est défini au build. Seul `playwright.rtl.config.ts` le définit, d'où un script et une étape de CI à part (`npm run test:e2e:rtl`). `ar.json` est partiel, complété par le français.
+- **Justification :** les autres tests portent sur les langues réellement servies, et aucune page en arabe ne peut partir en production par oubli. Les textes de `ar.json` sont des textes d'essai : ils seront relus par une personne arabophone avant toute activation.
+- **Source :** Prompt 03.
+
+## D-020 — Aucun message de traduction envoyé au navigateur par défaut
+
+- **Date :** 2026-12-16
+- **Contexte :** `NextIntlClientProvider` sérialise par défaut tous les messages dans chaque page.
+- **Décision :** le layout racine passe `messages={null}`. Un îlot client qui traduit est enveloppé dans `ClientMessages`, avec la liste de ses espaces de noms. Les textes simples arrivent en props depuis un composant serveur.
+- **Justification :** le poids d'une page ne doit pas grossir avec les traductions des autres pages (priorité à la connexion faible).
+- **Source :** Prompt 03 ; `CLAUDE.md`, section 7.
+
+## D-021 — U+00A0 pour les espaces produites par `Intl`
+
+- **Date :** 2026-12-16
+- **Contexte :** selon sa version d'ICU, `Intl` sépare les milliers en français par U+00A0 ou par l'espace fine insécable U+202F.
+- **Décision :** les fonctions de `src/lib/utils/format.ts` remplacent U+202F par U+00A0.
+- **Justification :** le Prompt 03 fixe U+00A0, et un texte différent entre le serveur et le navigateur provoquerait une erreur d'hydratation.
+- **Source :** Prompt 03.

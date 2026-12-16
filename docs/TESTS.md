@@ -27,7 +27,7 @@
 ## 4. Commande de validation
 
 `npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build.
-Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé.
+Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé. Ils se lancent en deux fois : `npm run test:e2e` sur le build tel qu'il sera publié, puis `npm run test:e2e:rtl` sur un build qui active l'arabe.
 
 ## 5. Matrice fonctionnalité → tests
 
@@ -39,7 +39,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Détection de secrets | 01 | ✅ `tests/unit/check-secrets.test.ts` | — | — | Fichier `.env` suivi par Git, valeur jamais affichée |
 | Socle Next.js | 01 | ✅ `tests/unit/home-page.test.tsx`, `next-config.test.ts` | — | ✅ `tests/e2e/home.spec.ts` | Statut 200 aux trois tailles, pas de `X-Powered-By` |
 | Design system | 02 | ✅ `tests/unit/design-tokens.test.ts`, `design-lint.test.ts`, `cn.test.ts`, `ui-utils.test.ts`, `styleguide.test.tsx`, `ui/` | — | ✅ `tests/e2e/styleguide.spec.ts`, `styleguide.visual.spec.ts` (Linux) | Ratios de contraste WCAG AA, couleurs officielles inchangées, `alt` obligatoire, axe sans violation, zones de 48 px |
-| Internationalisation | 03 | ⬜ | — | ⬜ | Clés manquantes entre `fr` et `en`, URL localisées, RTL |
+| Internationalisation | 03 | ✅ `tests/unit/check-i18n.test.ts`, `format.test.ts`, `i18n-*.test.ts`, `messages.test.ts`, `language-switcher.test.tsx`, `no-hardcoded-text.test.ts` | — | ✅ `tests/e2e/i18n.spec.ts`, `tests/e2e/rtl/rtl.spec.ts` (`npm run test:e2e:rtl`) | Clés manquantes entre `fr` et `en`, URL localisées, RTL, texte codé en dur |
 | Layout | 04 | ⬜ | — | ⬜ | 375, 768 et 1280 px, bouton Don toujours visible |
 | Schéma et RLS | 05 | — | ⬜ | — | Chaque table × chaque rôle × chaque opération |
 | Couche de sécurité | 06 | ⬜ | ⬜ | ⬜ | Route non déclarée refusée, limitation de débit |

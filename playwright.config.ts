@@ -5,6 +5,8 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Les tests RTL demandent un autre build : voir playwright.rtl.config.ts.
+  testIgnore: "**/rtl/**",
   // Références visuelles : une par taille d'écran, produites sous Linux uniquement.
   snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   fullyParallel: true,
@@ -40,6 +42,8 @@ export default defineConfig({
       NEXT_TELEMETRY_DISABLED: "1",
       // La page /styleguide est absente d'un build de production sans ce drapeau.
       STYLEGUIDE_ENABLED: "1",
+      // Fixé, pour tester les langues réellement servies en production, sans l'arabe.
+      NEXT_PUBLIC_I18N_PREVIEW_AR: "",
       NEXT_PUBLIC_SITE_URL: baseURL,
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-placeholder",

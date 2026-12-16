@@ -38,7 +38,8 @@ Les variables d'environnement sont décrites dans [.env.example](.env.example) e
 | `npm run test:coverage` | Tests unitaires avec couverture et contrôle des seuils |
 | `npm run test:integration` | Tests d'intégration (aucun pour l'instant : la commande réussit) |
 | `npm run test:e2e` | Tests Playwright à 375, 768 et 1280 px, sur un build de production reconstruit |
-| `npm run check:i18n` | Contrôle des traductions. **Squelette**, renforcé au Prompt 03 |
+| `npm run test:e2e:rtl` | Tests Playwright de l'écriture de droite à gauche, sur un build qui active l'arabe |
+| `npm run check:i18n` | Contrôle des traductions : clés manquantes ou inutilisées, valeurs vides, typographie française |
 | `npm run check:routes` | Contrôle des autorisations par route. **Squelette**, renforcé au Prompt 06 |
 | `npm run check:bundle` | Contrôle du budget JavaScript. **Squelette**, renforcé au Prompt 17 |
 | `npm run check:secrets` | Recherche de secrets dans les fichiers suivis par Git (exécuté en CI) |
@@ -49,6 +50,10 @@ Avant le premier `npm run test:e2e` sur une nouvelle machine :
 ```bash
 npx playwright install chromium
 ```
+
+## Textes et traductions
+
+Aucun texte visible ne s'écrit dans le code. Un nouveau texte s'ajoute sous la même clé dans [src/i18n/messages/fr.json](src/i18n/messages/fr.json) et [src/i18n/messages/en.json](src/i18n/messages/en.json), puis s'affiche avec `getTranslations` (composant serveur) ou `useTranslations` (composant client, enveloppé dans `ClientMessages`). `npm run check:i18n` vérifie le tout. Détails : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), section 6.
 
 ## Organisation
 

@@ -40,6 +40,8 @@ export default defineConfig({
           environment: "jsdom",
           include: ["tests/unit/**/*.test.{ts,tsx}"],
           setupFiles: ["tests/unit/setup.ts"],
+          // next-intl importe `next/navigation` sans extension : Node ne sait pas le résoudre seul.
+          server: { deps: { inline: ["next-intl"] } },
         },
       },
       {

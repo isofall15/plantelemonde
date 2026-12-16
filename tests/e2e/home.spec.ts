@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+// La racine redirige selon la langue du navigateur : ce test en décrit un en français.
+// Les autres langues sont couvertes par i18n.spec.ts.
+test.use({ locale: "fr-FR" });
+
 test("la page d'accueil répond avec le statut 200", async ({ page }) => {
   const response = await page.goto("/");
 

@@ -1,0 +1,43 @@
+import { defineRouting } from "next-intl/routing";
+
+import { defaultLocale, locales, previewLocales, type Locale } from "./locales";
+
+// L'arabe est désactivé tant que la langue n'est pas validée. Seul le build des tests RTL
+// (playwright.rtl.config.ts) l'active. La variable est lue au build.
+const enabledLocales: readonly Locale[] =
+  process.env.NEXT_PUBLIC_I18N_PREVIEW_AR === "1" ? [...locales, ...previewLocales] : locales;
+
+export const routing = defineRouting({
+  locales: enabledLocales,
+  defaultLocale,
+  localePrefix: "always",
+  // Ne contient que le code de la langue. Sans `maxAge`, next-intl poserait un cookie de session,
+  // et le choix serait oublié à la fermeture du navigateur.
+  localeCookie: {
+    name: "NEXT_LOCALE",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 365,
+  },
+  // Clé : le dossier sous src/app/[locale]/. Valeur : l'URL visible dans chaque langue.
+  // Une langue sans URL déclarée utilise le nom du dossier.
+  pathnames: {
+    "/": "/",
+    "/planter": { fr: "/planter", en: "/plant" },
+    "/carte": { fr: "/carte", en: "/map" },
+    "/galerie": { fr: "/galerie", en: "/gallery" },
+    "/statistiques": { fr: "/statistiques", en: "/statistics" },
+    "/a-propos": { fr: "/a-propos", en: "/about" },
+    "/partenaires": { fr: "/partenaires", en: "/partners" },
+    "/contact": "/contact",
+    "/don": { fr: "/don", en: "/donate" },
+    "/marketplace": "/marketplace",
+    "/boutique": { fr: "/boutique", en: "/shop" },
+    "/profil": { fr: "/profil", en: "/profile" },
+    "/connexion": { fr: "/connexion", en: "/login" },
+    "/inscription": { fr: "/inscription", en: "/signup" },
+    "/verification": "/verification",
+    "/mot-de-passe-oublie": { fr: "/mot-de-passe-oublie", en: "/forgot-password" },
+    "/reinitialiser-mot-de-passe": { fr: "/reinitialiser-mot-de-passe", en: "/reset-password" },
+  },
+});

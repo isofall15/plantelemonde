@@ -1,0 +1,28 @@
+{
+  "common": {},
+  "nav": {},
+  "home": {
+    "slogan": "Ensemble, reboisons le monde 🌍",
+    "signature": "Un arbre, un geste, un avenir pour le Monde."
+  },
+  "auth": {},
+  "plant": {},
+  "map": {},
+  "gallery": {},
+  "stats": {},
+  "about": {
+    "title": "À propos",
+    "comingSoon": "Cette page arrive bientôt."
+  },
+  "partners": {},
+  "contact": {},
+  "donate": {},
+  "errors": {},
+  "a11y": {
+    "languageSwitcher": "Choisir la langue"
+  },
+  "validation": {},
+  "dashboard": {},
+  "admin": {},
+  "marketplace": {}
+}

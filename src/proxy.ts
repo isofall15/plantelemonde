@@ -1,14 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
 
-import { defaultLocale } from "@/i18n/locales";
+import { routing } from "@/i18n/routing";
 
-// Redirection provisoire de la racine vers la langue par défaut.
-// Le Prompt 03 la remplace par le routage de next-intl.
+// Routage des langues seulement : détection, préfixe, URL localisées, cookie NEXT_LOCALE.
 // Ce proxy ne fait aucun contrôle d'accès (voir CLAUDE.md, section 6).
-export function proxy(request: NextRequest) {
-  return NextResponse.redirect(new URL(`/${defaultLocale}`, request.url));
-}
+export const proxy = createMiddleware(routing);
 
 export const config = {
-  matcher: "/",
+  // Tout, sauf les routes d'API, les chemins internes et les fichiers (qui portent un point).
+  matcher: "/((?!api(?:/|$)|_next|_vercel|.*\\..*).*)",
 };

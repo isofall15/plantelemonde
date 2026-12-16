@@ -84,6 +84,26 @@ const eslintConfig = defineConfig([
       "@next/next/no-img-element": "off",
     },
   },
+  {
+    // Aucun texte visible codé en dur : tout passe par next-intl (CLAUDE.md, section 9).
+    // Les attributs (className, type…) sont ignorés ici ; ceux qui portent du texte visible
+    // sont contrôlés par tests/unit/no-hardcoded-text.test.ts.
+    files: ["src/**/*.tsx"],
+    // Le styleguide est un outil interne, absent de la production, en français (D-016).
+    ignores: ["src/components/ui/styleguide/**", "src/app/*/styleguide/**"],
+    rules: {
+      "react/jsx-no-literals": [
+        "error",
+        {
+          noStrings: true,
+          ignoreProps: true,
+          // Symboles non linguistiques : ils s'écrivent de la même façon dans toutes les langues.
+          // Tout signe qui change avec la langue (deux-points, guillemets…) reste interdit.
+          allowedStrings: ["·", "•", "—", "–", "/", "|", "+", "×", "%", "*", "→", "←", "(", ")"],
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

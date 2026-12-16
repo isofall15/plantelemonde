@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // `cacheComponents` reste volontairement désactivé : il interdit `dynamic` et `revalidate`,
 // sur lesquels reposent les règles de rendu de CLAUDE.md (voir docs/DECISIONS.md, D-011).
@@ -16,4 +17,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);

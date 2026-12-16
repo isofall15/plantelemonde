@@ -67,6 +67,8 @@ jobs:
             echo "generees=true" >> "$GITHUB_OUTPUT"
           fi
       - run: npm run test:e2e
+      # Deuxième build, seul à activer l'arabe : la langue n'est pas encore validée.
+      - run: npm run test:e2e:rtl
       - name: Publier les références visuelles produites
         if: steps.references.outputs.generees == 'true'
         uses: actions/upload-artifact@v7

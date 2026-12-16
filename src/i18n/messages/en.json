@@ -1,0 +1,28 @@
+{
+  "common": {},
+  "nav": {},
+  "home": {
+    "slogan": "Together, let’s reforest the world 🌍",
+    "signature": "One tree, one action, one future for the world."
+  },
+  "auth": {},
+  "plant": {},
+  "map": {},
+  "gallery": {},
+  "stats": {},
+  "about": {
+    "title": "About",
+    "comingSoon": "This page is coming soon."
+  },
+  "partners": {},
+  "contact": {},
+  "donate": {},
+  "errors": {},
+  "a11y": {
+    "languageSwitcher": "Choose a language"
+  },
+  "validation": {},
+  "dashboard": {},
+  "admin": {},
+  "marketplace": {}
+}
