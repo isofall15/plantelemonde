@@ -13,7 +13,7 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | 02 | Design system (charte graphique) | `feature/01-design-system` | ✅ Terminé | 2026-12-16 | Jetons, Poppins, composants, page `/styleguide`, `docs/DESIGN.md`. Captures visuelles de référence produites par la CI, validées par le porteur de projet (D-017). |
 | 03 | Internationalisation | `feature/02-i18n` | ✅ Terminé | 2026-12-16 | next-intl 4.17.3, fr/en, URL localisées, `check:i18n` actif. Arabe désactivé, testé par `npm run test:e2e:rtl` (D-019). Sélecteur de langue posé sur les pages provisoires `/` et `/a-propos`, à déplacer dans l’en-tête au Prompt 04. |
 | — | Habillage des pages, demandé avant le Prompt 04 | `feature/design-elegance` | ✅ Terminé | 2026-12-16 | Emblème du logo officiel, feuillage et paysage en SVG : +16 Ko par page, aucun JavaScript (D-023). Éléments réutilisables décrits dans `docs/DESIGN.md`, section 10. |
-| 04 | Layout global et pages de base | `feature/03-layout` | ⬜ À faire | | |
+| 04 | Layout global et pages de base | `feature/03-layout` | ✅ Terminé | 2026-12-16 | En-tête, pied de page, barre du bas, menu mobile, 404, erreur, chargement et pages provisoires (D-024, D-025) : +5 Ko de JavaScript. Captures de référence de l’accueil à produire par la CI puis à relire (D-026). Réseaux sociaux masqués tant que leurs adresses n’ont pas été fournies. À revoir au Prompt 17 : préchargement des liens (environ 20 Ko par visite) et page 404 sans JavaScript. |
 
 ## Phase 1 — Cœur de la plateforme (MVP)
 

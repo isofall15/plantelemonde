@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { openHydrated } from "./helpers/i18n";
+import { messages } from "./helpers/pages";
 
 // Une page par gabarit : avec phrase secondaire (accueil), et sans (À propos).
 for (const path of ["/fr", "/en/about"]) {
@@ -45,8 +46,8 @@ for (const path of ["/fr", "/en/about"]) {
           .map((entry) => ({ name: new URL(entry.name).pathname, size: entry.encodedBodySize })),
       );
 
-      // L'emblème (une seule de ses deux tailles), le paysage et le feuillage.
-      expect(images).toHaveLength(3);
+      // L'emblème de la page (une seule de ses deux tailles), celui de l'en-tête, le paysage et le feuillage.
+      expect(images).toHaveLength(4);
       const total = images.reduce((sum, image) => sum + image.size, 0);
       expect(total).toBeGreaterThan(0);
       expect(total).toBeLessThan(25 * 1024);
@@ -81,8 +82,11 @@ for (const path of ["/fr", "/en/about"]) {
     test("chaque langue du sélecteur offre une zone tactile de 48 px", async ({ page }) => {
       await openHydrated(page, path);
 
+      // Le sélecteur affiché : dans l'en-tête sur grand écran, dans le pied de page sinon.
+      const locale = path.startsWith("/en") ? "en" : "fr";
       const boxes = await page
-        .locator("header nav a")
+        .getByRole("navigation", { name: messages[locale].a11y.languageSwitcher })
+        .getByRole("link")
         .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON() as DOMRect));
 
       expect(boxes).toHaveLength(2);

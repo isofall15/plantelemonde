@@ -12,5 +12,10 @@ export const metadata: Metadata = {
 export default function StyleguidePage() {
   if (!isStyleguideEnabled(process.env)) notFound();
 
-  return <Styleguide />;
+  // Page nue : ni en-tête, ni pied de page, ni barre de navigation (voir globals.css).
+  return (
+    <div data-site-bare className="contents">
+      <Styleguide />
+    </div>
+  );
 }

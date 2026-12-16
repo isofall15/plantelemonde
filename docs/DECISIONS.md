@@ -186,3 +186,28 @@ Format : date, contexte, décision, justification, source.
 - **Justification :** la nature est portée par deux dessins vectoriels d'environ 1 Ko plutôt que par des photos de plusieurs centaines de Ko. Coût mesuré sur mobile : 16 Ko de plus par page (225 → 241 Ko), aucun JavaScript ajouté.
 - **Conséquence pour le Prompt 04 :** le logo officiel est disponible dans `SiteLogo`. L'en-tête le réutilise ; aucun logo provisoire n'est à créer.
 - **Source :** décision du porteur de projet.
+
+
+## D-024 — En-tête, pied de page et navigation dans le layout racine
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 04 pose les éléments communs à toutes les pages.
+- **Décision :** le layout `src/app/[locale]/layout.tsx` les rend une seule fois, en composants serveur. Les îlots clients se limitent au menu mobile, au sélecteur de langue et à la détection de la page active dans la barre du bas. Le menu mobile est un `<dialog>` natif : couche supérieure et mise en retrait du reste de la page sont fournies par le navigateur, le verrouillage du défilement est en CSS. Le styleguide, seule page sans ces éléments, les masque avec `data-site-bare`.
+- **Justification :** ni bibliothèque de menu, ni JavaScript pour l'en-tête et le pied de page. Les icônes sont rendues par le serveur.
+- **Sans JavaScript :** un `loading.tsx` fait envoyer le contenu de la page dans un bloc caché, révélé par un script. `NoScriptStyles` le révèle en CSS, sans quoi ces pages resteraient sur leur squelette. Vérifié par `tests/e2e/layout.spec.ts`.
+- **Source :** Prompt 04.
+
+## D-025 — Adresses inconnues et segments privés
+
+- **Date :** 2026-12-16
+- **Contexte :** une adresse inconnue doit répondre 404 dans la langue de la personne ; les espaces privés doivent refuser l'accès jusqu'au Prompt 07.
+- **Décision :** une route attrape-tout, `src/app/[locale]/(fallback)/[...rest]/`, appelle `notFound()`. Aucun `loading.tsx` n'est posé à la racine de `[locale]` ni dans les segments qui peuvent répondre 404 (`marketplace`, `boutique`) : la réponse commencerait en 200. Les segments `(private)` du Prompt 04 sont les groupes `(dashboard)` et `(admin)` imposés par `CLAUDE.md` : leurs layouts appellent `notFound()` et déclarent `noindex`.
+- **Limite connue :** quand `notFound()` est appelé, Next.js 16 envoie le statut 404 avec un HTML vide, et c'est le navigateur qui dessine la page « introuvable ». Sans JavaScript, cette seule page reste blanche. À revoir au Prompt 17.
+- **Source :** Prompt 04, `CLAUDE.md` sections 4 et 6.
+
+## D-026 — La CI ne produit que les captures de référence manquantes
+
+- **Date :** 2026-12-16
+- **Contexte :** la CI ne produisait des captures de référence que si le dossier entier était absent. Ajouter celles de l'accueil aurait obligé à supprimer celles du styleguide, et donc à ne plus les comparer pendant une exécution.
+- **Décision :** la CI compare le nombre de captures à trois fois le nombre de fichiers `*.visual.spec.ts`. S'il en manque, elle lance Playwright avec `--update-snapshots=missing`, puis publie le dossier pour relecture.
+- **Source :** Prompt 04.

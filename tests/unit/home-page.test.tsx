@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { createTranslator } from "next-intl";
 import { expect, it, vi } from "vitest";
 
-import HomePage from "@/app/[locale]/page";
+import HomePage, { generateMetadata } from "@/app/[locale]/page";
 import { SITE_NAME } from "@/constants/site";
 import type { Locale } from "@/i18n/locales";
 import en from "@/i18n/messages/en.json";
@@ -14,13 +14,10 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: string) => {
     request.locale = locale;
   },
-  getTranslations: async (namespace: "home" | "a11y") =>
-    createTranslator({ locale: request.locale as Locale, messages: request.locale === "en" ? en : fr, namespace }),
-}));
-
-// Le sélecteur dépend du routeur : il a ses propres tests.
-vi.mock("@/components/layout/language-switcher", () => ({
-  LanguageSwitcher: ({ label }: { label: string }) => <nav aria-label={label} />,
+  getTranslations: async (options: "home" | { locale: Locale; namespace: "home" }) => {
+    const locale = typeof options === "string" ? (request.locale as Locale) : options.locale;
+    return createTranslator({ locale, messages: locale === "en" ? en : fr, namespace: "home" });
+  },
 }));
 
 const renderHomePage = async (locale: Locale) =>
@@ -31,15 +28,24 @@ it("la page d'accueil provisoire affiche le nom de la plateforme", async () => {
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(SITE_NAME);
 });
 
+// Le sélecteur de langue vient désormais du layout : il est vérifié dans header.test.tsx et footer.test.tsx.
 it.each([
-  ["fr", fr.home.slogan, fr.home.signature, "Choisir la langue"],
-  ["en", en.home.slogan, en.home.signature, "Choose a language"],
-] as const)("elle est traduite en %s", async (locale, slogan, signature, switcherLabel) => {
+  ["fr", fr.home.slogan, fr.home.signature],
+  ["en", en.home.slogan, en.home.signature],
+] as const)("elle est traduite en %s", async (locale, slogan, signature) => {
   await renderHomePage(locale);
 
   expect(screen.getByText(slogan)).toBeInTheDocument();
   expect(screen.getByText(signature)).toBeInTheDocument();
-  expect(screen.getByRole("navigation", { name: switcherLabel })).toBeInTheDocument();
+});
+
+it.each([
+  ["fr", fr.home.signature],
+  ["en", en.home.signature],
+] as const)("elle a sa description pour les moteurs de recherche, en %s", async (locale, signature) => {
+  const metadata = await generateMetadata({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) });
+
+  expect(metadata).toEqual({ description: signature });
 });
 
 it("elle déclare sa langue à next-intl avant de traduire, pour rester statique", async () => {

@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test";
+
+import { publicPages } from "./helpers/pages";
+
+test.describe("aucun lien mort", () => {
+  for (const { path } of publicPages) {
+    test(`tous les liens internes de ${path} répondent`, async ({ page, request, baseURL }, testInfo) => {
+      // Les liens sont les mêmes à toutes les tailles : ceux qu'un écran cache sont dans le HTML.
+      test.skip(testInfo.project.name !== "desktop", "Vérifié une fois, les liens ne dépendent pas de la taille.");
+
+      await page.goto(path);
+      const hrefs = await page
+        .locator("a[href]")
+        .evaluateAll((links) => (links as HTMLAnchorElement[]).map((link) => link.href));
+
+      const internal = [...new Set(hrefs.filter((href) => href.startsWith(`${baseURL}/`)).map((href) => href.split("#")[0]!))];
+      expect(internal.length).toBeGreaterThan(10);
+
+      const dead: string[] = [];
+      for (const href of internal) {
+        const response = await request.get(href);
+        if (response.status() >= 400) dead.push(`${response.status()} ${href}`);
+      }
+      expect(dead).toEqual([]);
+
+      // Aucun lien postiche (« # », vide ou en javascript:).
+      const fake = await page
+        .locator("a")
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute("href") ?? "").filter((href) => /^(?:#?$|javascript:)/i.test(href)),
+        );
+      expect(fake).toEqual([]);
+    });
+  }
+});
+
+test.describe("tous les boutons visibles sont cliquables", () => {
+  for (const { path } of publicPages) {
+    test(path, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+
+      // Liens et boutons réellement affichés à cette taille ; le menu fermé n'en fait pas partie.
+      const targets = page.locator(
+        "header :is(a, button):visible, main :is(a, button):visible, footer :is(a, button):visible, nav[data-site-chrome] a:visible",
+      );
+      const count = await targets.count();
+      expect(count).toBeGreaterThan(5);
+
+      // `trial` vérifie que l'élément est visible, stable, actif et non recouvert, sans cliquer.
+      for (let index = 0; index < count; index++) {
+        await targets.nth(index).click({ trial: true, timeout: 10_000 });
+      }
+    });
+  }
+});

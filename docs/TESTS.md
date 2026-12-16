@@ -41,7 +41,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Design system | 02 | ✅ `tests/unit/design-tokens.test.ts`, `design-lint.test.ts`, `cn.test.ts`, `ui-utils.test.ts`, `styleguide.test.tsx`, `ui/` | — | ✅ `tests/e2e/styleguide.spec.ts`, `styleguide.visual.spec.ts` (Linux) | Ratios de contraste WCAG AA, couleurs officielles inchangées, `alt` obligatoire, axe sans violation, zones de 48 px |
 | Internationalisation | 03 | ✅ `tests/unit/check-i18n.test.ts`, `format.test.ts`, `i18n-*.test.ts`, `messages.test.ts`, `language-switcher.test.tsx`, `no-hardcoded-text.test.ts` | — | ✅ `tests/e2e/i18n.spec.ts`, `tests/e2e/rtl/rtl.spec.ts` (`npm run test:e2e:rtl`) | Clés manquantes entre `fr` et `en`, URL localisées, RTL, texte codé en dur |
 | Habillage des pages | — | ✅ `tests/unit/page-design.test.tsx`, `design-assets.test.ts` | — | ✅ `tests/e2e/page-design.spec.ts` | Poids des images, texte jamais sur le paysage, 320 px, moins de mouvement |
-| Layout | 04 | ⬜ | — | ⬜ | 375, 768 et 1280 px, bouton Don toujours visible |
+| Layout | 04 | ✅ `tests/unit/header.test.tsx`, `bottom-nav.test.tsx`, `mobile-menu.test.tsx`, `footer.test.tsx`, `layout-states.test.tsx`, `placeholder-pages.test.tsx`, `navigation-utils.test.ts` | — | ✅ `tests/e2e/base-pages.spec.ts`, `layout.spec.ts`, `mobile-menu.spec.ts`, `links.spec.ts`, `home.visual.spec.ts` (Linux) | 375, 768 et 1280 px, bouton Don toujours visible, aucun lien mort, focus piégé, segments privés en 404 |
 | Schéma et RLS | 05 | — | ⬜ | — | Chaque table × chaque rôle × chaque opération |
 | Couche de sécurité | 06 | ⬜ | ⬜ | ⬜ | Route non déclarée refusée, limitation de débit |
 | Authentification | 07 | ⬜ | ⬜ | ⬜ | Code à six chiffres réel, code faux ou expiré, non-énumération |

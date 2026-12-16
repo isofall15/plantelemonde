@@ -35,7 +35,7 @@ Elles n'existent que pour atteindre WCAG AA là où la couleur officielle ne suf
 
 | Jeton | Valeur | Usage réservé | Ratio réel |
 |---|---|---|---|
-| `primary-dark` | `#14613B` | Survol des boutons pleins | blanc dessus : **7,49:1** |
+| `primary-dark` | `#14613B` | Survol des boutons pleins, fond du pied de page | blanc dessus : **7,49:1** |
 | `error-text` | `#C53030` | Texte d'erreur (`error` seul n'atteint que 4,13:1) | sur `surface` : **5,47:1** ; sur `background` : **5,22:1** ; sur `error-soft` : **4,79:1** |
 | `success-text` | `#276749` | Texte de succès (`success` seul n'atteint que 3,25:1) | sur `surface` : **6,73:1** ; sur `background` : **6,42:1** ; sur `success-soft` : **6,01:1** |
 | `primary-soft` | `#E8F3ED` | Fond d'information, survol des boutons clairs, attente | `primary` dessus : **4,70:1** ; `dark` dessus : **13,08:1** |
@@ -56,7 +56,7 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `primary` | `background` | 5,10 | 4,5 | Lien sur la page |
 | `primary` | `surface` | 5,35 | 4,5 | Lien sur une carte, bouton secondaire |
 | `surface` | `primary` | 5,35 | 4,5 | Bouton principal |
-| `surface` | `primary-dark` | 7,49 | 4,5 | Bouton principal au survol |
+| `surface` | `primary-dark` | 7,49 | 4,5 | Bouton principal au survol, pied de page |
 | `dark` | `accent` | 7,14 | 4,5 | Bouton « Faire un don » |
 | `primary` | `primary-soft` | 4,70 | 4,5 | Bouton clair au survol, badge d'information, initiales d'avatar |
 | `error-text` | `surface` | 5,47 | 4,5 | Bouton destructif, erreur sur une carte |
@@ -71,6 +71,7 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `dark` | `success-soft` | 13,28 | 4,5 | Texte d'une alerte de succès |
 | `primary` | `background` | 5,10 | 3 | Anneau de focus sur la page |
 | `primary` | `surface` | 5,35 | 3 | Anneau de focus sur une carte |
+| `surface` | `primary-dark` | 7,49 | 3 | Anneau de focus sur le pied de page |
 | `primary-light` | `background` | 3,23 | 3 | Icône ou accent sans texte |
 | `primary-light` | `surface` | 3,39 | 3 | Icône ou accent sans texte |
 | `error` | `background` | 3,94 | 3 | Bordure d'un champ en erreur |
@@ -88,10 +89,10 @@ Une nouvelle combinaison texte/fond s'ajoute d'abord à `color-pairs.ts`, où le
 - Boutons pleins : fond `primary`, texte blanc, survol `primary-dark`.
 - `primary-light` ne porte jamais de texte et ne sert jamais de couleur de texte.
 - `accent` est un fond, avec du texte `dark`. Jamais en couleur de texte sur fond clair.
-- Liens en `primary`, **soulignés au repos**, avec un focus visible.
+- Liens en `primary`, **soulignés au repos**, avec un focus visible. Les entrées d'un menu (en-tête, menu mobile, barre du bas) font exception : elles ne sont pas soulignées.
 - Erreur : bordure `error`, message en `error-text`, **toujours une icône et un texte**. Succès : de même, avec `success-text`. La couleur ne porte jamais seule une information.
 - Bordures et séparateurs en `border`.
-- Focus clavier : anneau de 3 px en `primary`, à 2 px de l'élément, sur tout élément interactif. Il est posé globalement ; ne pas le retirer.
+- Focus clavier : anneau de 3 px en `primary`, à 2 px de l'élément, sur tout élément interactif. Il est posé globalement ; ne pas le retirer. Sur un fond foncé, `data-on-dark` sur le conteneur le passe en blanc.
 
 ## 2. Typographie
 
@@ -245,22 +246,24 @@ Les composants ne contiennent aucun texte : libellés et noms accessibles arrive
 | Tailles de texte et rayons arbitraires, `<img>` directe, `next/image` | ESLint (`npm run lint`), et `tests/unit/design-lint.test.ts` qui teste ces règles |
 | Comportement et accessibilité des composants | `tests/unit/ui/` |
 | Aucune violation axe (WCAG 2.2 AA), échelle typographique, rayons, conteneur, zones de 48 px, anneau de focus | `tests/e2e/styleguide.spec.ts`, à 375, 768 et 1280 px |
-| Aspect général | `tests/e2e/styleguide.visual.spec.ts`, captures comparées sous Linux, dans la CI |
+| Aspect général | `tests/e2e/*.visual.spec.ts` (styleguide, accueil), captures comparées sous Linux, dans la CI |
 | Habillage des pages : couleurs et poids des illustrations, texte jamais sur le paysage, pas de débordement à 320 px | `tests/unit/design-assets.test.ts`, `tests/unit/page-design.test.tsx`, `tests/e2e/page-design.spec.ts` |
+| En-tête, pied de page et navigation : bouton de don toujours visible, pas de défilement horizontal, menu mobile, aucun lien mort, axe sur chaque page | `tests/e2e/base-pages.spec.ts`, `layout.spec.ts`, `mobile-menu.spec.ts`, `links.spec.ts`, à 375, 768 et 1280 px |
 
 ## 9. La page `/styleguide`
 
 - Visible avec `npm run dev`. Dans un build de production, elle répond 404, sauf si `STYLEGUIDE_ENABLED=1` est défini **au moment du build**, ce que seuls les tests Playwright font.
 - Elle n'est pas indexée (`noindex`), et ses textes sont en français, hors next-intl.
+- Elle est « nue » : `data-site-bare` retire l'en-tête, le pied de page et la barre de navigation.
 - Tout nouveau composant de `src/components/ui/` y est ajouté.
 
 ### Mettre à jour les captures de référence
 
-Les références vivent dans `tests/e2e/__screenshots__/` et sont produites **sous Linux**, le rendu des polices différant d'un système à l'autre.
+Les références vivent dans `tests/e2e/__screenshots__/` et sont produites **sous Linux**, le rendu des polices différant d'un système à l'autre. Il en faut trois par fichier `*.visual.spec.ts`, une par taille d'écran.
 
-1. Tant que ce dossier n'existe pas, la CI les produit et les publie dans l'artefact « references-visuelles » de l'exécution.
-2. Télécharger l'artefact, **regarder les trois images**, puis les committer dans ce dossier.
-3. Après un changement visuel voulu, supprimer le dossier dans la même branche : la CI les reproduit.
+1. Quand il en manque, la CI produit les manquantes, sans toucher aux autres, et les publie dans l'artefact « references-visuelles » de l'exécution.
+2. Télécharger l'artefact, **regarder les nouvelles images**, puis les committer dans ce dossier.
+3. Après un changement visuel voulu, supprimer dans la même branche les captures concernées : la CI les reproduit.
 
 ## 10. Habillage des pages publiques
 
@@ -282,3 +285,21 @@ Règles :
 - Une illustration est décorative (fond CSS ou `aria-hidden`) : elle ne porte jamais seule une information.
 - L'habillage ne coûte aucun JavaScript : ni bibliothèque d'animation, ni photo de décor.
 - Une page de travail (formulaire, carte, espace personnel, administration) reste sobre : pas de paysage.
+
+## 11. En-tête, pied de page et navigation
+
+Ils viennent du layout racine : une page ne rend que son `<main id="contenu">`.
+
+| Largeur | En-tête | Navigation | Langue |
+|---|---|---|---|
+| < 768 px | emblème, « Faire un don », menu hamburger | barre du bas, 5 entrées ; le reste dans le menu | menu et pied de page |
+| 768 à 1023 px | emblème et nom, « Faire un don », menu hamburger | tout dans le menu | menu et pied de page |
+| ≥ 1024 px | emblème et nom, langue, Connexion, Inscription, « Faire un don » | seconde ligne de l'en-tête | en-tête |
+
+Règles :
+
+- « Faire un don » est visible à toutes les tailles, sur toutes les pages, et n'entre jamais dans le menu hamburger.
+- Une nouvelle entrée se déclare dans `src/constants/navigation.ts`, jamais dans un composant. Une entrée dont le module n'existe pas encore porte un indicateur de `src/constants/features.ts`.
+- L'entrée active de la barre du bas se voit à la couleur **et** à la forme.
+- Les coordonnées et les réseaux sociaux se lisent dans `src/constants/site.ts`. Un réseau sans adresse réelle ne s'affiche pas.
+- Une page sans en-tête ni pied de page pose `data-site-bare` sur son conteneur.

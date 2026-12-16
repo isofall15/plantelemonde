@@ -1,6 +1,28 @@
 {
   "common": {},
-  "nav": {},
+  "nav": {
+    "home": "Home",
+    "plant": "Plant a tree",
+    "plantShort": "Plant",
+    "map": "Map",
+    "gallery": "Gallery",
+    "statistics": "Statistics",
+    "about": "About",
+    "partners": "Partners",
+    "contact": "Contact",
+    "marketplace": "Marketplace",
+    "donate": "Donate",
+    "login": "Log in",
+    "signup": "Sign up",
+    "account": "Account",
+    "legalNotice": "Legal notice",
+    "privacy": "Privacy policy"
+  },
+  "footer": {
+    "explore": "Explore",
+    "contact": "Contact us",
+    "social": "Follow us"
+  },
   "home": {
     "slogan": "Together, let’s reforest the world 🌍",
     "signature": "One tree, one action, one future for the world."
@@ -12,14 +34,101 @@
   "stats": {},
   "about": {
     "title": "About",
-    "comingSoon": "This page is coming soon."
+    "comingSoon": "This page is coming soon.",
+    "description": "Who we are and why we plant trees."
+  },
+  "pages": {
+    "comingSoon": "This page is coming soon.",
+    "plant": {
+      "title": "Plant a tree",
+      "description": "Tell us about the tree you planted, in a few taps."
+    },
+    "map": {
+      "title": "Map",
+      "description": "Trees planted with PlanteleMonde, all over the world."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Photos of the trees planted and of the people who plant them."
+    },
+    "statistics": {
+      "title": "Statistics",
+      "description": "How many trees have been planted, by country and by species."
+    },
+    "partners": {
+      "title": "Partners",
+      "description": "The organisations that plant trees with us."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Write to us or give us a call."
+    },
+    "donate": {
+      "title": "Donate",
+      "description": "Support tree planting with PlanteleMonde."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Products from PlanteleMonde partner shops."
+    },
+    "shop": {
+      "title": "Shop",
+      "description": "PlanteleMonde partner shops."
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "The people who plant trees with PlanteleMonde."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your PlanteleMonde account."
+    },
+    "signup": {
+      "title": "Sign up",
+      "description": "Create your PlanteleMonde account."
+    },
+    "verification": {
+      "title": "Verification",
+      "description": "Confirm your email address."
+    },
+    "forgotPassword": {
+      "title": "Forgotten password",
+      "description": "Get back into your account."
+    },
+    "resetPassword": {
+      "title": "New password",
+      "description": "Choose a new password."
+    },
+    "legalNotice": {
+      "title": "Legal notice",
+      "description": "PlanteleMonde legal notice."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How PlanteleMonde protects your data."
+    }
   },
   "partners": {},
   "contact": {},
   "donate": {},
-  "errors": {},
+  "errors": {
+    "title": "Something went wrong",
+    "description": "Check your connection, then try again.",
+    "retry": "Try again",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "This page does not exist or has moved.",
+    "backHome": "Back to the home page"
+  },
   "a11y": {
-    "languageSwitcher": "Choose a language"
+    "languageSwitcher": "Choose a language",
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main navigation",
+    "quickNavigation": "Quick navigation",
+    "footerNavigation": "Site map",
+    "legalNavigation": "Legal information",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "menu": "Menu"
   },
   "validation": {},
   "dashboard": {},

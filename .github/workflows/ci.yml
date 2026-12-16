@@ -56,14 +56,19 @@ jobs:
       # lancer `supabase start` et exposer ses variables aux étapes suivantes.
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium
-      # Tant que les références visuelles ne sont pas dans le dépôt, on les produit ici
-      # et on les publie, pour qu'elles soient relues puis committées.
+      # Il faut une référence par fichier `*.visual.spec.ts` et par taille d'écran. S'il en manque,
+      # on produit ici les manquantes, sans toucher aux autres, et on les publie pour qu'elles
+      # soient relues puis committées.
       - name: Produire les références visuelles manquantes
         id: references
         run: |
-          if [ ! -d tests/e2e/__screenshots__ ]; then
-            echo "::warning::Aucune référence visuelle dans le dépôt : téléchargez l'artefact « references-visuelles » et committez-le dans tests/e2e/__screenshots__/."
-            npm run test:e2e -- --grep @visual --update-snapshots=all
+          attendues=$(( $(find tests/e2e -maxdepth 1 -name '*.visual.spec.ts' | wc -l) * 3 ))
+          presentes=$(find tests/e2e/__screenshots__ -name '*.png' 2>/dev/null | wc -l)
+          if [ "$presentes" -lt "$attendues" ]; then
+            echo "::warning::Il manque des références visuelles dans le dépôt : téléchargez l'artefact « references-visuelles » et committez-le dans tests/e2e/__screenshots__/."
+            # Playwright déclare en échec un test dont il vient d'écrire la référence.
+            # Un écart avec une référence existante fera échouer l'étape suivante.
+            npm run test:e2e -- --grep @visual --update-snapshots=missing || true
             echo "generees=true" >> "$GITHUB_OUTPUT"
           fi
       - run: npm run test:e2e

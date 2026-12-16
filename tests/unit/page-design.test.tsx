@@ -1,14 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { ProvisionalPage } from "@/components/layout/provisional-page";
 import { Wordmark } from "@/components/layout/wordmark";
 import { SITE_NAME, SITE_NAME_PARTS } from "@/constants/site";
-
-// Le sélecteur dépend du routeur : il a ses propres tests.
-vi.mock("@/components/layout/language-switcher", () => ({
-  LanguageSwitcher: ({ label }: { label: string }) => <nav aria-label={label} />,
-}));
 
 describe("Wordmark", () => {
   it("écrit le nom en un seul mot", () => {
@@ -34,11 +29,11 @@ describe("Wordmark", () => {
 });
 
 describe("ProvisionalPage", () => {
-  const renderPage = (note?: string) =>
-    render(<ProvisionalPage title="Titre" lead="Accroche" note={note} languageSwitcherLabel="Langue" />);
+  const renderPage = (props: Partial<Parameters<typeof ProvisionalPage>[0]> = {}) =>
+    render(<ProvisionalPage title="Titre" lead="Accroche" {...props} />);
 
   it("affiche le titre, l'accroche puis la phrase secondaire, dans le contenu principal", () => {
-    renderPage("Signature");
+    renderPage({ note: "Signature" });
 
     expect(screen.getByRole("main").textContent).toBe("TitreAccrocheSignature");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Titre");
@@ -52,12 +47,19 @@ describe("ProvisionalPage", () => {
     expect(main.querySelector(".bg-accent")).toBeNull();
   });
 
-  it("place le sélecteur de langue dans l'en-tête, hors du contenu principal", () => {
+  it("ne rend ni en-tête, ni pied de page, ni sélecteur de langue : ils viennent du layout", () => {
     renderPage();
 
-    const nav = screen.getByRole("navigation", { name: "Langue" });
-    expect(screen.getByRole("banner")).toContainElement(nav);
-    expect(screen.getByRole("main")).not.toContainElement(nav);
+    expect(screen.queryByRole("banner")).toBeNull();
+    expect(screen.queryByRole("contentinfo")).toBeNull();
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
+  it("porte l'ancre du lien d'évitement sur son contenu principal", () => {
+    renderPage();
+
+    expect(screen.getByRole("main")).toHaveAttribute("id", "contenu");
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
   });
 
   it("montre l'emblème en image décorative : le nom est déjà écrit en texte", () => {
@@ -73,6 +75,19 @@ describe("ProvisionalPage", () => {
     expect(screen.queryByRole("img")).toBeNull();
   });
 
+  it("remplace l'emblème par l'illustration qu'on lui donne", () => {
+    renderPage({ visual: <span data-testid="illustration" /> });
+
+    expect(screen.getByRole("main")).toContainElement(screen.getByTestId("illustration"));
+    expect(screen.getByRole("main").querySelector("img")).toBeNull();
+  });
+
+  it("place l'action proposée sous le texte, dans le contenu principal", () => {
+    renderPage({ action: <button type="button">Agir</button> });
+
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("button", { name: "Agir" }));
+  });
+
   it("cache le paysage aux lecteurs d'écran et le laisse hors du contenu principal", () => {
     const { container } = renderPage();
 
@@ -80,5 +95,11 @@ describe("ProvisionalPage", () => {
     expect(scenery).toHaveAttribute("aria-hidden", "true");
     expect(scenery).toBeEmptyDOMElement();
     expect(screen.getByRole("main")).not.toContainElement(scenery as HTMLElement);
+  });
+
+  it("n'affiche pas de paysage sur une page de travail", () => {
+    const { container } = renderPage({ scenery: false });
+
+    expect(container.querySelector(".scenery")).toBeNull();
   });
 });

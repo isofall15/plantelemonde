@@ -39,5 +39,7 @@ export const routing = defineRouting({
     "/verification": "/verification",
     "/mot-de-passe-oublie": { fr: "/mot-de-passe-oublie", en: "/forgot-password" },
     "/reinitialiser-mot-de-passe": { fr: "/reinitialiser-mot-de-passe", en: "/reset-password" },
+    "/mentions-legales": { fr: "/mentions-legales", en: "/legal-notice" },
+    "/politique-de-confidentialite": { fr: "/politique-de-confidentialite", en: "/privacy-policy" },
   },
 });

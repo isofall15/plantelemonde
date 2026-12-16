@@ -192,7 +192,64 @@
   }
 }
 
+/* Colonne de la page : le pied de page reste en bas, même quand le contenu est court. */
+@utility site-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+/* Zones sûres des téléphones : encoche en haut, barre d'accueil en bas. */
+@utility safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/*
+ * Place réservée à la barre de navigation du téléphone (4rem) et à son bouton central,
+ * qui dépasse de 1,5rem : la barre ne masque ainsi rien.
+ */
+@utility clear-bottom-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  @variant md {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/*
+ * Une page « nue » (le styleguide) n'a ni en-tête, ni pied de page, ni barre de navigation.
+ * Hors de toute couche, pour passer devant les classes `flex` et `grid` de ces éléments.
+ */
+body:has([data-site-bare]) [data-site-chrome] {
+  display: none;
+}
+
+body:has([data-site-bare]) .site-shell {
+  display: contents;
+}
+
 @layer base {
+  /* Un élément qui reçoit le focus ne s'arrête ni sous l'en-tête fixe, ni sous la barre du bas. */
+  html {
+    scroll-padding-block: 5rem 6rem;
+    @variant lg {
+      scroll-padding-block: 8rem 1rem;
+    }
+  }
+
+  /* Le menu mobile ouvert bloque le défilement de la page. */
+  html:has(dialog[data-scroll-lock][open]) {
+    overflow: hidden;
+  }
+
+  /* Sur le vert foncé du pied de page, l'anneau de focus passe en blanc. */
+  [data-on-dark] :where(a, button):focus-visible {
+    outline-color: var(--color-surface);
+  }
+
   *,
   ::after,
   ::before,

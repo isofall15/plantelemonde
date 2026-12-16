@@ -12,6 +12,7 @@ const path = (file: string) => resolve(process.cwd(), file);
 const budgets = [
   ["public/images/decor/paysage.svg", 5],
   ["public/images/decor/feuillage.svg", 2],
+  ["public/logos/globe-96.webp", 7],
   ["public/logos/globe-160.webp", 10],
   ["public/logos/globe-240.webp", 15],
 ] as const;

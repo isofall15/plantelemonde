@@ -1,6 +1,28 @@
 {
   "common": {},
-  "nav": {},
+  "nav": {
+    "home": "Accueil",
+    "plant": "Planter un arbre",
+    "plantShort": "Planter",
+    "map": "Carte",
+    "gallery": "Galerie",
+    "statistics": "Statistiques",
+    "about": "À propos",
+    "partners": "Partenaires",
+    "contact": "Contact",
+    "marketplace": "Marketplace",
+    "donate": "Faire un don",
+    "login": "Connexion",
+    "signup": "Inscription",
+    "account": "Compte",
+    "legalNotice": "Mentions légales",
+    "privacy": "Politique de confidentialité"
+  },
+  "footer": {
+    "explore": "Découvrir",
+    "contact": "Nous contacter",
+    "social": "Suivez-nous"
+  },
   "home": {
     "slogan": "Ensemble, reboisons le monde 🌍",
     "signature": "Un arbre, un geste, un avenir pour le Monde."
@@ -12,14 +34,101 @@
   "stats": {},
   "about": {
     "title": "À propos",
-    "comingSoon": "Cette page arrive bientôt."
+    "comingSoon": "Cette page arrive bientôt.",
+    "description": "Qui nous sommes et pourquoi nous reboisons."
+  },
+  "pages": {
+    "comingSoon": "Cette page arrive bientôt.",
+    "plant": {
+      "title": "Planter un arbre",
+      "description": "Déclarez l’arbre que vous avez planté, en quelques gestes."
+    },
+    "map": {
+      "title": "Carte",
+      "description": "Les arbres plantés avec PlanteleMonde, partout dans le monde."
+    },
+    "gallery": {
+      "title": "Galerie",
+      "description": "Les photos des arbres plantés et des personnes qui les plantent."
+    },
+    "statistics": {
+      "title": "Statistiques",
+      "description": "Le nombre d’arbres plantés, par pays et par espèce."
+    },
+    "partners": {
+      "title": "Partenaires",
+      "description": "Les organisations qui reboisent avec nous."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Écrivez-nous ou appelez-nous."
+    },
+    "donate": {
+      "title": "Faire un don",
+      "description": "Soutenez la plantation d’arbres avec PlanteleMonde."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Les produits des boutiques partenaires de PlanteleMonde."
+    },
+    "shop": {
+      "title": "Boutique",
+      "description": "Les boutiques partenaires de PlanteleMonde."
+    },
+    "profile": {
+      "title": "Profil",
+      "description": "Les personnes qui plantent avec PlanteleMonde."
+    },
+    "login": {
+      "title": "Connexion",
+      "description": "Connectez-vous à votre compte PlanteleMonde."
+    },
+    "signup": {
+      "title": "Inscription",
+      "description": "Créez votre compte PlanteleMonde."
+    },
+    "verification": {
+      "title": "Vérification",
+      "description": "Confirmez votre adresse e-mail."
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié",
+      "description": "Retrouvez l’accès à votre compte."
+    },
+    "resetPassword": {
+      "title": "Nouveau mot de passe",
+      "description": "Choisissez un nouveau mot de passe."
+    },
+    "legalNotice": {
+      "title": "Mentions légales",
+      "description": "Les mentions légales de PlanteleMonde."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité",
+      "description": "Comment PlanteleMonde protège vos données."
+    }
   },
   "partners": {},
   "contact": {},
   "donate": {},
-  "errors": {},
+  "errors": {
+    "title": "Quelque chose n’a pas marché",
+    "description": "Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer",
+    "notFoundTitle": "Page introuvable",
+    "notFoundDescription": "Cette page n’existe pas ou a changé d’adresse.",
+    "backHome": "Retour à l’accueil"
+  },
   "a11y": {
-    "languageSwitcher": "Choisir la langue"
+    "languageSwitcher": "Choisir la langue",
+    "skipToContent": "Aller au contenu",
+    "mainNavigation": "Navigation principale",
+    "quickNavigation": "Navigation rapide",
+    "footerNavigation": "Plan du site",
+    "legalNavigation": "Informations légales",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "menu": "Menu"
   },
   "validation": {},
   "dashboard": {},
