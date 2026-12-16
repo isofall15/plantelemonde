@@ -58,3 +58,11 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** développer sur la ligne 26.x. Le Prompt 01 la fixera dans l'outillage et la CI.
 - **Justification :** ligne supportée jusqu'au 2029-04-30.
 - **Source :** Prompt 00 ; calendrier officiel des versions de Node.js.
+
+## D-008 — Dépôt GitHub privé `isofall15/plantelemonde`
+
+- **Date :** 2026-12-16
+- **Contexte :** aucun dépôt distant n'existait (question ouverte Q4).
+- **Décision :** dépôt privé https://github.com/isofall15/plantelemonde, déclaré en `origin`. Seule la branche `development` est poussée à la création ; la publication de `main` revient au porteur de projet.
+- **Justification :** le cahier des charges impose un dépôt privé, et `CLAUDE.md` interdit à Claude Code de pousser sur `main`.
+- **Source :** cahier des charges, section 16.1 ; accord du porteur de projet.
