@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 
 import type { TestProject } from "vitest/node";
 
+import { waitForEmailTemplates } from "../../../helpers/email-templates";
+
 export type LocalSupabase = {
   apiUrl: string;
   dbUrl: string;
@@ -34,7 +36,7 @@ function readStatus(): Record<string, unknown> {
   }
 }
 
-export default function setup(project: TestProject) {
+export default async function setup(project: TestProject) {
   const status = readStatus();
   const read = (name: string) => {
     const value = status[name];
@@ -58,6 +60,9 @@ export default function setup(project: TestProject) {
       throw new Error(`Refus de lancer les tests d'intégration sur ${hostname} : base non locale.`);
     }
   }
+
+  // Sur une machine qui vient de démarrer, les premiers codes partiraient sans code.
+  await waitForEmailTemplates(config);
 
   project.provide("supabase", config);
 }
