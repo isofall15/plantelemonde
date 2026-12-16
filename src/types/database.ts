@@ -1,0 +1,567 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "public": {
+          Tables: {
+            "audit_logs": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"created_at": string,"entity": string,"entity_id": string | null,"id": number,"ip_hash": string | null,"metadata": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"created_at"?: string,"entity": string,"entity_id"?: string | null,"id"?: never,"ip_hash"?: string | null,"metadata"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"created_at"?: string,"entity"?: string,"entity_id"?: string | null,"id"?: never,"ip_hash"?: string | null,"metadata"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"continents": {
+                  Row: {
+                    "code": string,"names": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"names": NonNullable<Json>
+                  }
+                  Update: {
+                    "code"?: string,"names"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"countries": {
+                  Row: {
+                    "code": string,"continent_code": string,"names": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"continent_code": string,"names": NonNullable<Json>
+                  }
+                  Update: {
+                    "code"?: string,"continent_code"?: string,"names"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "countries_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: false
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"id": string,"is_read": boolean,"payload": NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plantation_photos": {
+                  Row: {
+                    "created_at": string,"dominant_color": string | null,"height": number,"id": string,"medium_path": string,"plantation_id": string,"size_bytes": number,"storage_path": string,"thumbnail_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dominant_color"?: string | null,"height": number,"id"?: string,"medium_path": string,"plantation_id": string,"size_bytes": number,"storage_path": string,"thumbnail_path": string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"dominant_color"?: string | null,"height"?: number,"id"?: string,"medium_path"?: string,"plantation_id"?: string,"size_bytes"?: number,"storage_path"?: string,"thumbnail_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plantation_photos_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantation_photos_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plantations": {
+                  Row: {
+                    "accuracy_m": number | null,"approved_at": string | null,"approved_by": string | null,"city": string | null,"client_id": string,"continent_code": string,"correction_requested_at": string | null,"country_code": string,"declared_at": string,"id": string,"latitude": number,"location": unknown,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message": string | null,"moderation_note": string | null,"other_tree_label": string | null,"planted_on": string,"primary_photo_id": string | null,"public_location": unknown,"status": Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id": string,"continent_code": string,"correction_requested_at"?: string | null,"country_code": string,"declared_at"?: string,"id"?: string,"latitude": number,"location"?: never,"location_source": Database["public"]['Enums']["location_source"],"longitude": number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on": string,"primary_photo_id"?: string | null,"public_location": unknown,"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id": number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "accuracy_m"?: number | null,"approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"client_id"?: string,"continent_code"?: string,"correction_requested_at"?: string | null,"country_code"?: string,"declared_at"?: string,"id"?: string,"latitude"?: number,"location"?: never,"location_source"?: Database["public"]['Enums']["location_source"],"longitude"?: number,"message"?: string | null,"moderation_note"?: string | null,"other_tree_label"?: string | null,"planted_on"?: string,"primary_photo_id"?: string | null,"public_location"?: unknown,"status"?: Database["public"]['Enums']["plantation_status"],"tree_type_id"?: number,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plantations_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantations_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "plantations_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantations_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: false
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "plantations_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "plantations_primary_photo_fk"
+      columns: ["id","primary_photo_id"]
+isOneToOne: false
+      referencedRelation: "plantation_photos"
+      referencedColumns: ["plantation_id","id"]
+    },{
+      foreignKeyName: "plantations_tree_type_id_fkey"
+      columns: ["tree_type_id"]
+isOneToOne: false
+      referencedRelation: "tree_types"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "plantations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "approved_trees_count": number,"avatar_path": string | null,"bio": string | null,"city": string | null,"continent_code": string | null,"country_code": string | null,"created_at": string,"first_name": string | null,"id": string,"last_name": string | null,"locale": string,"status": Database["public"]['Enums']["profile_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_trees_count"?: number,"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"continent_code"?: string | null,"country_code"?: string | null,"created_at"?: string,"first_name"?: string | null,"id": string,"last_name"?: string | null,"locale"?: string,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "approved_trees_count"?: number,"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"continent_code"?: string | null,"country_code"?: string | null,"created_at"?: string,"first_name"?: string | null,"id"?: string,"last_name"?: string | null,"locale"?: string,"status"?: Database["public"]['Enums']["profile_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: false
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "profiles_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "blocked_until": string | null,"counter": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_until"?: string | null,"counter": number,"key": string,"window_start": string
+                  }
+                  Update: {
+                    "blocked_until"?: string | null,"counter"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"stats_by_continent": {
+                  Row: {
+                    "approved_count": number,"continent_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_count"?: number,"continent_code": string
+                  }
+                  Update: {
+                    "approved_count"?: number,"continent_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stats_by_continent_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: true
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"stats_by_country": {
+                  Row: {
+                    "approved_count": number,"country_code": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_count"?: number,"country_code": string
+                  }
+                  Update: {
+                    "approved_count"?: number,"country_code"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stats_by_country_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: true
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    }
+                  ]
+                },"stats_by_tree_type": {
+                  Row: {
+                    "approved_count": number,"tree_type_id": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_count"?: number,"tree_type_id": number
+                  }
+                  Update: {
+                    "approved_count"?: number,"tree_type_id"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "stats_by_tree_type_tree_type_id_fkey"
+      columns: ["tree_type_id"]
+isOneToOne: true
+      referencedRelation: "tree_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"stats_daily": {
+                  Row: {
+                    "approved_count": number,"day": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_count"?: number,"day": string
+                  }
+                  Update: {
+                    "approved_count"?: number,"day"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"stats_global": {
+                  Row: {
+                    "approved_count": number,"id": boolean,"planters_count": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_count"?: number,"id"?: boolean,"planters_count"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "approved_count"?: number,"id"?: boolean,"planters_count"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tree_types": {
+                  Row: {
+                    "created_at": string,"id": number,"is_active": boolean,"is_other": boolean,"names": NonNullable<Json>,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: number,"is_active"?: boolean,"is_other"?: boolean,"names": NonNullable<Json>,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: number,"is_active"?: boolean,"is_other"?: boolean,"names"?: NonNullable<Json>,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"user_roles": {
+                  Row: {
+                    "assigned_at": string,"assigned_by": string | null,"role": Database["public"]['Enums']["app_role"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"role": Database["public"]['Enums']["app_role"],"user_id": string
+                  }
+                  Update: {
+                    "assigned_at"?: string,"assigned_by"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_roles_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "user_roles_assigned_by_fkey"
+      columns: ["assigned_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_roles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "user_roles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            "public_plantations": {
+                  Row: {
+                    "approved_at": string | null,"city": string | null,"continent_code": string,"country_code": string,"declared_at": string,"id": string,"message": string | null,"other_tree_label": string | null,"photo_dominant_color": string | null,"photo_height": number | null,"photo_medium_path": string | null,"photo_thumbnail_path": string | null,"photo_width": number | null,"planted_on": string,"planter_avatar_path": string | null,"planter_first_name": string | null,"planter_id": string | null,"planter_last_name": string | null,"public_latitude": number | null,"public_location": unknown,"public_longitude": number | null,"tree_type_id": number
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "plantations_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: false
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "plantations_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "plantations_tree_type_id_fkey"
+      columns: ["tree_type_id"]
+isOneToOne: false
+      referencedRelation: "tree_types"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"public_profiles": {
+                  Row: {
+                    "approved_trees_count": number,"avatar_path": string | null,"bio": string | null,"city": string | null,"continent_code": string | null,"country_code": string | null,"created_at": string,"first_name": string | null,"id": string,"last_name": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "approved_trees_count"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"continent_code"?: string | null,"country_code"?: string | null,"created_at"?: string | null,"first_name"?: string | null,"id"?: string | null,"last_name"?: string | null
+                         }
+                        Update: {
+                           "approved_trees_count"?: number | null,"avatar_path"?: string | null,"bio"?: string | null,"city"?: string | null,"continent_code"?: string | null,"country_code"?: string | null,"created_at"?: string | null,"first_name"?: string | null,"id"?: string | null,"last_name"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "profiles_continent_code_fkey"
+      columns: ["continent_code"]
+isOneToOne: false
+      referencedRelation: "continents"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "profiles_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    }
+                  ]
+                }
+          }
+          Functions: {
+            "check_rate_limit":
+{ Args: { "block_seconds": number,"key": string,"max": number,"window_seconds": number }; Returns: {
+              "allowed": boolean,"remaining": number,"retry_after_seconds": number
+            }[]
+                           },
+"rebuild_stats":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           }
+          }
+          Enums: {
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","location_source": "gps"|"manual","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "public": {
+          Enums: {
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"location_source": ["gps", "manual"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"]
+          }
+        }
+} as const

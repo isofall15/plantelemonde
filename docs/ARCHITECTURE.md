@@ -1,6 +1,6 @@
 # Architecture de PlanteleMonde
 
-> État : architecture cible, issue du cahier des charges et des prompts. Depuis le Prompt 01 existent le socle Next.js, l'arborescence vide, la validation de l'environnement, les tests et la CI. À mettre à jour à mesure que les modules sont construits.
+> État : architecture cible, issue du cahier des charges et des prompts. Existent déjà : le socle Next.js, les pages publiques de base (Prompts 01 à 04) et le schéma de base de données avec sa RLS et son stockage (Prompt 05). À mettre à jour à mesure que les modules sont construits.
 
 ## 1. Vue d'ensemble
 
@@ -105,9 +105,54 @@ plantelemonde/
 
 Les noms de dossiers ci-dessus sont les noms internes. Les URL visibles sont localisées par les `pathnames` de next-intl.
 
-## 5. Tables principales
+## 5. Base de données
 
-Liste de référence : section 12 du cahier des charges. Le schéma détaillé sera documenté ici au Prompt 05, puis complété aux Prompts 15, 19 à 24.
+Schéma posé au Prompt 05 (`supabase/migrations/`), à compléter aux Prompts 15, 19 à 24. Liste de référence : section 12 du cahier des charges. Le code importe le type `Database` depuis `src/types/supabase.ts`, qui précise les types générés dans `src/types/database.ts`.
+
+### 5.1. Tables
+
+Toutes ont la RLS activée. « Personne » veut dire : aucun accès depuis le navigateur ; le serveur passe par la clé Service Role.
+
+| Table | Contenu | Lecture depuis le navigateur | Écriture depuis le navigateur |
+|---|---|---|---|
+| `continents`, `countries`, `tree_types` | Référentiels, noms en français et en anglais | Tout le monde | Personne |
+| `profiles` | Profil, sans adresse e-mail | La personne, la modération. Le public par la vue `public_profiles` | La personne, ses propres champs. Un administrateur, le statut d'autrui ; le statut d'un administrateur, un superadministrateur seulement ; un superadministrateur ne se suspend pas |
+| `user_roles` | Rôles | La personne, les administrateurs | Les administrateurs ; `admin` et `superadmin`, un superadministrateur seulement |
+| `plantations` | Un arbre par ligne | La personne, la modération. Le public par la vue `public_plantations` : arbres approuvés, position arrondie | La personne : sa déclaration, tant qu'elle est en attente ou à corriger. La modération : la décision |
+| `plantation_photos` | Chemins et dimensions des photos | La personne, la modération | Personne |
+| `notifications` | Événements adressés à une personne | La personne | La personne : « lue », rien d'autre |
+| `audit_logs` | Actions sensibles | Les administrateurs | Personne. Le serveur ajoute ; nul ne modifie ni ne supprime |
+| `rate_limits` | Limitation de débit, par `check_rate_limit()` | Personne | Personne |
+| `stats_global`, `stats_by_continent`, `stats_by_country`, `stats_by_tree_type`, `stats_daily` | Compteurs des arbres approuvés | Tout le monde | Personne. Tenus par déclencheur, recalculés par `rebuild_stats()` |
+
+Ce que la base fait d'elle-même, quel que soit le code qui écrit :
+
+- à l'inscription, elle crée le profil et le rôle `user` ;
+- elle déduit le continent du pays et calcule la position publique, arrondie à 0,01 degré (environ 1 km) ;
+- à l'approbation, elle date et signe la décision, met les compteurs à jour dans la même transaction et donne le rôle `planter` ;
+- quand l'auteur corrige sa déclaration, elle la repasse en attente ;
+- quand un compte est supprimé, ses arbres restent, sans `user_id`.
+
+Les contrôles de rôle lisent la base à chaque requête : une suspension ou un retrait de rôle prend effet aussitôt, sans attendre l'expiration du jeton.
+
+### 5.2. Cycle de vie d'une photo
+
+```text
+navigateur ──▶ serveur ──▶ plantation-pending ──▶ modération ──▶ plantation-public
+ compresse     contrôle,    privé : l'auteur        approuve      lecture publique
+               ré-encode,   et la modération                     
+               retire EXIF                        refuse, ou demande une correction :
+                                                  la photo reste privée
+```
+
+1. **Envoi.** Le navigateur compresse la photo et l'envoie à l'API, jamais directement au public (Prompts 08 et 09).
+2. **Contrôle.** Le serveur vérifie le fichier, le ré-encode en WebP (480 px et 960 px de large) et en retire toutes les métadonnées, dont la position GPS.
+3. **En attente.** Il dépose les variantes dans `plantation-pending/{user_id}/{plantation_id}/…`, enregistre la ligne `plantation_photos` et la désigne comme `primary_photo_id`. L'auteur ne peut ni remplacer ni supprimer un fichier déposé : ce que la modération a vu est ce qui sera publié.
+4. **Approbation.** Le serveur copie les variantes dans `plantation-public`, **au même chemin**, pour que les chemins enregistrés valent dans les deux buckets, puis passe la plantation en `approved`. La vue `public_plantations` donne alors ces chemins.
+5. **Refus ou correction.** Rien n'est copié. Une nouvelle photo est un nouveau fichier et une nouvelle ligne.
+6. **Retrait.** Quand une plantation quitte l'état `approved` ou est supprimée, le serveur retire ses fichiers de `plantation-public`. Les lignes `plantation_photos` suivent la plantation en cascade ; **les fichiers, non** : c'est au service de les supprimer.
+
+Seule une ligne de `plantation_photos`, que le serveur est seul à écrire, peut désigner un fichier à publier. Un fichier déposé directement dans `plantation-pending` n'est donc jamais publié.
 
 ## 6. Internationalisation
 

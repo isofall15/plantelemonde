@@ -52,9 +52,15 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      # À compléter quand Supabase local sera configuré : installer la CLI,
-      # lancer `supabase start` et exposer ses variables aux étapes suivantes.
+      # La CLI Supabase est une dépendance de développement. Démarrer sur une machine vierge
+      # applique les migrations et le seed, ce qui vérifie au passage qu'ils passent de zéro.
+      # Les tests lisent eux-mêmes l'adresse et les clés locales avec `supabase status`.
+      - name: Démarrer Supabase local
+        run: npm run db:start
       - run: npm run test:integration
+      # Playwright ne s'en sert pas encore : on lui rend la mémoire.
+      - name: Arrêter Supabase local
+        run: npm run db:stop
       - run: npx playwright install --with-deps chromium
       # Il faut une référence par fichier `*.visual.spec.ts` et par taille d'écran. S'il en manque,
       # on produit ici les manquantes, sans toucher aux autres, et on les publie pour qu'elles

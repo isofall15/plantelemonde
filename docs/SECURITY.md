@@ -1,6 +1,6 @@
 # Sécurité de PlanteleMonde
 
-> État : modèle cible. Déjà en place depuis le Prompt 01 : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI. Les constats de l'audit et les risques résiduels seront ajoutés au Prompt 18.
+> État : modèle cible. Déjà en place : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI (Prompt 01) ; RLS sur toutes les tables, droits par défaut retirés, politiques de stockage et journal d'audit immuable, vérifiés par `tests/integration/db/` (Prompt 05). Les constats de l'audit seront ajoutés au Prompt 18.
 
 ## 1. Actifs à protéger
 
@@ -70,6 +70,18 @@ Rôles (cahier des charges, section 4.5) : visiteur (non connecté), `user`, `pl
 
 Points à préciser lors des prompts concernés :
 
-- la différence exacte entre `user` et `planter`, et le moment où `planter` est attribué (Prompt 05) ;
 - le moment où `seller` est attribué ou retiré, notamment à l'expiration d'un abonnement (Prompt 22) ;
 - l'éventuelle création d'un rôle financier, soumise à validation du porteur de projet (Prompt 24).
+
+`user` est donné à l'inscription, `planter` à la première plantation approuvée. Les deux ont aujourd'hui les mêmes droits dans la base : `planter` dit qu'une personne a au moins un arbre validé.
+
+## 5. Points relevés au Prompt 05, à traiter plus loin
+
+| Point | À traiter au |
+|---|:-:|
+| Un utilisateur peut déposer directement des fichiers dans son dossier de `plantation-pending`, sans passer par l'API (2 Mio par fichier, type vérifié d'après la déclaration). Ils ne sont jamais publiés, mais occupent de la place : prévoir un quota et le ménage des fichiers sans ligne `plantation_photos`. | Prompt 08 |
+| Le Prompt 05 demande que chacun puisse écrire dans son dossier d'`avatars`, qui est un bucket public. Une image déposée sans passer par le serveur garde ses métadonnées EXIF, position GPS comprise. Retirer ce droit d'écriture quand l'envoi d'avatar passera par le serveur. | Prompt 10 |
+| À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Prompt 10 |
+| Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Prompt 11 |
+| `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Prompt 10 |
+| `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |

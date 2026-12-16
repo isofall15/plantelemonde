@@ -50,6 +50,12 @@ export default defineConfig({
           name: "integration",
           environment: "node",
           include: ["tests/integration/**/*.test.ts"],
+          // Lit l'adresse et les clés du Supabase local, et refuse toute autre base.
+          globalSetup: ["tests/integration/db/helpers/global-setup.ts"],
+          // Une seule base pour tous, et des compteurs globaux à comparer : un fichier à la fois.
+          fileParallelism: false,
+          testTimeout: 30_000,
+          hookTimeout: 120_000,
         },
       },
     ],

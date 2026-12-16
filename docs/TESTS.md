@@ -1,6 +1,6 @@
 # Stratégie de tests
 
-> État : l'outillage est en place depuis le Prompt 01. Aucun test d'intégration n'existe encore.
+> État : l'outillage est en place depuis le Prompt 01, les tests d'intégration de la base depuis le Prompt 05. Ces derniers tournent sur le Supabase local, avec de vrais jetons par rôle : lancez `npm run db:start` avant (voir `docs/SUPABASE_SETUP.md`).
 
 ## 1. Niveaux
 
@@ -26,7 +26,7 @@
 
 ## 4. Commande de validation
 
-`npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build.
+`npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build. Il demande donc que Docker et le Supabase local soient démarrés.
 Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé. Ils se lancent en deux fois : `npm run test:e2e` sur le build tel qu'il sera publié, puis `npm run test:e2e:rtl` sur un build qui active l'arabe.
 
 ## 5. Matrice fonctionnalité → tests
@@ -42,7 +42,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Internationalisation | 03 | ✅ `tests/unit/check-i18n.test.ts`, `format.test.ts`, `i18n-*.test.ts`, `messages.test.ts`, `language-switcher.test.tsx`, `no-hardcoded-text.test.ts` | — | ✅ `tests/e2e/i18n.spec.ts`, `tests/e2e/rtl/rtl.spec.ts` (`npm run test:e2e:rtl`) | Clés manquantes entre `fr` et `en`, URL localisées, RTL, texte codé en dur |
 | Habillage des pages | — | ✅ `tests/unit/page-design.test.tsx`, `design-assets.test.ts` | — | ✅ `tests/e2e/page-design.spec.ts` | Poids des images, texte jamais sur le paysage, 320 px, moins de mouvement |
 | Layout | 04 | ✅ `tests/unit/header.test.tsx`, `bottom-nav.test.tsx`, `mobile-menu.test.tsx`, `footer.test.tsx`, `layout-states.test.tsx`, `placeholder-pages.test.tsx`, `navigation-utils.test.ts` | — | ✅ `tests/e2e/base-pages.spec.ts`, `layout.spec.ts`, `mobile-menu.spec.ts`, `links.spec.ts`, `home.visual.spec.ts` (Linux) | 375, 768 et 1280 px, bouton Don toujours visible, aucun lien mort, focus piégé, segments privés en 404 |
-| Schéma et RLS | 05 | — | ⬜ | — | Chaque table × chaque rôle × chaque opération |
+| Schéma et RLS | 05 | — | ✅ `tests/integration/db/` : `access-matrix`, `rls-guard`, `plantations`, `profiles-and-roles`, `handle-new-user`, `counters`, `audit-logs`, `rate-limits`, `storage`, `seed` | — | Chaque table × chaque rôle × chaque opération, table sans RLS, position exacte, compteurs sous accès concurrents, comptes de test hors local |
 | Couche de sécurité | 06 | ⬜ | ⬜ | ⬜ | Route non déclarée refusée, limitation de débit |
 | Authentification | 07 | ⬜ | ⬜ | ⬜ | Code à six chiffres réel, code faux ou expiré, non-énumération |
 | Déclaration de plantation | 08, 09 | ⬜ | ⬜ | ⬜ | Double envoi du même `client_id`, GPS refusé, fichier invalide |

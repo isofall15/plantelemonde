@@ -225,3 +225,26 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** avant le Prompt 05, il fallait savoir si le site `plantelemonde.vercel.app` contenait des comptes à migrer (question ouverte Q10).
 - **Décision :** il n'en contient pas. La base part de zéro, sans migration de comptes.
 - **Source :** décision du porteur de projet.
+
+## D-029 — Supabase local : CLI du projet, ports propres, tests en conditions réelles
+
+- **Date :** 2026-12-16
+- **Contexte :** le Prompt 05 introduit Supabase. La machine de développement fait déjà tourner un autre projet Supabase sur les ports par défaut.
+- **Décision :** la CLI `supabase` 3.6 est une dépendance de développement, identique en local et en CI. Configuration en `supabase/config.toml` (la CLI 3 propose `config.jsonc`, le Prompt 05 demande le TOML). Ports en `5732x`. Studio et Realtime coupés par défaut. Les tests d'intégration lisent les clés avec `supabase status`, ouvrent de vraies sessions avec `@supabase/supabase-js` et préparent les données avec `pg`, tous deux en dépendances de développement (`supabase-js` deviendra une dépendance de l'application au Prompt 06).
+- **Justification :** avec les ports par défaut, les tests auraient écrit dans la base de l'autre projet.
+- **Source :** Prompt 05.
+
+## D-030 — Modèle d'accès à la base
+
+- **Date :** 2026-12-16
+- **Décision :** trois couches. Les `GRANT` disent quelles colonnes le navigateur peut atteindre, la RLS quelles lignes, et des déclencheurs départagent ce que les deux ne savent pas exprimer (l'auteur écrit le contenu d'une déclaration, la modération écrit la décision). Les droits par défaut de `anon` et `authenticated` sont retirés. `has_role`, `is_staff` et les autres fonctions internes vivent dans un schéma `private`, non exposé par l'API. Le public lit par deux vues qui s'exécutent avec les droits de leur propriétaire.
+- **Justification :** « défaut = refus » (`CLAUDE.md`, section 6). Dans `public`, `has_role` serait appelable en RPC et dirait à n'importe qui quels comptes sont administrateurs.
+- **Source :** Prompt 05.
+
+## D-031 — Position exacte et position publique
+
+- **Date :** 2026-12-16
+- **Contexte :** un type `geography` ramène en silence une coordonnée hors bornes dans les bornes : une contrainte CHECK posée sur lui ne refuserait rien. Et beaucoup d'arbres seront plantés chez leur planteur.
+- **Décision :** `latitude` et `longitude` sont les colonnes saisies, avec leurs CHECK ; `location` en est une colonne générée. `public_location` est le point ramené par déclencheur sur une grille de 0,01 degré, soit environ 1,1 km.
+- **Justification :** l'arrondi est déterministe : relire ou moyenner la position publique ne rapproche pas du point exact. Le pas pourra être élargi par une migration.
+- **Source :** Prompt 05.

@@ -1,0 +1,725 @@
+/**
+ * Matrice d'accès : chaque table × chaque opération × chaque rôle.
+ *
+ * Chaque cas part d'un état connu, tente l'opération avec le vrai JWT de l'acteur, puis regarde
+ * dans la base si elle a eu un effet. « Refusé » veut dire « aucun effet », que Postgres ait
+ * répondu par une erreur ou que la RLS ait filtré la ligne en silence.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import {
+  anonClient,
+  cleanup,
+  closePool,
+  createActor,
+  createUser,
+  declaration,
+  insertPlantation,
+  sql,
+  treeTypeId,
+  type Actor,
+  type Client,
+} from "./helpers/db";
+
+const actorNames = ["anonyme", "A", "B", "modérateur", "admin", "superadmin"] as const;
+type ActorName = (typeof actorNames)[number];
+
+const everyone: ActorName[] = [...actorNames];
+const staff: ActorName[] = ["modérateur", "admin", "superadmin"];
+const admins: ActorName[] = ["admin", "superadmin"];
+const nobody: ActorName[] = [];
+
+const clients = {} as Record<ActorName, Client>;
+const ids = {} as Record<ActorName, string | null>;
+
+/** A est le propriétaire des données visées. B est un autre utilisateur ordinaire. */
+let owner: Actor;
+let plantationId: string;
+let photoId: string;
+let notificationId: string;
+let auditId: string;
+const rateKey = "matrice:test";
+
+type Case = {
+  table: string;
+  operation: string;
+  allowed: ActorName[];
+  /** Remet l'état de départ. */
+  reset?: () => Promise<void>;
+  /** Tente l'opération et dit si elle a eu un effet. */
+  attempt: (client: Client, actor: ActorName) => Promise<boolean>;
+};
+
+async function exists(query: string, values: unknown[]) {
+  return (await sql(query, values)).length > 0;
+}
+
+/** Les quatre opérations sur une table de référence, avec des lignes jetables. */
+function referenceCases(
+  table: "continents" | "countries" | "tree_types",
+  row: { key: string; value: string; insert: string },
+  payload: Record<string, unknown>,
+): Case[] {
+  const remove = () => sql(`delete from public.${table} where ${row.key} = $1`, [row.value]);
+  const put = async () => {
+    await remove();
+    await sql(row.insert);
+  };
+  const present = () =>
+    exists(`select 1 from public.${table} where ${row.key} = $1`, [row.value]);
+  const names = { fr: "modifié", en: "changed" };
+
+  return [
+    {
+      table,
+      operation: "select",
+      allowed: everyone,
+      reset: put,
+      attempt: async (client) => {
+        const { data } = await client.from(table).select("names").eq(row.key, row.value);
+        return (data?.length ?? 0) > 0;
+      },
+    },
+    {
+      table,
+      operation: "insert",
+      allowed: nobody,
+      reset: async () => void (await remove()),
+      attempt: async (client) => {
+        await client.from(table).insert(payload as never);
+        return present();
+      },
+    },
+    {
+      table,
+      operation: "update",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client.from(table).update({ names }).eq(row.key, row.value);
+        return exists(`select 1 from public.${table} where ${row.key} = $1 and names = $2`, [
+          row.value,
+          names,
+        ]);
+      },
+    },
+    {
+      table,
+      operation: "delete",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client.from(table).delete().eq(row.key, row.value);
+        return !(await present());
+      },
+    },
+  ];
+}
+
+/** Les quatre opérations sur une table de compteurs : lecture publique, aucune écriture. */
+function counterCases(
+  table:
+    | "stats_global"
+    | "stats_by_continent"
+    | "stats_by_country"
+    | "stats_by_tree_type"
+    | "stats_daily",
+  key: string,
+  value: () => Promise<unknown>,
+  insertValue: () => Promise<unknown>,
+): Case[] {
+  // 4242 : une valeur qu'aucun déclencheur ne produit pendant ce fichier.
+  const marker = 4242;
+  const put = async () => {
+    await sql(
+      `insert into public.${table} (${key}, approved_count) values ($1, 7)
+       on conflict (${key}) do update set approved_count = 7`,
+      [await value()],
+    );
+  };
+  return [
+    {
+      table,
+      operation: "select",
+      allowed: everyone,
+      reset: put,
+      attempt: async (client) => {
+        const { data } = await client.from(table).select("approved_count");
+        return (data?.length ?? 0) > 0;
+      },
+    },
+    {
+      table,
+      operation: "insert",
+      allowed: nobody,
+      reset: async () => {
+        if (table !== "stats_global") {
+          await sql(`delete from public.${table} where ${key} = $1`, [await insertValue()]);
+        }
+      },
+      attempt: async (client) => {
+        const row = { [key]: await insertValue(), approved_count: marker };
+        const { error } = await client.from(table).insert(row as never);
+        return error === null;
+      },
+    },
+    {
+      table,
+      operation: "update",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client
+          .from(table)
+          .update({ approved_count: marker } as never)
+          .eq(key as never, (await value()) as never);
+        return exists(`select 1 from public.${table} where approved_count = $1`, [marker]);
+      },
+    },
+    {
+      table,
+      operation: "delete",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client
+          .from(table)
+          .delete()
+          .eq(key as never, (await value()) as never);
+        return !(await exists(`select 1 from public.${table} where ${key} = $1`, [
+          await value(),
+        ]));
+      },
+    },
+  ];
+}
+
+async function resetPlantation() {
+  await sql("delete from public.plantations where user_id = $1", [owner.id]);
+  plantationId = await insertPlantation(owner.id, { message: "avant" });
+}
+
+async function resetPhoto() {
+  await resetPlantation();
+  const rows = await sql<{ id: string }>(
+    `insert into public.plantation_photos
+       (plantation_id, storage_path, thumbnail_path, medium_path, width, height, size_bytes)
+     values ($1, $2, $3, $4, 960, 720, 1000) returning id`,
+    [plantationId, `${owner.id}/m/o.webp`, `${owner.id}/m/480.webp`, `${owner.id}/m/960.webp`],
+  );
+  photoId = rows[0]!.id;
+}
+
+async function resetNotification() {
+  await sql("delete from public.notifications where user_id = $1", [owner.id]);
+  const rows = await sql<{ id: string }>(
+    "insert into public.notifications (user_id, type) values ($1, 'plantation.approved') returning id",
+    [owner.id],
+  );
+  notificationId = rows[0]!.id;
+}
+
+async function resetAudit() {
+  const rows = await sql<{ id: string }>(
+    "insert into public.audit_logs (action, entity) values ('test.matrice', 'test') returning id",
+  );
+  auditId = rows[0]!.id;
+}
+
+async function resetRateLimit() {
+  await sql(
+    `insert into public.rate_limits (key, window_start, counter) values ($1, now(), 1)
+     on conflict (key) do update set counter = 1`,
+    [rateKey],
+  );
+}
+
+let victimId: string;
+
+const cases: Case[] = [
+  ...referenceCases(
+    "continents",
+    {
+      key: "code",
+      value: "ZX",
+      insert: `insert into public.continents (code, names) values ('ZX', '{"fr":"x","en":"x"}')`,
+    },
+    { code: "ZX", names: { fr: "x", en: "x" } },
+  ),
+  ...referenceCases(
+    "countries",
+    {
+      key: "code",
+      value: "ZY",
+      insert: `insert into public.countries (code, continent_code, names) values ('ZY', 'AF', '{"fr":"y","en":"y"}')`,
+    },
+    { code: "ZY", continent_code: "AF", names: { fr: "y", en: "y" } },
+  ),
+  ...referenceCases(
+    "tree_types",
+    {
+      key: "slug",
+      value: "matrix-test",
+      insert: `insert into public.tree_types (slug, names) values ('matrix-test', '{"fr":"t","en":"t"}')`,
+    },
+    { slug: "matrix-test", names: { fr: "t", en: "t" } },
+  ),
+
+  ...counterCases(
+    "stats_global",
+    "id",
+    async () => true,
+    async () => true,
+  ),
+  ...counterCases(
+    "stats_by_continent",
+    "continent_code",
+    async () => "AN",
+    async () => "OC",
+  ),
+  ...counterCases(
+    "stats_by_country",
+    "country_code",
+    async () => "AQ",
+    async () => "FJ",
+  ),
+  ...counterCases(
+    "stats_by_tree_type",
+    "tree_type_id",
+    () => treeTypeId("cedar"),
+    () => treeTypeId("olive"),
+  ),
+  ...counterCases(
+    "stats_daily",
+    "day",
+    async () => "1999-01-01",
+    async () => "1999-01-02",
+  ),
+
+  // profiles
+  {
+    table: "profiles",
+    operation: "select (profil de A)",
+    allowed: ["A", ...staff],
+    attempt: async (client) => {
+      const { data } = await client.from("profiles").select("id").eq("id", owner.id);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "profiles",
+    operation: "insert",
+    allowed: nobody,
+    reset: async () => {
+      victimId = (await createUser()).id;
+      await sql("delete from public.profiles where id = $1", [victimId]);
+    },
+    attempt: async (client) => {
+      await client.from("profiles").insert({ id: victimId } as never);
+      return exists("select 1 from public.profiles where id = $1", [victimId]);
+    },
+  },
+  {
+    table: "profiles",
+    operation: "update (biographie de A)",
+    allowed: ["A"],
+    reset: async () => void (await sql("update public.profiles set bio = null where id = $1", [owner.id])),
+    attempt: async (client) => {
+      await client.from("profiles").update({ bio: "nouvelle" }).eq("id", owner.id);
+      return exists("select 1 from public.profiles where id = $1 and bio = 'nouvelle'", [owner.id]);
+    },
+  },
+  {
+    table: "profiles",
+    operation: "update (suspension d'un tiers)",
+    allowed: admins,
+    reset: async () => {
+      victimId = (await createUser()).id;
+    },
+    attempt: async (client) => {
+      await client.from("profiles").update({ status: "suspended" }).eq("id", victimId);
+      return exists("select 1 from public.profiles where id = $1 and status = 'suspended'", [
+        victimId,
+      ]);
+    },
+  },
+  {
+    table: "profiles",
+    operation: "delete (profil de A)",
+    allowed: nobody,
+    attempt: async (client) => {
+      await client.from("profiles").delete().eq("id", owner.id);
+      return !(await exists("select 1 from public.profiles where id = $1", [owner.id]));
+    },
+  },
+
+  // user_roles
+  {
+    table: "user_roles",
+    operation: "select (rôles de A)",
+    allowed: ["A", ...admins],
+    attempt: async (client) => {
+      const { data } = await client.from("user_roles").select("role").eq("user_id", owner.id);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "user_roles",
+    operation: "insert (rôle seller pour A)",
+    allowed: admins,
+    reset: async () =>
+      void (await sql("delete from public.user_roles where user_id = $1 and role = 'seller'", [
+        owner.id,
+      ])),
+    attempt: async (client, actor) => {
+      await client
+        .from("user_roles")
+        .insert({ user_id: owner.id, role: "seller", assigned_by: ids[actor] });
+      return exists("select 1 from public.user_roles where user_id = $1 and role = 'seller'", [
+        owner.id,
+      ]);
+    },
+  },
+  {
+    table: "user_roles",
+    operation: "update (rôle de A)",
+    allowed: nobody,
+    attempt: async (client) => {
+      await client
+        .from("user_roles")
+        .update({ role: "superadmin" })
+        .eq("user_id", owner.id)
+        .eq("role", "user");
+      return !(await exists("select 1 from public.user_roles where user_id = $1 and role = 'user'", [
+        owner.id,
+      ]));
+    },
+  },
+  {
+    table: "user_roles",
+    operation: "delete (rôle seller de A)",
+    allowed: admins,
+    reset: async () =>
+      void (await sql(
+        "insert into public.user_roles (user_id, role) values ($1, 'seller') on conflict do nothing",
+        [owner.id],
+      )),
+    attempt: async (client) => {
+      await client.from("user_roles").delete().eq("user_id", owner.id).eq("role", "seller");
+      return !(await exists("select 1 from public.user_roles where user_id = $1 and role = 'seller'", [
+        owner.id,
+      ]));
+    },
+  },
+
+  // plantations
+  {
+    table: "plantations",
+    operation: "select (plantation de A)",
+    allowed: ["A", ...staff],
+    reset: resetPlantation,
+    attempt: async (client) => {
+      const { data } = await client.from("plantations").select("id").eq("id", plantationId);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "plantations",
+    operation: "insert (au nom de A)",
+    allowed: ["A"],
+    reset: async () => void (await sql("delete from public.plantations where user_id = $1", [owner.id])),
+    attempt: async (client) => {
+      await client.from("plantations").insert(await declaration(owner.id));
+      return exists("select 1 from public.plantations where user_id = $1", [owner.id]);
+    },
+  },
+  {
+    table: "plantations",
+    operation: "update (contenu de la plantation de A)",
+    allowed: ["A"],
+    reset: resetPlantation,
+    attempt: async (client) => {
+      await client.from("plantations").update({ message: "après" }).eq("id", plantationId);
+      return exists("select 1 from public.plantations where id = $1 and message = 'après'", [
+        plantationId,
+      ]);
+    },
+  },
+  {
+    table: "plantations",
+    operation: "update (statut de la plantation de A)",
+    allowed: staff,
+    reset: resetPlantation,
+    attempt: async (client) => {
+      await client.from("plantations").update({ status: "approved" }).eq("id", plantationId);
+      return exists("select 1 from public.plantations where id = $1 and status = 'approved'", [
+        plantationId,
+      ]);
+    },
+  },
+  {
+    table: "plantations",
+    operation: "delete (plantation en attente de A)",
+    allowed: ["A", ...staff],
+    reset: resetPlantation,
+    attempt: async (client) => {
+      await client.from("plantations").delete().eq("id", plantationId);
+      return !(await exists("select 1 from public.plantations where id = $1", [plantationId]));
+    },
+  },
+
+  // plantation_photos
+  {
+    table: "plantation_photos",
+    operation: "select (photo de A)",
+    allowed: ["A", ...staff],
+    reset: resetPhoto,
+    attempt: async (client) => {
+      const { data } = await client.from("plantation_photos").select("id").eq("id", photoId);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "plantation_photos",
+    operation: "insert",
+    allowed: nobody,
+    reset: resetPlantation,
+    attempt: async (client) => {
+      await client.from("plantation_photos").insert({
+        plantation_id: plantationId,
+        storage_path: "x/o.webp",
+        thumbnail_path: "x/480.webp",
+        medium_path: "x/960.webp",
+        width: 1,
+        height: 1,
+        size_bytes: 1,
+      });
+      return exists("select 1 from public.plantation_photos where plantation_id = $1", [
+        plantationId,
+      ]);
+    },
+  },
+  {
+    table: "plantation_photos",
+    operation: "update",
+    allowed: nobody,
+    reset: resetPhoto,
+    attempt: async (client) => {
+      await client.from("plantation_photos").update({ width: 4242 }).eq("id", photoId);
+      return exists("select 1 from public.plantation_photos where id = $1 and width = 4242", [
+        photoId,
+      ]);
+    },
+  },
+  {
+    table: "plantation_photos",
+    operation: "delete",
+    allowed: nobody,
+    reset: resetPhoto,
+    attempt: async (client) => {
+      await client.from("plantation_photos").delete().eq("id", photoId);
+      return !(await exists("select 1 from public.plantation_photos where id = $1", [photoId]));
+    },
+  },
+
+  // notifications
+  {
+    table: "notifications",
+    operation: "select (notification de A)",
+    allowed: ["A"],
+    reset: resetNotification,
+    attempt: async (client) => {
+      const { data } = await client.from("notifications").select("id").eq("id", notificationId);
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "notifications",
+    operation: "insert (pour A)",
+    allowed: nobody,
+    reset: async () => void (await sql("delete from public.notifications where user_id = $1", [owner.id])),
+    attempt: async (client) => {
+      await client.from("notifications").insert({ user_id: owner.id, type: "plantation.approved" });
+      return exists("select 1 from public.notifications where user_id = $1", [owner.id]);
+    },
+  },
+  {
+    table: "notifications",
+    operation: "update (marquer comme lue la notification de A)",
+    allowed: ["A"],
+    reset: resetNotification,
+    attempt: async (client) => {
+      await client.from("notifications").update({ is_read: true }).eq("id", notificationId);
+      return exists("select 1 from public.notifications where id = $1 and is_read", [
+        notificationId,
+      ]);
+    },
+  },
+  {
+    table: "notifications",
+    operation: "update (contenu de la notification de A)",
+    allowed: nobody,
+    reset: resetNotification,
+    attempt: async (client) => {
+      await client.from("notifications").update({ type: "falsifiee" }).eq("id", notificationId);
+      return exists("select 1 from public.notifications where id = $1 and type = 'falsifiee'", [
+        notificationId,
+      ]);
+    },
+  },
+  {
+    table: "notifications",
+    operation: "delete",
+    allowed: nobody,
+    reset: resetNotification,
+    attempt: async (client) => {
+      await client.from("notifications").delete().eq("id", notificationId);
+      return !(await exists("select 1 from public.notifications where id = $1", [notificationId]));
+    },
+  },
+
+  // audit_logs
+  {
+    table: "audit_logs",
+    operation: "select",
+    allowed: admins,
+    reset: resetAudit,
+    attempt: async (client) => {
+      const { data } = await client.from("audit_logs").select("id").eq("id", Number(auditId));
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "audit_logs",
+    operation: "insert",
+    allowed: nobody,
+    attempt: async (client, actor) => {
+      const action = `test.intrusion.${actorNames.indexOf(actor)}.${Date.now()}`;
+      await client.from("audit_logs").insert({ action, entity: "test" });
+      return exists("select 1 from public.audit_logs where action = $1", [action]);
+    },
+  },
+  {
+    table: "audit_logs",
+    operation: "update",
+    allowed: nobody,
+    reset: resetAudit,
+    attempt: async (client) => {
+      await client.from("audit_logs").update({ entity: "falsifié" }).eq("id", Number(auditId));
+      return exists("select 1 from public.audit_logs where id = $1 and entity = 'falsifié'", [
+        auditId,
+      ]);
+    },
+  },
+  {
+    table: "audit_logs",
+    operation: "delete",
+    allowed: nobody,
+    reset: resetAudit,
+    attempt: async (client) => {
+      await client.from("audit_logs").delete().eq("id", Number(auditId));
+      return !(await exists("select 1 from public.audit_logs where id = $1", [auditId]));
+    },
+  },
+
+  // rate_limits
+  {
+    table: "rate_limits",
+    operation: "select",
+    allowed: nobody,
+    reset: resetRateLimit,
+    attempt: async (client) => {
+      const { data } = await client.from("rate_limits").select("key");
+      return (data?.length ?? 0) > 0;
+    },
+  },
+  {
+    table: "rate_limits",
+    operation: "insert",
+    allowed: nobody,
+    reset: async () => void (await sql("delete from public.rate_limits where key = 'matrice:intrus'")),
+    attempt: async (client) => {
+      await client
+        .from("rate_limits")
+        .insert({ key: "matrice:intrus", window_start: new Date().toISOString(), counter: 1 });
+      return exists("select 1 from public.rate_limits where key = 'matrice:intrus'", []);
+    },
+  },
+  {
+    table: "rate_limits",
+    operation: "update",
+    allowed: nobody,
+    reset: resetRateLimit,
+    attempt: async (client) => {
+      await client.from("rate_limits").update({ counter: 0 }).eq("key", rateKey);
+      return exists("select 1 from public.rate_limits where key = $1 and counter = 0", [rateKey]);
+    },
+  },
+  {
+    table: "rate_limits",
+    operation: "delete",
+    allowed: nobody,
+    reset: resetRateLimit,
+    attempt: async (client) => {
+      await client.from("rate_limits").delete().eq("key", rateKey);
+      return !(await exists("select 1 from public.rate_limits where key = $1", [rateKey]));
+    },
+  },
+];
+
+beforeAll(async () => {
+  owner = await createActor();
+  const [other, moderator, admin, superadmin] = await Promise.all([
+    createActor(),
+    createActor(["moderator"]),
+    createActor(["admin"]),
+    createActor(["superadmin"]),
+  ]);
+  Object.assign(clients, {
+    anonyme: anonClient(),
+    A: owner.client,
+    B: other.client,
+    modérateur: moderator.client,
+    admin: admin.client,
+    superadmin: superadmin.client,
+  });
+  Object.assign(ids, {
+    anonyme: null,
+    A: owner.id,
+    B: other.id,
+    modérateur: moderator.id,
+    admin: admin.id,
+    superadmin: superadmin.id,
+  });
+});
+
+afterAll(async () => {
+  await cleanup();
+  await sql("delete from public.continents where code = 'ZX'");
+  await sql("delete from public.countries where code = 'ZY'");
+  await sql("delete from public.tree_types where slug = 'matrix-test'");
+  await sql("delete from public.rate_limits where key like 'matrice:%'");
+  // Les lignes de compteurs posées à la main sont remises d'aplomb.
+  await sql("select public.rebuild_stats()");
+  await closePool();
+});
+
+it("couvre toutes les tables du schéma public", async () => {
+  const rows = await sql<{ relname: string }>(
+    `select c.relname
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind in ('r', 'p')
+      order by 1`,
+  );
+  // Une nouvelle table doit entrer dans cette matrice, ou dans celle de son propre prompt.
+  expect([...new Set(cases.map((c) => c.table))].sort()).toEqual(rows.map((r) => r.relname));
+});
+
+describe.each(cases)("$table — $operation", (testCase) => {
+  it.each(actorNames)("%s", async (actor) => {
+    await testCase.reset?.();
+    const effect = await testCase.attempt(clients[actor], actor);
+    expect(effect, testCase.allowed.includes(actor) ? "devait être autorisé" : "devait être refusé")
+      .toBe(testCase.allowed.includes(actor));
+  });
+});

@@ -1,0 +1,149 @@
+import { randomUUID } from "node:crypto";
+
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import pg from "pg";
+import { expect, inject } from "vitest";
+
+import type { Database } from "@/types/supabase";
+
+export type Client = SupabaseClient<Database>;
+export type AppRole = Database["public"]["Enums"]["app_role"];
+export type PlantationStatus = Database["public"]["Enums"]["plantation_status"];
+
+const config = inject("supabase");
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+
+export const apiUrl = config.apiUrl;
+
+/** Client du serveur : clé Service Role, hors RLS. Pour préparer et vérifier les données. */
+export const service: Client = createClient<Database>(config.apiUrl, config.serviceRoleKey, options);
+
+export function anonClient(): Client {
+  return createClient<Database>(config.apiUrl, config.anonKey, options);
+}
+
+export const pool = new pg.Pool({ connectionString: config.dbUrl, max: 12 });
+
+/** Requête SQL en propriétaire de la base, pour préparer un état ou le vérifier. */
+export async function sql<Row extends pg.QueryResultRow = pg.QueryResultRow>(
+  text: string,
+  values: unknown[] = [],
+): Promise<Row[]> {
+  const result = await pool.query<Row>(text, values);
+  return result.rows;
+}
+
+export const PASSWORD = "Arbre2026test";
+
+export type Actor = {
+  id: string;
+  email: string;
+  client: Client;
+};
+
+const createdUsers = new Set<string>();
+
+export async function createUser(metadata: Record<string, unknown> = {}) {
+  const email = `test-${randomUUID()}@plantelemonde.test`;
+  const { data, error } = await service.auth.admin.createUser({
+    email,
+    password: PASSWORD,
+    email_confirm: true,
+    user_metadata: metadata,
+  });
+  if (error) throw new Error(`Création du compte de test impossible : ${error.message}`);
+  createdUsers.add(data.user.id);
+  return { id: data.user.id, email };
+}
+
+/** Crée un compte, lui donne ses rôles, puis ouvre une vraie session : le client porte son JWT. */
+export async function createActor(roles: AppRole[] = []): Promise<Actor> {
+  const { id, email } = await createUser({ first_name: "Awa", last_name: "Diatta" });
+  for (const role of roles) {
+    await sql("insert into public.user_roles (user_id, role) values ($1, $2)", [id, role]);
+  }
+  const client = anonClient();
+  const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
+  if (error) throw new Error(`Connexion du compte de test impossible : ${error.message}`);
+  return { id, email, client };
+}
+
+export function trackUser(id: string) {
+  createdUsers.add(id);
+}
+
+/** Supprime les comptes créés par le fichier de test en cours, avec leurs plantations. */
+export async function cleanup() {
+  const ids = [...createdUsers];
+  if (ids.length > 0) {
+    await sql("delete from public.plantations where user_id = any($1::uuid[])", [ids]);
+    await sql("delete from auth.users where id = any($1::uuid[])", [ids]);
+  }
+  createdUsers.clear();
+}
+
+export async function closePool() {
+  await pool.end();
+}
+
+export async function treeTypeId(slug: string): Promise<number> {
+  const rows = await sql<{ id: number }>("select id from public.tree_types where slug = $1", [slug]);
+  const id = rows[0]?.id;
+  if (id === undefined) throw new Error(`Type d'arbre absent du seed : ${slug}`);
+  return id;
+}
+
+export function daysFromToday(days: number): string {
+  return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+type PlantationFixture = {
+  status?: PlantationStatus;
+  country?: string;
+  tree?: string;
+  plantedOn?: string;
+  message?: string | null;
+  latitude?: number;
+  longitude?: number;
+};
+
+/** Plantation posée directement en base, dans l'état voulu. */
+export async function insertPlantation(userId: string, fixture: PlantationFixture = {}) {
+  const rows = await sql<{ id: string }>(
+    `insert into public.plantations
+       (client_id, user_id, tree_type_id, country_code, latitude, longitude,
+        location_source, planted_on, message, status)
+     values ($1, $2, $3, $4, $5, $6, 'gps', $7, $8, $9)
+     returning id`,
+    [
+      randomUUID(),
+      userId,
+      await treeTypeId(fixture.tree ?? "mango"),
+      fixture.country ?? "SN",
+      fixture.latitude ?? 12.923456,
+      fixture.longitude ?? -16.743219,
+      fixture.plantedOn ?? daysFromToday(-1),
+      fixture.message ?? null,
+      fixture.status ?? "pending",
+    ],
+  );
+  return rows[0]!.id;
+}
+
+/** Valeurs qu'un utilisateur envoie pour déclarer un arbre. */
+export async function declaration(userId: string) {
+  return {
+    client_id: randomUUID(),
+    user_id: userId,
+    tree_type_id: await treeTypeId("mango"),
+    country_code: "SN",
+    latitude: 12.923456,
+    longitude: -16.743219,
+    location_source: "gps" as const,
+    planted_on: daysFromToday(-1),
+  };
+}
+
+export function expectPermissionDenied(error: { code?: string } | null) {
+  expect(error?.code).toBe("42501");
+}

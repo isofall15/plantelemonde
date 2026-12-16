@@ -45,7 +45,8 @@ export default defineConfig({
       // Fixé, pour tester les langues réellement servies en production, sans l'arabe.
       NEXT_PUBLIC_I18N_PREVIEW_AR: "",
       NEXT_PUBLIC_SITE_URL: baseURL,
-      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
+      // Port du Supabase local de ce projet (supabase/config.toml).
+      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:57321",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "e2e-placeholder",
       SUPABASE_SERVICE_ROLE_KEY: "e2e-placeholder",
     },
