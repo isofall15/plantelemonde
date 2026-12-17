@@ -1,4 +1,4 @@
-import { ArrowRight, Sprout, TreeDeciduous } from "lucide-react";
+import { ArrowRight, ShieldCheck, Sprout, TreeDeciduous } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ClientMessages } from "@/components/layout/client-messages";
@@ -55,8 +55,14 @@ function Counts({ counts }: { counts: StatusCounts }) {
   );
 }
 
+type OverviewScreenProps = {
+  overview: Overview;
+  /** Montre l'entrée de l'administration. Elle ne donne aucun droit : chaque page revérifie. */
+  staff: boolean;
+};
+
 /** La vue d'ensemble de l'espace personnel. */
-export function OverviewScreen({ overview }: { overview: Overview }) {
+export function OverviewScreen({ overview, staff }: OverviewScreenProps) {
   const t = useTranslations("dashboard");
   const pages = useTranslations("pages");
   const locale = useLocale();
@@ -72,6 +78,13 @@ export function OverviewScreen({ overview }: { overview: Overview }) {
         <Sprout aria-hidden className="size-10 shrink-0" />
         {t("overview.plant")}
       </Link>
+
+      {staff && (
+        <Link href="/admin" prefetch={false} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "px-4")}>
+          <ShieldCheck aria-hidden className="size-6 shrink-0" />
+          {t("overview.admin")}
+        </Link>
+      )}
 
       <Counts counts={counts} />
 

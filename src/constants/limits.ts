@@ -38,6 +38,13 @@ export const avatarLimits = {
   size: 256,
 } as const;
 
+/** Ce que les écrans d'administration montrent au plus. */
+export const adminLimits = {
+  /** Lignes par page, dans la file de modération comme dans la liste des comptes. */
+  pageSize: 20,
+  latestActions: 10,
+} as const;
+
 /** Ce que la vue d'ensemble de l'espace personnel montre au plus. */
 export const dashboardLimits = {
   latestPlantations: 3,

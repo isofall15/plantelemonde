@@ -10,6 +10,7 @@ import { logger } from "@/lib/security/logger";
 import { staffRoles } from "@/lib/security/route-policy";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { displayStatus, type DisplayStatus } from "@/lib/utils/plantation-status";
 import type { ModerationInput, PlantationStatus } from "@/lib/validations/plantation";
 
 import { fromDatabase } from "./errors";
@@ -41,6 +42,26 @@ function changeFor(input: ModerationInput) {
       } as const;
     case "flag":
       return { status: "flagged", moderation_note: input.reason ?? null, correction_requested_at: null } as const;
+  }
+}
+
+/** L'état dans lequel chaque décision laisse la déclaration, tel qu'on le lit. */
+const outcomes: Record<Action, DisplayStatus> = {
+  approve: "approved",
+  reject: "rejected",
+  request_correction: "correction",
+  flag: "flagged",
+};
+
+/** Le motif écrit par la personne qui modère, pour le journal d'audit. */
+function reasonOf(input: ModerationInput): string | undefined {
+  switch (input.action) {
+    case "approve":
+      return undefined;
+    case "request_correction":
+      return input.message;
+    default:
+      return input.reason;
   }
 }
 
@@ -98,16 +119,24 @@ export async function moderatePlantation(
   const supabase = await createServerSupabase();
   const { data: plantation, error } = await supabase
     .from("plantations")
-    .select("status, user_id, photo:plantation_photos!plantations_primary_photo_fk(storage_path, thumbnail_path, medium_path)")
+    .select(
+      "status, correction_requested_at, user_id, photo:plantation_photos!plantations_primary_photo_fk(storage_path, thumbnail_path, medium_path)",
+    )
     .eq("id", id)
     .maybeSingle();
 
   if (error) throw fromDatabase(error);
   if (!plantation) throw new AppError("NOT_FOUND");
 
+  // Une déclaration déjà dans l'état demandé a déjà été traitée : la même décision ne se prend pas deux fois.
+  if (displayStatus(plantation) === outcomes[input.action]) throw new AppError("CONFLICT");
+
   const publishing = input.action === "approve";
+  const own = plantation.user_id === actor.id;
   if (publishing) {
-    if (plantation.status === "approved" || !plantation.photo) throw new AppError("CONFLICT");
+    // La base le refuse aussi. Vérifié avant de copier la moindre photo vers le bucket public.
+    if (own && !actor.roles.includes("superadmin")) throw new AppError("FORBIDDEN", { message: "son propre arbre" });
+    if (!plantation.photo) throw new AppError("CONFLICT");
     // Les fichiers d'abord : une plantation n'est jamais approuvée sans sa photo en ligne.
     await publishFiles(pathsOf(plantation.photo));
   }
@@ -126,6 +155,7 @@ export async function moderatePlantation(
     throw written.error ? fromDatabase(written.error) : new AppError("CONFLICT");
   }
 
+  const reason = reasonOf(input);
   const wasPublic = plantation.status === "approved";
   if (wasPublic) await unpublishPlantation(id);
   if (publishing || wasPublic) refreshPublicData(publishing);
@@ -138,7 +168,12 @@ export async function moderatePlantation(
       entityId: id,
       actorId: actor.id,
       headers,
-      metadata: { from: plantation.status, to: change.status },
+      metadata: {
+        from: plantation.status,
+        to: change.status,
+        ...(reason ? { reason } : {}),
+        ...(publishing && own ? { self: true } : {}),
+      },
     }),
   ]);
 

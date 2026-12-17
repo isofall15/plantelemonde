@@ -419,7 +419,8 @@
       "latest": "Mes derniers arbres",
       "all": "Voir tous mes arbres",
       "emptyTitle": "Votre premier arbre vous attend",
-      "emptyDescription": "Plantez un arbre, prenez-le en photo, et il apparaîtra ici."
+      "emptyDescription": "Plantez un arbre, prenez-le en photo, et il apparaîtra ici.",
+      "admin": "Administration"
     },
     "notifications": {
       "title": "Nouvelles de mes arbres",
@@ -428,6 +429,7 @@
       "approved": "Votre arbre est approuvé. Merci !",
       "rejected": "Votre arbre a été refusé.",
       "correction": "Une correction est demandée pour votre arbre.",
+      "removed": "La modération a retiré un de vos arbres. Voici pourquoi :",
       "new": "Nouveau",
       "see": "Voir l’arbre",
       "markRead": "Marquer comme lu",
@@ -537,6 +539,247 @@
       "title": "Sécurité"
     }
   },
-  "admin": {},
+  "admin": {
+    "nav": {
+      "label": "Administration",
+      "overview": "Tableau de bord",
+      "trees": "Arbres",
+      "accounts": "Comptes"
+    },
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "errors": {
+      "required": "Ce champ est nécessaire.",
+      "tooLong": "Ce texte est trop long.",
+      "confirm": "Cochez la case pour confirmer.",
+      "conflict": "Quelque chose a changé entre-temps, ou c’est déjà fait. Rechargez la page.",
+      "forbidden": "Vous n’avez pas le droit de faire cela.",
+      "notFound": "Ça n’existe plus.",
+      "failed": "Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.",
+      "reload": "Recharger la page"
+    },
+    "overview": {
+      "trees": "Les déclarations",
+      "review": "Traiter les déclarations en attente",
+      "community": "La communauté",
+      "users": "Comptes",
+      "countries": "Pays représentés",
+      "latest": "Dernières actions",
+      "latestEmpty": "Aucune action pour le moment.",
+      "someone": "Un compte supprimé",
+      "actions": {
+        "plantation_approve": "{name} a approuvé un arbre",
+        "plantation_reject": "{name} a refusé un arbre",
+        "plantation_request_correction": "{name} a demandé une correction",
+        "plantation_flag": "{name} a signalé un arbre",
+        "plantation_remove": "{name} a supprimé une publication",
+        "account_suspend": "{name} a suspendu un compte",
+        "account_reactivate": "{name} a réactivé un compte",
+        "role_grant": "{name} a donné un rôle",
+        "role_revoke": "{name} a retiré un rôle"
+      }
+    },
+    "queue": {
+      "title": "Arbres déclarés",
+      "description": "Les arbres déclarés, à vérifier ou déjà traités.",
+      "tabs": {
+        "label": "État des déclarations",
+        "pending": "En attente",
+        "flagged": "Signalés",
+        "approved": "Approuvés",
+        "rejected": "Refusés"
+      },
+      "filters": {
+        "title": "Filtrer",
+        "country": "Pays",
+        "anyCountry": "Tous les pays",
+        "tree": "Type d’arbre",
+        "anyTree": "Tous les arbres",
+        "verify": "Seulement les localisations à vérifier",
+        "apply": "Appliquer",
+        "clear": "Effacer les filtres"
+      },
+      "list": "Liste des déclarations",
+      "declared": "Déclaré le {date}",
+      "needsCheck": "Localisation à vérifier",
+      "photoAlt": "Photo de la déclaration : {tree}",
+      "emptyTitle": "Rien à traiter ici",
+      "emptyDescription": "Aucune déclaration ne correspond pour le moment.",
+      "next": "Voir la suite",
+      "first": "Revenir au début",
+      "done": {
+        "approve": "L’arbre est approuvé. La personne est prévenue.",
+        "reject": "L’arbre est refusé. La personne est prévenue.",
+        "request_correction": "La demande de correction est envoyée.",
+        "flag": "L’arbre est signalé.",
+        "remove": "La publication est supprimée. La personne est prévenue."
+      }
+    },
+    "review": {
+      "title": "Déclaration",
+      "description": "La photo, la position et la décision à prendre.",
+      "back": "Retour à la liste",
+      "neighbours": "Autres déclarations de la liste",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "keys": "Au clavier, les flèches gauche et droite passent d’une déclaration à l’autre.",
+      "photoAlt": "Photo de la déclaration : {tree}",
+      "openPhoto": "Ouvrir la photo en grand",
+      "noPhoto": "Pas encore de photo",
+      "details": "Informations",
+      "plantedOn": "Planté le",
+      "declaredAt": "Déclaré le",
+      "place": "Lieu",
+      "message": "Message de la personne",
+      "note": "Note de modération",
+      "position": {
+        "title": "Position exacte",
+        "private": "Visible de l’équipe seulement. Ne la communiquez pas.",
+        "coordinates": "Coordonnées",
+        "source": "Origine",
+        "gps": "GPS du téléphone",
+        "manual": "Placée à la main",
+        "accuracy": "Précision",
+        "meters": "environ {value} m",
+        "showMap": "Voir sur la carte",
+        "mapLabel": "Carte de la position déclarée",
+        "mapHint": "La carte vient d’OpenStreetMap, qui verra quelle zone est affichée.",
+        "loading": "Chargement de la carte…"
+      },
+      "reasons": {
+        "title": "À vérifier",
+        "country_mismatch": "La position n’est pas dans le pays déclaré.",
+        "country_unknown": "La position ne tombe dans aucun pays connu.",
+        "photo_location_mismatch": "La photo a été prise loin de la position déclarée."
+      },
+      "planter": {
+        "title": "Qui a planté",
+        "unnamed": "Sans nom",
+        "deleted": "Ce compte a été supprimé.",
+        "memberSince": "Compte créé le {date}",
+        "approvedTrees": "{count, plural, =0 {Aucun arbre approuvé} one {# arbre approuvé} other {# arbres approuvés}}",
+        "suspended": "Compte suspendu",
+        "account": "Voir le compte"
+      },
+      "history": {
+        "title": "Historique",
+        "empty": "Aucune modification depuis la déclaration.",
+        "planter": "Modifiée par la personne qui a planté",
+        "staff": "Modifiée par {name}",
+        "staffUnnamed": "Modifiée par l’équipe",
+        "unknown": "Modifiée",
+        "changed": "Ce qui a changé : {fields}",
+        "was": "État d’avant : {status}",
+        "fields": {
+          "tree": "type d’arbre",
+          "country": "pays",
+          "city": "ville",
+          "position": "position",
+          "date": "date",
+          "message": "message",
+          "status": "état",
+          "note": "note de modération",
+          "photo": "photo"
+        }
+      },
+      "actions": {
+        "title": "Décision",
+        "ownTree": "C’est votre arbre : quelqu’un d’autre doit l’approuver.",
+        "needsPhoto": "Sans photo, cet arbre ne peut pas être approuvé.",
+        "approve": "Approuver",
+        "reject": "Refuser",
+        "correction": "Demander une correction",
+        "flag": "Signaler",
+        "remove": "Supprimer la publication",
+        "rejectTitle": "Refuser cet arbre",
+        "rejectDescription": "La personne lira ce motif dans son espace.",
+        "reasonLabel": "Motif",
+        "correctionTitle": "Demander une correction",
+        "correctionDescription": "La personne lira ce message, corrigera, puis renverra son arbre.",
+        "messageLabel": "Message",
+        "flagTitle": "Signaler cet arbre",
+        "flagDescription": "Il sort de la file d’attente pour être regardé de plus près. La personne ne reçoit pas de message.",
+        "flagLabel": "Note (facultative)",
+        "removeTitle": "Supprimer cette publication",
+        "removeDescription": "L’arbre et ses photos seront effacés pour toujours. La personne lira ce motif.",
+        "removeConfirm": "Je confirme que cette publication est frauduleuse",
+        "removeSubmit": "Supprimer pour toujours",
+        "send": "Envoyer"
+      }
+    },
+    "accounts": {
+      "title": "Comptes",
+      "description": "Retrouver une personne inscrite, voir son compte, le suspendre ou changer ses rôles.",
+      "search": "Chercher",
+      "searchLabel": "Nom, ou adresse e-mail complète",
+      "list": "Liste des comptes",
+      "emptyTitle": "Aucun compte trouvé",
+      "emptyDescription": "Essayez un autre nom, ou l’adresse e-mail complète.",
+      "unnamed": "Sans nom",
+      "status": {
+        "active": "Actif",
+        "suspended": "Suspendu"
+      },
+      "approvedTrees": "{count, plural, =0 {Aucun arbre approuvé} one {# arbre approuvé} other {# arbres approuvés}}",
+      "memberSince": "Compte créé le {date}",
+      "next": "Voir la suite",
+      "first": "Revenir au début",
+      "clear": "Voir tous les comptes"
+    },
+    "account": {
+      "title": "Compte",
+      "description": "Les informations de ce compte, son état et ses rôles.",
+      "back": "Retour aux comptes",
+      "details": "Informations",
+      "email": "Adresse e-mail",
+      "noEmail": "Aucune adresse",
+      "place": "Lieu",
+      "bio": "Présentation",
+      "memberSince": "Compte créé le",
+      "approvedTrees": "Arbres approuvés",
+      "self": "C’est votre compte.",
+      "status": {
+        "title": "État du compte",
+        "reasonLabel": "Motif, gardé dans le journal",
+        "locked": "Vous ne pouvez pas suspendre ou réactiver ce compte.",
+        "suspend": "Suspendre ce compte",
+        "suspendTitle": "Suspendre ce compte",
+        "suspendDescription": "La personne est déconnectée tout de suite et ne peut plus rien faire. Son nom et ses photos ne sont plus montrés. Ses arbres approuvés restent comptés.",
+        "suspendSubmit": "Suspendre",
+        "suspended": "Le compte est suspendu.",
+        "reactivate": "Réactiver ce compte",
+        "reactivateTitle": "Réactiver ce compte",
+        "reactivateDescription": "La personne pourra se reconnecter et planter de nouveau.",
+        "reactivateSubmit": "Réactiver",
+        "reactivated": "Le compte est de nouveau actif."
+      },
+      "roles": {
+        "title": "Rôles",
+        "names": {
+          "user": "Personne inscrite",
+          "planter": "Planteur",
+          "seller": "Vendeur",
+          "moderator": "Modération",
+          "admin": "Administration",
+          "superadmin": "Superadministration"
+        },
+        "can": {
+          "moderator": "Approuver, refuser, signaler et supprimer les déclarations d’arbres.",
+          "admin": "Tout ce que fait la modération, plus suspendre des comptes et nommer des modérateurs.",
+          "superadmin": "Tout, y compris nommer des administrateurs et d’autres superadministrateurs."
+        },
+        "grant": "Donner ce rôle",
+        "revoke": "Retirer ce rôle",
+        "grantTitle": "Donner le rôle « {role} » ?",
+        "revokeTitle": "Retirer le rôle « {role} » ?",
+        "revokeSelf": "Je comprends que je retire ce rôle à mon propre compte",
+        "confirm": "Confirmer",
+        "granted": "Le rôle est donné.",
+        "revoked": "Le rôle est retiré.",
+        "locked": "Vous ne pouvez changer aucun rôle de ce compte.",
+        "lastSuperadmin": "Ce rôle n’a pas été retiré : il faut garder au moins un superadministrateur, ou le compte a changé entre-temps."
+      }
+    }
+  },
   "marketplace": {}
 }

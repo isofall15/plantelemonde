@@ -2,11 +2,11 @@
 // qu'il peut changer ou supprimer : les comptes du seed ne sont pas touchés.
 import { randomUUID } from "node:crypto";
 
-import AxeBuilder from "@axe-core/playwright";
 import { expect as baseExpect, test, type BrowserContext, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { messages } from "./helpers/pages";
+import { expectSoundScreen } from "./helpers/screens";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, filesUnder, plantFor, type Account, type TreeStatus } from "./helpers/trees";
 
@@ -39,17 +39,6 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const link = (page: Page, name: string) => main(page).getByRole("link", { name, exact: true });
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const cards = (page: Page) => main(page).locator('a[href*="/dashboard/plantations/"]');
-
-/** Ce que chaque écran doit tenir sur un téléphone : pas de débordement, rien qu'axe refuse. */
-async function expectSoundScreen(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
-  expect(violations.map(({ id, help, nodes }) => ({ id, help, targets: nodes.map(({ target }) => target) }))).toEqual([]);
-}
 
 async function logIn(page: Page, email: string, password: string) {
   await field(page, auth.fields.email).fill(email);

@@ -5,9 +5,10 @@ import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
 import type { CurrentUser } from "@/lib/auth/current-user";
-import { requireRole, requireUser } from "@/lib/auth/guards";
+import { requireUser } from "@/lib/auth/guards";
 
 import { recordAudit } from "./audit";
+import { requireRoleFor } from "./denied";
 import { AppError, toPublicError, type PublicError } from "./errors";
 import { logger } from "./logger";
 import { isSameOrigin } from "./origin";
@@ -77,7 +78,7 @@ export function createWithAction<R extends Record<string, ActionPolicy>>(registr
 
         let user: CurrentUser | null = null;
         if (policy.auth === "user") {
-          user = policy.roles ? await requireRole(policy.roles) : await requireUser();
+          user = policy.roles ? await requireRoleFor(policy.roles, name, headers) : await requireUser();
         }
 
         await enforceRateLimit(policy.rateLimit, { scope: name, headers, userId: user?.id ?? null });

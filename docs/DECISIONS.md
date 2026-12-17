@@ -363,3 +363,38 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** les arbres approuvés font les chiffres et la carte de la plateforme, mais leur message, leur ville, leur position exacte et jusqu’au chemin de leur photo désignent leur auteur.
 - **Décision :** suppression immédiate, sur mot de passe, sans délai de repentir. Les arbres approuvés restent sans auteur, réduits à l’espèce, au pays, à la date, à la position publique et à la photo principale renommée ; tout le reste est effacé. Détail et déroulé : `docs/SECURITY.md`, section 10.3. La politique de confidentialité à rédiger (Q8) devra dire la même chose.
 - **Source :** Prompt 10.
+
+## D-048 — Personne n’approuve sa propre déclaration, sauf le superadministrateur
+
+- **Date :** 2026-12-17
+- **Contexte :** point ouvert depuis le Prompt 05. Un modérateur est aussi une personne qui plante : s’il approuve ses propres arbres, plus rien ne garantit que le compteur mondial est vérifié par quelqu’un d’autre. Mais au démarrage, le porteur de projet sera seul dans l’équipe.
+- **Décision :** approuver son propre arbre est refusé aux modérateurs et aux administrateurs, par le service de modération et par un déclencheur en base. Un superadministrateur le peut, et la ligne d’audit porte alors `self: true`.
+- **Source :** Prompt 11.
+
+## D-049 — Suspendre un compte le déconnecte tout de suite et cache ses photos
+
+- **Date :** 2026-12-17
+- **Contexte :** une suspension qui attend l’expiration du jeton laisse la personne agir encore une heure. Et `public_plantations` cachait déjà le nom d’un compte suspendu, mais pas le chemin de ses photos, qui commence par l’identifiant du compte.
+- **Décision :** la suspension ferme les sessions de la personne par `close_user_sessions`, réservée à la clé Service Role. La vue publique ne rend plus les chemins de photo d’un compte suspendu. Les arbres approuvés restent comptés ; les photos reviennent si le compte est réactivé.
+- **Source :** Prompt 11.
+
+## D-050 — Un signalement ne prévient pas la personne qui a planté
+
+- **Date :** 2026-12-17
+- **Contexte :** le Prompt 11 demande une notification à chaque action de modération. Le Prompt 08 a fait du signalement une mise de côté pour vérification, sans message, ce que ses tests vérifient.
+- **Décision :** approbation, refus, demande de correction et suppression préviennent la personne. Le signalement non : annoncer un soupçon avant de l’avoir vérifié inquiète une personne honnête et avertit une personne qui fraude. L’arbre affiche « en cours de vérification » dans son espace.
+- **Source :** Prompt 11.
+
+## D-051 — Leaflet, chargé seulement à la demande sur la fiche de modération
+
+- **Date :** 2026-12-17
+- **Contexte :** la modération doit voir le point déclaré sur une carte. Leaflet et React Leaflet sont imposés par la stack, pèsent une quarantaine de Ko compressés, et afficher des tuiles dit à OpenStreetMap quelle zone est regardée, donc à peu près où est l’arbre.
+- **Décision :** Leaflet n’est importé que par `control-map-view`, chargé en différé quand la personne appuie sur « Voir sur la carte ». Avant cela, ni script ni tuile ne partent ; un test de bout en bout le vérifie. Aucune page publique ne change.
+- **Source :** Prompt 11. Le Prompt 13 construira la carte publique avec les mêmes bibliothèques.
+
+## D-052 — Les accès refusés à l’administration vont au journal, en nombre borné
+
+- **Date :** 2026-12-17
+- **Contexte :** le Prompt 11 demande de journaliser les accès refusés. `audit_logs` ne s’efface pas : sans borne, un compte qui recharge `/admin` en boucle le remplirait.
+- **Décision :** `admin.access_denied` est écrit quand une personne connectée est refusée par une page, une route ou une action réservée à l’équipe, avec ce qu’elle visait. Vingt lignes au plus par personne et par heure. Un visiteur sans session est envoyé à la connexion, sans ligne.
+- **Source :** Prompt 11.

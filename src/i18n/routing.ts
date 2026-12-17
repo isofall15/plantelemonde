@@ -46,5 +46,10 @@ export const routing = defineRouting({
     "/dashboard/plantations/[id]": { fr: "/dashboard/plantations/[id]", en: "/dashboard/trees/[id]" },
     "/dashboard/plantations/[id]/corriger": { fr: "/dashboard/plantations/[id]/corriger", en: "/dashboard/trees/[id]/edit" },
     "/dashboard/parametres": { fr: "/dashboard/parametres", en: "/dashboard/settings" },
+    "/admin": "/admin",
+    "/admin/plantations": { fr: "/admin/plantations", en: "/admin/trees" },
+    "/admin/plantations/[id]": { fr: "/admin/plantations/[id]", en: "/admin/trees/[id]" },
+    "/admin/utilisateurs": { fr: "/admin/utilisateurs", en: "/admin/users" },
+    "/admin/utilisateurs/[id]": { fr: "/admin/utilisateurs/[id]", en: "/admin/users/[id]" },
   },
 });

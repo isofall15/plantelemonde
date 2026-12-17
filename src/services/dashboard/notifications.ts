@@ -6,18 +6,21 @@ import { dashboardLimits } from "@/constants/limits";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fromDatabase } from "@/services/plantations/errors";
 
-// Les décisions de modération annoncées au planteur (src/services/plantations/moderation.ts).
+// Les décisions de modération annoncées au planteur (src/services/plantations/moderation.ts et
+// src/services/admin/remove.ts).
 // Les autres notifications arriveront au Prompt 19.
 const kinds = {
   "plantation.approved": "approved",
   "plantation.rejected": "rejected",
   "plantation.correction_requested": "correction",
+  "plantation.removed": "removed",
 } as const;
 
 type StoredType = keyof typeof kinds;
 
 const types = Object.keys(kinds) as StoredType[];
 const payloadSchema = z.object({ plantation_id: z.uuid() });
+const removalSchema = z.object({ reason: z.string().min(1) });
 
 export type NotificationItem = {
   id: string;
@@ -26,6 +29,8 @@ export type NotificationItem = {
   createdAt: string;
   /** L'arbre concerné, ou `null` s'il n'existe plus : la ligne ne mène alors nulle part. */
   plantationId: string | null;
+  /** Pourquoi l'arbre a été retiré. Les autres motifs se lisent sur la fiche de l'arbre. */
+  reason?: string;
 };
 
 export type NotificationSummary = {
@@ -73,7 +78,9 @@ export async function listModerationNotifications(userId: string): Promise<Notif
   return {
     items: latest.data.map((row) => {
       const target = targets.get(row.id);
+      const removal = row.type === "plantation.removed" ? removalSchema.safeParse(row.payload) : null;
       return {
+        ...(removal?.success ? { reason: removal.data.reason } : {}),
         id: row.id,
         kind: kinds[row.type as StoredType],
         read: row.is_read,

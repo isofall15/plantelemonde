@@ -54,21 +54,30 @@ export type OwnPlantation = Omit<OwnRow, "photo"> & {
   } | null;
 };
 
+/**
+ * Adresses signées de photos en attente, en un seul appel. Avec la session de la personne : la
+ * politique du bucket ne signe que ses propres fichiers, ou tous pour l'équipe de modération.
+ */
+export async function signedPhotoUrls(supabase: Client, paths: readonly string[]): Promise<Map<string, string>> {
+  const urls = new Map<string, string>();
+  if (paths.length === 0) return urls;
+
+  const { data, error } = await supabase.storage
+    .from(PENDING_BUCKET)
+    .createSignedUrls([...paths], plantationLimits.signedUrlSeconds);
+  if (error) throw new AppError("SERVICE_UNAVAILABLE", { message: "adresses des photos impossibles", cause: error });
+  for (const item of data) {
+    if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
+  }
+  return urls;
+}
+
 /** Remplace les chemins des photos par des adresses signées, en un seul appel pour toute la page. */
 export async function withSignedPhotos(supabase: Client, rows: readonly OwnRow[]): Promise<OwnPlantation[]> {
-  const paths = rows.flatMap(({ photo }) => (photo ? [photo.thumbnail_path, photo.medium_path] : []));
-
-  const urls = new Map<string, string>();
-  if (paths.length > 0) {
-    // Avec la session de la personne : la politique du bucket ne signe que ses propres fichiers.
-    const { data, error } = await supabase.storage
-      .from(PENDING_BUCKET)
-      .createSignedUrls(paths, plantationLimits.signedUrlSeconds);
-    if (error) throw new AppError("SERVICE_UNAVAILABLE", { message: "adresses des photos impossibles", cause: error });
-    for (const item of data) {
-      if (item.path && item.signedUrl && !item.error) urls.set(item.path, item.signedUrl);
-    }
-  }
+  const urls = await signedPhotoUrls(
+    supabase,
+    rows.flatMap(({ photo }) => (photo ? [photo.thumbnail_path, photo.medium_path] : [])),
+  );
 
   return rows.map(({ photo, ...row }) => {
     const thumbnail = photo && urls.get(photo.thumbnail_path);

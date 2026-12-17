@@ -19,6 +19,8 @@ type MediaFrameProps = {
   sizes?: string;
   /** Image principale de la page : chargée immédiatement et en priorité. */
   priority?: boolean;
+  /** `contain` montre l'image entière, sans la recadrer. */
+  fit?: "cover" | "contain";
   className?: string;
 };
 
@@ -32,6 +34,7 @@ export function MediaFrame({
   variants,
   sizes,
   priority = false,
+  fit = "cover",
   className,
 }: MediaFrameProps) {
   if (typeof alt !== "string" || alt.trim() === "") {
@@ -60,7 +63,7 @@ export function MediaFrame({
         loading={priority ? "eager" : "lazy"}
         decoding={priority ? "auto" : "async"}
         fetchPriority={priority ? "high" : undefined}
-        className="absolute inset-0 size-full object-cover"
+        className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
       />
     </div>
   );

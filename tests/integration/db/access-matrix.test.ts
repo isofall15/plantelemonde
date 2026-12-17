@@ -195,6 +195,52 @@ function counterCases(
   ];
 }
 
+/** Les compteurs de la modération : lus par l'équipe seule, écrits par personne. */
+function moderationCounterCases(): Case[] {
+  const table = "stats_moderation";
+  const marker = 4242;
+  const reset = async () => void (await sql("select public.rebuild_stats()"));
+  return [
+    {
+      table,
+      operation: "select",
+      allowed: staff,
+      attempt: async (client) => {
+        const { data } = await client.from(table).select("pending_count");
+        return (data?.length ?? 0) > 0;
+      },
+    },
+    {
+      table,
+      operation: "insert",
+      allowed: nobody,
+      attempt: async (client) => {
+        const { error } = await client.from(table).insert({ id: true, pending_count: marker });
+        return error === null;
+      },
+    },
+    {
+      table,
+      operation: "update",
+      allowed: nobody,
+      reset,
+      attempt: async (client) => {
+        await client.from(table).update({ pending_count: marker }).eq("id", true);
+        return exists(`select 1 from public.${table} where pending_count = $1`, [marker]);
+      },
+    },
+    {
+      table,
+      operation: "delete",
+      allowed: nobody,
+      attempt: async (client) => {
+        await client.from(table).delete().eq("id", true);
+        return !(await exists(`select 1 from public.${table}`, []));
+      },
+    },
+  ];
+}
+
 async function resetPlantation() {
   await sql("delete from public.plantations where user_id = $1", [owner.id]);
   plantationId = await insertPlantation(owner.id, { message: "avant" });
@@ -306,6 +352,8 @@ const cases: Case[] = [
     async () => "1999-01-01",
     async () => "1999-01-02",
   ),
+
+  ...moderationCounterCases(),
 
   // profiles
   {

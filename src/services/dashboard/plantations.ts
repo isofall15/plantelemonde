@@ -5,14 +5,12 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/locales";
 import type { PlantationFields, StoredPhoto } from "@/lib/offline/draft";
 import { AppError } from "@/lib/security/errors";
-import { createPublicSupabase } from "@/lib/supabase/public";
 import { canDelete, canRevise, displayStatus, type DisplayStatus } from "@/lib/utils/plantation-status";
 import type { PlantationListSearch } from "@/lib/validations/dashboard";
 import { formatCoordinate } from "@/lib/validations/plantation-form";
-import { fromDatabase } from "@/services/plantations/errors";
 import { getOwnPlantation } from "@/services/plantations/get";
 import { listOwnPlantations } from "@/services/plantations/list";
-import { nameIn } from "@/services/plantations/reference-lists";
+import { namesFor, type Names } from "@/services/plantations/names";
 import type { OwnPlantation } from "@/services/plantations/view";
 
 /** Un arbre tel qu'une carte de l'espace personnel l'affiche, noms déjà traduits. */
@@ -33,36 +31,6 @@ export type PlantationDetails = PlantationSummary & {
   canRevise: boolean;
   canDelete: boolean;
 };
-
-type Names = {
-  trees: Map<number, { name: string; isOther: boolean }>;
-  countries: Map<string, { name: string; continent: string }>;
-  continents: Map<string, string>;
-};
-
-async function namesFor(rows: readonly OwnPlantation[], locale: Locale): Promise<Names> {
-  if (rows.length === 0) return { trees: new Map(), countries: new Map(), continents: new Map() };
-
-  const supabase = createPublicSupabase();
-  const treeIds = [...new Set(rows.map((row) => row.tree_type_id))];
-  const codes = [...new Set(rows.map((row) => row.country_code))];
-  const [trees, countries, continents] = await Promise.all([
-    supabase.from("tree_types").select("id, names, is_other").in("id", treeIds).limit(treeIds.length),
-    supabase.from("countries").select("code, continent_code, names").in("code", codes).limit(codes.length),
-    supabase.from("continents").select("code, names").limit(20),
-  ]);
-  if (trees.error) throw fromDatabase(trees.error);
-  if (countries.error) throw fromDatabase(countries.error);
-  if (continents.error) throw fromDatabase(continents.error);
-
-  return {
-    trees: new Map(trees.data.map((row) => [row.id, { name: nameIn(row.names, locale), isOther: row.is_other }])),
-    countries: new Map(
-      countries.data.map((row) => [row.code, { name: nameIn(row.names, locale), continent: row.continent_code }]),
-    ),
-    continents: new Map(continents.data.map((row) => [row.code, nameIn(row.names, locale)])),
-  };
-}
 
 function summaryOf(row: OwnPlantation, names: Names): PlantationSummary {
   return {

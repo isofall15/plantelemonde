@@ -31,6 +31,16 @@ vi.mock("@/services/dashboard/overview", () => ({
   }),
 }));
 vi.mock("@/services/dashboard/actions", () => ({}));
+// L'administration est construite elle aussi : ses écrans ont leurs propres tests (admin/).
+vi.mock("@/services/admin/access", () => ({ isStaff: () => false, isAdmin: () => false }));
+vi.mock("@/services/admin/overview", () => ({
+  getAdminOverview: async () => ({
+    trees: { pending: 0, approved: 0, rejected: 0, flagged: 0 },
+    users: 0,
+    countries: 0,
+    latest: [],
+  }),
+}));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, ...props }: Omit<ComponentProps<"a">, "href"> & { href: unknown }) => (
     <a href={typeof href === "string" ? href : "#"} {...props} />
@@ -117,6 +127,12 @@ describe("pages provisoires", () => {
       "/dashboard/plantations/[id]",
       "/dashboard/plantations/[id]/corriger",
       "/dashboard/parametres",
+      // L'administration (testée plus bas, avec les zones privées, et dans admin/).
+      "/admin",
+      "/admin/plantations",
+      "/admin/plantations/[id]",
+      "/admin/utilisateurs",
+      "/admin/utilisateurs/[id]",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 

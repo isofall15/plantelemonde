@@ -4,9 +4,10 @@ import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
 import type { CurrentUser } from "@/lib/auth/current-user";
-import { requireRole, requireUser } from "@/lib/auth/guards";
+import { requireUser } from "@/lib/auth/guards";
 
 import { recordAudit } from "./audit";
+import { requireRoleFor } from "./denied";
 import { AppError, toPublicError } from "./errors";
 import { logger } from "./logger";
 import { readMultipart, type UploadRule } from "./multipart";
@@ -160,7 +161,7 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         let user: CurrentUser | null = null;
         let rawBody: string | undefined;
         if (policy.auth === "user") {
-          user = policy.roles ? await requireRole(policy.roles) : await requireUser();
+          user = policy.roles ? await requireRoleFor(policy.roles, route, request.headers) : await requireUser();
         } else if (policy.auth === "webhook") {
           rawBody = await readBody(request);
           const signed = await options.verifySignature?.(rawBody, request.headers);

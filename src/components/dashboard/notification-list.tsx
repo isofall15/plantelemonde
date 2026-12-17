@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CheckCheck } from "lucide-react";
+import { ArrowRight, Check, CheckCheck, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -14,6 +14,12 @@ import { markAllNotificationsReadAction, markNotificationReadAction } from "@/se
 import type { NotificationItem } from "@/services/dashboard/notifications";
 
 import { statusLooks } from "./status";
+
+// Un arbre retiré n'a plus d'état : sa nouvelle a son propre pictogramme.
+const looks = {
+  ...statusLooks,
+  removed: { variant: "error", icon: Trash2, circle: "bg-error-soft text-error-text" },
+} as const;
 
 export type NotificationRow = Omit<NotificationItem, "createdAt"> & {
   /** Date déjà écrite dans la langue de la page. */
@@ -71,7 +77,7 @@ export function NotificationList({ items, unread }: NotificationListProps) {
 
       <ul className="flex flex-col gap-3">
         {items.map((item) => {
-          const { icon: Icon, circle } = statusLooks[item.kind];
+          const { icon: Icon, circle } = looks[item.kind];
           const read = isRead(item);
 
           return (
@@ -89,11 +95,12 @@ export function NotificationList({ items, unread }: NotificationListProps) {
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                   {!read && (
-                    <Badge variant="info" icon={statusLooks[item.kind].icon}>
+                    <Badge variant="info" icon={looks[item.kind].icon}>
                       {t("new")}
                     </Badge>
                   )}
                   <p className="text-body text-dark">{t(item.kind)}</p>
+                  {item.reason && <p className="text-body break-words whitespace-pre-line text-dark">{item.reason}</p>}
                   <p className="text-caption text-gray">{item.date}</p>
                 </div>
               </div>

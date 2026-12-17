@@ -81,12 +81,12 @@ Points à préciser lors des prompts concernés :
 |---|:-:|
 | Le Prompt 05 demande que chacun puisse écrire dans son dossier d'`avatars`, qui est un bucket public. Une image déposée sans passer par le serveur garde ses métadonnées EXIF, position GPS comprise. Retirer ce droit d'écriture quand l'envoi d'avatar passera par le serveur. | Fait au Prompt 10 (10.2) |
 | À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Fait au Prompt 10 (10.3) |
-| Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Prompt 11 |
+| Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Fait au Prompt 11 (D-048) |
 | `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Fait au Prompt 10 (D-045) |
 | `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |
-| Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Compte supprimé : fait au Prompt 10 (10.3). Compte suspendu : Prompt 11 |
-| Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | Prompt 11 |
-| Relevé au Prompt 08. Une correction écrite directement en base par l'auteur d'une déclaration en attente ne refait pas les contrôles de cohérence. `review_reasons` est une aide : l'écran de modération montre le point sur la carte dans tous les cas. | Prompt 11 |
+| Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Compte supprimé : fait au Prompt 10 (10.3). Compte suspendu : fait au Prompt 11 (D-049) |
+| Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | L'écran : fait au Prompt 11. L'appel direct à la base avec un jeton de modérateur : Prompt 18 |
+| Relevé au Prompt 08. Une correction écrite directement en base par l'auteur d'une déclaration en attente ne refait pas les contrôles de cohérence. `review_reasons` est une aide : l'écran de modération montre le point sur la carte dans tous les cas. | Fait au Prompt 11 (11.2) |
 
 ## 6. Couche de sécurité (Prompt 06)
 
@@ -289,3 +289,42 @@ Déroulé :
 3. Le serveur efface les dossiers du compte dans les trois buckets. Un échec ici est journalisé : le compte est déjà supprimé, les fichiers sont à retirer à la main.
 
 Ce que la règle ne fait pas : une photo d’arbre approuvé peut montrer la personne elle-même, ou un lieu reconnaissable. Elle reste ; la faire retirer se demande à contact@plantelemonde.com. Les sauvegardes de la base gardent les données le temps de leur conservation.
+
+## 11. Administration (Prompt 11)
+
+Deux zones privées, déclarées dans `route-policy.ts` : `/admin` pour `moderator`, `admin` et `superadmin`, et `/admin/utilisateurs` pour `admin` et `superadmin` seulement. Le layout **et** chaque page appellent `guardPage` ; chaque service appelé revérifie le rôle. Tout est rendu à chaque requête et porte `noindex`. Une personne connectée qui n’a pas le rôle reçoit la page introuvable, avec le code 404.
+
+### 11.1. Qui peut quoi
+
+La matrice complète, sept rôles sur chaque porte, est exécutée contre la base par `tests/integration/admin/access.test.ts`.
+
+| Entrée | moderator | admin | superadmin | Contrôles propres | Journal |
+|---|:-:|:-:|:-:|---|---|
+| Approuver, refuser, demander une correction, signaler (`POST /api/plantations/[id]/moderation`) | ✅ | ✅ | ✅ | Refusé si la déclaration a changé depuis qu’elle a été lue, ou si la décision est déjà prise. Approuver son propre arbre : superadmin seul (D-048) | `plantation.approve`, `.reject`, `.request_correction`, `.flag`, avec le motif |
+| Action `admin.removePlantation` | ✅ | ✅ | ✅ | Motif et confirmation exigés. Efface la ligne et les fichiers des deux buckets ; le motif est envoyé à la personne | `plantation.remove` |
+| Action `admin.suspendAccount` | — | ✅ | ✅ | Jamais soi-même, jamais un superadministrateur ; un administrateur, par un superadministrateur seulement. Motif exigé | `account.suspend` |
+| Action `admin.reactivateAccount` | — | ✅ | ✅ | Les mêmes | `account.reactivate` |
+| Actions `admin.grantRole` et `admin.revokeRole` | — | `moderator` seulement | ✅ | Se retirer un rôle demande une confirmation. Le dernier superadministrateur garde son rôle | `role.grant`, `role.revoke` |
+
+Un accès refusé écrit `admin.access_denied` (D-052).
+
+### 11.2. Ce que chaque écran lit
+
+- **File d’attente :** espèce, pays, ville, date, miniature par adresse signée. Rien sur la personne qui a planté.
+- **Fiche d’une déclaration :** la position exacte, réservée à l’équipe, le nom de la personne et l’historique. Pas d’adresse e-mail. Le point est toujours proposé sur la carte, que `review_reasons` signale quelque chose ou non.
+- **Liste des comptes :** nom, pays, état, nombre d’arbres approuvés. Ni adresse e-mail ni rôles.
+- **Fiche d’un compte :** l’adresse e-mail, lue avec la clé Service Role après vérification du rôle `admin` ou `superadmin`.
+- **Tableau de bord :** des compteurs tenus par des déclencheurs (`stats_moderation`, lisible de l’équipe seule) et les dix dernières actions. La modération ne voit pas les actions sur les comptes.
+
+### 11.3. Suspension
+
+- Les sessions de la personne sont fermées dans la foulée : sa prochaine page ou action la renvoie à la connexion (D-049).
+- `public_plantations` ne rend plus ni son identifiant ni le chemin de ses photos. Le bucket `plantation-public` reste public par adresse : qui a noté une adresse de photo avant la suspension peut encore l’ouvrir. Faire disparaître le fichier demande de supprimer la publication.
+
+### 11.4. Premier superadministrateur
+
+`src/scripts/create-superadmin.ts` se lance à la main, avec la clé Service Role, sur l’ordinateur de la personne responsable (`docs/SUPABASE_SETUP.md`, section 8). Aucune route ne l’appelle. Il refuse un compte non confirmé ou suspendu et inscrit `role.grant` au journal.
+
+### 11.5. Ce qui reste
+
+- Un modérateur qui appelle PostgREST avec son propre jeton garde les droits que la RLS lui donne : une décision écrite ainsi ne prévient personne et n’entre pas au journal d’audit (elle entre dans `plantation_history`). À fermer au Prompt 18, en réservant ces écritures au serveur.

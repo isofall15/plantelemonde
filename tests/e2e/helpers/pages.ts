@@ -13,7 +13,7 @@ export type ServedLocale = keyof typeof messages;
 const disabled = new Set<string>(features.marketplace ? [] : ["/marketplace", "/boutique"]);
 
 // Pages réservées aux personnes connectées (src/lib/security/route-policy.ts).
-const restricted = (route: string) => route === "/planter" || route === "/dashboard" || route.startsWith("/dashboard/");
+const restricted = (route: string) => route === "/planter" || /^\/(?:dashboard|admin)(?:\/|$)/.test(route);
 
 type ServedPage = { locale: ServedLocale; path: string; account?: Account };
 
@@ -39,4 +39,6 @@ export const privatePages: ServedPage[] = [
   { locale: "en", path: "/en/dashboard/settings", account: "user" },
   { locale: "fr", path: "/fr/admin", account: "moderator" },
   { locale: "en", path: "/en/admin", account: "moderator" },
+  { locale: "fr", path: "/fr/admin/plantations", account: "moderator" },
+  { locale: "en", path: "/en/admin/trees", account: "moderator" },
 ];

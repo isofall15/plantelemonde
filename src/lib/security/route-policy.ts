@@ -21,6 +21,8 @@ export type ApiPolicy = (AccessRule | { readonly auth: "webhook" }) & {
 export type ActionPolicy = AccessRule & { readonly rateLimit: RateLimitRule };
 
 export const staffRoles = ["moderator", "admin", "superadmin"] as const satisfies readonly AppRole[];
+/** Comptes et rôles : la modération n'y touche pas. */
+export const adminRoles = ["admin", "superadmin"] as const satisfies readonly AppRole[];
 
 /**
  * Routes d'API. Clé : la méthode, une espace, le chemin tel qu'il est sous src/app/.
@@ -82,6 +84,13 @@ export const serverActions = {
 
   "notifications.markRead": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
   "notifications.markAllRead": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+
+  "admin.removePlantation": { auth: "user", roles: staffRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.suspendAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
+  "admin.reactivateAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
+  // Qui peut donner ou retirer `admin` et `superadmin` se décide dans le service, puis en base.
+  "admin.grantRole": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
+  "admin.revokeRole": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
 } as const satisfies Record<string, ActionPolicy>;
 
 /**
@@ -90,6 +99,8 @@ export const serverActions = {
  */
 export const privateAreas = {
   "/dashboard": { auth: "user" },
+  // Avant « /admin », qui la contient : une page appartient à la première zone qui la couvre.
+  "/admin/utilisateurs": { auth: "user", roles: adminRoles },
   "/admin": { auth: "user", roles: staffRoles },
   "/planter": { auth: "user" },
 } as const satisfies Record<`/${string}`, AccessRule>;

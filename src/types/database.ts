@@ -339,6 +339,20 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"stats_moderation": {
+                  Row: {
+                    "flagged_count": number,"id": boolean,"pending_count": number,"rejected_count": number,"users_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "flagged_count"?: number,"id"?: boolean,"pending_count"?: number,"rejected_count"?: number,"users_count"?: number
+                  }
+                  Update: {
+                    "flagged_count"?: number,"id"?: boolean,"pending_count"?: number,"rejected_count"?: number,"users_count"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"tree_types": {
                   Row: {
                     "created_at": string,"id": number,"is_active": boolean,"is_other": boolean,"names": NonNullable<Json>,"slug": string,"sort_order": number,"updated_at": string
@@ -466,6 +480,9 @@ isOneToOne: false
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
                            },
+"close_user_sessions":
+{ Args: { "p_user_id": string }; Returns: undefined
+                           },
 "create_plantation":
 { Args: { "p_content": Json,"p_id": string,"p_photo": Json,"p_review_reasons": (string)[],"p_user_id": string }; Returns: {
               "created": boolean,"declaration_id": string
@@ -485,6 +502,9 @@ isOneToOne: false
                            },
 "stale_pending_files":
 { Args: { "p_limit": number,"p_user_id": string }; Returns: string[]
+                           },
+"user_id_by_email":
+{ Args: { "p_email": string }; Returns: string
                            }
           }
           Enums: {

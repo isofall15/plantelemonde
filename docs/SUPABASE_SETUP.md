@@ -241,3 +241,31 @@ Les appels partent de nos serveurs, donc de peu d'adresses IP : dans **Authentic
 ### 7.5. Vérifier
 
 Sur le projet de développement, avec une vraie adresse : créer un compte, recevoir le code, le saisir, se déconnecter, puis « mot de passe oublié ». Le dernier e-mail reçu doit être « Votre mot de passe PlanteleMonde a changé ».
+
+## 8. Premier superadministrateur
+
+Aucun écran ne permet de devenir superadministrateur quand il n'y en a pas encore. Le premier se crée à la main, une fois, depuis l'ordinateur de la personne responsable. Les suivants se nomment depuis l'administration du site.
+
+1. Créer son compte sur le site, comme n'importe qui, et confirmer son adresse avec le code reçu par e-mail.
+2. Créer à la racine du projet un fichier `.env.superadmin.local` (ignoré par Git) avec ces deux lignes. Après chaque `=`, coller la valeur lue dans **Project Settings → API** du projet Supabase visé : l'adresse du projet, puis sa clé `service_role`.
+
+   ```text
+   NEXT_PUBLIC_SUPABASE_URL=
+   SUPABASE_SERVICE_ROLE_KEY=
+   ```
+
+3. Lancer le script avec l'adresse e-mail du compte :
+
+   ```powershell
+   node --env-file=.env.superadmin.local src/scripts/create-superadmin.ts votre@adresse.org
+   ```
+
+   Il affiche le projet visé, puis « C'est fait : ce compte est superadministrateur. » Le relancer ne change rien.
+
+4. Supprimer le fichier : la clé `service_role` donne tous les droits sur la base et n'a pas à rester sur le disque.
+
+   ```powershell
+   Remove-Item .env.superadmin.local
+   ```
+
+L'administration est ensuite à `https://www.plantelemonde.com/fr/admin`, et dans « Mon espace », bouton « Administration ».

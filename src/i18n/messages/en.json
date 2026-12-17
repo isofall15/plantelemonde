@@ -419,7 +419,8 @@
       "latest": "My latest trees",
       "all": "See all my trees",
       "emptyTitle": "Your first tree is waiting",
-      "emptyDescription": "Plant a tree, take its picture, and it will show up here."
+      "emptyDescription": "Plant a tree, take its picture, and it will show up here.",
+      "admin": "Administration"
     },
     "notifications": {
       "title": "News about my trees",
@@ -428,6 +429,7 @@
       "approved": "Your tree is approved. Thank you!",
       "rejected": "Your tree was rejected.",
       "correction": "A correction is requested for your tree.",
+      "removed": "The review team removed one of your trees. Here is why:",
       "new": "New",
       "see": "See the tree",
       "markRead": "Mark as read",
@@ -537,6 +539,247 @@
       "title": "Security"
     }
   },
-  "admin": {},
+  "admin": {
+    "nav": {
+      "label": "Administration",
+      "overview": "Dashboard",
+      "trees": "Trees",
+      "accounts": "Accounts"
+    },
+    "close": "Close",
+    "cancel": "Cancel",
+    "errors": {
+      "required": "This field is needed.",
+      "tooLong": "This text is too long.",
+      "confirm": "Tick the box to confirm.",
+      "conflict": "Something changed in the meantime, or it is already done. Reload the page.",
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "This no longer exists.",
+      "failed": "That didn’t work. Check your connection, then try again.",
+      "reload": "Reload the page"
+    },
+    "overview": {
+      "trees": "Declarations",
+      "review": "Review the waiting declarations",
+      "community": "The community",
+      "users": "Accounts",
+      "countries": "Countries represented",
+      "latest": "Latest actions",
+      "latestEmpty": "No action yet.",
+      "someone": "A deleted account",
+      "actions": {
+        "plantation_approve": "{name} approved a tree",
+        "plantation_reject": "{name} rejected a tree",
+        "plantation_request_correction": "{name} asked for a correction",
+        "plantation_flag": "{name} flagged a tree",
+        "plantation_remove": "{name} removed a publication",
+        "account_suspend": "{name} suspended an account",
+        "account_reactivate": "{name} reactivated an account",
+        "role_grant": "{name} gave a role",
+        "role_revoke": "{name} took a role away"
+      }
+    },
+    "queue": {
+      "title": "Declared trees",
+      "description": "Declared trees, to review or already handled.",
+      "tabs": {
+        "label": "Declaration status",
+        "pending": "Waiting",
+        "flagged": "Flagged",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "filters": {
+        "title": "Filter",
+        "country": "Country",
+        "anyCountry": "All countries",
+        "tree": "Tree type",
+        "anyTree": "All trees",
+        "verify": "Only locations to check",
+        "apply": "Apply",
+        "clear": "Clear filters"
+      },
+      "list": "List of declarations",
+      "declared": "Declared on {date}",
+      "needsCheck": "Location to check",
+      "photoAlt": "Photo of the declaration: {tree}",
+      "emptyTitle": "Nothing to review here",
+      "emptyDescription": "No declaration matches for now.",
+      "next": "See more",
+      "first": "Back to the start",
+      "done": {
+        "approve": "The tree is approved. The person has been told.",
+        "reject": "The tree is rejected. The person has been told.",
+        "request_correction": "The correction request is sent.",
+        "flag": "The tree is flagged.",
+        "remove": "The publication is removed. The person has been told."
+      }
+    },
+    "review": {
+      "title": "Declaration",
+      "description": "The photo, the position and the decision to make.",
+      "back": "Back to the list",
+      "neighbours": "Other declarations in the list",
+      "previous": "Previous",
+      "next": "Next",
+      "keys": "On a keyboard, the left and right arrows move from one declaration to the next.",
+      "photoAlt": "Photo of the declaration: {tree}",
+      "openPhoto": "Open the full photo",
+      "noPhoto": "No photo yet",
+      "details": "Information",
+      "plantedOn": "Planted on",
+      "declaredAt": "Declared on",
+      "place": "Place",
+      "message": "Message from the person",
+      "note": "Review note",
+      "position": {
+        "title": "Exact position",
+        "private": "Visible to the team only. Do not share it.",
+        "coordinates": "Coordinates",
+        "source": "Source",
+        "gps": "Phone GPS",
+        "manual": "Placed by hand",
+        "accuracy": "Accuracy",
+        "meters": "about {value} m",
+        "showMap": "Show on the map",
+        "mapLabel": "Map of the declared position",
+        "mapHint": "The map comes from OpenStreetMap, which will see which area is displayed.",
+        "loading": "Loading the map…"
+      },
+      "reasons": {
+        "title": "To check",
+        "country_mismatch": "The position is not in the declared country.",
+        "country_unknown": "The position is not in any known country.",
+        "photo_location_mismatch": "The photo was taken far from the declared position."
+      },
+      "planter": {
+        "title": "Who planted it",
+        "unnamed": "No name",
+        "deleted": "This account was deleted.",
+        "memberSince": "Account created on {date}",
+        "approvedTrees": "{count, plural, =0 {No approved tree} one {# approved tree} other {# approved trees}}",
+        "suspended": "Suspended account",
+        "account": "See the account"
+      },
+      "history": {
+        "title": "History",
+        "empty": "No change since it was declared.",
+        "planter": "Changed by the person who planted it",
+        "staff": "Changed by {name}",
+        "staffUnnamed": "Changed by the team",
+        "unknown": "Changed",
+        "changed": "What changed: {fields}",
+        "was": "Status before: {status}",
+        "fields": {
+          "tree": "tree type",
+          "country": "country",
+          "city": "town",
+          "position": "position",
+          "date": "date",
+          "message": "message",
+          "status": "status",
+          "note": "review note",
+          "photo": "photo"
+        }
+      },
+      "actions": {
+        "title": "Decision",
+        "ownTree": "This is your tree: someone else has to approve it.",
+        "needsPhoto": "Without a photo, this tree cannot be approved.",
+        "approve": "Approve",
+        "reject": "Reject",
+        "correction": "Ask for a correction",
+        "flag": "Flag",
+        "remove": "Remove the publication",
+        "rejectTitle": "Reject this tree",
+        "rejectDescription": "The person will read this reason in their space.",
+        "reasonLabel": "Reason",
+        "correctionTitle": "Ask for a correction",
+        "correctionDescription": "The person will read this message, correct their tree and send it again.",
+        "messageLabel": "Message",
+        "flagTitle": "Flag this tree",
+        "flagDescription": "It leaves the queue for a closer look. The person does not get a message.",
+        "flagLabel": "Note (optional)",
+        "removeTitle": "Remove this publication",
+        "removeDescription": "The tree and its photos will be erased for good. The person will read this reason.",
+        "removeConfirm": "I confirm that this publication is fraudulent",
+        "removeSubmit": "Remove for good",
+        "send": "Send"
+      }
+    },
+    "accounts": {
+      "title": "Accounts",
+      "description": "Find a registered person, see their account, suspend it or change their roles.",
+      "search": "Search",
+      "searchLabel": "Name, or full email address",
+      "list": "List of accounts",
+      "emptyTitle": "No account found",
+      "emptyDescription": "Try another name, or the full email address.",
+      "unnamed": "No name",
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "approvedTrees": "{count, plural, =0 {No approved tree} one {# approved tree} other {# approved trees}}",
+      "memberSince": "Account created on {date}",
+      "next": "See more",
+      "first": "Back to the start",
+      "clear": "See all accounts"
+    },
+    "account": {
+      "title": "Account",
+      "description": "This account's information, status and roles.",
+      "back": "Back to accounts",
+      "details": "Information",
+      "email": "Email address",
+      "noEmail": "No address",
+      "place": "Place",
+      "bio": "About",
+      "memberSince": "Account created on",
+      "approvedTrees": "Approved trees",
+      "self": "This is your account.",
+      "status": {
+        "title": "Account status",
+        "reasonLabel": "Reason, kept in the log",
+        "locked": "You cannot suspend or reactivate this account.",
+        "suspend": "Suspend this account",
+        "suspendTitle": "Suspend this account",
+        "suspendDescription": "The person is signed out right away and can no longer do anything. Their name and photos are no longer shown. Their approved trees are still counted.",
+        "suspendSubmit": "Suspend",
+        "suspended": "The account is suspended.",
+        "reactivate": "Reactivate this account",
+        "reactivateTitle": "Reactivate this account",
+        "reactivateDescription": "The person will be able to sign in and plant again.",
+        "reactivateSubmit": "Reactivate",
+        "reactivated": "The account is active again."
+      },
+      "roles": {
+        "title": "Roles",
+        "names": {
+          "user": "Registered person",
+          "planter": "Planter",
+          "seller": "Seller",
+          "moderator": "Moderation",
+          "admin": "Administration",
+          "superadmin": "Super administration"
+        },
+        "can": {
+          "moderator": "Approve, reject, flag and remove tree declarations.",
+          "admin": "Everything moderation does, plus suspend accounts and appoint moderators.",
+          "superadmin": "Everything, including appointing administrators and other super administrators."
+        },
+        "grant": "Give this role",
+        "revoke": "Take this role away",
+        "grantTitle": "Give the role “{role}”?",
+        "revokeTitle": "Take the role “{role}” away?",
+        "revokeSelf": "I understand that I am taking this role away from my own account",
+        "confirm": "Confirm",
+        "granted": "The role is given.",
+        "revoked": "The role is taken away.",
+        "locked": "You cannot change any role on this account.",
+        "lastSuperadmin": "This role was not taken away: there must always be one super administrator, or the account changed in the meantime."
+      }
+    }
+  },
   "marketplace": {}
 }

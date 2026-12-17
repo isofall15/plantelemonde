@@ -10,6 +10,7 @@ export type TreeStatus = "pending" | "approved" | "rejected" | "flagged";
 
 type TreeFixture = {
   status?: TreeStatus;
+  country?: string;
   city?: string;
   message?: string;
   note?: string;
@@ -17,6 +18,8 @@ type TreeFixture = {
   photo?: boolean;
   plantedOn?: string;
   minutesAgo?: number;
+  /** Date de déclaration fixe, pour une capture visuelle ; l'emporte sur `minutesAgo`. */
+  declaredAt?: string;
 };
 
 const picture = () =>
@@ -64,7 +67,7 @@ export async function plantFor(userId: string, fixture: TreeFixture = {}): Promi
       client_id: randomUUID(),
       user_id: userId,
       tree_type_id: species.data.id,
-      country_code: "SN",
+      country_code: fixture.country ?? "SN",
       city: fixture.city ?? "Kafountine",
       message: fixture.message ?? null,
       latitude: 12.923456,
@@ -74,7 +77,7 @@ export async function plantFor(userId: string, fixture: TreeFixture = {}): Promi
       status: fixture.status ?? "pending",
       moderation_note: fixture.note ?? null,
       correction_requested_at: fixture.correction ? new Date().toISOString() : null,
-      declared_at: new Date(Date.now() - (fixture.minutesAgo ?? 1) * 60_000).toISOString(),
+      declared_at: fixture.declaredAt ?? new Date(Date.now() - (fixture.minutesAgo ?? 1) * 60_000).toISOString(),
     })
     .select("id")
     .single();

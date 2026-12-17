@@ -1,11 +1,11 @@
-import { ArrowLeft, CalendarDays, MapPin, MessageSquareText, PencilLine, TreeDeciduous, type LucideIcon } from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, MessageSquareText, PencilLine, TreeDeciduous } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
 
 import { ClientMessages } from "@/components/layout/client-messages";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Fact } from "@/components/ui/fact";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { SpeakButton } from "@/components/ui/speak-button";
 import { Link } from "@/i18n/navigation";
@@ -34,20 +34,6 @@ function useStateNotice({ status, moderationNote }: PlantationDetails) {
     case "flagged":
       return { variant: "info", title: t("flaggedTitle"), text: moderationNote ?? t("flaggedText") } as const;
   }
-}
-
-function Fact({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-3 py-3">
-      <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
-        <Icon className="size-6" />
-      </span>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-caption text-gray">{label}</span>
-        <span className="text-body break-words whitespace-pre-line text-dark">{children}</span>
-      </div>
-    </li>
-  );
 }
 
 type TreeScreenProps = {

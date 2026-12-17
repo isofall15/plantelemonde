@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { OverviewScreen } from "@/components/dashboard/overview-screen";
 import { initLocale } from "@/i18n/server";
 import { guardPage } from "@/lib/auth/page-guard";
+import { isStaff } from "@/services/admin/access";
 import { getOverview } from "@/services/dashboard/overview";
 
 export const dynamic = "force-dynamic";
@@ -19,5 +20,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DashboardPage({ params }: Props) {
   const locale = await initLocale(params);
   const user = await guardPage("/dashboard", locale);
-  return <OverviewScreen overview={await getOverview(user.id, locale)} />;
+  return <OverviewScreen overview={await getOverview(user.id, locale)} staff={isStaff(user)} />;
 }
