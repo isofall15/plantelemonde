@@ -25,7 +25,12 @@
   },
   "home": {
     "slogan": "Ensemble, reboisons le monde 🌍",
-    "signature": "Un arbre, un geste, un avenir pour le Monde."
+    "signature": "Un arbre, un geste, un avenir pour le Monde.",
+    "map": {
+      "title": "Les arbres sur la carte",
+      "open": "Ouvrir la carte",
+      "label": "Aperçu de la carte des arbres"
+    }
   },
   "auth": {
     "help": "Besoin d’aide ? Appelez-nous",
@@ -276,7 +281,74 @@
       "submit": "Renvoyer mon arbre"
     }
   },
-  "map": {},
+  "map": {
+    "heading": "Carte mondiale des arbres",
+    "approximate": "La position des arbres est approximative, à 1 km près environ, pour protéger les planteurs.",
+    "label": "Carte des arbres plantés",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "offline": "Pas de connexion. La carte montre ce qui était déjà chargé.",
+    "count": "{count, plural, =0 {Aucun arbre dans cette zone} one {# arbre dans cette zone} other {# arbres dans cette zone}}",
+    "partial": "Seuls les {count} arbres les plus récents sont affichés. Zoomez pour voir les autres.",
+    "error": {
+      "title": "Les arbres n’ont pas pu être chargés",
+      "retry": "Réessayer"
+    },
+    "marker": {
+      "group": "{count, plural, one {# arbre ici. Zoomer} other {# arbres ici. Zoomer}}",
+      "tree": "Voir cet arbre",
+      "stack": "Voir les {count} arbres plantés ici"
+    },
+    "saver": {
+      "label": "Mode économie de données",
+      "hint": "Carte plus légère : sans photos, arbres regroupés."
+    },
+    "filters": {
+      "title": "Filtres",
+      "active": "{count, plural, one {# filtre actif} other {# filtres actifs}}",
+      "continent": "Continent",
+      "anyContinent": "Tous les continents",
+      "country": "Pays",
+      "anyCountry": "Tous les pays",
+      "tree": "Type d’arbre",
+      "anyTree": "Tous les arbres",
+      "recent": "Plantés ces 30 derniers jours",
+      "reset": "Effacer les filtres"
+    },
+    "search": {
+      "label": "Chercher un pays, une ville ou un lieu",
+      "submit": "Chercher ce lieu",
+      "locate": "Me situer",
+      "denied": "La position est bloquée. Autorisez-la dans le navigateur, ou cherchez une ville.",
+      "unavailable": "Position introuvable pour le moment. Cherchez plutôt une ville.",
+      "countries": "Pays",
+      "cities": "Villes où des arbres sont plantés",
+      "places": "Lieux",
+      "none": "Aucun lieu trouvé.",
+      "error": "La recherche ne répond pas. Réessayez dans un instant.",
+      "credit": "Lieux : © les contributeurs d’OpenStreetMap"
+    },
+    "tree": {
+      "other": "Arbre",
+      "loading": "Chargement de la fiche…",
+      "error": "Cette fiche n’a pas pu être chargée.",
+      "gone": "Cet arbre n’est plus sur la carte.",
+      "close": "Fermer la fiche",
+      "photo": "Photo de l’arbre : {name}",
+      "planter": "Planté par",
+      "anonymous": "Un planteur de PlanteleMonde",
+      "place": "Lieu",
+      "date": "Planté le",
+      "message": "Message",
+      "position": "Arbre {current} sur {total}",
+      "previous": "Arbre précédent",
+      "next": "Arbre suivant"
+    },
+    "latest": {
+      "title": "Dernières plantations de la zone",
+      "empty": "Aucune plantation à montrer ici."
+    }
+  },
   "gallery": {},
   "stats": {
     "approvedOnly": "Seules les plantations approuvées sont comptées",

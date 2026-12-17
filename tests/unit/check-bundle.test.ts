@@ -7,7 +7,15 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BUDGET_BYTES, checkBundle, measurePages, pageScripts, readBuild } from "../../scripts/check-bundle.mjs";
+import {
+  BUDGET_BYTES,
+  checkBundle,
+  measurePages,
+  pageScripts,
+  pageStyles,
+  pagesWithLeaflet,
+  readBuild,
+} from "../../scripts/check-bundle.mjs";
 
 const manifest = { rootMainFiles: ["static/chunks/react.js"], polyfillFiles: ["static/chunks/polyfill.js"] };
 const script = (name: string, attributes = "async") => `<script src="/_next/static/chunks/${name}.js" ${attributes}></script>`;
@@ -27,6 +35,38 @@ describe("scripts d'une page", () => {
 
   it("ignore les scripts écrits dans la page, et ceux d'ailleurs", () => {
     expect(pageScripts('<script>self.x = 1</script><script src="https://exemple.test/a.js"></script>')).toEqual([]);
+  });
+});
+
+describe("Leaflet", () => {
+  const style = (name: string) => `<link rel="stylesheet" href="/_next/static/chunks/${name}.css" data-precedence="next"/>`;
+  const files: Record<string, string> = {
+    "static/chunks/app.js": "console.log('page')",
+    "static/chunks/carte.js": 'el.className="leaflet-tile-container leaflet-zoom-animated"',
+    "static/chunks/site.css": ".text-body{font-size:1rem}",
+    "static/chunks/carte.css": ".leaflet-pane{position:absolute}",
+  };
+  const found = (html: string) => pagesWithLeaflet([{ name: "/fr", html }], (file: string) => files[file]!);
+
+  it("relève les feuilles de style que la page demande, et elles seules", () => {
+    expect(pageStyles(style("site") + '<link rel="preload" href="/_next/static/chunks/carte.css"/>' + script("app"))).toEqual([
+      "static/chunks/site.css",
+    ]);
+  });
+
+  it("une page sans carte n'est pas signalée", () => {
+    expect(found(script("app") + style("site"))).toEqual([]);
+  });
+
+  it.each([
+    ["son code", script("carte")],
+    ["sa feuille de style", script("app") + style("carte")],
+  ])("une page qui demande %s d'emblée est signalée", (_what, html) => {
+    expect(found(html)).toEqual(["/fr"]);
+  });
+
+  it("fait échouer le contrôle, en nommant la page", () => {
+    expect(checkBundle([{ name: "/fr", bytes: 10 }], [], ["/fr"])).toEqual([expect.stringMatching(/\/fr : Leaflet/)]);
   });
 });
 

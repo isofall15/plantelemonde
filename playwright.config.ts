@@ -22,6 +22,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    // Aucun test ne sollicite les serveurs de tuiles d'OpenStreetMap. Ceux qui ont besoin d'un fond
+    // de carte le servent eux-mêmes (tests/e2e/helpers/map.ts).
+    launchOptions: { args: ["--host-resolver-rules=MAP tile.openstreetmap.org ~NOTFOUND"] },
   },
   projects: [
     {

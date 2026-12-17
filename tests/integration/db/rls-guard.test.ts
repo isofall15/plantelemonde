@@ -151,11 +151,21 @@ describe("privilèges accordés", () => {
     );
     // `rebuild_stats` vérifie elle-même que l'appelant est administrateur. Les fonctions
     // `statistics_*` sont publiques par nature : en lecture seule, avec les droits de l'appelant,
-    // sur les compteurs agrégés (voir statistics.test.ts).
-    const statistics = ["statistics_countries", "statistics_overview", "statistics_summary"];
+    // sur les compteurs agrégés (voir statistics.test.ts). Celles de la carte sont publiques
+    // aussi : en lecture seule, sur les arbres approuvés et leur position arrondie (map.test.ts).
+    const reading = [
+      "map_cities",
+      "plantations_in_bbox",
+      "statistics_countries",
+      "statistics_overview",
+      "statistics_summary",
+    ];
     expect(rows).toEqual([
-      ...statistics.map((name) => ({ role: "anon", name })),
-      ...["rebuild_stats", ...statistics].map((name) => ({ role: "authenticated", name })),
+      ...reading.map((name) => ({ role: "anon", name })),
+      ...["map_cities", "plantations_in_bbox", "rebuild_stats", ...reading.slice(2)].map((name) => ({
+        role: "authenticated",
+        name,
+      })),
     ]);
   });
 });

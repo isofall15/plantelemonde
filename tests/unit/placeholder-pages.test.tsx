@@ -81,7 +81,6 @@ type PageModule = {
 };
 
 const pages = [
-  ["carte", "map"],
   ["galerie", "gallery"],
   ["partenaires", "partners"],
   ["contact", "contact"],
@@ -132,6 +131,8 @@ describe("pages provisoires", () => {
       "/admin/plantations/[id]",
       "/admin/utilisateurs",
       "/admin/utilisateurs/[id]",
+      // La carte mondiale (testée dans map/).
+      "/carte",
       // Les statistiques et le classement des pays (testés dans statistics/).
       "/statistiques",
       "/statistiques/pays/[page]",

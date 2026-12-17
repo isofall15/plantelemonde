@@ -4,7 +4,6 @@ import {
   Images,
   LayoutDashboard,
   Mail,
-  Map as MapIcon,
   Scale,
   ShieldCheck,
   Store,
@@ -32,7 +31,6 @@ type PlaceholderConfig = {
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  map: { icon: MapIcon, scenery: false },
   gallery: { icon: Images, scenery: true },
   partners: { icon: Handshake, scenery: true },
   contact: { icon: Mail, scenery: true },

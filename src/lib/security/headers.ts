@@ -1,9 +1,12 @@
 // En-têtes de sécurité (chaque choix est expliqué dans docs/SECURITY.md). Lu par le proxy et par
 // next.config.ts : aucun import par alias ici.
 
+import { tileProvider } from "../../constants/map";
+
 const TURNSTILE = "https://challenges.cloudflare.com";
-// Fonds de carte (Prompt 13). L'hôte de SasPay s'ajoutera au Prompt 21.
-const MAP_TILES = ["https://tile.openstreetmap.org", "https://*.tile.openstreetmap.org"];
+// Fonds de carte : leurs origines sont déclarées avec le fournisseur, dans src/constants/map.ts.
+// L'hôte de SasPay s'ajoutera au Prompt 21.
+const MAP_TILES = tileProvider.origins;
 
 type CspOptions = {
   /** Présent sur les pages rendues à chaque requête ; absent sur les pages statiques. */

@@ -337,3 +337,14 @@ Des pages et une route publiques, en lecture seule.
 - **Ce qui est montré.** Des nombres d’arbres approuvés par pays, continent, espèce et date de plantation, et le nombre de personnes distinctes. Ni nom, ni identifiant, ni ville, ni position. Ces dimensions sont déjà publiques, arbre par arbre, dans `public_plantations`.
 - **Qui interroge la base.** Le serveur seulement, avec la clé publique et sans cookie. Le navigateur ne parle pas à Supabase sur ces pages ; un test de bout en bout le vérifie.
 - **La route.** `GET /api/statistics/summary` rend quatre nombres, sans paramètre. Publique, limitée à 300 appels par tranche de 10 minutes et par adresse, gardée 60 secondes par le CDN. `withApi` ne pose d’en-tête de cache partagé que sur un GET public : ni une route privée, ni une écriture, ni une erreur ne peuvent être gardées.
+
+## 13. Carte mondiale (Prompt 13)
+
+Une page et quatre routes publiques, en lecture seule.
+
+- **Ce qui est lu.** Les arbres approuvés, à leur position publique arrondie. `plantations_in_bbox` et `map_cities` sont `security definer`, avec un `search_path` vide : elles ne lisent ni la position exacte, ni les arbres en attente, refusés ou signalés. Des tests d’intégration le vérifient, et le test de garde de la RLS tient la liste exacte des fonctions ouvertes au visiteur.
+- **Ce qui est montré.** Pour un arbre : espèce, pays, ville, date, message, prénom et nom, miniature. La fiche est lue dans la vue `public_plantations` : un compte suspendu y perd son nom et ses photos (section 11.3). Le message est affiché comme du texte, jamais comme du HTML.
+- **Les filtres ne localisent pas.** Emprise, pays, continent, espèce et date portent sur ce qui est déjà public. Resserrer l’emprise autour d’un arbre ne donne rien de plus précis que sa position arrondie.
+- **Les routes.** Entrées validées par Zod (emprise bornée selon le zoom, zoom entier borné, filtres en liste fermée), limites par adresse dans `route-policy.ts`, réponses gardées une à cinq minutes par le CDN : un arbre retiré quitte la carte dans ce délai.
+- **Le géocodage.** `GET /api/map/places` n’appelle qu’une adresse fixe : la saisie ne part que comme valeur du paramètre `q`. Une requête par seconde pour tout le site, délai de 6 secondes, réponse validée avant d’être rendue. Nominatim ne voit ni l’adresse IP ni les cookies du visiteur.
+- **Ce que voient les tiers.** Le navigateur charge les tuiles chez OpenStreetMap, qui voit donc l’adresse IP du visiteur et la zone regardée. La position du visiteur n’est demandée qu’après un appui sur « Me situer » et n’est envoyée à aucun serveur : elle ne sert qu’à centrer la carte.

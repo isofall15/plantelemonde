@@ -491,8 +491,14 @@ isOneToOne: false
 "delete_account":
 { Args: { "p_photos": Json,"p_user_id": string }; Returns: undefined
                            },
+"map_cities":
+{ Args: { "query": string }; Returns: Json
+                           },
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
+                           },
+"plantations_in_bbox":
+{ Args: { "filters"?: Json,"max_lat": number,"max_lon": number,"max_results"?: number,"min_lat": number,"min_lon": number,"zoom": number }; Returns: Json
                            },
 "rebuild_stats":
 { Args: Record<PropertyKey, never>; Returns: undefined

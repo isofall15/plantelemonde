@@ -25,7 +25,12 @@
   },
   "home": {
     "slogan": "Together, let’s reforest the world 🌍",
-    "signature": "One tree, one action, one future for the world."
+    "signature": "One tree, one action, one future for the world.",
+    "map": {
+      "title": "The trees on the map",
+      "open": "Open the map",
+      "label": "Preview of the tree map"
+    }
   },
   "auth": {
     "help": "Need help? Call us",
@@ -276,7 +281,74 @@
       "submit": "Send my tree again"
     }
   },
-  "map": {},
+  "map": {
+    "heading": "World tree map",
+    "approximate": "Tree locations are approximate, to within about 1 km, to protect the people who plant them.",
+    "label": "Map of planted trees",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "offline": "No connection. The map shows what was already loaded.",
+    "count": "{count, plural, =0 {No trees in this area} one {# tree in this area} other {# trees in this area}}",
+    "partial": "Only the {count} most recent trees are shown. Zoom in to see the others.",
+    "error": {
+      "title": "The trees could not be loaded",
+      "retry": "Try again"
+    },
+    "marker": {
+      "group": "{count, plural, one {# tree here. Zoom in} other {# trees here. Zoom in}}",
+      "tree": "See this tree",
+      "stack": "See the {count} trees planted here"
+    },
+    "saver": {
+      "label": "Data saver mode",
+      "hint": "A lighter map: no photos, trees grouped together."
+    },
+    "filters": {
+      "title": "Filters",
+      "active": "{count, plural, one {# active filter} other {# active filters}}",
+      "continent": "Continent",
+      "anyContinent": "All continents",
+      "country": "Country",
+      "anyCountry": "All countries",
+      "tree": "Tree type",
+      "anyTree": "All trees",
+      "recent": "Planted in the last 30 days",
+      "reset": "Clear filters"
+    },
+    "search": {
+      "label": "Search for a country, a town or a place",
+      "submit": "Search for this place",
+      "locate": "Find me",
+      "denied": "Location is blocked. Allow it in your browser, or search for a town.",
+      "unavailable": "Your location cannot be found right now. Try searching for a town.",
+      "countries": "Countries",
+      "cities": "Towns where trees are planted",
+      "places": "Places",
+      "none": "No place found.",
+      "error": "Search is not responding. Try again in a moment.",
+      "credit": "Places: © OpenStreetMap contributors"
+    },
+    "tree": {
+      "other": "Tree",
+      "loading": "Loading the tree details…",
+      "error": "These details could not be loaded.",
+      "gone": "This tree is no longer on the map.",
+      "close": "Close the tree details",
+      "photo": "Photo of the tree: {name}",
+      "planter": "Planted by",
+      "anonymous": "A PlanteleMonde planter",
+      "place": "Place",
+      "date": "Planted on",
+      "message": "Message",
+      "position": "Tree {current} of {total}",
+      "previous": "Previous tree",
+      "next": "Next tree"
+    },
+    "latest": {
+      "title": "Latest plantings in this area",
+      "empty": "No plantings to show here."
+    }
+  },
   "gallery": {},
   "stats": {
     "approvedOnly": "Only approved plantings are counted",

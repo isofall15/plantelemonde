@@ -60,6 +60,13 @@ export const apiRoutes = {
   // Pays proposé d'après la position du téléphone.
   "POST /api/references/country-at": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
 
+  // Carte mondiale : une requête par mouvement de la carte, une fiche par arbre ouvert. La
+  // recherche d’un lieu est en plus limitée à une requête par seconde pour tout le site.
+  "GET /api/map/plantations": { auth: "public", rateLimit: { max: 900, windowSeconds: 600 } },
+  "GET /api/map/plantations/[id]": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  "GET /api/map/cities": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  "GET /api/map/places": { auth: "public", rateLimit: { max: 30, windowSeconds: 600 } },
+
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;

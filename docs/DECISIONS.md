@@ -426,3 +426,31 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** ces pages sont statiques et lisent la base au build puis à chaque revalidation. Une base injoignable ferait échouer une mise en ligne, ou remplacerait de vrais chiffres par des zéros.
 - **Décision :** pendant le build, la page sort avec « Les chiffres ne sont pas disponibles pour le moment », jamais avec des zéros. En service, l’erreur remonte : Next.js continue de servir la dernière page réussie et réessaiera.
 - **Source :** Prompt 12.
+
+## D-057 — Les arbres de la carte sont groupés par la base, pas par le téléphone
+
+- **Date :** 2026-12-17
+- **Contexte :** envoyer tous les arbres d’un pays pour les regrouper dans le navigateur ne tient ni sur une connexion faible ni à 100 000 arbres. Le visiteur n’a aucun droit de lecture sur `plantations`.
+- **Décision :** une seule fonction, `plantations_in_bbox`, `security definer`, ne lit que les arbres approuvés et leur position arrondie (`public_location`). Sous le zoom 12 elle rend des cellules (grille d’un quart de tuile, élargie jusqu’à tenir dans la limite), à partir de 12 des points, 300 au plus. Les filtres portent sur la même position arrondie : aucun ne permet de deviner la position exacte. Côté navigateur, une requête part 300 ms après le dernier mouvement, sur une emprise alignée sur la grille, et une zone déjà vue n’est pas redemandée. Aucun module de regroupement n’est ajouté.
+- **Source :** Prompt 13.
+
+## D-058 — Tuiles d’OpenStreetMap et géocodage par Nominatim, pour le lancement
+
+- **Date :** 2026-12-17
+- **Contexte :** les deux services sont gratuits et ont une politique d’usage stricte ([tuiles](https://operations.osmfoundation.org/policies/tiles/), [Nominatim](https://operations.osmfoundation.org/policies/nominatim/)) : attribution visible, pas de trafic lourd, application identifiée, une requête de géocodage par seconde au plus, pas de recherche pendant la frappe.
+- **Décision :** l’adresse des tuiles et celle du géocodeur vivent dans `src/constants/map.ts`, la CSP en découle. L’attribution est affichée sur la carte et sous les lieux trouvés. La recherche d’un lieu ne part qu’à la validation, passe par `GET /api/map/places` (le visiteur ne parle jamais à Nominatim), sous une limite d’une requête par seconde pour tout le site, et sa réponse est gardée un jour par le CDN. Pendant la frappe, seuls la liste locale des pays et les villes déjà plantées sont proposés. **Avant un trafic important (campagne, presse), passer à un fournisseur de tuiles et de géocodage dédié** : les serveurs d’OpenStreetMap peuvent bloquer un site sans préavis. Les tests de bout en bout ne les sollicitent pas.
+- **Source :** Prompt 13.
+
+## D-059 — Limites de temps de la carte à 100 000 arbres
+
+- **Date :** 2026-12-17
+- **Contexte :** les cellules sont calculées à chaque requête. Il faut savoir jusqu’où cela tient avant d’ajouter des tables précalculées.
+- **Décision :** pas de précalcul pour l’instant. `tests/integration/db/map-load.test.ts` pose 100 000 arbres approuvés dans une transaction annulée et mesure la fonction. Relevé local : monde entier 614 ms, un pays 337 ms, le monde sur 30 jours 74 ms, une région 21 ms, un quartier 4 ms. Le test échoue au-delà de 3 s, 2 s, 1,5 s, 700 ms et 300 ms, avec une marge pour la CI. Les réponses sont gardées une minute par le CDN. Si la vue du monde approche sa limite en production, précalculer les cellules des zooms 2 à 5.
+- **Source :** Prompt 13.
+
+## D-060 — Mode économie de données, et aperçu de l’accueil sous le premier écran
+
+- **Date :** 2026-12-17
+- **Contexte :** une carte est ce qu’il y a de plus lourd sur le site : des dizaines de tuiles, et Leaflet.
+- **Décision :** le mode s’allume seul quand le navigateur annonce `saveData`, `2g` ou `slow-2g`, et un interrupteur visible l’emporte, retenu sur l’appareil. Il demande des tuiles d’un zoom plus bas, agrandies (quatre fois moins de fichiers), des groupes seulement, 100 au plus, et aucune photo. L’aperçu de l’accueil est toujours dans ce mode, placé sous le premier écran, et ni Leaflet ni tuile ni arbre ne sont demandés avant qu’il entre dans l’écran. `check:bundle` refuse qu’une page publique demande Leaflet d’emblée.
+- **Source :** Prompt 13.

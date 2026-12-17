@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { createTranslator } from "next-intl";
+import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
 
 import HomePage, { generateMetadata } from "@/app/[locale]/page";
@@ -9,6 +10,18 @@ import en from "@/i18n/messages/en.json";
 import fr from "@/i18n/messages/fr.json";
 
 const request = vi.hoisted(() => ({ locale: "" }));
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, className, children }: Pick<ComponentProps<"a">, "className" | "children"> & { href: string }) => (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ),
+}));
+// L'aperçu de la carte a ses propres tests (map/) : ici, on vérifie que l'accueil le propose.
+vi.mock("@/components/map/map-preview", () => ({
+  MapPreview: ({ locale, label }: { locale: string; label: string }) => <div data-testid="apercu" data-locale={locale} aria-label={label} />,
+}));
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: string) => {
@@ -52,4 +65,16 @@ it("elle déclare sa langue à next-intl avant de traduire, pour rester statique
   request.locale = "";
   await renderHomePage("en");
   expect(request.locale).toBe("en");
+});
+
+it.each([
+  ["fr", fr.home.map],
+  ["en", en.home.map],
+] as const)("elle montre un aperçu de la carte et le chemin vers la carte complète, en %s", async (locale, map) => {
+  await renderHomePage(locale);
+
+  expect(screen.getByRole("heading", { level: 2, name: map.title })).toBeInTheDocument();
+  expect(screen.getByTestId("apercu")).toHaveAttribute("data-locale", locale);
+  expect(screen.getByTestId("apercu")).toHaveAttribute("aria-label", map.label);
+  expect(screen.getByRole("link", { name: map.open })).toHaveAttribute("href", "/carte");
 });
