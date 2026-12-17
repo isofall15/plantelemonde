@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, plantFor } from "./helpers/trees";
 
@@ -45,9 +46,12 @@ test("l'espace personnel correspond à sa référence visuelle", { tag: "@visual
       ]);
     expect(error).toBeNull();
 
-    await context.addCookies(account.cookies);
+    // Avec le témoin qu'une vraie connexion pose : c'est lui qui fait afficher la personne dans l'en-tête.
+    await context.addCookies([...account.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr/dashboard", { waitUntil: "networkidle" });
+    // L'en-tête apprend qui est là après le chargement : sans l'attendre, la capture montrerait un visiteur.
+    await expect(page.locator("header [data-account-menu] summary")).toContainText("Awa");
     await page.evaluate(async () => {
       for (const image of document.images) image.loading = "eager";
       await document.fonts.ready;
