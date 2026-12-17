@@ -47,6 +47,11 @@ export type ApiResult = {
    * d'un GET public : tout le reste est en `no-store`.
    */
   maxAgeSeconds?: number;
+  /**
+   * Réponse que le CDN garde `seconds`, puis sert périmée `staleSeconds` le temps de la rafraîchir.
+   * Le navigateur, lui, redemande à chaque fois. Sans effet hors d'un GET public.
+   */
+  sharedCache?: { seconds: number; staleSeconds: number };
 };
 
 type ApiOptions<K, S extends Schemas, F> = {
@@ -74,6 +79,15 @@ function jsonResponse(body: object, status: number, requestId: string, headers: 
     { ...body, requestId },
     { status, headers: { "Cache-Control": "no-store", "X-Request-Id": requestId, ...headers } },
   );
+}
+
+function cacheHeaders(result: ApiResult, policy: ApiPolicy, method: string): Record<string, string> {
+  if (policy.auth !== "public" || method !== "GET") return {};
+  if (result.sharedCache) {
+    const { seconds, staleSeconds } = result.sharedCache;
+    return { "Cache-Control": `public, max-age=0, s-maxage=${seconds}, stale-while-revalidate=${staleSeconds}` };
+  }
+  return result.maxAgeSeconds === undefined ? {} : { "Cache-Control": `public, max-age=${result.maxAgeSeconds}` };
 }
 
 function errorResponse(error: unknown, requestId: string, route: string, method: string): Response {
@@ -211,13 +225,7 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         }
 
         // 8. Réponse.
-        const cacheable = result.maxAgeSeconds !== undefined && policy.auth === "public" && method === "GET";
-        return jsonResponse(
-          { data: result.data },
-          result.status ?? 200,
-          requestId,
-          cacheable ? { "Cache-Control": `public, max-age=${result.maxAgeSeconds}` } : {},
-        );
+        return jsonResponse({ data: result.data }, result.status ?? 200, requestId, cacheHeaders(result, policy, method));
       } catch (error) {
         // redirect() et notFound() sont des exceptions de Next.js : elles lui reviennent.
         unstable_rethrow(error);

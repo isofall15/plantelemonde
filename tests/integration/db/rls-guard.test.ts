@@ -149,8 +149,14 @@ describe("privilèges accordés", () => {
           and has_function_privilege(role, p.oid, 'EXECUTE')
         order by 1, 2`,
     );
-    // `rebuild_stats` vérifie elle-même que l'appelant est administrateur.
-    expect(rows).toEqual([{ role: "authenticated", name: "rebuild_stats" }]);
+    // `rebuild_stats` vérifie elle-même que l'appelant est administrateur. Les fonctions
+    // `statistics_*` sont publiques par nature : en lecture seule, avec les droits de l'appelant,
+    // sur les compteurs agrégés (voir statistics.test.ts).
+    const statistics = ["statistics_countries", "statistics_overview", "statistics_summary"];
+    expect(rows).toEqual([
+      ...statistics.map((name) => ({ role: "anon", name })),
+      ...["rebuild_stats", ...statistics].map((name) => ({ role: "authenticated", name })),
+    ]);
   });
 });
 

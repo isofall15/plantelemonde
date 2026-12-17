@@ -127,7 +127,6 @@ describe("chargement", () => {
     "partenaires",
     "planter",
     "profil",
-    "statistiques",
   ])("le segment %s a son loading.tsx", async (segment) => {
     const loading = (await import(`../../src/app/[locale]/${segment}/loading.tsx`)) as { default: unknown };
 

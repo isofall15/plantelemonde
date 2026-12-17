@@ -22,7 +22,8 @@ export const publicPages: ServedPage[] = (["fr", "en"] as const).flatMap((locale
   Object.entries(routing.pathnames)
     .filter(([route]) => !disabled.has(route) && !restricted(route))
     .map(([, localized]) => {
-      const path = typeof localized === "string" ? localized : localized[locale];
+      // Une adresse paginée est visitée à sa première page.
+      const path = (typeof localized === "string" ? localized : localized[locale]).replace("[page]", "1");
       return { locale, path: `/${locale}${path === "/" ? "" : path}` };
     }),
 );

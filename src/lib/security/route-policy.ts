@@ -59,6 +59,9 @@ export const apiRoutes = {
   "GET /api/references/countries": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
   // Pays proposé d'après la position du téléphone.
   "POST /api/references/country-at": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
+
+  // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
+  "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

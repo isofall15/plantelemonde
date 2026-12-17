@@ -83,7 +83,6 @@ type PageModule = {
 const pages = [
   ["carte", "map"],
   ["galerie", "gallery"],
-  ["statistiques", "statistics"],
   ["partenaires", "partners"],
   ["contact", "contact"],
   ["don", "donate"],
@@ -133,6 +132,9 @@ describe("pages provisoires", () => {
       "/admin/plantations/[id]",
       "/admin/utilisateurs",
       "/admin/utilisateurs/[id]",
+      // Les statistiques et le classement des pays (testés dans statistics/).
+      "/statistiques",
+      "/statistiques/pays/[page]",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 

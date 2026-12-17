@@ -278,7 +278,69 @@
   },
   "map": {},
   "gallery": {},
-  "stats": {},
+  "stats": {
+    "approvedOnly": "Only approved plantings are counted",
+    "approvedOnlyDetail": "Our team checks every tree before adding it to these figures.",
+    "keyFigures": "Key figures",
+    "trees": "{count, plural, one {tree planted} other {trees planted}}",
+    "planters": "{count, plural, one {planter} other {planters}}",
+    "week": "this week",
+    "countries": "{count, plural, one {country} other {countries}}",
+    "evolution": {
+      "title": "Over time",
+      "legend": "Period",
+      "periods": {
+        "day": "30 days",
+        "week": "12 weeks",
+        "month": "12 months"
+      },
+      "charts": {
+        "day": "Trees planted per day, over the last 30 days",
+        "week": "Trees planted per week, over the last 12 weeks",
+        "month": "Trees planted per month, over the last 12 months"
+      },
+      "columns": {
+        "day": "Day",
+        "week": "Week of",
+        "month": "Month",
+        "trees": "Trees"
+      },
+      "total": "{count, plural, =0 {No trees in this period} one {{total} tree in this period} other {{total} trees in this period}}"
+    },
+    "byCountry": {
+      "title": "By country",
+      "all": "See all countries"
+    },
+    "continents": {
+      "title": "By continent"
+    },
+    "species": {
+      "title": "By species",
+      "rest": "Other species"
+    },
+    "ranking": {
+      "title": "Trees by country",
+      "description": "Countries ranked by the number of verified trees planted.",
+      "back": "Statistics",
+      "pages": "Ranking pages",
+      "position": "Page {page} of {pages}",
+      "previous": "Previous",
+      "next": "Next",
+      "missing": {
+        "title": "This ranking page does not exist",
+        "action": "Back to the start"
+      }
+    },
+    "empty": {
+      "title": "No trees counted yet",
+      "description": "Figures will show up here as soon as a first planting is approved.",
+      "action": "Plant a tree"
+    },
+    "unavailable": {
+      "title": "Figures are not available right now",
+      "description": "Please come back in a few minutes."
+    }
+  },
   "about": {
     "title": "About",
     "comingSoon": "This page is coming soon.",

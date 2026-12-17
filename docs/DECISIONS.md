@@ -398,3 +398,31 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** le Prompt 11 demande de journaliser les accès refusés. `audit_logs` ne s’efface pas : sans borne, un compte qui recharge `/admin` en boucle le remplirait.
 - **Décision :** `admin.access_denied` est écrit quand une personne connectée est refusée par une page, une route ou une action réservée à l’équipe, avec ce qu’elle visait. Vingt lignes au plus par personne et par heure. Un visiteur sans session est envoyé à la connexion, sans ligne.
 - **Source :** Prompt 11.
+
+## D-053 — Les statistiques dans le temps suivent la date de plantation
+
+- **Date :** 2026-12-17
+- **Contexte :** « cette semaine » et les courbes peuvent compter les arbres à la date où ils ont été plantés ou à celle où ils ont été approuvés. Le compteur par jour du Prompt 05 (`stats_daily`) est tenu par date de plantation.
+- **Décision :** par date de plantation déclarée. La semaine va du lundi au dimanche, et le jour courant est pris en temps universel, qui est l’heure du Sénégal. Un arbre planté en mars et approuvé en décembre apparaît en mars.
+- **Source :** Prompt 12.
+
+## D-054 — Graphiques en SVG et en CSS, choix de la période sans JavaScript
+
+- **Date :** 2026-12-17
+- **Contexte :** une bibliothèque de graphiques pèse de 50 à 300 Ko compressés, pour une courbe et quelques répartitions.
+- **Décision :** la courbe est un SVG rendu par le serveur ; les répartitions sont des barres en CSS, chacune avec son nom, son nombre et sa part écrits (pas d’anneau, qui se lit mal sur un téléphone). Les trois périodes sont dans la page et des boutons radio en montrent une, en CSS (`:has`). Seul le compteur animé est un composant client. `npm run check:bundle` pèse désormais chaque page publique après le build, en CI, et refuse toute bibliothèque de graphiques.
+- **Source :** Prompt 12.
+
+## D-055 — Les treize pages du classement des pays sont préparées au build
+
+- **Date :** 2026-12-17
+- **Contexte :** le layout racine n’accepte que les adresses préparées au build (`dynamicParams = false`), ce qu’une page fille ne peut pas rouvrir. Un classement préparé seulement pour les pays déjà présents répondrait 404 le jour où un 21ᵉ pays plante.
+- **Décision :** préparer les pages 1 à 13, de quoi ranger les 249 pays à 20 par page. Une page encore vide le dit ; au-delà de 13, l’adresse n’existe pas.
+- **Source :** Prompt 12.
+
+## D-056 — Des statistiques illisibles ne bloquent ni ne vident le site
+
+- **Date :** 2026-12-17
+- **Contexte :** ces pages sont statiques et lisent la base au build puis à chaque revalidation. Une base injoignable ferait échouer une mise en ligne, ou remplacerait de vrais chiffres par des zéros.
+- **Décision :** pendant le build, la page sort avec « Les chiffres ne sont pas disponibles pour le moment », jamais avec des zéros. En service, l’erreur remonte : Next.js continue de servir la dernière page réussie et réessaiera.
+- **Source :** Prompt 12.

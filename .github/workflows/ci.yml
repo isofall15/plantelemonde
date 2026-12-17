@@ -37,6 +37,8 @@ jobs:
       # Tests unitaires, avec application des seuils de couverture.
       - run: npm run test:coverage
       - run: npm run build
+      # JavaScript initial de chaque page publique, mesuré sur ce build.
+      - run: npm run check:bundle
 
   integration-e2e:
     name: Tests d'intégration et end-to-end

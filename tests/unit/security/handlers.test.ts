@@ -315,6 +315,35 @@ describe("withApi", () => {
       expect(response.status).toBe(200);
       expect(response.headers.get("cache-control")).toBe("no-store");
     });
+
+    const shared = async () => ({ data: [], sharedCache: { seconds: 60, staleSeconds: 300 } });
+
+    it("une lecture publique peut être gardée par le CDN, et servie périmée le temps de la rafraîchir", async () => {
+      const response = await api({ route: "GET /api/public" }, shared)(get("/api/public"), context());
+
+      expect(response.headers.get("cache-control")).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+    });
+
+    it("une lecture privée n'est jamais confiée au CDN", async () => {
+      const response = await api({ route: "GET /api/me" }, shared)(get("/api/me"), context());
+
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+
+    it("une écriture publique non plus, même en le demandant", async () => {
+      const response = await api({ route: "POST /api/public-form" }, shared)(post("{}", {}, "/api/public-form"), context());
+
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
+
+    it("une erreur n'est jamais gardée", async () => {
+      const response = await api({ route: "GET /api/public" }, async () => {
+        throw new AppError("INTERNAL");
+      })(get("/api/public"), context());
+
+      expect(response.status).toBe(500);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    });
   });
 
   describe("audit", () => {

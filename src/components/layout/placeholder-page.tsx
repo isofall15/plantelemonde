@@ -1,5 +1,4 @@
 import {
-  ChartColumn,
   Handshake,
   HeartHandshake,
   Images,
@@ -35,7 +34,6 @@ type PlaceholderConfig = {
 export const placeholderPages = {
   map: { icon: MapIcon, scenery: false },
   gallery: { icon: Images, scenery: true },
-  statistics: { icon: ChartColumn, scenery: true },
   partners: { icon: Handshake, scenery: true },
   contact: { icon: Mail, scenery: true },
   donate: { icon: HeartHandshake, scenery: true },

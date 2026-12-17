@@ -27,6 +27,7 @@ export const routing = defineRouting({
     "/carte": { fr: "/carte", en: "/map" },
     "/galerie": { fr: "/galerie", en: "/gallery" },
     "/statistiques": { fr: "/statistiques", en: "/statistics" },
+    "/statistiques/pays/[page]": { fr: "/statistiques/pays/[page]", en: "/statistics/countries/[page]" },
     "/a-propos": { fr: "/a-propos", en: "/about" },
     "/partenaires": { fr: "/partenaires", en: "/partners" },
     "/contact": "/contact",

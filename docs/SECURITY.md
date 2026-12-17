@@ -328,3 +328,12 @@ Un accès refusé écrit `admin.access_denied` (D-052).
 ### 11.5. Ce qui reste
 
 - Un modérateur qui appelle PostgREST avec son propre jeton garde les droits que la RLS lui donne : une décision écrite ainsi ne prévient personne et n’entre pas au journal d’audit (elle entre dans `plantation_history`). À fermer au Prompt 18, en réservant ces écritures au serveur.
+
+## 12. Statistiques (Prompt 12)
+
+Des pages et une route publiques, en lecture seule.
+
+- **Ce qui est lu.** Les compteurs agrégés du Prompt 05 et les référentiels (pays, continents, espèces), par trois fonctions `statistics_*`. Elles sont `security invoker` : elles tournent avec les droits du visiteur, qui n’en a aucun sur `plantations`. Aucune fonction ne cite cette table, ce qu’un test d’intégration vérifie.
+- **Ce qui est montré.** Des nombres d’arbres approuvés par pays, continent, espèce et date de plantation, et le nombre de personnes distinctes. Ni nom, ni identifiant, ni ville, ni position. Ces dimensions sont déjà publiques, arbre par arbre, dans `public_plantations`.
+- **Qui interroge la base.** Le serveur seulement, avec la clé publique et sans cookie. Le navigateur ne parle pas à Supabase sur ces pages ; un test de bout en bout le vérifie.
+- **La route.** `GET /api/statistics/summary` rend quatre nombres, sans paramètre. Publique, limitée à 300 appels par tranche de 10 minutes et par adresse, gardée 60 secondes par le CDN. `withApi` ne pose d’en-tête de cache partagé que sur un GET public : ni une route privée, ni une écriture, ni une erreur ne peuvent être gardées.

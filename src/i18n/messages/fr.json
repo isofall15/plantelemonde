@@ -278,7 +278,69 @@
   },
   "map": {},
   "gallery": {},
-  "stats": {},
+  "stats": {
+    "approvedOnly": "Seules les plantations approuvées sont comptées",
+    "approvedOnlyDetail": "Notre équipe vérifie chaque arbre avant de l’ajouter à ces chiffres.",
+    "keyFigures": "Chiffres clés",
+    "trees": "{count, plural, one {arbre planté} other {arbres plantés}}",
+    "planters": "{count, plural, one {planteur} other {planteurs}}",
+    "week": "cette semaine",
+    "countries": "pays",
+    "evolution": {
+      "title": "Au fil du temps",
+      "legend": "Période",
+      "periods": {
+        "day": "30 jours",
+        "week": "12 semaines",
+        "month": "12 mois"
+      },
+      "charts": {
+        "day": "Arbres plantés par jour, sur les 30 derniers jours",
+        "week": "Arbres plantés par semaine, sur les 12 dernières semaines",
+        "month": "Arbres plantés par mois, sur les 12 derniers mois"
+      },
+      "columns": {
+        "day": "Jour",
+        "week": "Semaine du",
+        "month": "Mois",
+        "trees": "Arbres"
+      },
+      "total": "{count, plural, =0 {Aucun arbre sur cette période} one {{total} arbre sur cette période} other {{total} arbres sur cette période}}"
+    },
+    "byCountry": {
+      "title": "Par pays",
+      "all": "Voir tous les pays"
+    },
+    "continents": {
+      "title": "Par continent"
+    },
+    "species": {
+      "title": "Par espèce",
+      "rest": "Autres espèces"
+    },
+    "ranking": {
+      "title": "Arbres par pays",
+      "description": "Le classement des pays selon le nombre d’arbres plantés et vérifiés.",
+      "back": "Statistiques",
+      "pages": "Pages du classement",
+      "position": "Page {page} sur {pages}",
+      "previous": "Précédente",
+      "next": "Suivante",
+      "missing": {
+        "title": "Cette page du classement n’existe pas",
+        "action": "Revenir au début"
+      }
+    },
+    "empty": {
+      "title": "Aucun arbre compté pour l’instant",
+      "description": "Les chiffres s’afficheront ici dès qu’une première plantation sera approuvée.",
+      "action": "Planter un arbre"
+    },
+    "unavailable": {
+      "title": "Les chiffres ne sont pas disponibles pour le moment",
+      "description": "Revenez dans quelques minutes."
+    }
+  },
   "about": {
     "title": "À propos",
     "comingSoon": "Cette page arrive bientôt.",

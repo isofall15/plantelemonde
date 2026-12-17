@@ -503,6 +503,15 @@ isOneToOne: false
 "stale_pending_files":
 { Args: { "p_limit": number,"p_user_id": string }; Returns: string[]
                            },
+"statistics_countries":
+{ Args: { "p_page": number,"p_size"?: number }; Returns: Json
+                           },
+"statistics_overview":
+{ Args: { "p_today"?: string }; Returns: Json
+                           },
+"statistics_summary":
+{ Args: { "p_today"?: string }; Returns: Json
+                           },
 "user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            }
