@@ -87,7 +87,9 @@
       "submit": "Me connecter",
       "forgot": "Mot de passe oublié",
       "createAccount": "Créer un compte",
-      "passwordChanged": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
+      "passwordChanged": "Votre mot de passe est changé. Connectez-vous avec le nouveau.",
+      "loggedOutEverywhere": "Vous êtes déconnecté de tous vos appareils. Connectez-vous pour revenir.",
+      "accountDeleted": "Votre compte est supprimé. Merci pour les arbres que vous avez plantés."
     },
     "verify": {
       "lead": "Regardez vos e-mails.",
@@ -250,7 +252,9 @@
       "changePhoto": "Changer la photo",
       "invalid": "Une information est à corriger",
       "invalidHelp": "Rien n’est perdu.",
-      "fix": "Corriger"
+      "fix": "Corriger",
+      "locked": "Cet arbre ne peut plus être corrigé",
+      "lockedHelp": "Il a peut-être déjà été traité. Regardez son état dans « Mes arbres »."
     },
     "done": {
       "title": "Merci pour cet arbre",
@@ -263,6 +267,13 @@
       "queuedSpeech": "Votre arbre est gardé dans le téléphone. Il partira tout seul dès que le réseau reviendra.",
       "again": "Planter un autre arbre",
       "list": "Voir mes arbres"
+    },
+    "revise": {
+      "title": "Corrigez puis renvoyez",
+      "instruction": "Touchez le crayon à côté de ce qu’il faut changer.",
+      "speech": "Voici votre arbre, tel que vous l’aviez déclaré. Touchez le crayon à côté de ce qu’il faut changer. Quand tout est bon, touchez le bouton vert : Renvoyer mon arbre.",
+      "note": "Ce que l’équipe vous dit",
+      "submit": "Renvoyer mon arbre"
     }
   },
   "map": {},
@@ -375,7 +386,157 @@
     "menu": "Menu"
   },
   "validation": {},
-  "dashboard": {},
+  "dashboard": {
+    "nav": {
+      "label": "Mon espace",
+      "overview": "Accueil",
+      "trees": "Mes arbres",
+      "settings": "Réglages"
+    },
+    "listen": "Écouter",
+    "stopListening": "Arrêter l’écoute",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "failed": "Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.",
+    "status": {
+      "pending": "En attente",
+      "approved": "Approuvé",
+      "rejected": "Refusé",
+      "flagged": "Signalé",
+      "correction": "À corriger"
+    },
+    "counts": {
+      "title": "Où en sont mes arbres",
+      "pending": "En attente",
+      "approved": "Approuvés",
+      "rejected": "Refusés",
+      "flagged": "Signalés"
+    },
+    "overview": {
+      "greeting": "Bonjour {name}",
+      "greetingUnnamed": "Bonjour",
+      "plant": "Planter un arbre",
+      "latest": "Mes derniers arbres",
+      "all": "Voir tous mes arbres",
+      "emptyTitle": "Votre premier arbre vous attend",
+      "emptyDescription": "Plantez un arbre, prenez-le en photo, et il apparaîtra ici."
+    },
+    "notifications": {
+      "title": "Nouvelles de mes arbres",
+      "unread": "{count, plural, one {# nouvelle} other {# nouvelles}}",
+      "empty": "Rien de nouveau pour le moment.",
+      "approved": "Votre arbre est approuvé. Merci !",
+      "rejected": "Votre arbre a été refusé.",
+      "correction": "Une correction est demandée pour votre arbre.",
+      "new": "Nouveau",
+      "see": "Voir l’arbre",
+      "markRead": "Marquer comme lu",
+      "markAllRead": "Tout marquer comme lu"
+    },
+    "trees": {
+      "title": "Mes arbres",
+      "description": "Tous les arbres que vous avez déclarés, avec leur état.",
+      "filters": "Montrer",
+      "all": "Tous",
+      "list": "Liste de mes arbres",
+      "next": "Voir la suite",
+      "first": "Revenir aux plus récents",
+      "emptyTitle": "Aucun arbre pour le moment",
+      "emptyDescription": "Les arbres que vous déclarez apparaîtront ici.",
+      "emptyFilteredTitle": "Aucun arbre ici",
+      "emptyFilteredDescription": "Vous n’avez aucun arbre dans cet état.",
+      "showAll": "Montrer tous mes arbres",
+      "deleted": "L’arbre est supprimé.",
+      "photoAlt": "Photo de l’arbre : {tree}"
+    },
+    "tree": {
+      "title": "Mon arbre",
+      "description": "Sa photo, ses informations et son état.",
+      "back": "Mes arbres",
+      "resent": "Merci. Votre arbre est reparti en vérification.",
+      "pendingTitle": "Votre arbre attend d’être regardé",
+      "pendingText": "Notre équipe va le vérifier. La réponse apparaîtra ici.",
+      "approvedTitle": "Votre arbre est approuvé",
+      "approvedText": "Il compte parmi les arbres plantés. Merci !",
+      "rejectedTitle": "Votre arbre a été refusé",
+      "correctionTitle": "Il y a quelque chose à corriger",
+      "flaggedTitle": "Votre arbre est en cours de vérification",
+      "flaggedText": "Notre équipe regarde de plus près. La réponse apparaîtra ici.",
+      "date": "Planté le",
+      "place": "Lieu",
+      "message": "Message",
+      "revise": "Corriger et renvoyer",
+      "delete": "Supprimer cet arbre",
+      "deleteTitle": "Supprimer cet arbre ?",
+      "deleteDescription": "Sa photo et ses informations seront effacées. On ne pourra pas les retrouver.",
+      "deleteConfirm": "Oui, supprimer",
+      "deleteFailed": "L’arbre n’a pas été supprimé. Vérifiez votre connexion, puis réessayez."
+    },
+    "revise": {
+      "title": "Corriger mon arbre",
+      "description": "Changez ce qu’il faut, puis renvoyez votre arbre."
+    },
+    "settings": {
+      "title": "Réglages",
+      "description": "Votre profil, votre mot de passe et votre compte.",
+      "saved": "Vos réglages sont enregistrés."
+    },
+    "profile": {
+      "title": "Mon profil",
+      "visibility": "Dès que l’un de vos arbres est approuvé, votre nom, votre photo, votre ville et ces quelques mots peuvent être vus sur le site. Votre adresse e-mail n’est jamais montrée.",
+      "country": "Pays",
+      "noCountry": "Je préfère ne pas le dire",
+      "city": "Ville ou village",
+      "bio": "Quelques mots sur moi",
+      "bioCounter": "{count} / {max}",
+      "language": "Langue préférée",
+      "save": "Enregistrer"
+    },
+    "avatar": {
+      "title": "Ma photo",
+      "alt": "Ma photo de profil",
+      "choose": "Choisir une photo",
+      "change": "Changer de photo",
+      "remove": "Retirer la photo",
+      "sending": "Envoi de la photo…",
+      "saved": "Votre photo est enregistrée.",
+      "removed": "Votre photo est retirée.",
+      "unreadable": "Cette image ne peut pas servir. Essayez avec une autre photo."
+    },
+    "password": {
+      "title": "Changer mon mot de passe",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Encore une fois le nouveau",
+      "submit": "Changer le mot de passe",
+      "changed": "Votre mot de passe est changé. Vos autres appareils sont déconnectés.",
+      "wrong": "Le mot de passe actuel n’est pas le bon."
+    },
+    "devices": {
+      "title": "Mes appareils",
+      "description": "Téléphone perdu, ou connexion depuis l’appareil de quelqu’un d’autre ? Déconnectez-vous de partout.",
+      "button": "Me déconnecter de partout",
+      "confirmTitle": "Vous déconnecter de partout ?",
+      "confirmDescription": "Il faudra votre mot de passe pour revenir, sur ce téléphone aussi.",
+      "confirm": "Oui, me déconnecter"
+    },
+    "account": {
+      "title": "Supprimer mon compte",
+      "description": "Vous pouvez partir quand vous voulez, et faire effacer ce qui parle de vous.",
+      "button": "Supprimer mon compte",
+      "confirmTitle": "Supprimer votre compte ?",
+      "erased": "Seront effacés : votre nom, votre photo, votre adresse e-mail, et les arbres qui ne sont pas approuvés.",
+      "kept": "Vos arbres approuvés resteront comptés, avec leur photo, mais sans votre nom, sans votre message, sans votre ville et sans leur position exacte.",
+      "final": "On ne pourra pas revenir en arrière.",
+      "password": "Votre mot de passe, pour confirmer",
+      "confirm": "Supprimer pour toujours",
+      "wrong": "Ce mot de passe n’est pas le bon. Rien n’a été supprimé.",
+      "forbidden": "Ce compte ne peut pas être supprimé d’ici. Écrivez-nous."
+    },
+    "security": {
+      "title": "Sécurité"
+    }
+  },
   "admin": {},
   "marketplace": {}
 }

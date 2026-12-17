@@ -274,6 +274,7 @@ describe("le projet", () => {
         });
 
       expect(run).toThrow(/« GET \/api\/oubliee » n'est pas déclarée dans apiRoutes/);
-    });
+      // Copie de src/ et lancement d'un processus : 1 s seul, plus de 5 s quand toute la suite tourne.
+    }, 30_000);
   });
 });

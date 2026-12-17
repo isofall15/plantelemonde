@@ -16,7 +16,12 @@ import { authFailure, isRefusedCode, isUnreachable } from "@/services/auth/clien
 import { assertHuman, emailLimits, enforceEmailLimit, isCaptchaDue } from "@/services/auth/limits";
 import { logIn } from "@/services/auth/login";
 import { changePassword, requestPasswordReset, resetPassword } from "@/services/auth/password";
-import { closeBrowserSession, openBrowserSession, readAccountSummary } from "@/services/auth/session";
+import {
+  closeBrowserSession,
+  closeEverySession,
+  openBrowserSession,
+  readAccountSummary,
+} from "@/services/auth/session";
 import { registerAccount } from "@/services/auth/signup";
 import { confirmSignup, resendSignupCode } from "@/services/auth/verification";
 
@@ -738,6 +743,21 @@ describe("changePassword", () => {
 });
 
 describe("session du navigateur", () => {
+  describe("closeEverySession", () => {
+    it("ferme les sessions de tous les appareils, puis celle de ce navigateur", async () => {
+      await closeEverySession();
+
+      expect(mocks.server.auth.signOut.mock.calls).toEqual([[{ scope: "global" }], [{ scope: "local" }]]);
+    });
+
+    it("Supabase Auth ne répond pas : l'échec remonte, rien n'est annoncé comme fait", async () => {
+      mocks.server.auth.signOut.mockResolvedValue({ error: offline() });
+
+      await expect(closeEverySession()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+      expect(mocks.server.auth.signOut).toHaveBeenCalledOnce();
+    });
+  });
+
   it("openBrowserSession pose la session et le témoin, lisible par la page", async () => {
     await openBrowserSession(tokens);
 

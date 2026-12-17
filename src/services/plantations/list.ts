@@ -39,7 +39,11 @@ export type OwnPlantationPage = {
 };
 
 /** Les déclarations de cette personne, des plus récentes aux plus anciennes. */
-export async function listOwnPlantations(userId: string, query: ListPlantationsQuery): Promise<OwnPlantationPage> {
+export async function listOwnPlantations(
+  userId: string,
+  query: ListPlantationsQuery,
+  pageSize: number = plantationLimits.pageSize,
+): Promise<OwnPlantationPage> {
   const cursor = query.cursor === undefined ? null : decode(query.cursor);
   const supabase = await createServerSupabase();
 
@@ -50,7 +54,7 @@ export async function listOwnPlantations(userId: string, query: ListPlantationsQ
     .order("declared_at", { ascending: false })
     .order("id", { ascending: false })
     // Une ligne de plus que la page dit s'il y a une suite, sans compter.
-    .limit(plantationLimits.pageSize + 1);
+    .limit(pageSize + 1);
   if (query.status) request = request.eq("status", query.status);
   if (cursor) {
     const [declaredAt, id] = cursor;
@@ -60,7 +64,7 @@ export async function listOwnPlantations(userId: string, query: ListPlantationsQ
   const { data, error } = await request;
   if (error) throw fromDatabase(error);
 
-  const page = data.slice(0, plantationLimits.pageSize);
+  const page = data.slice(0, pageSize);
   const last = page.at(-1);
   return {
     items: await withSignedPhotos(supabase, page),

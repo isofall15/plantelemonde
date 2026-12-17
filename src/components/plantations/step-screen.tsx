@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode, Ref } from "react";
+import type { ComponentProps, ReactNode, Ref } from "react";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -50,13 +50,14 @@ export function StepScreen({ icon: Icon, title, instruction, speech, headingRef,
 const large = "min-h-16 px-3";
 
 type BackButtonProps = {
-  /** Sans action, « Retour » quitte l'assistant pour l'accueil. */
+  /** Sans action, « Retour » quitte l'assistant : pour `href`, ou pour l'accueil. */
   onClick?: (() => void) | undefined;
+  href?: ComponentProps<typeof Link>["href"] | undefined;
   disabled?: boolean;
   className?: string;
 };
 
-export function BackButton({ onClick, disabled = false, className }: BackButtonProps) {
+export function BackButton({ onClick, href = "/", disabled = false, className }: BackButtonProps) {
   const t = useTranslations("plant");
   const content = (
     <>
@@ -67,7 +68,7 @@ export function BackButton({ onClick, disabled = false, className }: BackButtonP
 
   if (!onClick) {
     return (
-      <Link href="/" className={cn(buttonVariants({ variant: "secondary", size: "lg" }), large, className)}>
+      <Link href={href} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), large, className)}>
         {content}
       </Link>
     );

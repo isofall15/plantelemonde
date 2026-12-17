@@ -1,0 +1,135 @@
+"use client";
+
+import { ArrowRight, Check, CheckCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils/cn";
+import type { ActionResult } from "@/lib/security/action-handler";
+import { markAllNotificationsReadAction, markNotificationReadAction } from "@/services/dashboard/actions";
+import type { NotificationItem } from "@/services/dashboard/notifications";
+
+import { statusLooks } from "./status";
+
+export type NotificationRow = Omit<NotificationItem, "createdAt"> & {
+  /** Date déjà écrite dans la langue de la page. */
+  date: string;
+};
+
+type NotificationListProps = {
+  items: readonly NotificationRow[];
+  /** Nombre de notifications non lues, y compris celles que la liste ne montre pas. */
+  unread: number;
+};
+
+export function NotificationList({ items, unread }: NotificationListProps) {
+  const t = useTranslations("dashboard.notifications");
+  const common = useTranslations("dashboard");
+  // Ce que la personne a lu depuis que la page est affichée.
+  const [readIds, setReadIds] = useState<ReadonlySet<string>>(new Set());
+  const [allRead, setAllRead] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function run(call: () => Promise<ActionResult<null>>, done: () => void) {
+    setFailed(false);
+    try {
+      const result = await call();
+      if (result.ok) done();
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  const isRead = (item: NotificationRow) => item.read || allRead || readIds.has(item.id);
+  const readHere = items.filter((item) => !item.read && readIds.has(item.id)).length;
+  const remaining = allRead ? 0 : Math.max(0, unread - readHere);
+
+  if (items.length === 0) return <p className="text-body text-gray">{t("empty")}</p>;
+
+  return (
+    <div className="flex flex-col gap-3">
+      {remaining > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-caption text-dark">{t("unread", { count: remaining })}</p>
+          <Button
+            variant="ghost"
+            icon={CheckCheck}
+            className="px-3"
+            onClick={() => run(() => markAllNotificationsReadAction({}), () => setAllRead(true))}
+          >
+            {t("markAllRead")}
+          </Button>
+        </div>
+      )}
+
+      {failed && <Alert variant="error" title={common("failed")} />}
+
+      <ul className="flex flex-col gap-3">
+        {items.map((item) => {
+          const { icon: Icon, circle } = statusLooks[item.kind];
+          const read = isRead(item);
+
+          return (
+            <li
+              key={item.id}
+              data-read={read}
+              className={cn(
+                "flex flex-col gap-3 rounded-lg border bg-surface p-4",
+                read ? "border-border" : "border-primary shadow-card",
+              )}
+            >
+              <div className="flex items-start gap-3">
+                <span aria-hidden className={cn("flex size-12 shrink-0 items-center justify-center rounded-full", circle)}>
+                  <Icon className="size-7" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                  {!read && (
+                    <Badge variant="info" icon={statusLooks[item.kind].icon}>
+                      {t("new")}
+                    </Badge>
+                  )}
+                  <p className="text-body text-dark">{t(item.kind)}</p>
+                  <p className="text-caption text-gray">{item.date}</p>
+                </div>
+              </div>
+              {(item.plantationId || !read) && (
+                <div className="flex flex-wrap gap-2">
+                  {item.plantationId && (
+                    <Link
+                      href={{ pathname: "/dashboard/plantations/[id]", params: { id: item.plantationId } }}
+                      prefetch={false}
+                      className={cn(buttonVariants({ variant: "secondary" }), "px-4")}
+                    >
+                      {t("see")}
+                      <ArrowRight aria-hidden className="size-5 shrink-0 rtl:rotate-180" />
+                    </Link>
+                  )}
+                  {!read && (
+                    <Button
+                      variant="ghost"
+                      icon={Check}
+                      className="px-3"
+                      onClick={() =>
+                        run(
+                          () => markNotificationReadAction({ id: item.id }),
+                          () => setReadIds((ids) => new Set(ids).add(item.id)),
+                        )
+                      }
+                    >
+                      {t("markRead")}
+                    </Button>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}

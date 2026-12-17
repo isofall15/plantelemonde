@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
-import type { ComponentType } from "react";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
+import type { ComponentProps, ComponentType } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as AdminPage from "@/app/[locale]/(admin)/admin/page";
@@ -20,6 +20,22 @@ const request = vi.hoisted(() => ({ locale: "" }));
 const guardPage = vi.hoisted(() => vi.fn(async () => ({ id: "awa" })));
 
 vi.mock("@/lib/auth/page-guard", () => ({ guardPage }));
+
+// L'espace personnel est construit : ce qu'il affiche a ses propres tests (dashboard/).
+vi.mock("@/services/dashboard/overview", () => ({
+  getOverview: async () => ({
+    firstName: "Awa",
+    counts: { pending: 0, approved: 0, rejected: 0, flagged: 0 },
+    latest: [],
+    notifications: { items: [], unread: 0 },
+  }),
+}));
+vi.mock("@/services/dashboard/actions", () => ({}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, ...props }: Omit<ComponentProps<"a">, "href"> & { href: unknown }) => (
+    <a href={typeof href === "string" ? href : "#"} {...props} />
+  ),
+}));
 
 // La page « Planter » est construite : son assistant a ses propres tests (plantations/).
 vi.mock("@/services/plantations/planter", () => ({
@@ -95,6 +111,12 @@ describe("pages provisoires", () => {
       "/verification",
       "/mot-de-passe-oublie",
       "/reinitialiser-mot-de-passe",
+      // L'espace personnel (testé plus bas, avec les zones privées, et dans dashboard/).
+      "/dashboard",
+      "/dashboard/plantations",
+      "/dashboard/plantations/[id]",
+      "/dashboard/plantations/[id]/corriger",
+      "/dashboard/parametres",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 
@@ -169,7 +191,11 @@ describe.each([
   });
 
   it.each(["fr", "en"] as const)("la page s'affiche après la garde de sa zone, en %s", async (locale) => {
-    render(await page.default(props(locale)));
+    render(
+      <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        {await page.default(props(locale))}
+      </NextIntlClientProvider>,
+    );
 
     expect(guardPage).toHaveBeenCalledExactlyOnceWith(area, locale);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(messages[locale].pages[key].title);

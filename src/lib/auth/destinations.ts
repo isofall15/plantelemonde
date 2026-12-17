@@ -21,7 +21,11 @@ type AuthPage =
 export function authPagePath(
   page: AuthPage,
   locale: Locale,
-  params: { email?: string; next?: string | undefined; etat?: "mot-de-passe-change" | "adresse-confirmee" },
+  params: {
+    email?: string;
+    next?: string | undefined;
+    etat?: "mot-de-passe-change" | "adresse-confirmee" | "deconnecte-partout" | "compte-supprime";
+  },
 ): string {
   const query = new URLSearchParams();
   if (params.email) query.set("email", params.email);

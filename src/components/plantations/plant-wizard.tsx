@@ -7,10 +7,16 @@ import { useForm, useWatch } from "react-hook-form";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { StepIndicator } from "@/components/ui/step-indicator";
+import { useRouter } from "@/i18n/navigation";
 import { newClientId } from "@/lib/offline/client-id";
-import { createDraftStore, type PlantationFields } from "@/lib/offline/draft";
+import { createDraftStore, type PlantationFields, type StoredPhoto } from "@/lib/offline/draft";
 import type { PreparedPhoto } from "@/lib/offline/prepare-photo";
-import { getPlantationSubmitter, type SubmitFailure, type SubmitResult } from "@/lib/offline/submitter";
+import {
+  createApiReviser,
+  getPlantationSubmitter,
+  type SubmitFailure,
+  type SubmitResult,
+} from "@/lib/offline/submitter";
 import {
   emptyFields,
   firstInvalidStep,
@@ -40,7 +46,18 @@ const icons: Record<StepId, LucideIcon> = {
   summary: Send,
 };
 
-type PlantWizardProps = { userId: string; planter: Planter };
+/** L'arbre déjà déclaré sur lequel l'assistant s'ouvre, pour le corriger et le renvoyer. */
+export type Revision = {
+  id: string;
+  fields: PlantationFields;
+  photo: StoredPhoto | null;
+  /** Ce que la modération en a dit. */
+  note: string | null;
+};
+
+type PlantWizardProps = { userId: string; planter: Planter; revision?: Revision };
+
+const SUMMARY = stepIds.length - 1;
 
 const never = () => () => {};
 
@@ -63,22 +80,36 @@ export function PlantWizard(props: PlantWizardProps) {
   return <Wizard {...props} />;
 }
 
-function Wizard({ userId, planter }: PlantWizardProps) {
+function Wizard({ userId, planter, revision }: PlantWizardProps) {
   const t = useTranslations("plant");
-  const [store] = useState(() => createDraftStore(userId));
+  const router = useRouter();
+  // Une correction a son propre brouillon : elle ne touche pas à un arbre en cours de déclaration.
+  const [store] = useState(() => createDraftStore(revision ? `${userId}:${revision.id}` : userId));
   const [restored] = useState(() => store.load());
   const [clientId, setClientId] = useState(() => restored?.draft.clientId ?? newClientId());
   const [photo, setPhoto] = useState(() => restored?.photo ?? null);
-  // Sans sa photo, un brouillon reprend au début : c'est la seule chose à refaire.
-  const [step, setStep] = useState(() => (restored?.photo ? Math.min(restored.draft.step, stepIds.length - 1) : 0));
+  const kept = revision?.photo ?? null;
+  const hasPhoto = photo !== null || kept !== null;
+  const declared = revision?.fields.plantedOn;
+  const [step, setStep] = useState(() => {
+    // Une correction s'ouvre sur le récapitulatif : tout est déjà rempli.
+    if (revision) return restored ? Math.min(restored.draft.step, SUMMARY) : SUMMARY;
+    // Sans sa photo, un brouillon reprend au début : c'est la seule chose à refaire.
+    return restored?.photo ? Math.min(restored.draft.step, SUMMARY) : 0;
+  });
   const [photoError, setPhotoError] = useState<FormErrorKey | null>(null);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<SubmitFailure | null>(null);
   const [outcome, setOutcome] = useState<Exclude<SubmitResult, SubmitFailure> | null>(null);
+  const back = revision
+    ? { pathname: "/dashboard/plantations/[id]" as const, params: { id: revision.id } }
+    : null;
   // Deux appuis très rapprochés arrivent avant que le bouton ne soit redessiné désactivé.
   const running = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const form = useForm<PlantationFields>({ defaultValues: restored?.draft.fields ?? emptyFields(new Date()) });
+  const form = useForm<PlantationFields>({
+    defaultValues: restored?.draft.fields ?? revision?.fields ?? emptyFields(new Date()),
+  });
   const fields = useWatch({ control: form.control }) as PlantationFields;
 
   useEffect(() => {
@@ -118,9 +149,10 @@ function Wizard({ userId, planter }: PlantWizardProps) {
   }
 
   function next() {
-    const errors = validateStep(stepIds[step]!, form.getValues(), photo !== null, new Date());
+    const errors = validateStep(stepIds[step]!, form.getValues(), hasPhoto, new Date(), declared);
     show(errors);
-    if (Object.keys(errors).length === 0) setStep(step + 1);
+    // Dans une correction, les autres réponses sont déjà là : on revient au récapitulatif.
+    if (Object.keys(errors).length === 0) setStep(revision ? SUMMARY : step + 1);
   }
 
   function open(index: number) {
@@ -134,31 +166,38 @@ function Wizard({ userId, planter }: PlantWizardProps) {
     if (running.current) return;
 
     const values = form.getValues();
-    const invalid = firstInvalidStep(values, photo !== null, new Date());
+    const invalid = firstInvalidStep(values, hasPhoto, new Date(), declared);
     if (invalid) {
       open(stepIds.indexOf(invalid.step));
       show(invalid.errors);
       return;
     }
-    if (!photo) return;
+
+    const data = toSubmissionData(values, photo?.location ?? null);
+    let send: () => Promise<SubmitResult>;
+    if (revision) send = () => createApiReviser().revise(revision.id, { photo: photo?.blob ?? null, data });
+    else if (photo) send = () => getPlantationSubmitter().submit({ clientId, photo: photo.blob, data });
+    else return;
 
     running.current = true;
     setSending(true);
     setFailure(null);
-    const result = await getPlantationSubmitter().submit({
-      clientId,
-      photo: photo.blob,
-      data: toSubmissionData(values, photo.location),
-    });
-    setSending(false);
+    const result = await send();
 
     if (result.status === "failed") {
       running.current = false;
+      setSending(false);
       setFailure(result);
       return;
     }
     // L'arbre est parti : son brouillon et son identifiant d'envoi ne serviront plus.
     store.clear();
+    if (back) {
+      // Le bouton reste bloqué jusqu'à ce que la fiche de l'arbre s'affiche, avec son nouvel état.
+      router.replace({ ...back, query: { etat: "renvoye" } });
+      return;
+    }
+    setSending(false);
     setOutcome(result);
   }
 
@@ -181,27 +220,32 @@ function Wizard({ userId, planter }: PlantWizardProps) {
   if (outcome) return <Confirmation outcome={outcome} onAgain={again} headingRef={heading} />;
 
   const id = stepIds[step]!;
-  const back = () => open(step - 1);
-  const navigation = { form, onBack: back, onNext: next };
+  const previous = () => open(revision ? SUMMARY : step - 1);
+  const navigation = { form, onBack: previous, onNext: next };
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <StepIndicator
-          compact
-          steps={stepIds.map((each) => ({ label: t(`steps.${each}`), icon: icons[each] }))}
-          current={step}
-          label={t("steps.label")}
-          completedLabel={t("steps.completed")}
-        />
-        <p className="text-center text-caption text-gray md:hidden">
-          {t("steps.progress", { current: step + 1, total: stepIds.length, name: t(`steps.${id}`) })}
-        </p>
-      </div>
+      {/* Une correction ne se fait pas dans l'ordre : pas de numéro d'étape. */}
+      {!revision && (
+        <div className="flex flex-col gap-2">
+          <StepIndicator
+            compact
+            steps={stepIds.map((each) => ({ label: t(`steps.${each}`), icon: icons[each] }))}
+            current={step}
+            label={t("steps.label")}
+            completedLabel={t("steps.completed")}
+          />
+          <p className="text-center text-caption text-gray md:hidden">
+            {t("steps.progress", { current: step + 1, total: stepIds.length, name: t(`steps.${id}`) })}
+          </p>
+        </div>
+      )}
 
       {id === "photo" && (
         <PhotoStep
           photo={photo}
+          kept={kept}
+          onBack={revision ? previous : undefined}
           error={photoError}
           onPhoto={keepPhoto}
           onError={setPhotoError}
@@ -212,15 +256,17 @@ function Wizard({ userId, planter }: PlantWizardProps) {
       {id === "position" && <PositionStep {...navigation} headingRef={heading} />}
       {id === "tree" && <TreeStep {...navigation} headingRef={heading} />}
       {id === "place" && <PlaceStep {...navigation} headingRef={heading} profileCountry={planter.countryCode} />}
-      {id === "details" && <DetailsStep {...navigation} headingRef={heading} />}
-      {id === "summary" && photo && (
+      {id === "details" && <DetailsStep {...navigation} declared={declared} headingRef={heading} />}
+      {id === "summary" && (hasPhoto || revision) && (
         <SummaryStep
           fields={fields}
           photo={photo}
+          kept={kept}
+          revision={revision && back ? { note: revision.note, back } : undefined}
           planterName={planter.name}
           sending={sending}
           failure={failure}
-          onBack={back}
+          onBack={revision ? undefined : previous}
           onPlant={plant}
           onEdit={(target) => open(stepIds.indexOf(target))}
           headingRef={heading}

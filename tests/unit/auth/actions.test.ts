@@ -6,6 +6,7 @@ import {
   changePasswordAction,
   logInAction,
   logOutAction,
+  logOutEverywhereAction,
   requestPasswordResetAction,
   resendCodeAction,
   resetPasswordAction,
@@ -27,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   changePassword: vi.fn(),
   openBrowserSession: vi.fn(),
   closeBrowserSession: vi.fn(),
+  closeEverySession: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -51,6 +53,7 @@ vi.mock("@/services/auth/password", () => ({
 vi.mock("@/services/auth/session", () => ({
   openBrowserSession: mocks.openBrowserSession,
   closeBrowserSession: mocks.closeBrowserSession,
+  closeEverySession: mocks.closeEverySession,
 }));
 
 const email = "awa@exemple.sn";
@@ -171,6 +174,16 @@ describe("déconnexion", () => {
   });
 });
 
+describe("déconnexion de tous les appareils", () => {
+  it.each([
+    ["fr", "/fr/connexion?etat=deconnecte-partout"],
+    ["en", "/en/login?etat=deconnecte-partout"],
+  ])("ferme toutes les sessions et envoie se reconnecter (%s)", async (locale, destination) => {
+    await expect(logOutEverywhereAction({ locale })).resolves.toEqual(redirect(destination));
+    expect(mocks.closeEverySession).toHaveBeenCalledOnce();
+  });
+});
+
 describe("mot de passe", () => {
   it("oublié : envoie vers la saisie du code", async () => {
     await expect(requestPasswordResetAction({ email, locale: "fr", captchaToken: "jeton" })).resolves.toEqual(
@@ -201,6 +214,7 @@ describe("garde commune", () => {
     ["resendCode", () => resendCodeAction({ email })],
     ["logIn", () => logInAction({ email, password: "x", locale: "fr" })],
     ["logOut", () => logOutAction({ locale: "fr" })],
+    ["logOutEverywhere", () => logOutEverywhereAction({ locale: "fr" })],
     ["requestPasswordReset", () => requestPasswordResetAction({ email, locale: "fr" })],
     ["resetPassword", () => resetPasswordAction({})],
     ["changePassword", () => changePasswordAction({})],

@@ -49,7 +49,8 @@ export function localSupabase(): { url: string; dbUrl: string; anonKey: string; 
 
 const sessions = new Map<Account, Promise<Cookie[]>>();
 
-function trustedClient() {
+/** Client Service Role du Supabase local, pour préparer les données d'un test et les vérifier. */
+export function trustedClient() {
   const supabase = localSupabase();
   if (!supabase) throw new Error("Supabase local absent");
   return createClient(supabase.url, supabase.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -97,11 +98,19 @@ export function sessionCookies(account: Account, baseURL: string): Promise<Cooki
   return cookies;
 }
 
+type TemporaryAccount = {
+  id: string;
+  email: string;
+  password: string;
+  cookies: Cookie[];
+  remove: () => Promise<void>;
+};
+
 /**
  * Un compte créé pour un seul test, et sa session. Pour un test qui change le compte lui-même
  * (rôles, notifications) : les comptes du seed doivent rester tels que le seed les a posés.
  */
-export async function temporaryAccount(baseURL: string): Promise<{ cookies: Cookie[]; remove: () => Promise<void> }> {
+export async function temporaryAccount(baseURL: string): Promise<TemporaryAccount> {
   const trusted = trustedClient();
   const email = `e2e-${randomUUID()}@example.test`;
   const created = await trusted.auth.admin.createUser({
@@ -113,6 +122,9 @@ export async function temporaryAccount(baseURL: string): Promise<{ cookies: Cook
   if (created.error) throw new Error(`Création du compte jetable impossible : ${created.error.message}`);
   const { id } = created.data.user;
   return {
+    id,
+    email,
+    password: PASSWORD,
     cookies: await openSession(email, baseURL),
     remove: async () => {
       const { error } = await trusted.auth.admin.deleteUser(id);

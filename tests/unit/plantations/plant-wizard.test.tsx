@@ -15,12 +15,14 @@ import { messages, renderWithIntl } from "../helpers/render-with-intl";
 const preparePhoto = vi.hoisted(() => vi.fn());
 const submit = vi.hoisted(() => vi.fn());
 const currentPosition = vi.hoisted(() => vi.fn());
+const replace = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/offline/prepare-photo", () => ({ preparePhoto }));
 vi.mock("@/lib/offline/submitter", () => ({ getPlantationSubmitter: () => ({ submit }) }));
 vi.mock("@/lib/geolocation/browser-position", () => ({ currentPosition }));
 vi.mock("@/i18n/navigation", () => ({
   getPathname: () => "/fr/planter",
+  useRouter: () => ({ replace }),
   Link: ({ href, ...props }: { href: string | { pathname: string; query?: Record<string, string> } }) => {
     const target = typeof href === "string" ? href : `${href.pathname}?${new URLSearchParams(href.query).toString()}`;
     return <a href={target} {...props} />;

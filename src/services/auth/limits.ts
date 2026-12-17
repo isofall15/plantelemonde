@@ -15,6 +15,7 @@ export const emailLimits = {
   requestPasswordReset: { max: 5, windowSeconds: 3600, blockSeconds: 3600 },
   resetPassword: { max: 5, windowSeconds: 600, blockSeconds: 900 },
   changePassword: { max: 5, windowSeconds: 900, blockSeconds: 900 },
+  deleteAccount: { max: 5, windowSeconds: 900, blockSeconds: 900 },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** Essais de connexion au-delà desquels Turnstile est demandé. */

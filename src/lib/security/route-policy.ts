@@ -48,6 +48,10 @@ export const apiRoutes = {
     rateLimit: { max: 600, windowSeconds: 600 },
   },
 
+  // Photo de profil de la personne connectée. Le bucket est public : seul ce chemin y écrit.
+  "PUT /api/profile/avatar": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+  "DELETE /api/profile/avatar": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+
   // Listes du formulaire « Planter un arbre » : publiques, et gardées une heure par le navigateur.
   "GET /api/references/tree-types": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
   "GET /api/references/countries": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
@@ -71,6 +75,13 @@ export const serverActions = {
   "auth.requestPasswordReset": { auth: "public", rateLimit: { max: 5, windowSeconds: 3600, blockSeconds: 3600 } },
   "auth.resetPassword": { auth: "public", rateLimit: { max: 15, windowSeconds: 900, blockSeconds: 900 } },
   "auth.changePassword": { auth: "user", rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 } },
+  "auth.logOutEverywhere": { auth: "user", rateLimit: { max: 10, windowSeconds: 900 } },
+
+  "profile.update": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+  "profile.deleteAccount": { auth: "user", rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 } },
+
+  "notifications.markRead": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
+  "notifications.markAllRead": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
 } as const satisfies Record<string, ActionPolicy>;
 
 /**

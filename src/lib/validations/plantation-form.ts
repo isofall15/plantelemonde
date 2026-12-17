@@ -98,23 +98,32 @@ function placeErrors({ countryCode, city }: PlantationFields): FieldErrors {
   };
 }
 
-function dateError(plantedOn: string, now: Date): FormErrorKey | null {
+function dateError(plantedOn: string, now: Date, declared: string | undefined): FormErrorKey | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(plantedOn)) return "dateRequired";
   const { min, max } = plantedOnBounds(now);
   if (plantedOn > max) return "dateInFuture";
-  return plantedOn < min ? "dateTooOld" : null;
+  return plantedOn < min && plantedOn !== declared ? "dateTooOld" : null;
 }
 
-function detailsErrors({ plantedOn, message }: PlantationFields, now: Date): FieldErrors {
-  const date = dateError(plantedOn, now);
+function detailsErrors({ plantedOn, message }: PlantationFields, now: Date, declared: string | undefined): FieldErrors {
+  const date = dateError(plantedOn, now, declared);
   return {
     ...(date ? { plantedOn: date } : {}),
     ...(length(message) > MESSAGE_MAX_LENGTH ? { message: "tooLong" as const } : {}),
   };
 }
 
-/** Ce qui empêche de quitter cette étape. Vide : on peut continuer. */
-export function validateStep(step: StepId, fields: PlantationFields, hasPhoto: boolean, now: Date): FieldErrors {
+/**
+ * Ce qui empêche de quitter cette étape. Vide : on peut continuer. `declared` est la date d'un
+ * arbre qu'on corrige : elle a été acceptée le jour de la déclaration, elle le reste.
+ */
+export function validateStep(
+  step: StepId,
+  fields: PlantationFields,
+  hasPhoto: boolean,
+  now: Date,
+  declared?: string,
+): FieldErrors {
   switch (step) {
     case "photo":
       return hasPhoto ? {} : { photo: "photoRequired" };
@@ -125,7 +134,7 @@ export function validateStep(step: StepId, fields: PlantationFields, hasPhoto: b
     case "place":
       return placeErrors(fields);
     case "details":
-      return detailsErrors(fields, now);
+      return detailsErrors(fields, now, declared);
     case "summary":
       return {};
   }
@@ -136,9 +145,10 @@ export function firstInvalidStep(
   fields: PlantationFields,
   hasPhoto: boolean,
   now: Date,
+  declared?: string,
 ): { step: StepId; errors: FieldErrors } | null {
   for (const step of stepIds) {
-    const errors = validateStep(step, fields, hasPhoto, now);
+    const errors = validateStep(step, fields, hasPhoto, now, declared);
     if (Object.keys(errors).length > 0) return { step, errors };
   }
   return null;

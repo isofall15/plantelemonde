@@ -471,6 +471,9 @@ isOneToOne: false
               "created": boolean,"declaration_id": string
             }[]
                            },
+"delete_account":
+{ Args: { "p_photos": Json,"p_user_id": string }; Returns: undefined
+                           },
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
                            },

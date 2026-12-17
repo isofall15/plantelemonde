@@ -41,5 +41,10 @@ export const routing = defineRouting({
     "/reinitialiser-mot-de-passe": { fr: "/reinitialiser-mot-de-passe", en: "/reset-password" },
     "/mentions-legales": { fr: "/mentions-legales", en: "/legal-notice" },
     "/politique-de-confidentialite": { fr: "/politique-de-confidentialite", en: "/privacy-policy" },
+    "/dashboard": "/dashboard",
+    "/dashboard/plantations": { fr: "/dashboard/plantations", en: "/dashboard/trees" },
+    "/dashboard/plantations/[id]": { fr: "/dashboard/plantations/[id]", en: "/dashboard/trees/[id]" },
+    "/dashboard/plantations/[id]/corriger": { fr: "/dashboard/plantations/[id]/corriger", en: "/dashboard/trees/[id]/edit" },
+    "/dashboard/parametres": { fr: "/dashboard/parametres", en: "/dashboard/settings" },
   },
 });

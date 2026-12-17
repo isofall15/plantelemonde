@@ -342,3 +342,24 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** la couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc. WCAG 1.4.11 demande 3:1 pour repérer le contour d’un champ, et en plein soleil on distinguait mal où écrire (question Q13).
 - **Décision :** une couleur dérivée `field` (`#6B9A7F`, 3,20:1 sur blanc et 3,06:1 sur le fond de page) pour le contour de `Input`, `Select` et `Textarea` seulement. `border` ne change pas pour les cartes, les séparateurs et les choix en liste.
 - **Source :** choix du porteur de projet, sur captures comparées, après le Prompt 09.
+
+## D-045 — Un profil public à partir du premier arbre approuvé
+
+- **Date :** 2026-12-17
+- **Contexte :** depuis le Prompt 05, `public_profiles` montrait le prénom, le nom, la ville et la biographie de tout compte actif, y compris celui d’une personne inscrite qui n’a encore rien planté.
+- **Décision :** la vue ne rend que les comptes actifs dont `approved_trees_count` est supérieur à 0. Si le dernier arbre approuvé d’une personne quitte cet état, son profil redevient privé. Les réglages le disent à côté du bouton « Enregistrer ».
+- **Source :** choix du porteur de projet, au Prompt 10.
+
+## D-046 — Les photos de profil sont écrites par le serveur seul
+
+- **Date :** 2026-12-17
+- **Contexte :** le Prompt 05 ouvrait à chacun l’écriture dans son dossier du bucket `avatars`, qui est public. Une image déposée avec son jeton, sans passer par l’application, aurait été publiée avec sa position GPS.
+- **Décision :** les politiques d’insertion, de modification et de suppression du bucket sont retirées. L’envoi passe par `PUT /api/profile/avatar`, qui contrôle et ré-encode. Le test de stockage du Prompt 05 qui vérifiait qu’une personne remplace son avatar en direct vérifie maintenant qu’elle ne le peut pas.
+- **Source :** Prompt 10.
+
+## D-047 — Supprimer son compte efface la personne et garde ses arbres approuvés
+
+- **Date :** 2026-12-17
+- **Contexte :** les arbres approuvés font les chiffres et la carte de la plateforme, mais leur message, leur ville, leur position exacte et jusqu’au chemin de leur photo désignent leur auteur.
+- **Décision :** suppression immédiate, sur mot de passe, sans délai de repentir. Les arbres approuvés restent sans auteur, réduits à l’espèce, au pays, à la date, à la position publique et à la photo principale renommée ; tout le reste est effacé. Détail et déroulé : `docs/SECURITY.md`, section 10.3. La politique de confidentialité à rédiger (Q8) devra dire la même chose.
+- **Source :** Prompt 10.

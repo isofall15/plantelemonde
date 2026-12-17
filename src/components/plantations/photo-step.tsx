@@ -11,6 +11,7 @@ import { MediaFrame } from "@/components/ui/media-frame";
 import { Spinner } from "@/components/ui/spinner";
 import { preparePhoto, type PreparedPhoto } from "@/lib/offline/prepare-photo";
 import { formatBytes } from "@/lib/utils/format";
+import type { StoredPhoto } from "@/lib/offline/draft";
 import type { FormErrorKey } from "@/lib/validations/plantation-form";
 
 import { BackButton, NextButton, StepScreen } from "./step-screen";
@@ -18,7 +19,11 @@ import { useObjectUrl } from "./use-object-url";
 
 type PhotoStepProps = {
   photo: PreparedPhoto | null;
+  /** La photo déjà déclarée d'un arbre qu'on corrige, gardée tant qu'aucune autre n'est prise. */
+  kept?: StoredPhoto | null;
   error: FormErrorKey | null;
+  /** Sans action, « Retour » quitte l'assistant. */
+  onBack?: (() => void) | undefined;
   onPhoto: (photo: PreparedPhoto) => void;
   onError: (error: FormErrorKey | null) => void;
   onNext: () => void;
@@ -27,7 +32,7 @@ type PhotoStepProps = {
 
 const choice = "min-h-28 px-2 py-3";
 
-export function PhotoStep({ photo, error, onPhoto, onError, onNext, headingRef }: PhotoStepProps) {
+export function PhotoStep({ photo, kept = null, error, onBack, onPhoto, onError, onNext, headingRef }: PhotoStepProps) {
   const t = useTranslations("plant");
   const locale = useLocale();
   const camera = useRef<HTMLInputElement>(null);
@@ -58,7 +63,7 @@ export function PhotoStep({ photo, error, onPhoto, onError, onNext, headingRef }
       headingRef={headingRef}
       actions={
         <>
-          <BackButton />
+          <BackButton onClick={onBack} />
           <NextButton onClick={onNext} disabled={preparing} />
         </>
       }
@@ -70,6 +75,8 @@ export function PhotoStep({ photo, error, onPhoto, onError, onNext, headingRef }
             {t("photo.preparing")}
           </p>
         </div>
+      ) : !photo && kept ? (
+        <MediaFrame src={kept.url} alt={t("photo.alt")} ratio="4/3" width={kept.width} height={kept.height} priority />
       ) : (
         photo &&
         url && (
@@ -89,7 +96,7 @@ export function PhotoStep({ photo, error, onPhoto, onError, onNext, headingRef }
 
       <div className="grid grid-cols-2 gap-3">
         <Button
-          variant={photo ? "secondary" : "primary"}
+          variant={photo || kept ? "secondary" : "primary"}
           className={choice}
           disabled={preparing}
           onClick={() => camera.current?.click()}

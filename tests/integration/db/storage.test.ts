@@ -220,7 +220,7 @@ describe(AVATARS, () => {
 
   beforeAll(async () => {
     avatar = `${alice.id}/${name()}`;
-    const { error } = await upload(alice.client, AVATARS, avatar, image("avatar d'Alice"));
+    const { error } = await upload(service, AVATARS, avatar, image("avatar d'Alice"));
     expect(error).toBeNull();
   });
 
@@ -259,24 +259,42 @@ describe(AVATARS, () => {
     expect(await contentOf(AVATARS, target)).toBeNull();
   });
 
+  // Les limites du bucket tiennent même pour le serveur, seul à y écrire.
   it("refuse un fichier de plus de 512 Ko", async () => {
     const target = `${alice.id}/${name()}`;
-    const { error } = await upload(alice.client, AVATARS, target, image("a".repeat(530_000)));
+    const { error } = await upload(service, AVATARS, target, image("a".repeat(530_000)));
     expect(error).not.toBeNull();
+    expect(await contentOf(AVATARS, target)).toBeNull();
   });
 
   it("refuse un SVG", async () => {
     const target = `${alice.id}/${randomUUID()}.svg`;
-    const { error } = await upload(alice.client, AVATARS, target, image("<svg/>", "image/svg+xml"));
+    const { error } = await upload(service, AVATARS, target, image("<svg/>", "image/svg+xml"));
     expect(error).not.toBeNull();
+    expect(await contentOf(AVATARS, target)).toBeNull();
   });
 
-  it("le propriétaire remplace puis supprime son avatar", async () => {
-    const mine = `${bob.id}/${name()}`;
-    expect((await upload(bob.client, AVATARS, mine, image("premier"))).error).toBeNull();
-    expect((await upload(bob.client, AVATARS, mine, image("second"), true)).error).toBeNull();
-    expect(await contentOf(AVATARS, mine)).toBe("second");
-    expect((await bob.client.storage.from(AVATARS).remove([mine])).error).toBeNull();
-    expect(await contentOf(AVATARS, mine)).toBeNull();
+  // Déposée avec le jeton de la personne, une photo garderait ses métadonnées, position comprise.
+  it.each([
+    ["une personne, dans son propre dossier", () => alice.client, () => alice.id],
+    ["un modérateur, dans le sien", () => moderator.client, () => moderator.id],
+    ["un administrateur, dans le sien", () => admin.client, () => admin.id],
+  ])("seul le serveur écrit : %s est refusé", async (_label, client, folder) => {
+    const target = `${folder()}/${name()}`;
+    const { error } = await upload(client(), AVATARS, target);
+    expect(error).not.toBeNull();
+    expect(await contentOf(AVATARS, target)).toBeNull();
+  });
+
+  it("le propriétaire ne remplace pas son avatar sans passer par le serveur", async () => {
+    const { error } = await upload(alice.client, AVATARS, avatar, image("avec sa position"), true);
+    expect(error).not.toBeNull();
+    expect(await contentOf(AVATARS, avatar)).toBe("avatar d'Alice");
+  });
+
+  it("ni ne le déplace, ni ne le supprime", async () => {
+    await alice.client.storage.from(AVATARS).move(avatar, `${alice.id}/${name()}`);
+    await alice.client.storage.from(AVATARS).remove([avatar]);
+    expect(await contentOf(AVATARS, avatar)).toBe("avatar d'Alice");
   });
 });

@@ -79,12 +79,12 @@ Points à préciser lors des prompts concernés :
 
 | Point | À traiter au |
 |---|:-:|
-| Le Prompt 05 demande que chacun puisse écrire dans son dossier d'`avatars`, qui est un bucket public. Une image déposée sans passer par le serveur garde ses métadonnées EXIF, position GPS comprise. Retirer ce droit d'écriture quand l'envoi d'avatar passera par le serveur. | Prompt 10 |
-| À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Prompt 10 |
+| Le Prompt 05 demande que chacun puisse écrire dans son dossier d'`avatars`, qui est un bucket public. Une image déposée sans passer par le serveur garde ses métadonnées EXIF, position GPS comprise. Retirer ce droit d'écriture quand l'envoi d'avatar passera par le serveur. | Fait au Prompt 10 (10.2) |
+| À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Fait au Prompt 10 (10.3) |
 | Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Prompt 11 |
-| `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Prompt 10 |
+| `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Fait au Prompt 10 (D-045) |
 | `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |
-| Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Prompt 10 |
+| Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Compte supprimé : fait au Prompt 10 (10.3). Compte suspendu : Prompt 11 |
 | Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | Prompt 11 |
 | Relevé au Prompt 08. Une correction écrite directement en base par l'auteur d'une déclaration en attente ne refait pas les contrôles de cohérence. `review_reasons` est une aide : l'écran de modération montre le point sur la carte dans tous les cas. | Prompt 11 |
 
@@ -242,3 +242,50 @@ La page `/planter` appelle `guardPage` ; le formulaire n’ajoute aucun droit, e
 - `withApi` n’autorise un cache (`maxAgeSeconds`) que sur un GET déclaré `public`. Toute autre réponse reste en `no-store`.
 - `photo_location`, la position lue dans la photo avant compression, vient du navigateur : elle ne sert qu’à ajouter ou non `photo_location_mismatch` aux raisons de vérifier, et n’est pas enregistrée (D-041).
 - Le brouillon (champs et photo compressée) est en `sessionStorage`, sous une clé par compte. Il ne contient ni jeton ni adresse e-mail, et `clearLocalData()` l’efface à la déconnexion.
+
+## 10. Espace personnel (Prompt 10)
+
+Les pages sous `/dashboard` appellent `guardPage`, sont rendues à chaque requête et portent `noindex`. Chaque lecture filtre sur la personne connectée **en plus** de la RLS, qui laisse l’équipe de modération tout lire : « Mes arbres » ne montre à un modérateur que les siens. L’arbre d’une autre personne et un arbre qui n’existe pas donnent la même page introuvable.
+
+### 10.1. Qui peut quoi
+
+Toutes ces entrées passent par `withApi` ou `withAction` : origine, session, limite de débit, validation Zod.
+
+| Entrée | Sur quoi | Contrôles propres |
+|---|---|---|
+| Action `profile.update` | Son profil | Six champs, nommés un à un : prénom, nom, pays, ville, biographie, langue. Ni statut, ni rôle, ni compteur, ni adresse e-mail |
+| `PUT` et `DELETE /api/profile/avatar` | Sa photo de profil | Voir 10.2 |
+| Actions `notifications.markRead` et `notifications.markAllRead` | Ses notifications | La RLS n’ouvre que la colonne `is_read` |
+| Action `auth.logOutEverywhere` | Ses sessions | Journal : `auth.sessions.revoke`. Nos pages et notre API refusent les autres appareils tout de suite ; un jeton déjà émis reste accepté par PostgREST et Storage jusqu’à son expiration |
+| Action `profile.deleteAccount` | Son compte | Mot de passe redemandé, 5 essais par quart d’heure. Journal : `account.delete`. Refusée à un superadministrateur |
+
+Un profil n’est public qu’à partir du premier arbre approuvé de la personne (D-045). L’adresse e-mail n’est dans aucune vue publique.
+
+### 10.2. Photo de profil
+
+- Le bucket `avatars` est public en lecture et ne reçoit d’écriture que du serveur (D-046).
+- Le navigateur recadre à 256 px avant l’envoi, pour la connexion. Le serveur ne s’y fie pas : 512 Ko au plus, signature du fichier contrôlée, ré-encodage en WebP de 256 px sans aucune métadonnée.
+- Le nom du fichier est aléatoire et change à chaque photo ; la précédente est effacée.
+
+### 10.3. Suppression du compte
+
+La personne la demande depuis ses réglages et redonne son mot de passe. C’est immédiat et définitif (D-047).
+
+| Donnée | Ce qu’elle devient |
+|---|---|
+| Adresse e-mail, mot de passe, sessions, profil, rôles, notifications | Effacés |
+| Photo de profil | Effacée |
+| Arbres en attente, refusés ou signalés, avec leurs photos et leur historique | Effacés |
+| Arbres approuvés : espèce (y compris le nom saisi sous « Autre »), pays, continent, date de plantation | Gardés, sans auteur. Ils restent comptés |
+| Arbres approuvés : message, ville, précision GPS, note de modération, raisons de vérifier, historique, identifiant d’envoi | Effacés |
+| Arbres approuvés : position exacte | Remplacée par la position publique, déjà arrondie |
+| Arbres approuvés : photo principale | Gardée, copiée sous `anonyme/…`, un nom qui ne contient plus l’identifiant du compte. Les photos remplacées au fil des corrections sont effacées |
+| Lignes de `audit_logs` | Gardées, avec l’identifiant d’un compte qui n’existe plus |
+
+Déroulé :
+
+1. Le serveur copie les photos gardées sous leurs nouveaux noms. Une copie qui échoue arrête tout.
+2. `delete_account`, réservée à la clé Service Role, fait tout le reste en base en une transaction. Si un arbre a été approuvé entre-temps, elle refuse et rien n’a changé.
+3. Le serveur efface les dossiers du compte dans les trois buckets. Un échec ici est journalisé : le compte est déjà supprimé, les fichiers sont à retirer à la main.
+
+Ce que la règle ne fait pas : une photo d’arbre approuvé peut montrer la personne elle-même, ou un lieu reconnaissable. Elle reste ; la faire retirer se demande à contact@plantelemonde.com. Les sauvegardes de la base gardent les données le temps de leur conservation.
