@@ -23,6 +23,7 @@ export const officialColors = {
 /** Variantes dérivées, réservées aux usages décrits dans docs/DESIGN.md. */
 export const derivedColors = {
   "primary-dark": "#14613B",
+  field: "#6B9A7F",
   "error-text": "#C53030",
   "success-text": "#276749",
   "primary-soft": "#E8F3ED",
@@ -81,6 +82,8 @@ export const colorPairs: readonly ColorPair[] = [
   { foreground: "primary", background: "surface", kind: "ui", usage: "Anneau de focus sur une carte" },
   { foreground: "primary-light", background: "background", kind: "ui", usage: "Icône ou accent sans texte sur la page" },
   { foreground: "primary-light", background: "surface", kind: "ui", usage: "Icône ou accent sans texte sur une carte" },
+  { foreground: "field", background: "background", kind: "ui", usage: "Contour d'un champ de saisie, sur la page" },
+  { foreground: "field", background: "surface", kind: "ui", usage: "Contour d'un champ de saisie, sur une carte" },
   { foreground: "error", background: "background", kind: "ui", usage: "Bordure d'un champ en erreur, sur la page" },
   { foreground: "error", background: "surface", kind: "ui", usage: "Bordure d'un champ en erreur, sur une carte" },
   { foreground: "success", background: "background", kind: "ui", usage: "Bordure ou icône de succès, sur la page" },

@@ -93,6 +93,15 @@ test.describe("charte graphique", () => {
     await expect(main).toHaveCSS("padding-bottom", byWidth(page, "48px", "48px", "80px"));
   });
 
+  test("les champs de saisie ont le contour foncé, visible en plein soleil", async ({ page }) => {
+    for (const control of ["input:enabled", "select:enabled", "textarea:enabled"]) {
+      await expect(page.locator("main").locator(control).first(), control).toHaveCSS(
+        "border-top-color",
+        "rgb(107, 154, 127)",
+      );
+    }
+  });
+
   test("la page ne déborde pas horizontalement", async ({ page }) => {
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
