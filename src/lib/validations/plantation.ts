@@ -83,13 +83,23 @@ const newPlantingDate = notInFuture.superRefine((value, context) => {
   }
 });
 
+const coordinates = {
+  latitude: z.number(message("invalid")).min(-90, message("invalid")).max(90, message("invalid")),
+  longitude: z.number(message("invalid")).min(-180, message("invalid")).max(180, message("invalid")),
+};
+
+/**
+ * Position lue dans la photo par le navigateur, avant la compression qui l'efface. Elle ne sert
+ * qu'au contrôle de cohérence : elle n'est pas enregistrée.
+ */
+const photoLocation = z.strictObject(coordinates);
+
 const fields = {
   tree_type_id: z.int(message("invalid")).min(1, message("invalid")).max(32_767, message("invalid")),
   other_tree_label: requiredText(OTHER_TREE_MAX_LENGTH),
   country_code: z.string(message("invalid")).regex(/^[A-Z]{2}$/, message("invalid")),
   city: optionalText(CITY_MAX_LENGTH),
-  latitude: z.number(message("invalid")).min(-90, message("invalid")).max(90, message("invalid")),
-  longitude: z.number(message("invalid")).min(-180, message("invalid")).max(180, message("invalid")),
+  ...coordinates,
   location_source: z.enum(["gps", "manual"], message("invalid")),
   accuracy_m: z.number(message("invalid")).min(0, message("invalid")).max(100_000, message("invalid")).nullable(),
   message: optionalText(MESSAGE_MAX_LENGTH, true),
@@ -113,11 +123,7 @@ export const createPlantationSchema = z
     accuracy_m: fields.accuracy_m.optional(),
     planted_on: newPlantingDate,
     message: fields.message.optional(),
-    /**
-     * Position lue dans la photo par le navigateur, avant la compression qui l'efface. Elle ne
-     * sert qu'au contrôle de cohérence : elle n'est pas enregistrée.
-     */
-    photo_location: z.strictObject({ latitude: fields.latitude, longitude: fields.longitude }).optional(),
+    photo_location: photoLocation.optional(),
   })
   .refine((value) => value.tree_type_id !== undefined || value.other_tree_label !== undefined, {
     path: ["other_tree_label"],
@@ -140,6 +146,8 @@ export const updatePlantationSchema = z
     accuracy_m: fields.accuracy_m.optional(),
     planted_on: notInFuture.optional(),
     message: fields.message.optional(),
+    /** Accompagne une nouvelle photo. */
+    photo_location: photoLocation.optional(),
   })
   .refine((value) => (value.latitude === undefined) === (value.longitude === undefined), {
     path: ["longitude"],

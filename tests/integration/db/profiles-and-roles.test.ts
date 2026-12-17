@@ -6,6 +6,7 @@ import {
   closePool,
   createActor,
   expectPermissionDenied,
+  insertPlantation,
   sql,
   type Actor,
   type AppRole,
@@ -264,7 +265,26 @@ describe("profils publics", () => {
   const publicProfile = (id: string) =>
     anonClient().from("public_profiles").select("*").eq("id", id);
 
+  it("n'existent pas avant le premier arbre approuvé", async () => {
+    const actor = await createActor();
+    expect((await publicProfile(actor.id)).data).toEqual([]);
+
+    await insertPlantation(actor.id, { status: "pending" });
+    await insertPlantation(actor.id, { status: "rejected" });
+    expect((await publicProfile(actor.id)).data).toEqual([]);
+  });
+
+  it("apparaissent au premier arbre approuvé, et disparaissent avec le dernier", async () => {
+    const actor = await createActor();
+    const id = await insertPlantation(actor.id, { status: "approved" });
+    expect((await publicProfile(actor.id)).data).toEqual([expect.objectContaining({ approved_trees_count: 1 })]);
+
+    await sql("update public.plantations set status = 'flagged' where id = $1", [id]);
+    expect((await publicProfile(actor.id)).data).toEqual([]);
+  });
+
   it("n'exposent que les colonnes non sensibles", async () => {
+    await insertPlantation(user.id, { status: "approved" });
     const { data, error } = await publicProfile(user.id);
     expect(error).toBeNull();
     expect(Object.keys(data![0]!).sort()).toEqual(
@@ -286,6 +306,9 @@ describe("profils publics", () => {
 
   it("ne montrent pas un compte suspendu", async () => {
     const actor = await createActor();
+    await insertPlantation(actor.id, { status: "approved" });
+    expect((await publicProfile(actor.id)).data).toHaveLength(1);
+
     await sql("update public.profiles set status = 'suspended' where id = $1", [actor.id]);
     expect((await publicProfile(actor.id)).data).toEqual([]);
   });

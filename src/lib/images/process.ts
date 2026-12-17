@@ -2,7 +2,7 @@ import "server-only";
 
 import sharp, { type Metadata } from "sharp";
 
-import { plantationLimits } from "@/constants/limits";
+import { avatarLimits, plantationLimits } from "@/constants/limits";
 import type { Coordinates } from "@/lib/geolocation/plantation-checks";
 import { AppError } from "@/lib/security/errors";
 
@@ -28,12 +28,9 @@ const refuse = (reason: string, cause?: unknown) =>
 
 const hex = (channel: number) => Math.round(channel).toString(16).padStart(2, "0");
 
-/**
- * Contrôle une photo reçue, puis la ré-encode. Rien du fichier d'origine n'est conservé : les
- * deux variantes sont reconstruites à partir des pixels, sans EXIF, sans GPS, sans commentaire.
- */
-export async function processPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
-  if (bytes.byteLength > plantationLimits.photoMaxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
+/** Les contrôles communs à toute image reçue : poids, signature, intégrité, dimensions. */
+async function openChecked(bytes: Uint8Array, maxBytes: number) {
+  if (bytes.byteLength > maxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
 
   const format = detectImageFormat(bytes);
   if (!format) throw new AppError("UNSUPPORTED_MEDIA_TYPE", { message: "signature d'image inconnue" });
@@ -50,6 +47,16 @@ export async function processPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
   }
   const { photoMaxSide } = plantationLimits;
   if (metadata.width > photoMaxSide || metadata.height > photoMaxSide) throw refuse("dimensions trop grandes");
+
+  return { open, metadata };
+}
+
+/**
+ * Contrôle une photo reçue, puis la ré-encode. Rien du fichier d'origine n'est conservé : les
+ * deux variantes sont reconstruites à partir des pixels, sans EXIF, sans GPS, sans commentaire.
+ */
+export async function processPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
+  const { open, metadata } = await openChecked(bytes, plantationLimits.photoMaxBytes);
 
   try {
     const upright = open().autoOrient();
@@ -75,6 +82,24 @@ export async function processPhoto(bytes: Uint8Array): Promise<ProcessedPhoto> {
       dominantColor: `#${hex(dominant.r)}${hex(dominant.g)}${hex(dominant.b)}`,
       location: metadata.exif ? readGpsLocation(metadata.exif) : null,
     };
+  } catch (error) {
+    throw refuse("image corrompue", error);
+  }
+}
+
+/**
+ * Contrôle une photo de profil comme une photo d'arbre, puis la ré-encode en un carré WebP. Elle
+ * ira dans un bucket public : rien du fichier d'origine ne doit y arriver, et surtout pas sa position.
+ */
+export async function processAvatar(bytes: Uint8Array): Promise<Buffer> {
+  const { open } = await openChecked(bytes, avatarLimits.maxBytes);
+
+  try {
+    return await open()
+      .autoOrient()
+      .resize(avatarLimits.size, avatarLimits.size, { fit: "cover" })
+      .webp({ quality: 80 })
+      .toBuffer();
   } catch (error) {
     throw refuse("image corrompue", error);
   }

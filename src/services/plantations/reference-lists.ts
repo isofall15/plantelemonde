@@ -27,7 +27,8 @@ export type CountryList = {
 /** Bien au-dessus de ce que les référentiels contiennent : une borne, pas une pagination. */
 const LIMIT = 500;
 
-function nameIn(names: unknown, locale: Locale): string {
+/** Le nom d'un référentiel (arbre, pays, continent) dans la langue demandée, en français à défaut. */
+export function nameIn(names: unknown, locale: Locale): string {
   const all = names as Partial<Record<string, string>>;
   return all[locale] ?? all.fr ?? "";
 }

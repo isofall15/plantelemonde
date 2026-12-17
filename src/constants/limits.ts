@@ -30,3 +30,16 @@ export const plantationLimits = {
   /** Durée de validité de l'adresse d'une photo non publiée, en secondes. */
   signedUrlSeconds: 600,
 } as const;
+
+/** Limites de la photo de profil. Le poids est celui du bucket `avatars`. */
+export const avatarLimits = {
+  maxBytes: 512 * 1024,
+  /** Côté du carré enregistré, en pixels. */
+  size: 256,
+} as const;
+
+/** Ce que la vue d'ensemble de l'espace personnel montre au plus. */
+export const dashboardLimits = {
+  latestPlantations: 3,
+  notifications: 10,
+} as const;

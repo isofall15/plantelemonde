@@ -19,13 +19,16 @@ type DetailsStepProps = {
   onBack: () => void;
   onNext: () => void;
   headingRef: Ref<HTMLHeadingElement>;
+  /** Date d'un arbre qu'on corrige : elle reste proposée, même si elle est devenue ancienne. */
+  declared?: string | undefined;
 };
 
-export function DetailsStep({ form, onBack, onNext, headingRef }: DetailsStepProps) {
+export function DetailsStep({ form, onBack, onNext, headingRef, declared }: DetailsStepProps) {
   const t = useTranslations("plant");
   const { control } = form;
   const message = useWatch({ control, name: "message" });
   const now = new Date();
+  const { min } = plantedOnBounds(now);
   const formatError = (key: string) => t(`errors.${key as FormErrorKey}`);
 
   return (
@@ -48,7 +51,7 @@ export function DetailsStep({ form, onBack, onNext, headingRef }: DetailsStepPro
             {...field}
             {...attributes}
             type="date"
-            min={plantedOnBounds(now).min}
+            min={declared && declared < min ? declared : min}
             max={localDate(now)}
             className="min-h-14"
           />

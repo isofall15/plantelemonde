@@ -22,7 +22,7 @@ import { MediaFrame } from "@/components/ui/media-frame";
 import { plantationLimits } from "@/constants/limits";
 import type { Locale } from "@/i18n/locales";
 import { getPathname, Link } from "@/i18n/navigation";
-import type { PlantationFields } from "@/lib/offline/draft";
+import type { PlantationFields, StoredPhoto } from "@/lib/offline/draft";
 import type { PreparedPhoto } from "@/lib/offline/prepare-photo";
 import type { SubmitFailure } from "@/lib/offline/submitter";
 import { cn } from "@/lib/utils/cn";
@@ -32,13 +32,20 @@ import { stepForServerFields, type StepId } from "@/lib/validations/plantation-f
 import { BackButton, StepScreen } from "./step-screen";
 import { useObjectUrl } from "./use-object-url";
 
+/** Où revenir en quittant le récapitulatif, ou après s'être reconnecté. */
+type ReturnHref = "/planter" | { pathname: "/dashboard/plantations/[id]"; params: { id: string } };
+
 type SummaryStepProps = {
   fields: PlantationFields;
-  photo: PreparedPhoto;
+  photo: PreparedPhoto | null;
+  /** Montrée à la place de `photo` quand on corrige un arbre sans changer sa photo. */
+  kept?: StoredPhoto | null;
+  /** Présent quand on corrige un arbre déjà déclaré. */
+  revision?: { note: string | null; back: ReturnHref } | undefined;
   planterName: string;
   sending: boolean;
   failure: SubmitFailure | null;
-  onBack: () => void;
+  onBack?: (() => void) | undefined;
   onPlant: () => void;
   onEdit: (step: StepId) => void;
   headingRef: Ref<HTMLHeadingElement>;
@@ -80,7 +87,13 @@ function Row({ icon: Icon, label, children, onEdit, disabled }: RowProps) {
   );
 }
 
-function FailureNotice({ failure, onEdit }: { failure: SubmitFailure; onEdit: (step: StepId) => void }) {
+type FailureNoticeProps = {
+  failure: SubmitFailure;
+  onEdit: (step: StepId) => void;
+  back: ReturnHref;
+};
+
+function FailureNotice({ failure, onEdit, back }: FailureNoticeProps) {
   const t = useTranslations("plant");
   const locale = useLocale() as Locale;
   const { reason } = failure;
@@ -91,7 +104,7 @@ function FailureNotice({ failure, onEdit }: { failure: SubmitFailure; onEdit: (s
         <span>{t(`failure.${reason}Help`, { max: plantationLimits.perDay })}</span>
         {reason === "unauthenticated" && (
           <Link
-            href={{ pathname: "/connexion", query: { next: getPathname({ href: "/planter", locale }) } }}
+            href={{ pathname: "/connexion", query: { next: getPathname({ href: back, locale }) } }}
             className={cn(buttonVariants({ variant: "secondary" }), "px-4")}
           >
             <LogIn aria-hidden className="size-5 shrink-0" />
@@ -121,6 +134,8 @@ function FailureNotice({ failure, onEdit }: { failure: SubmitFailure; onEdit: (s
 export function SummaryStep({
   fields,
   photo,
+  kept = null,
+  revision,
   planterName,
   sending,
   failure,
@@ -131,30 +146,37 @@ export function SummaryStep({
 }: SummaryStepProps) {
   const t = useTranslations("plant");
   const locale = useLocale();
-  const url = useObjectUrl(photo.blob);
+  const url = useObjectUrl(photo?.blob ?? null);
+  const image = photo ? url && { url, width: photo.width, height: photo.height } : kept;
   const edit = (step: StepId) => () => onEdit(step);
   const country = fields.countryName || fields.countryCode;
 
   return (
     <StepScreen
       icon={Sprout}
-      title={t("summary.title")}
-      instruction={t("summary.instruction")}
-      speech={t("summary.speech")}
+      title={revision ? t("revise.title") : t("summary.title")}
+      instruction={revision ? t("revise.instruction") : t("summary.instruction")}
+      speech={revision ? [t("revise.speech"), revision.note].filter(Boolean).join(" ") : t("summary.speech")}
       headingRef={headingRef}
       actions={
         <>
           <Button size="lg" icon={Sprout} loading={sending} onClick={onPlant} className="col-span-2 min-h-16">
-            {t("summary.submit")}
+            {revision ? t("revise.submit") : t("summary.submit")}
           </Button>
-          <BackButton onClick={onBack} disabled={sending} className="col-span-2" />
+          <BackButton onClick={onBack} href={revision?.back} disabled={sending} className="col-span-2" />
         </>
       }
     >
-      {failure && <FailureNotice failure={failure} onEdit={onEdit} />}
+      {revision?.note && (
+        <Alert variant="warning" title={t("revise.note")}>
+          <span className="whitespace-pre-line">{revision.note}</span>
+        </Alert>
+      )}
 
-      {url && (
-        <MediaFrame src={url} alt={t("photo.alt")} ratio="4/3" width={photo.width} height={photo.height} priority />
+      {failure && <FailureNotice failure={failure} onEdit={onEdit} back={revision?.back ?? "/planter"} />}
+
+      {image && (
+        <MediaFrame src={image.url} alt={t("photo.alt")} ratio="4/3" width={image.width} height={image.height} priority />
       )}
 
       <ul className="flex flex-col divide-y divide-border">

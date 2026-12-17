@@ -87,7 +87,9 @@
       "submit": "Log me in",
       "forgot": "Forgot password",
       "createAccount": "Create an account",
-      "passwordChanged": "Your password has been changed. Log in with the new one."
+      "passwordChanged": "Your password has been changed. Log in with the new one.",
+      "loggedOutEverywhere": "You are logged out on all your devices. Log in to come back.",
+      "accountDeleted": "Your account is deleted. Thank you for the trees you planted."
     },
     "verify": {
       "lead": "Check your email.",
@@ -250,7 +252,9 @@
       "changePhoto": "Change the photo",
       "invalid": "One detail needs correcting",
       "invalidHelp": "Nothing is lost.",
-      "fix": "Correct it"
+      "fix": "Correct it",
+      "locked": "This tree can no longer be corrected",
+      "lockedHelp": "It may already have been reviewed. Check its status in “My trees”."
     },
     "done": {
       "title": "Thank you for this tree",
@@ -263,6 +267,13 @@
       "queuedSpeech": "Your tree is saved on your phone. It will be sent by itself as soon as the network is back.",
       "again": "Plant another tree",
       "list": "See my trees"
+    },
+    "revise": {
+      "title": "Correct it, then send it again",
+      "instruction": "Tap the pencil next to what needs to change.",
+      "speech": "This is your tree, as you declared it. Tap the pencil next to what needs to change. When everything is right, tap the green button: Send my tree again.",
+      "note": "What the team says",
+      "submit": "Send my tree again"
     }
   },
   "map": {},
@@ -375,7 +386,157 @@
     "menu": "Menu"
   },
   "validation": {},
-  "dashboard": {},
+  "dashboard": {
+    "nav": {
+      "label": "My space",
+      "overview": "Home",
+      "trees": "My trees",
+      "settings": "Settings"
+    },
+    "listen": "Listen",
+    "stopListening": "Stop listening",
+    "close": "Close",
+    "cancel": "Cancel",
+    "failed": "That didn’t work. Check your connection, then try again.",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "flagged": "Flagged",
+      "correction": "To correct"
+    },
+    "counts": {
+      "title": "How my trees are doing",
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "flagged": "Flagged"
+    },
+    "overview": {
+      "greeting": "Hello {name}",
+      "greetingUnnamed": "Hello",
+      "plant": "Plant a tree",
+      "latest": "My latest trees",
+      "all": "See all my trees",
+      "emptyTitle": "Your first tree is waiting",
+      "emptyDescription": "Plant a tree, take its picture, and it will show up here."
+    },
+    "notifications": {
+      "title": "News about my trees",
+      "unread": "{count, plural, one {# new} other {# new}}",
+      "empty": "Nothing new for now.",
+      "approved": "Your tree is approved. Thank you!",
+      "rejected": "Your tree was rejected.",
+      "correction": "A correction is requested for your tree.",
+      "new": "New",
+      "see": "See the tree",
+      "markRead": "Mark as read",
+      "markAllRead": "Mark all as read"
+    },
+    "trees": {
+      "title": "My trees",
+      "description": "All the trees you declared, with their status.",
+      "filters": "Show",
+      "all": "All",
+      "list": "List of my trees",
+      "next": "See more",
+      "first": "Back to the most recent",
+      "emptyTitle": "No trees yet",
+      "emptyDescription": "The trees you declare will show up here.",
+      "emptyFilteredTitle": "No trees here",
+      "emptyFilteredDescription": "You have no trees with this status.",
+      "showAll": "Show all my trees",
+      "deleted": "The tree is deleted.",
+      "photoAlt": "Photo of the tree: {tree}"
+    },
+    "tree": {
+      "title": "My tree",
+      "description": "Its photo, its details and its status.",
+      "back": "My trees",
+      "resent": "Thank you. Your tree is back with the team for review.",
+      "pendingTitle": "Your tree is waiting to be reviewed",
+      "pendingText": "Our team will check it. The answer will show up here.",
+      "approvedTitle": "Your tree is approved",
+      "approvedText": "It counts among the trees planted. Thank you!",
+      "rejectedTitle": "Your tree was rejected",
+      "correctionTitle": "Something needs to be corrected",
+      "flaggedTitle": "Your tree is being checked",
+      "flaggedText": "Our team is taking a closer look. The answer will show up here.",
+      "date": "Planted on",
+      "place": "Place",
+      "message": "Message",
+      "revise": "Correct and send again",
+      "delete": "Delete this tree",
+      "deleteTitle": "Delete this tree?",
+      "deleteDescription": "Its photo and its details will be erased. They cannot be recovered.",
+      "deleteConfirm": "Yes, delete",
+      "deleteFailed": "The tree was not deleted. Check your connection, then try again."
+    },
+    "revise": {
+      "title": "Correct my tree",
+      "description": "Change what needs changing, then send your tree again."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Your profile, your password and your account.",
+      "saved": "Your settings are saved."
+    },
+    "profile": {
+      "title": "My profile",
+      "visibility": "As soon as one of your trees is approved, your name, your photo, your town and these few words can be seen on the site. Your email address is never shown.",
+      "country": "Country",
+      "noCountry": "I’d rather not say",
+      "city": "Town or village",
+      "bio": "A few words about me",
+      "bioCounter": "{count} / {max}",
+      "language": "Preferred language",
+      "save": "Save"
+    },
+    "avatar": {
+      "title": "My photo",
+      "alt": "My profile photo",
+      "choose": "Choose a photo",
+      "change": "Change photo",
+      "remove": "Remove photo",
+      "sending": "Sending the photo…",
+      "saved": "Your photo is saved.",
+      "removed": "Your photo is removed.",
+      "unreadable": "This picture can’t be used. Try another photo."
+    },
+    "password": {
+      "title": "Change my password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "The new one again",
+      "submit": "Change the password",
+      "changed": "Your password is changed. Your other devices are logged out.",
+      "wrong": "The current password is not right."
+    },
+    "devices": {
+      "title": "My devices",
+      "description": "Lost your phone, or logged in on someone else’s? Log out everywhere.",
+      "button": "Log me out everywhere",
+      "confirmTitle": "Log out everywhere?",
+      "confirmDescription": "You will need your password to come back, on this phone too.",
+      "confirm": "Yes, log me out"
+    },
+    "account": {
+      "title": "Delete my account",
+      "description": "You can leave whenever you like, and have what is about you erased.",
+      "button": "Delete my account",
+      "confirmTitle": "Delete your account?",
+      "erased": "This will be erased: your name, your photo, your email address, and the trees that are not approved.",
+      "kept": "Your approved trees will still be counted, with their photo, but without your name, your message, your town or their exact position.",
+      "final": "This cannot be undone.",
+      "password": "Your password, to confirm",
+      "confirm": "Delete for good",
+      "wrong": "That password is not right. Nothing was deleted.",
+      "forbidden": "This account can’t be deleted from here. Write to us."
+    },
+    "security": {
+      "title": "Security"
+    }
+  },
   "admin": {},
   "marketplace": {}
 }

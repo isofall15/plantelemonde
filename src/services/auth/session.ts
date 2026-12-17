@@ -49,6 +49,18 @@ export async function closeBrowserSession(): Promise<void> {
   store.delete(SIGNED_IN_COOKIE);
 }
 
+/**
+ * Ferme les sessions de la personne sur tous ses appareils, celui-ci compris. Si Supabase Auth ne
+ * répond pas, rien n'est annoncé comme fait : la personne doit savoir qu'elle est encore connectée ailleurs.
+ */
+export async function closeEverySession(): Promise<void> {
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.signOut({ scope: "global" });
+  if (error) throw authFailure(error);
+
+  await closeBrowserSession();
+}
+
 /** Ce que l'en-tête affiche de la personne connectée, ou `null` pour un visiteur. Rien de plus. */
 export async function readAccountSummary(): Promise<{ firstName: string | null } | null> {
   const user = await getCurrentUser();

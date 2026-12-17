@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  createApiReviser,
   createApiSubmitter,
   getPlantationSubmitter,
   SEND_TIMEOUT_MS,
@@ -174,6 +175,78 @@ describe("getPlantationSubmitter", () => {
     vi.stubGlobal("fetch", send);
 
     expect(await getPlantationSubmitter().submit(submission)).toEqual({ status: "sent", id });
+    expect(send).toHaveBeenCalledOnce();
+  });
+});
+
+describe("correction d'un arbre déjà déclaré", () => {
+  const revision = { photo: null, data: submission.data };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("part en PATCH sur l'arbre, sans identifiant d'envoi et sans photo quand elle est gardée", async () => {
+    const send = vi.fn<typeof fetch>(json(200, { data: { id } }));
+
+    expect(await createApiReviser(send).revise(id, revision)).toEqual({ status: "sent", id });
+
+    const [url, init] = send.mock.calls[0]!;
+    expect(url).toBe(`/api/plantations/${id}`);
+    expect(init?.method).toBe("PATCH");
+    const form = init?.body as FormData;
+    expect(JSON.parse(form.get("data") as string)).toEqual(submission.data);
+    expect(form.has("photo")).toBe(false);
+  });
+
+  it("une nouvelle photo part avec la correction", async () => {
+    const send = vi.fn<typeof fetch>(json(200, { data: { id } }));
+
+    await createApiReviser(send).revise(id, { ...revision, photo: submission.photo });
+
+    expect(((send.mock.calls[0]![1]?.body as FormData).get("photo") as File).name).toBe("arbre.webp");
+  });
+
+  it("l'identifiant ne peut pas sortir de son segment d'URL", async () => {
+    const send = vi.fn<typeof fetch>(json(200, { data: { id } }));
+
+    await createApiReviser(send).revise("../profile", revision);
+
+    expect(send.mock.calls[0]![0]).toBe("/api/plantations/..%2Fprofile");
+  });
+
+  it.each([
+    [404, "NOT_FOUND"],
+    [409, "CONFLICT"],
+  ])("réponse %i : l'arbre n'est plus corrigeable, « locked »", async (status, code) => {
+    expect(await createApiReviser(refusal(status, code)).revise(id, revision)).toEqual({
+      status: "failed",
+      reason: "locked",
+      fields: [],
+    });
+  });
+
+  it.each([
+    [401, "UNAUTHENTICATED", "unauthenticated"],
+    [429, "RATE_LIMITED", "rateLimited"],
+    [500, "INTERNAL", "unavailable"],
+  ])("réponse %i : le même refus que pour une déclaration, « %s »", async (status, code, reason) => {
+    expect(await createApiReviser(refusal(status, code)).revise(id, revision)).toMatchObject({ status: "failed", reason });
+  });
+
+  it("sans réseau : « network », sans lever", async () => {
+    const send = async () => {
+      throw new TypeError("Failed to fetch");
+    };
+
+    expect(await createApiReviser(send).revise(id, revision)).toEqual({ status: "failed", reason: "network", fields: [] });
+  });
+
+  it("par défaut, elle passe par le fetch du navigateur", async () => {
+    const send = vi.fn<typeof fetch>(json(200, { data: { id } }));
+    vi.stubGlobal("fetch", send);
+
+    expect(await createApiReviser().revise(id, revision)).toEqual({ status: "sent", id });
     expect(send).toHaveBeenCalledOnce();
   });
 });

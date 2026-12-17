@@ -29,6 +29,9 @@ const fieldsSchema = z.object({
 
 export type PlantationFields = z.infer<typeof fieldsSchema>;
 
+/** Une photo déjà enregistrée sur le serveur, montrée quand on corrige un arbre. */
+export type StoredPhoto = { url: string; width: number; height: number };
+
 const draftSchema = z.object({
   clientId: z.uuidv4(),
   step: z.int().min(0),

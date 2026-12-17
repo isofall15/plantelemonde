@@ -20,7 +20,12 @@ type Stored = {
   review_reasons: string[];
 };
 
-function reasonsAfter(stored: Stored, input: UpdatePlantationInput, photo: ProcessedPhoto | null) {
+function reasonsAfter(
+  stored: Stored,
+  input: Omit<UpdatePlantationInput, "photo_location">,
+  // La position de la nouvelle photo : lue par le navigateur avant compression, ou dans le fichier.
+  photo: Pick<ProcessedPhoto, "location"> | null,
+) {
   const point = { latitude: input.latitude ?? stored.latitude, longitude: input.longitude ?? stored.longitude };
   // Sans nouvelle photo, il n'y a plus d'EXIF à relire : un signalement déjà posé reste.
   const fromPhoto: ReviewReason | null = photo
@@ -43,7 +48,8 @@ export async function updatePlantation(
   input: UpdatePlantationInput,
   file: Uint8Array | null,
 ): Promise<OwnPlantation> {
-  if (!file && Object.keys(input).length === 0) throw new AppError("VALIDATION_FAILED", { fields: ["body"] });
+  const { photo_location: photoLocation, ...content } = input;
+  if (!file && Object.keys(content).length === 0) throw new AppError("VALIDATION_FAILED", { fields: ["body"] });
 
   const supabase = await createServerSupabase();
   const { data: stored, error } = await supabase
@@ -60,7 +66,7 @@ export async function updatePlantation(
     throw new AppError("CONFLICT");
   }
 
-  const { tree_type_id, other_tree_label, ...fields } = input;
+  const { tree_type_id, other_tree_label, ...fields } = content;
   let tree = {};
   if (tree_type_id !== undefined || other_tree_label !== undefined) {
     const { isOther, ...resolved } = await resolveTreeType(supabase, { tree_type_id, other_tree_label });
@@ -70,7 +76,7 @@ export async function updatePlantation(
   if (input.country_code !== undefined) await assertKnownCountry(supabase, input.country_code);
 
   const photo = file ? await processPhoto(file) : null;
-  const reasons = reasonsAfter(stored, input, photo);
+  const reasons = reasonsAfter(stored, content, photo && { location: photoLocation ?? photo.location });
   const stowed = photo ? await storePhoto(userId, id, photo) : null;
 
   const revision = await createAdminSupabase().rpc("revise_plantation", {

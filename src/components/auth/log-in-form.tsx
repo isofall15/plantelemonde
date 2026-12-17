@@ -23,6 +23,17 @@ import { useSubmission } from "./use-submission";
 
 type Values = z.input<typeof logInFormSchema>;
 
+// Ce que la page de connexion confirme quand on y arrive après une action sur son compte.
+const notices = {
+  "mot-de-passe-change": "logIn.passwordChanged",
+  "deconnecte-partout": "logIn.loggedOutEverywhere",
+  "compte-supprime": "logIn.accountDeleted",
+} as const;
+
+function noticeFor(state: string | null | undefined) {
+  return state && Object.hasOwn(notices, state) ? notices[state as keyof typeof notices] : null;
+}
+
 export function LogInForm() {
   const t = useTranslations("auth");
   const locale = useLocale() as Locale;
@@ -36,6 +47,7 @@ export function LogInForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  const notice = noticeFor(query?.get("etat"));
   const next = query?.get("next") ?? undefined;
   const onSubmit = handleSubmit(async (values) => {
     if (captcha && !token) return fail({ code: "CAPTCHA_REQUIRED" });
@@ -50,9 +62,7 @@ export function LogInForm() {
 
   return (
     <form method="post" noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      {query?.get("etat") === "mot-de-passe-change" && !failure && (
-        <Alert variant="success" title={t("logIn.passwordChanged")} />
-      )}
+      {notice && !failure && <Alert variant="success" title={t(notice)} />}
       <TextField control={control} name="email" label={t("fields.email")} type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} />
       <PasswordField control={control} name="password" label={t("fields.password")} autoComplete="current-password" />
       {captcha && <TurnstileWidget round={round} onToken={setToken} locale={locale} />}

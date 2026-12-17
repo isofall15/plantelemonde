@@ -17,7 +17,7 @@ import {
 
 import { logIn } from "./login";
 import { changePassword, requestPasswordReset, resetPassword } from "./password";
-import { closeBrowserSession, openBrowserSession } from "./session";
+import { closeBrowserSession, closeEverySession, openBrowserSession } from "./session";
 import { registerAccount } from "./signup";
 import { confirmSignup, resendSignupCode } from "./verification";
 
@@ -71,6 +71,21 @@ export const logOutAction = withAction(
   async ({ input }) => {
     await closeBrowserSession();
     return { data: { redirectTo: localizedPath("/", input.locale) } };
+  },
+);
+
+export const logOutEverywhereAction = withAction(
+  {
+    action: "auth.logOutEverywhere",
+    schema: logOutRequestSchema,
+    audit: { action: "auth.sessions.revoke", entity: "user" },
+  },
+  async ({ user, input }) => {
+    await closeEverySession();
+    return {
+      data: { redirectTo: authPagePath("/connexion", input.locale, { etat: "deconnecte-partout" }) },
+      entityId: user.id,
+    };
   },
 );
 

@@ -16,7 +16,8 @@ export type PlantationSubmission = {
 
 export type SubmitFailure = {
   status: "failed";
-  reason: "network" | "unavailable" | "unauthenticated" | "suspended" | "rateLimited" | "photo" | "invalid";
+  /** `locked` : l'arbre à corriger a changé d'état entre-temps, ou n'existe plus. */
+  reason: "network" | "unavailable" | "unauthenticated" | "suspended" | "rateLimited" | "photo" | "invalid" | "locked";
   /** Champs refusés par le serveur, quand `reason` vaut `invalid`. */
   fields: readonly string[];
 };
@@ -78,37 +79,80 @@ async function bodyOf(response: Response): Promise<Body> {
   }
 }
 
-function formFor({ clientId, photo, data }: PlantationSubmission): FormData {
+function formFor(data: object, photo: Blob | null): FormData {
   const form = new FormData();
-  form.set("data", JSON.stringify({ ...data, client_id: clientId }));
-  form.set("photo", photo, photo.type === "image/jpeg" ? "arbre.jpg" : "arbre.webp");
+  form.set("data", JSON.stringify(data));
+  if (photo) form.set("photo", photo, photo.type === "image/jpeg" ? "arbre.jpg" : "arbre.webp");
   return form;
+}
+
+type Send = typeof fetch;
+const browserFetch: Send = (input, init) => fetch(input, init);
+
+async function sendForm(
+  send: Send,
+  timeoutMs: number,
+  request: { url: string; method: "POST" | "PATCH"; form: FormData },
+): Promise<SubmitResult> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await send(request.url, { method: request.method, body: request.form, signal: controller.signal });
+    const body = await bodyOf(response);
+    if (!response.ok) return failureFor(response.status, body);
+    // Une réponse 200 sans identifiant ne vient pas de l'API : portail Wi-Fi, proxy…
+    return typeof body.data?.id === "string" ? { status: "sent", id: body.data.id } : failed("network");
+  } catch {
+    return failed("network");
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Envoi direct à l'API. */
 export function createApiSubmitter(
-  send: typeof fetch = (input, init) => fetch(input, init),
+  send: Send = browserFetch,
   timeoutMs: number = SEND_TIMEOUT_MS,
 ): PlantationSubmitter {
   return {
-    async submit(draft) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        const response = await send("/api/plantations", {
-          method: "POST",
-          body: formFor(draft),
-          signal: controller.signal,
-        });
-        const body = await bodyOf(response);
-        if (!response.ok) return failureFor(response.status, body);
-        // Une réponse 200 sans identifiant ne vient pas de l'API : portail Wi-Fi, proxy…
-        return typeof body.data?.id === "string" ? { status: "sent", id: body.data.id } : failed("network");
-      } catch {
-        return failed("network");
-      } finally {
-        clearTimeout(timer);
-      }
+    submit: ({ clientId, photo, data }) =>
+      sendForm(send, timeoutMs, {
+        url: "/api/plantations",
+        method: "POST",
+        form: formFor({ ...data, client_id: clientId }, photo),
+      }),
+  };
+}
+
+export type PlantationRevision = {
+  /** La nouvelle photo, déjà compressée ; `null` : la photo déclarée est gardée. */
+  photo: Blob | null;
+  data: PlantationSubmission["data"];
+};
+
+export interface PlantationReviser {
+  /** Corrige un arbre et le renvoie en modération. Ne lève jamais, comme `submit`. */
+  revise(id: string, revision: PlantationRevision): Promise<SubmitResult>;
+}
+
+/** Correction envoyée directement à l'API : elle ne se met pas en file hors connexion. */
+export function createApiReviser(
+  send: Send = browserFetch,
+  timeoutMs: number = SEND_TIMEOUT_MS,
+): PlantationReviser {
+  return {
+    async revise(id, { photo, data }) {
+      let status = 0;
+      const result = await sendForm(
+        async (input, init) => {
+          const response = await send(input, init);
+          status = response.status;
+          return response;
+        },
+        timeoutMs,
+        { url: `/api/plantations/${encodeURIComponent(id)}`, method: "PATCH", form: formFor(data, photo) },
+      );
+      return result.status === "failed" && (status === 404 || status === 409) ? failed("locked") : result;
     },
   };
 }

@@ -31,7 +31,8 @@ const message = (key: ValidationKey) => key;
 // Les mêmes caractères que refuse `private.clean_name` en base : ce qui passe ici sera enregistré.
 const forbiddenInName = /[0-9<>{}[\]\\/|@#$%^&*()+=~`";:!?]/;
 
-const name = z.string().superRefine((value, context) => {
+/** Prénom ou nom d'une personne, à l'inscription comme dans son profil. */
+export const personName = z.string().superRefine((value, context) => {
   const clean = sanitizeText(value);
   const issue =
     clean === ""
@@ -73,7 +74,7 @@ const newPassword = z.string().superRefine((value, context) => {
 });
 
 /** Mot de passe saisi pour entrer : aucune règle de force, elles ont pu changer depuis. */
-const knownPassword = z.string().min(1, message("required")).max(1024, message("passwordTooLong"));
+export const knownPassword = z.string().min(1, message("required")).max(1024, message("passwordTooLong"));
 
 const code = z
   .string()
@@ -96,8 +97,8 @@ function checkConfirmation({ password, confirmPassword }: Confirmed, context: z.
 // Ce que chaque formulaire contient.
 
 const signUpFields = {
-  lastName: name,
-  firstName: name,
+  lastName: personName,
+  firstName: personName,
   email,
   password: newPassword,
   confirmPassword: z.string(),
@@ -131,8 +132,8 @@ export const signUpRequestSchema = z
   .object({
     ...signUpFields,
     // Le nom est enregistré tel qu'il a été contrôlé.
-    lastName: name.transform((value) => sanitizeText(value)),
-    firstName: name.transform((value) => sanitizeText(value)),
+    lastName: personName.transform((value) => sanitizeText(value)),
+    firstName: personName.transform((value) => sanitizeText(value)),
     locale,
     next,
     captchaToken,

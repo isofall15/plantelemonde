@@ -13,14 +13,14 @@ export type ServedLocale = keyof typeof messages;
 const disabled = new Set<string>(features.marketplace ? [] : ["/marketplace", "/boutique"]);
 
 // Pages réservées aux personnes connectées (src/lib/security/route-policy.ts).
-const restricted = new Set<string>(["/planter"]);
+const restricted = (route: string) => route === "/planter" || route === "/dashboard" || route.startsWith("/dashboard/");
 
 type ServedPage = { locale: ServedLocale; path: string; account?: Account };
 
 /** Toutes les pages publiques servies, dans chaque langue, avec leur URL traduite. */
 export const publicPages: ServedPage[] = (["fr", "en"] as const).flatMap((locale) =>
   Object.entries(routing.pathnames)
-    .filter(([route]) => !disabled.has(route) && !restricted.has(route))
+    .filter(([route]) => !disabled.has(route) && !restricted(route))
     .map(([, localized]) => {
       const path = typeof localized === "string" ? localized : localized[locale];
       return { locale, path: `/${locale}${path === "/" ? "" : path}` };
@@ -33,6 +33,10 @@ export const privatePages: ServedPage[] = [
   { locale: "en", path: "/en/plant", account: "user" },
   { locale: "fr", path: "/fr/dashboard", account: "user" },
   { locale: "en", path: "/en/dashboard", account: "user" },
+  { locale: "fr", path: "/fr/dashboard/plantations", account: "user" },
+  { locale: "en", path: "/en/dashboard/trees", account: "user" },
+  { locale: "fr", path: "/fr/dashboard/parametres", account: "user" },
+  { locale: "en", path: "/en/dashboard/settings", account: "user" },
   { locale: "fr", path: "/fr/admin", account: "moderator" },
   { locale: "en", path: "/en/admin", account: "moderator" },
 ];
