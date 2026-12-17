@@ -42,7 +42,8 @@ jobs:
     name: Tests d'intégration et end-to-end
     needs: quality
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # La suite Playwright prend à elle seule 16 minutes, plus les reprises d'un test instable.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,15 +76,16 @@ jobs:
             npm run test:e2e -- --grep @visual --update-snapshots=missing || true
             echo "generees=true" >> "$GITHUB_OUTPUT"
           fi
-      - run: npm run test:e2e
-      # Deuxième build, seul à activer l'arabe : la langue n'est pas encore validée.
-      - run: npm run test:e2e:rtl
+      # Avant la suite complète : les images sont à relire, même si la suite échoue ou est coupée.
       - name: Publier les références visuelles produites
         if: steps.references.outputs.generees == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: references-visuelles
           path: tests/e2e/__screenshots__
+      - run: npm run test:e2e
+      # Deuxième build, seul à activer l'arabe : la langue n'est pas encore validée.
+      - run: npm run test:e2e:rtl
       - name: Publier le rapport Playwright en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v7
