@@ -38,6 +38,7 @@ Elles n'existent que pour atteindre WCAG AA là où la couleur officielle ne suf
 | `primary-dark` | `#14613B` | Survol des boutons pleins, fond du pied de page | blanc dessus : **7,49:1** |
 | `error-text` | `#C53030` | Texte d'erreur (`error` seul n'atteint que 4,13:1) | sur `surface` : **5,47:1** ; sur `background` : **5,22:1** ; sur `error-soft` : **4,79:1** |
 | `success-text` | `#276749` | Texte de succès (`success` seul n'atteint que 3,25:1) | sur `surface` : **6,73:1** ; sur `background` : **6,42:1** ; sur `success-soft` : **6,01:1** |
+| `field` | `#6B9A7F` | Contour des champs de saisie (`border` seul n'atteint que 1,50:1) | sur `surface` : **3,20:1** ; sur `background` : **3,06:1** |
 | `primary-soft` | `#E8F3ED` | Fond d'information, survol des boutons clairs, attente | `primary` dessus : **4,70:1** ; `dark` dessus : **13,08:1** |
 | `accent-soft` | `#FEF3DC` | Fond d'avertissement | `dark` dessus : **13,50:1** |
 | `error-soft` | `#FDECEC` | Fond d'erreur | `error-text` dessus : **4,79:1** ; `dark` dessus : **13,02:1** |
@@ -69,6 +70,8 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `dark` | `accent-soft` | 13,50 | 4,5 | Badge et alerte d'avertissement |
 | `dark` | `error-soft` | 13,02 | 4,5 | Texte d'une alerte d'erreur |
 | `dark` | `success-soft` | 13,28 | 4,5 | Texte d'une alerte de succès |
+| `field` | `background` | 3,06 | 3 | Contour d'un champ de saisie, sur la page |
+| `field` | `surface` | 3,20 | 3 | Contour d'un champ de saisie, sur une carte |
 | `primary` | `background` | 5,10 | 3 | Anneau de focus sur la page |
 | `primary` | `surface` | 5,35 | 3 | Anneau de focus sur une carte |
 | `primary-light` | `background` | 3,23 | 3 | Icône ou accent sans texte |
@@ -80,7 +83,7 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 
 Une nouvelle combinaison texte/fond s'ajoute d'abord à `color-pairs.ts`, où le test la mesure, puis seulement dans l'interface.
 
-`border` sur `surface` ne fait que **1,50:1**. Elle convient aux séparateurs et aux cartes, mais ne suffit pas, seule, à signaler un élément : un champ a donc toujours un libellé visible au-dessus de lui (voir la question Q13 dans [PROGRESS.md](PROGRESS.md)).
+`border` sur `surface` ne fait que **1,50:1**. Elle convient aux séparateurs et aux cartes, mais ne suffit pas à signaler un champ : `Input`, `Select` et `Textarea` ont donc un contour `field`, à plus de 3:1 (voir D-044 dans [DECISIONS.md](DECISIONS.md)). Un champ garde dans tous les cas un libellé visible au-dessus de lui.
 
 ### Règles d'usage
 
@@ -90,7 +93,7 @@ Une nouvelle combinaison texte/fond s'ajoute d'abord à `color-pairs.ts`, où le
 - `accent` est un fond, avec du texte `dark`. Jamais en couleur de texte sur fond clair.
 - Liens en `primary`, **soulignés au repos**, avec un focus visible. Les entrées d'un menu (en-tête, menu mobile, barre du bas) font exception : elles ne sont pas soulignées.
 - Erreur : bordure `error`, message en `error-text`, **toujours une icône et un texte**. Succès : de même, avec `success-text`. La couleur ne porte jamais seule une information.
-- Bordures et séparateurs en `border`.
+- Bordures et séparateurs en `border`. Seule exception : le contour des champs de saisie, en `field`.
 - Focus clavier : anneau de 3 px en `primary`, à 2 px de l'élément, sur tout élément interactif. Il est posé globalement ; ne pas le retirer. Sur un fond foncé, `data-on-dark` sur le conteneur le passe en blanc ; sur le pied de page, c'est la paire `surface` sur `primary-dark`, déjà mesurée.
 
 ## 2. Typographie

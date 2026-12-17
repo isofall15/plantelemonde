@@ -90,6 +90,22 @@ describe("champs de base", () => {
     expect(screen.getByRole("textbox")).toHaveClass("min-h-12", "aria-invalid:border-error");
   });
 
+  it.each([
+    ["Input", "textbox", <Input key="input" aria-label="Champ" />],
+    ["Textarea", "textbox", <Textarea key="textarea" aria-label="Champ" />],
+    [
+      "Select",
+      "combobox",
+      <Select key="select" aria-label="Champ">
+        <option>Afrique</option>
+      </Select>,
+    ],
+  ])("%s a le contour foncé des champs, pas celui des cartes (Q13)", (_name, role, element) => {
+    render(element);
+    expect(screen.getByRole(role)).toHaveClass("border-field");
+    expect(screen.getByRole(role)).not.toHaveClass("border-border");
+  });
+
   it("Input peut être désactivé", () => {
     render(<Input aria-label="Nom" disabled />);
     expect(screen.getByRole("textbox")).toBeDisabled();

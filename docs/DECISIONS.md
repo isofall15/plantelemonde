@@ -335,3 +335,10 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** Q7 devait être tranchée avant le formulaire. Les voix viennent de l’appareil (D-015), et aucun téléphone courant n’a de voix wolof ou diola.
 - **Décision :** les consignes de chaque écran sont lues dans la langue de la page, français ou anglais, avec les textes de `plant.*.speech`. Le wolof et le diola demanderont des enregistrements audio ; rien dans les écrans ne l’empêche.
 - **Source :** choix par défaut au Prompt 09, à confirmer par le porteur de projet.
+
+## D-044 — Les champs de saisie ont un contour plus foncé
+
+- **Date :** 2026-12-16
+- **Contexte :** la couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc. WCAG 1.4.11 demande 3:1 pour repérer le contour d’un champ, et en plein soleil on distinguait mal où écrire (question Q13).
+- **Décision :** une couleur dérivée `field` (`#6B9A7F`, 3,20:1 sur blanc et 3,06:1 sur le fond de page) pour le contour de `Input`, `Select` et `Textarea` seulement. `border` ne change pas pour les cartes, les séparateurs et les choix en liste.
+- **Source :** choix du porteur de projet, sur captures comparées, après le Prompt 09.

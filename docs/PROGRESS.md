@@ -56,4 +56,3 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 | Q8 | Mineurs (écoles) ; mentions légales, CGU, politique de confidentialité, déclaration CDP. | Prompt 15 |
 | Q11 | saspay : prestataire exact, documentation officielle, mécanisme de signature des webhooks (`verif-hash` dans le Prompt 21 est l'en-tête de Flutterwave). | Prompt 21 |
 | Q12 | Abonnement de 10 € : devise débitée en Mobile Money, et mode de renouvellement (automatique ou manuel). | Prompt 22 |
-| Q13 | La couleur officielle `border` (`#C0D9CB`) ne fait que 1,50:1 sur blanc, sous les 3:1 que WCAG 1.4.11 demande pour repérer le contour d'un champ, surtout en plein soleil. Autoriser une bordure dérivée plus foncée pour les champs de saisie seulement ? Le Prompt 09 garde la bordure officielle, en attendant la réponse. | Prompt 15 |

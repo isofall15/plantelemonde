@@ -91,6 +91,10 @@ describe("contraste des paires autorisées (WCAG 2.1 AA)", () => {
     expect(colorPairs.some((p) => p.foreground === token || p.background === token)).toBe(true);
   });
 
+  it.each(["surface", "background"])("le contour d'un champ est mesuré sur %s (WCAG 1.4.11)", (background) => {
+    expect(colorPairs).toContainEqual(expect.objectContaining({ foreground: "field", background, kind: "ui" }));
+  });
+
   it("n'autorise jamais l'accent comme couleur de premier plan", () => {
     expect(colorPairs.filter((p) => p.foreground === "accent")).toEqual([]);
   });
