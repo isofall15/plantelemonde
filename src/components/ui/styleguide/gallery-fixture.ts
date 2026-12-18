@@ -46,6 +46,12 @@ const cards: GalleryCard[] = trees.map(([tree, city, country, message], index) =
 /** Une première page de douze arbres, avec une suite. */
 export const galleryFixture: GalleryPage = { items: cards, nextCursor: "WyIyMDI2LTEyLTAxIiwiMGI5YzNiNjItOGQ1YS00ZjRlLTlhNTUtNWQ5YjBjM2Y3YTExIl0" };
 
+/**
+ * Les arbres de l'aperçu du profil : un profil ne liste que ceux de la personne, donc les mêmes
+ * douze cartes, toutes à son nom, sans suite à charger.
+ */
+export const profileTreesFixture: GalleryPage = { items: cards.map((card) => ({ ...card, planter: awa })), nextCursor: null };
+
 export const profileFixture: PublicProfile = {
   id: awa.id,
   name: awa.name,

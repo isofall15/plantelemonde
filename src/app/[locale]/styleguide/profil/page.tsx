@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProfileScreen } from "@/components/gallery/profile-screen";
-import { galleryFixture, profileFixture } from "@/components/ui/styleguide/gallery-fixture";
+import { profileFixture, profileTreesFixture } from "@/components/ui/styleguide/gallery-fixture";
 import { initLocale } from "@/i18n/server";
 import { isStyleguideEnabled } from "@/lib/utils/styleguide";
 
@@ -16,5 +16,5 @@ export default async function ProfilePreviewPage({ params }: PageProps<"/[locale
   if (!isStyleguideEnabled(process.env)) notFound();
   await initLocale(params);
 
-  return <ProfileScreen profile={profileFixture} page={{ ...galleryFixture, nextCursor: null }} structuredData="{}" />;
+  return <ProfileScreen profile={profileFixture} page={profileTreesFixture} structuredData="{}" />;
 }

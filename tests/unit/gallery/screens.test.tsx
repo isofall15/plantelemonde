@@ -429,4 +429,14 @@ describe("aperçus avec des arbres fixes", () => {
     expect(getGalleryPage).not.toHaveBeenCalled();
     expect(getPublicProfile).not.toHaveBeenCalled();
   });
+
+  // Un profil ne liste que les arbres de la personne : l'aperçu, qu'on relit et qu'on capture, aussi.
+  it("le profil d'aperçu ne montre que les arbres de la personne du profil", async () => {
+    vi.stubEnv("STYLEGUIDE_ENABLED", "1");
+
+    const preview = (await ProfilePreview({ params: locale() } as never)) as ReactElement<{ page: GalleryPage }>;
+    const planters = preview.props.page.items.map(({ planter }) => planter && `${planter.id} ${planter.name}`);
+
+    expect(planters).toEqual(Array(profileFixture.trees).fill(`${profileFixture.id} ${profileFixture.name}`));
+  });
 });
