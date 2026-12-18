@@ -5,7 +5,7 @@ import { MAIN_CONTENT_ID } from "@/constants/navigation";
 export function StatisticsSkeleton() {
   return (
     <div data-page-skeleton className="page-ambiance flex flex-1 flex-col">
-      <main id={MAIN_CONTENT_ID} aria-busy className="container-page flex flex-1 flex-col gap-8 py-12">
+      <main id={MAIN_CONTENT_ID} aria-busy className="container-page flex min-h-dvh flex-1 flex-col gap-8 py-12">
         <div className="flex flex-col items-center gap-6">
           <Skeleton className="size-28 rounded-full" />
           <Skeleton className="h-10 w-56" />

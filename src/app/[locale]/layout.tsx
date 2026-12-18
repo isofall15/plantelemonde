@@ -14,6 +14,7 @@ import { SITE_NAME, TITLE_TEMPLATE } from "@/constants/site";
 import { getDirection } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { initLocale } from "@/i18n/server";
+import { DATA_SAVER_BOOT_SCRIPT } from "@/lib/utils/data-saver";
 import { poppins } from "@/styles/fonts";
 import "@/styles/globals.css";
 
@@ -42,20 +43,30 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
   const locale = await initLocale(params);
 
   return (
-    <html lang={locale} dir={getDirection(locale)} className={poppins.variable}>
+    // `data-saver` est posé par le script ci-dessous, avant que React ne reprenne la page.
+    <html lang={locale} dir={getDirection(locale)} className={poppins.variable} suppressHydrationWarning>
+      <head>
+        {/* Constante du code, sans aucune donnée extérieure : voir src/lib/utils/data-saver.ts. */}
+        {/* eslint-disable-next-line react/no-danger */}
+        <script dangerouslySetInnerHTML={{ __html: DATA_SAVER_BOOT_SCRIPT }} />
+      </head>
       <body>
         <NoScriptStyles />
         {/* Aucun message envoyé au navigateur par défaut : voir ClientMessages. */}
         <NextIntlClientProvider messages={null}>
           <div className="site-shell">
             <SkipLink />
-            <Header />
+            <ClientMessages namespaces={["saver"]}>
+              <Header />
+            </ClientMessages>
             <ClientMessages namespaces={SHELL_MESSAGES}>
               <PwaShell />
             </ClientMessages>
             {/* error.tsx est un composant client : il lui faut ses textes. */}
             <ClientMessages namespaces={["errors"]}>{children}</ClientMessages>
-            <Footer />
+            <ClientMessages namespaces={["saver"]}>
+              <Footer />
+            </ClientMessages>
             <BottomNav />
           </div>
         </NextIntlClientProvider>

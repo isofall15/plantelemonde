@@ -95,7 +95,8 @@ test.describe("la page, avec des arbres fixes", () => {
     await page.goto("/fr/styleguide/galerie");
     const image = page.locator("[data-gallery-card] article > div img").first();
 
-    await expect(image).toHaveAttribute("sizes", "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw");
+    // Sur téléphone, 150 px annoncés : un écran dense prend la photo de 480 px, pas celle de 960 (D-085).
+    await expect(image).toHaveAttribute("sizes", "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 150px");
     await expect(image).toHaveAttribute("srcset", /480w, .+ 960w$/);
   });
 

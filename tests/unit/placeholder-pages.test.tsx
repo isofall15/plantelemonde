@@ -241,3 +241,15 @@ describe.each([
     expect(layout.metadata.robots).toEqual({ index: false, follow: false });
   });
 });
+
+// L'assistant arrive après la page : plus courte que l'écran, elle laisserait voir le pied de page,
+// que l'assistant repousserait sous les yeux de la personne.
+describe("la page « Planter un arbre »", () => {
+  it("occupe au moins un écran", async () => {
+    request.locale = "fr";
+
+    await renderPage("planter", "fr");
+
+    expect(screen.getByRole("main")).toHaveClass("min-h-dvh");
+  });
+});

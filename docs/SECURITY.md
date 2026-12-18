@@ -130,7 +130,7 @@ Définis dans `src/lib/security/headers.ts`, appliqués par `next.config.ts` et,
 | En-tête | Valeur | Pourquoi |
 |---|---|---|
 | `Content-Security-Policy`, pages publiques | `script-src 'self' 'unsafe-inline'` + Turnstile | Ces pages sont statiques : le même HTML pour tous, donc pas de nonce possible, et Next.js y écrit des scripts en ligne. Aucun script d'un autre site ne s'y charge, à part Turnstile (D-032) |
-| `Content-Security-Policy`, pages privées | `script-src 'self' 'nonce-…' 'strict-dynamic'` + Turnstile | Rendues à chaque requête : un nonce neuf à chaque fois, et un script injecté dans la page ne s'exécute pas |
+| `Content-Security-Policy`, pages privées | `script-src 'self' 'nonce-…' 'strict-dynamic'` + l'empreinte du script d'économie de données + Turnstile | Rendues à chaque requête : un nonce neuf à chaque fois, et un script injecté dans la page ne s'exécute pas. L'empreinte (SHA-256, D-084) autorise ce seul script constant, écrit dans le gabarit ; un test la recalcule |
 | `Content-Security-Policy`, `/api` | `default-src 'none'` | Une réponse d'API n'a rien à exécuter ni à charger |
 | `img-src`, `media-src`, `connect-src` | Le site, le projet Supabase ; pour les images, les tuiles OpenStreetMap | Photos, API et carte. L'hôte de SasPay s'ajoutera au Prompt 21 |
 | `style-src` | `'self' 'unsafe-inline'` | Next.js et React posent des styles en ligne |
@@ -377,3 +377,10 @@ Deux pages et une route publiques, en lecture seule.
 - **Sur l’appareil.** IndexedDB garde la file (saisie, photo compressée sans métadonnées, position) et, pour la personne connue, identifiant, nom et pays. Aucun jeton, aucune adresse e-mail. La déconnexion, « se déconnecter partout » et la suppression du compte préviennent s’il reste des arbres, puis effacent la base, les caches de données et les clés locales ; les fichiers du site installés d’avance restent.
 - **Envoi différé.** `x-ptm-owner` empêche qu’un arbre parte sous un autre compte ; c’est une restriction supplémentaire, jamais une authentification. L’idempotence repose sur `client_id` (`tests/integration/plantations/offline-sync.test.ts`).
 - **Limite assumée.** Qui tient le téléphone déverrouillé peut lire les arbres encore en attente, photo et position comprises : ils n’y restent que jusqu’à l’envoi.
+
+## 17. Performance et cache (Prompt 17)
+
+- **Cache partagé :** seules les réponses publiques déjà mises en cache portent un `ETag` et peuvent répondre 304 ; les réponses privées restent `no-store`.
+- **Rapports :** Lighthouse CI n'envoie rien à un service extérieur : rapports sur la machine et en pièce jointe de la CI.
+- **Mesures :** les scripts de démonstration refusent toute base qui n'est pas locale, et ne retirent que leur propre compte.
+

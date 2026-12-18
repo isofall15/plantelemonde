@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { countryBounds } from "@/constants/country-bounds";
 import { mapLimits } from "@/constants/map";
-import { dataSaverEnabled, isWeakConnection, readChoice, saveChoice, STORAGE_KEY } from "@/lib/map/data-saver";
+import { dataSaverEnabled, isWeakConnection, readChoice, saveChoice, STORAGE_KEY } from "@/lib/utils/data-saver";
 import { activeFilters, filterQuery, noFilters, readFilters, writeFilters } from "@/lib/map/filters";
 import { cellSize, contains, gridBox, paddedBox } from "@/lib/map/grid";
 import { markerSize, markersOf, treesInView } from "@/lib/map/markers";

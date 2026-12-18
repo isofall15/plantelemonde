@@ -8,7 +8,7 @@ import type { MapViewProps } from "@/components/map/map-view";
 import { countryBounds } from "@/constants/country-bounds";
 import * as client from "@/lib/map/client";
 import { MapRequestError } from "@/lib/map/client";
-import { STORAGE_KEY } from "@/lib/map/data-saver";
+import { STORAGE_KEY } from "@/lib/utils/data-saver";
 import type { Box, LatestTree, MapTree, MapView } from "@/lib/map/types";
 
 import { messages, renderWithIntl } from "../helpers/render-with-intl";

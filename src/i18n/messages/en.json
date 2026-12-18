@@ -18,6 +18,10 @@
     "legalNotice": "Legal notice",
     "privacy": "Privacy policy"
   },
+  "saver": {
+    "label": "Save data",
+    "hint": "Lighter photos, no decorations or animations."
+  },
   "footer": {
     "explore": "Explore",
     "contact": "Contact us",

@@ -303,3 +303,23 @@ body:has([data-site-bare]) .site-shell {
     outline-offset: 2px;
   }
 }
+
+/*
+ * Mode économie de données (attribut posé sur <html>) : sans décors de fond, qui ne sont alors même
+ * pas téléchargés, et sans animations. Le témoin d'attente, lui, continue de tourner.
+ */
+[data-saver] {
+  .page-ambiance::before,
+  .page-ambiance::after,
+  .scenery {
+    background-image: none;
+  }
+
+  *:not([class*="animate-spin"]),
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

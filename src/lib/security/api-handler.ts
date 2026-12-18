@@ -1,5 +1,7 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
+
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
@@ -90,6 +92,12 @@ function cacheHeaders(result: ApiResult, policy: ApiPolicy, method: string): Rec
   }
   return result.maxAgeSeconds === undefined ? {} : { "Cache-Control": `public, max-age=${result.maxAgeSeconds}` };
 }
+
+/** Faible (`W/`) : elle porte sur les données, pas sur `requestId`, propre à chaque réponse. */
+const entityTag = (data: unknown) =>
+  `W/"${createHash("sha256").update(JSON.stringify(data) ?? "").digest("hex").slice(0, 32)}"`;
+
+const matchesTag = (header: string | null, tag: string) => header?.split(",").some((value) => value.trim() === tag) ?? false;
 
 function errorResponse(error: unknown, requestId: string, route: string, method: string): Response {
   const known = error instanceof AppError ? error : new AppError("INTERNAL", { cause: error });
@@ -229,8 +237,18 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
           });
         }
 
-        // 8. Réponse.
-        return jsonResponse({ data: result.data }, result.status ?? 200, requestId, cacheHeaders(result, policy, method));
+        // 8. Réponse. Une lecture publique gardée en cache porte l'empreinte de ses données : si le
+        // navigateur les a déjà, rien n'est renvoyé.
+        const cache = cacheHeaders(result, policy, method);
+        const status = result.status ?? 200;
+        if (status === 200 && cache["Cache-Control"]) {
+          const tag = entityTag(result.data);
+          if (matchesTag(request.headers.get("if-none-match"), tag)) {
+            return new Response(null, { status: 304, headers: { ...cache, ETag: tag, "X-Request-Id": requestId } });
+          }
+          return jsonResponse({ data: result.data }, status, requestId, { ...cache, ETag: tag });
+        }
+        return jsonResponse({ data: result.data }, status, requestId, cache);
       } catch (error) {
         // redirect() et notFound() sont des exceptions de Next.js : elles lui reviennent.
         unstable_rethrow(error);

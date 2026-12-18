@@ -1,11 +1,9 @@
 // Ce que l'on sait de la connexion, pour ne pas dépenser le forfait de la personne.
+import { isWeakConnection, readChoice, type ConnectionInfo } from "@/lib/utils/data-saver";
 
-type Connection = { saveData?: boolean; effectiveType?: string };
-
-const connectionOf = (source: Navigator) => (source as Navigator & { connection?: Connection }).connection;
+const connectionOf = (source: Navigator) => (source as Navigator & { connection?: ConnectionInfo }).connection;
 
 /** Vrai quand rien ne doit être téléchargé sans avoir été demandé. */
 export function savesData(source: Navigator = navigator): boolean {
-  const connection = connectionOf(source);
-  return connection?.saveData === true || /(?:^|-)2g$/.test(connection?.effectiveType ?? "");
+  return readChoice(() => window.localStorage) === true || isWeakConnection(connectionOf(source));
 }

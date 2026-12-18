@@ -9,6 +9,7 @@ import { listLanguages } from "@/lib/utils/format";
 import { contactAddress, emailHref, phoneHref } from "@/lib/utils/contact";
 import { visibleEntries } from "@/lib/utils/navigation";
 
+import { DataSaverSwitch } from "./data-saver-switch";
 import { LanguageSwitcher } from "./language-switcher";
 
 const linkClasses = "inline-flex min-h-12 min-w-12 items-center gap-3 text-surface";
@@ -86,6 +87,12 @@ export function Footer({ socialLinks = SOCIAL_LINKS }: { socialLinks?: readonly 
               </ul>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="container-page pb-6">
+        <div className="max-w-md">
+          <DataSaverSwitch />
         </div>
       </div>
 

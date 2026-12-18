@@ -18,6 +18,10 @@
     "legalNotice": "Mentions légales",
     "privacy": "Politique de confidentialité"
   },
+  "saver": {
+    "label": "Économie de données",
+    "hint": "Photos plus légères, sans décors ni animations."
+  },
   "footer": {
     "explore": "Découvrir",
     "contact": "Nous contacter",

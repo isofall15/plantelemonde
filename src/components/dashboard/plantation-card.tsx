@@ -29,7 +29,7 @@ function Photo({ plantation }: { plantation: PlantationSummary }) {
         { src: photo.thumbnailUrl, width: 480 },
         { src: photo.mediumUrl, width: 960 },
       ]}
-      sizes="(min-width: 640px) 20rem, 90vw"
+      sizes="(min-width: 640px) 20rem, 150px"
       alt={t("photoAlt", { tree: plantation.tree })}
       ratio="4/3"
       width={photo.width}

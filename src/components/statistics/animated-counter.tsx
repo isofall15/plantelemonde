@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { DATA_SAVER_ATTRIBUTE } from "@/lib/utils/data-saver";
 import { formatNumber } from "@/lib/utils/format";
 
 const DURATION_MS = 1500;
@@ -43,7 +44,8 @@ export function AnimatedCounter({ value, locale, source }: AnimatedCounterProps)
     if (!visible) return;
     const from = last.current ?? startOf(target);
     last.current = target;
-    if (from === target || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const still = document.documentElement.hasAttribute(DATA_SAVER_ATTRIBUTE);
+    if (from === target || still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let startedAt = 0;
     let request = 0;

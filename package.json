@@ -18,6 +18,8 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
     "test:e2e:rtl": "playwright test -c playwright.rtl.config.ts",
+    "test:perf": "playwright test -c playwright.performance.config.ts",
+    "test:lighthouse": "node scripts/perf/lighthouse.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
@@ -51,6 +53,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",

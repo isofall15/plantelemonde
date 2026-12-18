@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 
-import { dataSaverEnabled, readChoice, saveChoice, type ConnectionInfo } from "@/lib/map/data-saver";
+import { applyDataSaver, dataSaverEnabled, readChoice, saveChoice, type ConnectionInfo } from "@/lib/utils/data-saver";
 
 type Connection = ConnectionInfo & Partial<EventTarget>;
 
@@ -13,10 +13,14 @@ const connectionOf = () => (navigator as Navigator & { connection?: Connection }
 function subscribe(onChange: () => void) {
   listeners.add(onChange);
   const connection = connectionOf();
-  connection?.addEventListener?.("change", onChange);
+  const onConnection = () => {
+    applyDataSaver(snapshot());
+    onChange();
+  };
+  connection?.addEventListener?.("change", onConnection);
   return () => {
     listeners.delete(onChange);
-    connection?.removeEventListener?.("change", onChange);
+    connection?.removeEventListener?.("change", onConnection);
   };
 }
 
@@ -28,6 +32,7 @@ export function useDataSaver(): [boolean, (enabled: boolean) => void] {
   const choose = useCallback((next: boolean) => {
     visitChoice = next;
     saveChoice(() => window.localStorage, next);
+    applyDataSaver(next);
     for (const listener of listeners) listener();
   }, []);
   return [enabled, choose];

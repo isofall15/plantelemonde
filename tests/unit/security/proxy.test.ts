@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../../../next.config";
 import { contentSecurityPolicy, galleryFilterParams, headerRules } from "@/lib/security/headers";
 import { refreshSession } from "@/lib/supabase/proxy-session";
+import { DATA_SAVER_BOOT_HASH } from "@/lib/utils/data-saver";
 import { config, proxy } from "@/proxy";
 
 type CookieAdapter = {
@@ -282,7 +283,7 @@ describe("contentSecurityPolicy", () => {
 
   it("une page privée n'accepte que les scripts qui portent son nonce", () => {
     expect(directive(contentSecurityPolicy({ ...production, nonce: "abc123" }), "script-src")).toBe(
-      "script-src 'self' 'nonce-abc123' 'strict-dynamic' https://challenges.cloudflare.com",
+      `script-src 'self' 'nonce-abc123' 'strict-dynamic' '${DATA_SAVER_BOOT_HASH}' https://challenges.cloudflare.com`,
     );
   });
 

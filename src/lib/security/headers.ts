@@ -2,6 +2,7 @@
 // next.config.ts : aucun import par alias ici.
 
 import { tileProvider } from "../../constants/map";
+import { DATA_SAVER_BOOT_HASH } from "../utils/data-saver";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 // Fonds de carte : leurs origines sont déclarées avec le fournisseur, dans src/constants/map.ts.
@@ -31,7 +32,7 @@ export function contentSecurityPolicy({
   // Une page statique est la même pour tout le monde : elle ne peut pas porter de nonce, et
   // Next.js y écrit des scripts en ligne.
   const scripts = nonce
-    ? ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", TURNSTILE]
+    ? ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", `'${DATA_SAVER_BOOT_HASH}'`, TURNSTILE]
     : ["'self'", "'unsafe-inline'", TURNSTILE];
   // React a besoin d'eval en développement, pour ses messages d'erreur.
   if (dev) scripts.push("'unsafe-eval'");
@@ -117,6 +118,12 @@ export function headerRules(): HeaderRule[] {
       source: "/api/:path*",
       headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; frame-ancestors 'none'" }, noIndex],
     },
+    // Les images du dépôt ne changent pas de nom avec leur contenu : un jour en cache, puis une
+    // semaine pendant laquelle l'ancienne sert encore le temps de revérifier.
+    ...["/icons/:path*", "/logos/:path*", "/images/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+    })),
     // Les adresses sans préfixe de langue répondent par une redirection : elles aussi le disent.
     { source: "/:area(dashboard|admin)/:path*", headers: [noIndex] },
     { source: "/:locale/:area(dashboard|admin)/:path*", headers: [noIndex] },

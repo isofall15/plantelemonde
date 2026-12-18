@@ -26,7 +26,7 @@ export default async function PlantPage({ params }: Props) {
   const t = await getTranslations("pages");
 
   return (
-    <main id={MAIN_CONTENT_ID} tabIndex={-1} className="container-page flex flex-1 flex-col items-center py-6 outline-none">
+    <main id={MAIN_CONTENT_ID} tabIndex={-1} className="container-page flex min-h-dvh flex-1 flex-col items-center py-6 outline-none">
       <div className="flex w-full max-w-md flex-col gap-6">
         <h1 className="text-center text-h3">{t("plant.title")}</h1>
         {/* « offline » : la proposition d'installation, après un arbre déclaré. */}

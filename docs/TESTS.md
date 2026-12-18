@@ -28,6 +28,7 @@
 
 `npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build. Il demande donc que Docker et le Supabase local soient démarrés.
 Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé. Ils se lancent en deux fois : `npm run test:e2e` sur le build tel qu'il sera publié, puis `npm run test:e2e:rtl` sur un build qui active l'arabe.
+Les performances se vérifient à part, sur une machine au calme, avec le Supabase local : `npm run check:bundle` (après un build), `npm run test:perf` (budgets en « 3G lente ») et `npm run test:lighthouse` (notes minimales). Les limites sont dans `src/constants/performance-budget.ts`, les mesures dans `docs/PERFORMANCE.md`.
 
 ## 5. Matrice fonctionnalité → tests
 
@@ -53,7 +54,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Galerie et profils publics | 14 | ⬜ | ⬜ | ⬜ | Ni e-mail ni plantation non approuvée |
 | Pages publiques et contact | 15 | ⬜ | ⬜ | ⬜ | Honeypot, Turnstile invalide |
 | PWA et hors ligne | 16 | ⬜ | ⬜ | ⬜ | Coupure pendant l'envoi, reprise sans doublon |
-| Performance | 17 | ⬜ | — | ⬜ | Budget JavaScript par page publique |
+| Performance | 17 | ✅ `tests/unit/performance/`, `tests/unit/data-saver/`, `tests/unit/check-bundle.test.ts` | — | ✅ `tests/e2e/static-cache.spec.ts`, `data-saver.spec.ts`, `tests/performance/budgets.spec.ts` (`npm run test:perf`), Lighthouse CI | Budgets par page, ni carte ni administration d'emblée, cache et compression, LCP et CLS en réseau lent |
 | Réseau social | 19 | ⬜ | ⬜ | ⬜ | XSS, anti-spam, signalements |
 | Messagerie | 20 | ⬜ | ⬜ | ⬜ | Lecture de la conversation d'un tiers |
 | Dons | 21 | ⬜ | ⬜ | ⬜ | Webhook non signé, rejoué, montant divergent |

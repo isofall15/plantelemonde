@@ -22,7 +22,10 @@ export const galleryLimits = {
  * 1280 px, quatre au-delà. Le navigateur choisit la miniature (480 px) ou la variante moyenne
  * (960 px) d'après cette largeur et la densité de l'écran. Les mêmes seuils que la grille.
  */
-export const cardImageSizes = "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw";
+// Sur téléphone, la largeur annoncée est volontairement plus petite que la carte : à la densité
+// 2 ou 3, le navigateur prend alors la photo de 480 px (≈ 26 Ko) au lieu de celle de 960 px
+// (≈ 100 Ko). Voir docs/PERFORMANCE.md.
+export const cardImageSizes = "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 150px";
 
 /**
  * Poids que la première page de la galerie ne doit pas dépasser en images, au chargement et sans

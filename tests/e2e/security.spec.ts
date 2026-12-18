@@ -1,4 +1,8 @@
+import { createHash } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
+
+import { DATA_SAVER_BOOT_HASH } from "../../src/lib/utils/data-saver";
 
 import { openHydrated } from "./helpers/i18n";
 import { messages } from "./helpers/pages";
@@ -113,10 +117,15 @@ test.describe("personne connectée", () => {
     expect(csp).toContain("'strict-dynamic'");
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
 
+    // Tout script porte le nonce, sauf un : celui de l'économie de données, constant, que la politique
+    // autorise par son empreinte (D-084). Il est reconnu à son contenu exact, et lui seul.
+    expect(csp).toContain(`'${DATA_SAVER_BOOT_HASH}'`);
     const html = await response!.text();
-    const scripts = html.match(/<script\b[^>]*>/g) ?? [];
+    const scripts = [...html.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/g)];
     expect(scripts.length).toBeGreaterThan(0);
-    expect(scripts.filter((script) => !script.includes(`nonce="${nonce}"`))).toEqual([]);
+    const hashOf = (body: string) => `sha256-${createHash("sha256").update(body).digest("base64")}`;
+    const refused = scripts.filter(([, tag, body]) => !tag!.includes(`nonce="${nonce}"`) && hashOf(body!) !== DATA_SAVER_BOOT_HASH);
+    expect(refused.map(([, tag, body]) => `${tag}${body!.slice(0, 80)}`)).toEqual([]);
 
     // Le lien de langue ne reçoit la requête qu'une fois la page hydratée : les scripts tournent.
     await openHydrated(page, "/fr/dashboard");

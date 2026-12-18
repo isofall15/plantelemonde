@@ -619,3 +619,43 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-18
 - **Décision :** `public/manifest.json` (français) et `public/manifest.en.json`, avec nom, description, page de départ et raccourcis dans la langue. Icônes 192 et 512, dont une « maskable », et icône Apple : l’emblème (globe et pousse) découpé dans `design/logos/logos.pdf`, sur fond blanc.
 - **Source :** Prompt 16.
+
+## D-082 — La « 3G lente » des budgets : 400 kbit/s, 400 ms, processeur ralenti quatre fois
+
+- **Date :** 2026-12-18
+- **Contexte :** le Prompt 17 demande un LCP sous 2,5 s « en simulation 3G lente », sans la définir. Le préréglage « Slow 3G » des outils de développement impose environ 2 s de délai par requête : la seule page HTML, puis la feuille de style, dépassent déjà 2,5 s.
+- **Décision :** 400 kbit/s, 400 ms d’aller-retour et processeur quatre fois plus lent, cache vide et sans Service Worker (`tests/performance/helpers/measure.ts`).
+- **Source :** Prompt 17.
+
+## D-083 — Budgets de performance : un seul fichier, deux contrôles
+
+- **Date :** 2026-12-18
+- **Décision :** les limites sont dans `src/constants/performance-budget.ts`. `check:bundle` les tient sur le build (scripts, feuille de style, polices préchargées, bibliothèque de carte à la demande, aucun code d’administration ni bibliothèque de graphiques sur une page publique) ; `npm run test:perf` les tient dans un navigateur (LCP, CLS, poids de l’accueil et de la galerie, assistant de plantation). `npm run test:lighthouse` (Lighthouse CI) ajoute des notes minimales (performance 0,8, carte 0,5 ; accessibilité 0,95 ; bonnes pratiques et SEO 0,9) ; ses rapports restent sur la machine et en pièce jointe de la CI, sans envoi à un service public. La CI les lance dans un travail séparé, pour mesurer sur une machine au calme.
+- **Limites posées d’après les mesures, à confirmer :** la galerie vise un LCP de 2,5 s et mesure 2,3 à 2,7 s : garde-fou à 3 s. La première étape de « Planter » (9 à 10,7 s, scripts à charger) : 12 s. Détail dans `docs/PERFORMANCE.md`, section 4.
+- **Analyse des paquets :** `npx next analyze` (analyseur intégré à Next.js, compatible Turbopack), et non `@next/bundle-analyzer`, qui ne fonctionne qu’avec webpack.
+- **Source :** Prompt 17.
+
+## D-084 — Mode économie de données pour tout le site
+
+- **Date :** 2026-12-18
+- **Contexte :** le mode existait sur la carte (Prompt 13). Il doit s’appliquer partout, dès le premier affichage.
+- **Décision :** l’interrupteur est dans le menu et le pied de page ; le choix est gardé sur l’appareil, sinon le mode suit `saveData` et les réseaux 2G. Un court script dans `<head>` pose `data-saver` avant le premier rendu et retire `srcset` aux images différées : la version la plus légère est alors chargée. La feuille de style retire les décors et les animations, et le compteur s’affiche sans défiler. Ce script est une constante ; son empreinte est ajoutée à la CSP des pages privées (`script-src`), sans autre élargissement.
+- **Limite :** le script ne s’exécute pas sans JavaScript.
+- **Source :** Prompt 17.
+
+## D-085 — Pages plus légères : liens sans préchargement, photos de 480 px, une seule police préchargée
+
+- **Date :** 2026-12-18
+- **Contexte (mesuré) :** les liens préchargeaient les pages voisines (jusqu’à vingt requêtes et 80 Ko) ; sur un téléphone dense, la galerie prenait les photos de 960 px (636 Ko d’images) ; huit fichiers de police étaient préchargés ; le logo, décoratif, était demandé en priorité haute.
+- **Décision :** `Link` ne précharge plus, sauf demande explicite : la page se charge quand on la touche. La grille annonce 150 px sur téléphone (amende D-066, qui n’avait été vérifiée qu’à la densité 1). Seule la graisse 400 en alphabet latin est préchargée, et le logo se charge en priorité basse : sur la médiane de trois mesures en « 3G lente », le LCP passe de 2,42 à 2,07 s à l’accueil et de 2,48 à 2,29 s à la galerie (quatre graisses préchargées : au-delà de 2,7 s). Les graisses 500 à 700 et l’extension latine restent déclarées, à la demande.
+- **Essais écartés, mesures à l’appui :** feuille de style intégrée à la page (`inlineCss`, expérimental : photo de la galerie à 6,1 s, 16 Ko de plus par page) ; script du mode économie de données en fin de page (premier affichage retardé d’une seconde : en tête, il retient les gros scripts et laisse le débit à la feuille de style).
+- **Contrepartie :** la première ouverture d’une page attend le réseau, avec sa forme d’attente ; sur un écran dense, les photos de la grille sont un peu moins fines ; les titres et les boutons passent de la police de repli à Poppins un instant après.
+- **Source :** Prompt 17.
+
+## D-086 — Cache : empreinte sur les lectures publiques, un jour pour les images du dépôt
+
+- **Date :** 2026-12-18
+- **Décision :** les réponses publiques mises en cache portent un `ETag` et répondent 304 à qui les a déjà. Les icônes, logos et images de `public/` se gardent un jour, puis une semaine pendant la revérification (leur nom ne change pas avec leur contenu). Les fichiers versionnés de Next.js restent immuables un an.
+- **Non retenus, faute de gain mesuré :** chargement différé de l’assistant de plantation (c’est le contenu de sa page), `preconnect` (le préchargement ouvre déjà la connexion), nouvel index en base (avec 50 000 arbres, chaque requête fréquente répond en moins de 25 ms ; la carte du monde entier, à 0,5 s, doit relire tous les arbres et sa réponse est gardée 60 s).
+- **Source :** Prompt 17.
+

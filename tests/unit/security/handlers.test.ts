@@ -363,6 +363,43 @@ describe("withApi", () => {
     });
   });
 
+  describe("empreinte (ETag)", () => {
+    const get = (headers: Record<string, string> = {}) => new Request("http://localhost:3000/api/public", { headers });
+    const route = (data: unknown) =>
+      api({ route: "GET /api/public" }, async () => ({ data, sharedCache: { seconds: 60, staleSeconds: 300 } }));
+
+    it("des données inchangées ne sont pas renvoyées une seconde fois", async () => {
+      const first = await route([1, 2])(get(), context());
+      const tag = first.headers.get("etag")!;
+      expect(tag).toMatch(/^W\/"[0-9a-f]{32}"$/);
+
+      const again = await route([1, 2])(get({ "if-none-match": tag }), context());
+
+      expect(again.status).toBe(304);
+      expect(await again.text()).toBe("");
+      expect(again.headers.get("etag")).toBe(tag);
+      expect(again.headers.get("cache-control")).toBe(first.headers.get("cache-control"));
+    });
+
+    it("des données qui ont changé le sont", async () => {
+      const tag = (await route([1])(get(), context())).headers.get("etag")!;
+
+      const changed = await route([1, 2])(get({ "if-none-match": `"autre", ${tag}` }), context());
+
+      expect(changed.status).toBe(200);
+      expect((await changed.json()).data).toEqual([1, 2]);
+    });
+
+    it("une réponse jamais gardée n'a pas d'empreinte", async () => {
+      const response = await api({ route: "GET /api/me" }, async () => ({ data: [1], maxAgeSeconds: 60 }))(
+        new Request("http://localhost:3000/api/me"),
+        context(),
+      );
+
+      expect(response.headers.get("etag")).toBeNull();
+    });
+  });
+
   describe("audit", () => {
     const audit = { action: "tree.decide", entity: "plantation" };
 

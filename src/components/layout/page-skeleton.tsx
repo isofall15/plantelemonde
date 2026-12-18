@@ -12,7 +12,7 @@ export function PageSkeleton() {
       <main
         id={MAIN_CONTENT_ID}
         aria-busy
-        className="container-page flex flex-1 flex-col items-center justify-center gap-6 py-12"
+        className="container-page flex min-h-dvh flex-1 flex-col items-center justify-center gap-6 py-12"
       >
         <Skeleton className="size-28 rounded-full" />
         <Skeleton className="h-10 w-56" />

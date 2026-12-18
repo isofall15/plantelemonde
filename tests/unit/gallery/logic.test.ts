@@ -93,7 +93,7 @@ describe("les images d'une carte", () => {
   it("choisit la largeur de l'image d'après les colonnes de la grille", () => {
     // Les mêmes seuils que la grille : md = 768 px, lg = 1024 px, xl = 1280 px.
     expect(cardImageSizes).toBe(
-      "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw",
+      "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 150px",
     );
     const grid = readFileSync("src/components/gallery/gallery-grid.tsx", "utf8");
     expect(grid).toContain("grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4");

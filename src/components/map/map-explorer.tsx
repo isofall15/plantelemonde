@@ -8,6 +8,7 @@ import { OfflineBanner } from "@/components/layout/offline-banner";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { mapLimits } from "@/constants/map";
+import { DataSaverToggle } from "@/components/layout/data-saver-toggle";
 import { useDataSaver } from "@/hooks/use-data-saver";
 import { useMapData, type MapFrame } from "@/hooks/use-map-data";
 import { useMapFilters } from "@/hooks/use-map-filters";
@@ -16,7 +17,6 @@ import { useOnline } from "@/hooks/use-online";
 import { markersOf, treesInView, type MapMarker } from "@/lib/map/markers";
 import type { Box, MapCommand, MapTarget } from "@/lib/map/types";
 
-import { DataSaverToggle } from "./data-saver-toggle";
 import { LatestList } from "./latest-list";
 import { LazyMapView } from "./lazy-map-view";
 import { MapFilters } from "./map-filters";
@@ -127,7 +127,7 @@ export function MapExplorer() {
       <div className="flex min-w-0 flex-col gap-4">
         <MapSearch countries={references.countries} onGo={go} />
         <MapFilters value={filters} onChange={setFilters} references={references} />
-        <DataSaverToggle enabled={saver} onChange={setSaver} />
+        <DataSaverToggle label={t("saver.label")} hint={t("saver.hint")} enabled={saver} onChange={setSaver} />
         <LatestList items={view?.latest ?? []} references={references} onOpen={open} />
       </div>
     </div>

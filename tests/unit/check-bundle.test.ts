@@ -7,10 +7,15 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { performanceBudget } from "@/constants/performance-budget";
 import {
   BUDGET_BYTES,
   checkBundle,
+  mapLibraryBytes,
+  measureAssets,
   measurePages,
+  pageFonts,
+  pagesWithAdmin,
   pageScripts,
   pageStyles,
   pagesWithLeaflet,
@@ -107,6 +112,59 @@ describe("contrôles", () => {
       expect(checkBundle(light, [name])).toEqual([expect.stringContaining(name)]);
     },
   );
+});
+
+describe("styles, polices, carte et administration", () => {
+  const preload = (name: string) => `<link rel="preload" href="/_next/static/media/${name}.woff2" as="font"/>`;
+  const style = (name: string) => `<link rel="stylesheet" href="/_next/static/chunks/${name}.css"/>`;
+  const sizes: Record<string, number> = { "static/chunks/site.css": 9_000, "static/media/a.woff2": 8_000, "static/media/b.woff2": 7_000 };
+  const sizeOf = (file: string) => sizes[file]!;
+
+  it("relève les polices demandées d'avance", () => {
+    expect(pageFonts(preload("a") + preload("a") + preload("b"))).toEqual(["static/media/a.woff2", "static/media/b.woff2"]);
+  });
+
+  it("pèse la feuille de style et les polices de chaque page", () => {
+    const html = style("site") + preload("a") + preload("b");
+
+    expect(measureAssets([{ name: "/fr", html }], sizeOf, sizeOf)).toEqual([
+      { name: "/fr", styleBytes: 9_000, fontBytes: 15_000, fontFiles: 2 },
+    ]);
+  });
+
+  it("additionne la bibliothèque de carte, code et style, et elle seule", () => {
+    const files = ["static/chunks/carte.js", "static/chunks/carte.css", "static/chunks/app.js"];
+    const content: Record<string, string> = {
+      "static/chunks/carte.js": '"leaflet-tile-container"',
+      "static/chunks/carte.css": ".leaflet-pane{}",
+      "static/chunks/app.js": "page",
+    };
+
+    expect(mapLibraryBytes(files, (file: string) => content[file]!, (file: string) => (file.includes("carte") ? 100 : 1))).toBe(200);
+  });
+
+  it.each(["/api/plantations/${a}/moderation", '"data-roles":!0'])("signale une page publique qui charge du code d'administration (%s)", (code) => {
+    const pages = [{ name: "/fr", html: script("app") }, { name: "/en", html: script("autre") }];
+    const content: Record<string, string> = { "static/chunks/app.js": code, "static/chunks/autre.js": "page" };
+
+    expect(pagesWithAdmin(pages, (file: string) => content[file]!)).toEqual(["/fr"]);
+  });
+
+  const page = { name: "/fr", bytes: 10, styleBytes: 1, fontBytes: 1, fontFiles: 1 };
+
+  it.each([
+    [{ ...page, styleBytes: performanceBudget.styleBytes + 1 }, /feuille de style/],
+    [{ ...page, fontBytes: performanceBudget.preloadedFontBytes + 1 }, /polices/],
+    [{ ...page, fontFiles: performanceBudget.preloadedFontFiles + 1 }, /polices/],
+  ])("refuse %j", (measure, message) => {
+    expect(checkBundle([measure], [])).toEqual([expect.stringMatching(message)]);
+  });
+
+  it("refuse une bibliothèque de carte trop lourde et du code d'administration", () => {
+    const errors = checkBundle([page], [], [], { withAdmin: ["/fr"], mapBytes: performanceBudget.mapLibraryBytes + 1 });
+
+    expect(errors).toEqual([expect.stringMatching(/administration/), expect.stringMatching(/carte/)]);
+  });
 });
 
 describe("sur un build", () => {

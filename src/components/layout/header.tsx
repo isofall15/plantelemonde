@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { listLanguages } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 
+import { DataSaverSwitch } from "./data-saver-switch";
 import { LanguageSwitcher } from "./language-switcher";
 import { MainNav } from "./main-nav";
 import { MenuLinks } from "./menu-links";
@@ -80,6 +81,9 @@ export function Header() {
             closeIcon={<X aria-hidden className="size-8" />}
           >
             <MenuLinks>{switcher}</MenuLinks>
+            <div className="mt-4">
+              <DataSaverSwitch />
+            </div>
           </MobileMenu>
         </div>
       </div>
