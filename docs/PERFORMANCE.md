@@ -66,7 +66,7 @@ La catégorie « PWA » n’existe plus dans Lighthouse : voir D-080.
 
 ## 4. Ce qui n’est pas atteint
 
-- **Galerie, LCP < 2,5 s :** non tenu à coup sûr (cinq mesures de 2,3 à 2,7 s). Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
+- **Galerie, LCP < 2,5 s :** non tenu à coup sûr (mesures isolées de 2,2 à 3,2 s, médianes de cinq autour de 2,5 s). Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
 - **Connexion, LCP :** 2,5 s avant, 3,8 s après, alors que le premier affichage est plus tôt (2,1 s contre 2,5 s). L’élément mesuré est le feuillage décoratif d’arrière-plan (350 octets), qui arrive désormais après les polices. Page hors budget.
 - **« Planter » :** l’assistant n’existe que dans le navigateur, où se trouve son brouillon ; il attend donc 260 Ko de scripts, dont 31 Ko de validation (Zod) et 14 Ko de gestion de formulaire. Les alléger demande de revoir les validations partagées avec le serveur.
 - **Carte, Lighthouse 0,66 :** Leaflet occupe le processeur au moment d’afficher la carte.

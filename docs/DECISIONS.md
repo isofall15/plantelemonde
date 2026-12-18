@@ -631,7 +631,7 @@ Format : date, contexte, décision, justification, source.
 
 - **Date :** 2026-12-18
 - **Décision :** les limites sont dans `src/constants/performance-budget.ts`. `check:bundle` les tient sur le build (scripts, feuille de style, polices préchargées, bibliothèque de carte à la demande, aucun code d’administration ni bibliothèque de graphiques sur une page publique) ; `npm run test:perf` les tient dans un navigateur (LCP, CLS, poids de l’accueil et de la galerie, assistant de plantation). `npm run test:lighthouse` (Lighthouse CI) ajoute des notes minimales (performance 0,8, carte 0,5 ; accessibilité 0,95 ; bonnes pratiques et SEO 0,9) ; ses rapports restent sur la machine et en pièce jointe de la CI, sans envoi à un service public. La CI les lance dans un travail séparé, pour mesurer sur une machine au calme.
-- **Limites posées d’après les mesures, à confirmer :** la galerie vise un LCP de 2,5 s et mesure 2,3 à 2,7 s : garde-fou à 3 s. La première étape de « Planter » (9 à 10,7 s, scripts à charger) : 12 s. Détail dans `docs/PERFORMANCE.md`, section 4.
+- **Limites posées d’après les mesures, à confirmer :** la galerie vise un LCP de 2,5 s et mesure une médiane autour de 2,5 s (mesures isolées de 2,2 à 3,2 s) : garde-fou à 3 s. La première étape de « Planter » (9 à 10,7 s, scripts à charger) : 12 s. Détail dans `docs/PERFORMANCE.md`, section 4.
 - **Analyse des paquets :** `npx next analyze` (analyseur intégré à Next.js, compatible Turbopack), et non `@next/bundle-analyzer`, qui ne fonctionne qu’avec webpack.
 - **Source :** Prompt 17.
 
