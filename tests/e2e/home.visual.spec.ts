@@ -19,6 +19,9 @@ test("la page d'accueil correspond à sa référence visuelle", { tag: "@visual"
   await expect(page.locator(".leaflet-tile:not(.leaflet-tile-loaded)")).toHaveCount(0);
   await page.evaluate(async () => {
     window.scrollTo(0, 0);
+    // Une image différée que l'écran n'a jamais approchée n'est pas demandée, et `decode` l'attendrait
+    // sans fin : sur un téléphone, la page est assez longue pour en avoir.
+    for (const image of document.images) image.loading = "eager";
     await document.fonts.ready;
     await Promise.all([...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()));
   });
