@@ -67,6 +67,10 @@ beforeAll(async () => {
        from public.plantations where message = $1`,
     [MARK],
   );
+  // Statistiques à jour avant la jointure : une table gonflée par les passages précédents, puis analysée
+  // vide, est estimée à une ligne, et la jointure en boucles imbriquées durerait alors des heures.
+  await client.query("analyze public.plantations");
+  await client.query("analyze public.plantation_photos");
   await client.query(
     `update public.plantations p set primary_photo_id = ph.id
        from public.plantation_photos ph where ph.plantation_id = p.id and p.message = $1`,
