@@ -44,8 +44,8 @@ jobs:
     name: Tests d'intégration et end-to-end
     needs: quality
     runs-on: ubuntu-latest
-    # La suite Playwright prend à elle seule 16 minutes, plus les reprises d'un test instable.
-    timeout-minutes: 30
+    # La suite Playwright prend à elle seule 23 minutes, plus les reprises d'un test instable.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
