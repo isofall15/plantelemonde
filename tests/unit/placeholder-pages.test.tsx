@@ -80,13 +80,7 @@ type PageModule = {
   }>;
 };
 
-const pages = [
-  ["partenaires", "partners"],
-  ["contact", "contact"],
-  ["don", "donate"],
-  ["mentions-legales", "legalNotice"],
-  ["politique-de-confidentialite", "privacy"],
-] as const;
+const pages = [["don", "donate"]] as const;
 
 const gated = [
   ["marketplace", "marketplace"],
@@ -106,11 +100,16 @@ async function renderPage(segment: string, locale: Locale) {
 
 describe("pages provisoires", () => {
   it("couvrent toutes les adresses déclarées, hormis les pages déjà construites", () => {
-    // L'accueil, « À propos », « Planter » (testée plus bas, avec les zones privées) et les pages
-    // d'authentification (testées dans auth/pages.test.tsx).
+    // « Planter » (testée plus bas, avec les zones privées) et les pages d'authentification (testées
+    // dans auth/pages.test.tsx).
     const built = new Set([
+      // L'accueil et les pages publiques (testés dans public/).
       "/",
       "/a-propos",
+      "/partenaires",
+      "/contact",
+      "/mentions-legales",
+      "/politique-de-confidentialite",
       "/planter",
       "/connexion",
       "/inscription",

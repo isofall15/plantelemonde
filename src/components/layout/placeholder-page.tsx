@@ -1,10 +1,6 @@
 import {
-  Handshake,
   HeartHandshake,
   LayoutDashboard,
-  Mail,
-  Scale,
-  ShieldCheck,
   Store,
   UserCog,
   type LucideIcon,
@@ -29,13 +25,9 @@ type PlaceholderConfig = {
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  partners: { icon: Handshake, scenery: true },
-  contact: { icon: Mail, scenery: true },
   donate: { icon: HeartHandshake, scenery: true },
   marketplace: { icon: Store, scenery: true, feature: "marketplace" },
   shop: { icon: Store, scenery: true, feature: "marketplace" },
-  legalNotice: { icon: Scale, scenery: false },
-  privacy: { icon: ShieldCheck, scenery: false },
   dashboard: { icon: LayoutDashboard, scenery: false },
   admin: { icon: UserCog, scenery: false },
 } satisfies Record<string, PlaceholderConfig>;

@@ -6,3 +6,6 @@ export const PUBLIC_BUCKET = "plantation-public";
 
 /** Photos de profil. */
 export const AVATAR_BUCKET = "avatars";
+
+/** Logos des partenaires. */
+export const PARTNER_LOGO_BUCKET = "partner-logos";

@@ -9,8 +9,8 @@ import fr from "../../src/i18n/messages/fr.json" with { type: "json" };
 const pages = [
   { path: "/fr", locale: "fr", text: fr.home.slogan, switcher: fr.a11y.languageSwitcher },
   { path: "/en", locale: "en", text: en.home.slogan, switcher: en.a11y.languageSwitcher },
-  { path: "/fr/a-propos", locale: "fr", text: fr.about.comingSoon, switcher: fr.a11y.languageSwitcher },
-  { path: "/en/about", locale: "en", text: en.about.comingSoon, switcher: en.a11y.languageSwitcher },
+  { path: "/fr/a-propos", locale: "fr", text: fr.about.lead, switcher: fr.a11y.languageSwitcher },
+  { path: "/en/about", locale: "en", text: en.about.lead, switcher: en.a11y.languageSwitcher },
 ];
 
 test.describe("pages traduites", () => {
@@ -48,7 +48,7 @@ test.describe("pages traduites", () => {
     const html = await (await request.get("/fr")).text();
 
     expect(html).toContain(fr.home.slogan);
-    expect(html).not.toContain(fr.about.comingSoon);
+    expect(html).not.toContain(fr.about.lead);
   });
 });
 

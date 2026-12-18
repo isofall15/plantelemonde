@@ -7,19 +7,12 @@ import { stubMap } from "./helpers/map";
 test.skip(process.platform !== "linux", "Références produites et comparées sous Linux, dans la CI.");
 test.use({ bypassCSP: true });
 
-test("la page d'accueil provisoire correspond à sa référence visuelle", { tag: "@visual" }, async ({ page, viewport }) => {
+// La page est montrée avec ses données fixes (/styleguide/accueil) : ni base ni jour n'y changent rien.
+test("la page d'accueil correspond à sa référence visuelle", { tag: "@visual" }, async ({ page, viewport }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  // Le premier écran de l'accueil a la hauteur de la fenêtre : figé, il ne grandit pas avec la capture.
-  await page.addInitScript((height) => {
-    document.addEventListener("DOMContentLoaded", () => {
-      const style = document.createElement("style");
-      style.textContent = `main > .min-h-svh { min-height: ${height}px !important; }`;
-      document.head.append(style);
-    });
-  }, viewport!.height);
   // L'aperçu de la carte est servi par le test : ni réseau ni base dans la capture.
   await stubMap(page);
-  await page.goto("/fr", { waitUntil: "networkidle" });
+  await page.goto("/fr/styleguide/accueil", { waitUntil: "networkidle" });
   // Il ne se charge qu'une fois vu.
   await page.locator("[data-map-preview]").scrollIntoViewIfNeeded();
   await expect(page.locator("[data-map-preview] [data-map-marker]")).toHaveCount(2);

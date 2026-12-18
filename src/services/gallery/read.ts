@@ -14,7 +14,7 @@ import { AVATAR_BUCKET, PUBLIC_BUCKET } from "@/constants/storage";
 import type { Locale } from "@/i18n/locales";
 import { galleryRowSchema, toCard } from "@/lib/gallery/cards";
 import { decodeCursor, encodeCursor } from "@/lib/gallery/cursor";
-import type { GalleryPage } from "@/lib/gallery/types";
+import type { GalleryCard, GalleryPage } from "@/lib/gallery/types";
 import { AppError } from "@/lib/security/errors";
 import { logger } from "@/lib/security/logger";
 import { createPublicSupabase } from "@/lib/supabase/public";
@@ -39,6 +39,15 @@ const resultSchema = z.object({ items: z.array(galleryRowSchema), more: z.boolea
 export type GalleryFilters = Pick<GalleryQuery, "country" | "continent" | "tree" | "q" | "sort" | "planter">;
 
 type Position = { cursor: string } | { skip: number } | Record<string, never>;
+
+/** Les adresses publiques des images d'une carte : un seul client pour toutes les cartes d'une page. */
+function cardLinks() {
+  const storage = createPublicSupabase().storage;
+  return {
+    photo: (path: string) => storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl,
+    avatar: (path: string) => storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl,
+  };
+}
 
 /** Une page, en cartes. Le curseur ou `skip`, jamais les deux : la base refuse de les combiner. */
 export async function readGalleryPage(
@@ -66,12 +75,7 @@ export async function readGalleryPage(
   const result = resultSchema.safeParse(data);
   if (!result.success) throw new AppError("INTERNAL", { cause: result.error });
 
-  // Un seul client pour toutes les adresses de la page.
-  const storage = createPublicSupabase().storage;
-  const links = {
-    photo: (path: string) => storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl,
-    avatar: (path: string) => storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl,
-  };
+  const links = cardLinks();
   const items = result.data.items.map((row) => toCard(row, locale, links));
   const last = result.data.items.at(-1);
   return {
@@ -110,4 +114,26 @@ export async function orNullWhileBuilding<T>(load: () => Promise<T>): Promise<T 
 /** La page `page` (à partir de 1) de la galerie, ou `null` si la base était injoignable au build. */
 export function getGalleryPage(locale: Locale, page: number, filters: GalleryFilters = {}): Promise<GalleryPage | null> {
   return orNullWhileBuilding(() => readCachedPage(locale, filters, (page - 1) * galleryLimits.pageSize));
+}
+
+/** Combien d'arbres l'accueil montre. */
+export const LATEST_PLANTATIONS = 6;
+
+async function readLatest(locale: Locale): Promise<GalleryCard[]> {
+  const { data, error } = await createPublicSupabase()
+    .rpc("latest_plantations", { how_many: LATEST_PLANTATIONS })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error) throw new AppError("INTERNAL", { cause: error });
+  const result = z.array(galleryRowSchema).safeParse(data);
+  if (!result.success) throw new AppError("INTERNAL", { cause: result.error });
+
+  const links = cardLinks();
+  return result.data.map((row) => toCard(row, locale, links));
+}
+
+const readCachedLatest = unstable_cache(readLatest, ["gallery:latest"], cache);
+
+/** Les derniers arbres approuvés, ou `null` si la base était injoignable au build. */
+export function getLatestPlantations(locale: Locale): Promise<GalleryCard[] | null> {
+  return orNullWhileBuilding(() => readCachedLatest(locale));
 }

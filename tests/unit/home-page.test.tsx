@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { createTranslator } from "next-intl";
+import { createTranslator, NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
 
@@ -10,6 +10,16 @@ import en from "@/i18n/messages/en.json";
 import fr from "@/i18n/messages/fr.json";
 
 const request = vi.hoisted(() => ({ locale: "" }));
+// Les lectures de la base ont leurs propres tests (public/) : ici, la base est vide.
+const reads = vi.hoisted(() => ({
+  latest: vi.fn<(locale: string) => Promise<never[]>>(async () => []),
+  partners: vi.fn<(locale: string) => Promise<never[]>>(async () => []),
+}));
+
+vi.mock("@/services/statistics/read", () => ({ getHomeSummary: async () => null }));
+vi.mock("@/services/gallery/read", () => ({ getLatestPlantations: reads.latest }));
+vi.mock("@/services/profile/public", () => ({ getFeaturedPlanters: async () => [] }));
+vi.mock("@/services/partners/read", () => ({ getPartners: reads.partners }));
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, className, children }: Pick<ComponentProps<"a">, "className" | "children"> & { href: string }) => (
@@ -34,11 +44,22 @@ vi.mock("next-intl/server", () => ({
 }));
 
 const renderHomePage = async (locale: Locale) =>
-  render(await HomePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }));
+  render(
+    <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : fr} timeZone="UTC">
+      {await HomePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) })}
+    </NextIntlClientProvider>,
+  );
 
-it("la page d'accueil provisoire affiche le nom de la plateforme", async () => {
+it("la page d'accueil a le slogan pour titre, sous le nom de la plateforme", async () => {
   await renderHomePage("fr");
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(SITE_NAME);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(fr.home.slogan);
+  expect(screen.getByText(SITE_NAME)).toBeInTheDocument();
+});
+
+it("elle lit les arbres et les partenaires dans la langue de la page", async () => {
+  await renderHomePage("en");
+  expect(reads.latest).toHaveBeenLastCalledWith("en");
+  expect(reads.partners).toHaveBeenLastCalledWith("en");
 });
 
 // Le sélecteur de langue vient désormais du layout : il est vérifié dans header.test.tsx et footer.test.tsx.

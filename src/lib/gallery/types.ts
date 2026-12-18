@@ -48,3 +48,12 @@ export type PublicProfile = {
   joinedOn: string;
   trees: number;
 };
+
+/** Un planteur mis en avant sur l'accueil. */
+export type FeaturedPlanter = {
+  id: string;
+  /** Vide pour un compte sans nom : l'écran écrit alors « Un planteur ». */
+  name: string;
+  avatar: string | null;
+  trees: number;
+};

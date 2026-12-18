@@ -6,6 +6,7 @@ import { CONTACT, SITE_NAME, SOCIAL_LINKS, type SocialLink } from "@/constants/s
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { listLanguages } from "@/lib/utils/format";
+import { contactAddress, emailHref, phoneHref } from "@/lib/utils/contact";
 import { visibleEntries } from "@/lib/utils/navigation";
 
 import { LanguageSwitcher } from "./language-switcher";
@@ -20,9 +21,6 @@ export function Footer({ socialLinks = SOCIAL_LINKS }: { socialLinks?: readonly 
   const home = useTranslations("home");
   const a11y = useTranslations("a11y");
   const locale = useLocale();
-
-  const country = new Intl.DisplayNames([locale], { type: "region" }).of(CONTACT.countryCode);
-  const address = [...CONTACT.places, country].join(", ");
 
   return (
     // Le vert du pied de page est celui du sol du paysage : l'un prolonge l'autre.
@@ -56,18 +54,18 @@ export function Footer({ socialLinks = SOCIAL_LINKS }: { socialLinks?: readonly 
           <address className="mt-2 not-italic">
             <p className="flex items-start gap-3 py-3 text-body">
               <MapPin aria-hidden className="mt-1 size-5 shrink-0" />
-              {address}
+              {contactAddress(locale)}
             </p>
             <ul>
               <li>
-                <a href={`tel:${CONTACT.phone.replaceAll(" ", "")}`} className={linkClasses}>
+                <a href={phoneHref} className={linkClasses}>
                   <Phone aria-hidden className="size-5 shrink-0" />
                   {/* Un numéro se lit de gauche à droite, y compris dans une page en arabe. */}
                   <bdi dir="ltr">{CONTACT.phone}</bdi>
                 </a>
               </li>
               <li>
-                <a href={`mailto:${CONTACT.email}`} className={linkClasses}>
+                <a href={emailHref} className={linkClasses}>
                   <Mail aria-hidden className="size-5 shrink-0" />
                   {CONTACT.email}
                 </a>

@@ -505,3 +505,66 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** dire « ce compte est suspendu » ou « ce compte existe mais n’a pas d’arbre » apprend quelque chose sur une personne.
 - **Décision :** `/profil/[id]` lit la vue `public_profiles` (compte actif, au moins un arbre approuvé, colonnes non sensibles). Un identifiant inconnu, suspendu, supprimé ou sans arbre approuvé répond la même chose : 404, sans indexation. La page montre photo, prénom et nom, pays, ville, biographie, **mois** d’inscription (le jour n’est pas publié), nombre d’arbres approuvés et la liste paginée de ses arbres. Les données structurées Schema.org `Person` reprennent le nom, l’adresse publiée, la biographie et l’avatar, jamais l’e-mail, la date exacte ni le nombre d’arbres, et sont rendues sûres pour une balise `<script>`. `/profil` sans identifiant renvoie à la galerie. Le nom du planteur, dans la fiche d’un arbre de la carte, y mène aussi : la réponse de la fiche gagne `planterId`, lu dans la même vue publique, donc vide pour un compte suspendu ou supprimé. Les commentaires et les réactions ne sont pas encore construits : aucun compteur ni bouton n’est affiché, et le pied de chaque carte est la place prévue.
 - **Source :** Prompt 14.
+
+## D-068 — Accueil : pas de photo de bandeau au lancement
+
+- **Date :** 2026-12-18
+- **Contexte :** le prompt demande une image d’arrière-plan légère « ou un fond sans image pour les connexions lentes ». Aucune photo du projet n’a été fournie.
+- **Décision :** le bandeau reprend l’habillage vectoriel des autres pages (lumière, feuillage), l’emblème, le nom, le slogan, une phrase et deux boutons. Rien à télécharger de plus, et un contraste garanti. **TODO :** remplacer ou compléter par une vraie photo de plantation quand elle sera fournie (WebP ou AVIF, dimensions adaptées, voile).
+- **Source :** Prompt 15.
+
+## D-069 — Accueil et pages publiques : préparées à l’avance, relues régulièrement
+
+- **Date :** 2026-12-18
+- **Contexte :** l’accueil mêle des chiffres, des arbres, des personnes et des partenaires qui changent.
+- **Décision :** l’accueil est statique et relu chaque minute, « À propos » et « Partenaires » toutes les cinq minutes (cache `partners`). Les derniers arbres sont les six **derniers approuvés**, et non les six plantés le plus récemment : un arbre validé aujourd’hui doit se voir aujourd’hui. La date d’approbation n’est posée que par la modération : un arbre écrit directement en base n’en a pas, et passe après les autres. Les planteurs mis en avant sont les comptes actifs qui ont le plus d’arbres approuvés (douze au plus) : uniquement ce que leur profil public montre déjà. Sans base, chaque section dit ce qui manque au lieu d’afficher un zéro. La carte miniature est celle du Prompt 13 (D-060).
+- **Source :** Prompt 15.
+
+## D-070 — E-mail : une interface, Resend derrière, et jamais un message perdu
+
+- **Date :** 2026-12-18
+- **Contexte :** le prompt demande un enregistrement en base **et** une notification, par une interface `EmailProvider`.
+- **Décision :** `src/lib/email/` définit l’interface, un adaptateur Resend (appel HTTP direct, sans bibliothèque) et un adaptateur factice pour les tests. Resend ne sert que si `EMAIL_API_KEY` et `EMAIL_FROM` sont renseignées. La notification part à `CONTACT_NOTIFICATION_TO`, sinon à l’adresse du site. Le message est d’abord enregistré : si l’e-mail échoue, la personne reçoit quand même sa confirmation et l’échec est journalisé. **TODO :** `contact@plantelemonde.com` n’a pas encore de boîte (aucun enregistrement MX au 2026-12-17) : la créer, ou renseigner `CONTACT_NOTIFICATION_TO`.
+- **Source :** Prompt 15.
+
+## D-071 — Formulaire de contact : protections, et fermeture sans clé anti-robot
+
+- **Date :** 2026-12-18
+- **Contexte :** un formulaire public attire les robots.
+- **Décision :** Zod des deux côtés, texte nettoyé, champ piège (réponse identique à un succès, rien n’est gardé), Turnstile, 10 envois par heure et par adresse IP, 3 par heure et par adresse e-mail (empreinte). Sans `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, aucun envoi ne pourrait aboutir : la page le dit et renvoie au téléphone et à l’e-mail au lieu de montrer un formulaire sans issue.
+- **Source :** Prompt 15.
+
+## D-072 — Aucun cookie non essentiel : ni bandeau ni page de gestion
+
+- **Date :** 2026-12-18
+- **Contexte :** le prompt demande une page de gestion des cookies seulement s’il en existe de non essentiels.
+- **Décision :** il n’y en a pas (session, langue ; préférences et brouillons en mémoire du navigateur ; ni publicité ni mesure d’audience). La politique de confidentialité le dit. Ajouter un outil de mesure imposerait de revoir cette décision.
+- **Source :** Prompt 15.
+
+## D-073 — Contenus provisoires à fournir ou à valider (TODO)
+
+- **Date :** 2026-12-18
+- **Contexte :** plusieurs informations n’ont pas été fournies. Rien de factuel n’a été inventé.
+- **Décision :** les emplacements existent, avec un texte qui dit ce qui manque.
+
+| À fournir ou à valider | Où | Ce qui s’affiche en attendant |
+|---|---|---|
+| **TODO** histoire du projet | `about.historyPending` | « bientôt racontée ici » |
+| **TODO** membres de l’équipe | `about.teamPending` | « bientôt présentés ici » |
+| **TODO** photos et biographies du fondateur et du référent | `about`, `PEOPLE` | initiales, nom et rôle |
+| **TODO** mission, vision, objectifs, engagements : rédigés à partir du cahier des charges, à valider | `about.*` | le texte proposé |
+| **TODO** horaires de disponibilité | `contact.hoursPending` | « à compléter » |
+| **TODO** liens des réseaux sociaux | `SOCIAL_LINKS` | la rubrique est masquée |
+| **TODO** partenaires confirmés (saisie au Prompt 24) | table `partners` | état vide, avec « Nous écrire » |
+| **TODO** forme juridique et numéro d’enregistrement | `legal.pending` | « À compléter » |
+| **TODO** mentions légales et politique de confidentialité, à faire relire par un juriste (mineurs, déclaration CDP) | `legal.*` | bandeau « Version provisoire » |
+| **TODO** photo du bandeau d’accueil | D-068 | décor vectoriel |
+
+- **Source :** Prompt 15.
+
+## D-074 — CI : les références visuelles se comptent par capture
+
+- **Date :** 2026-12-18
+- **Contexte :** la CI ne produisait les références manquantes qu’en comptant les fichiers `*.visual.spec.ts` ; un fichier à quatre captures aurait faussé le compte.
+- **Décision :** elle compte les appels à `toHaveScreenshot(`, fois trois tailles. Écrire une capture par appel, sans boucle.
+- **Source :** Prompt 15.

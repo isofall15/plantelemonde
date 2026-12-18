@@ -97,6 +97,8 @@ describe("privilèges accordés", () => {
       [
         "continents",
         "countries",
+        // Les seules lignes visibles sont les partenaires actifs (public-pages.test.ts).
+        "partners",
         "public_plantations",
         "public_profiles",
         "stats_by_continent",
@@ -154,9 +156,12 @@ describe("privilèges accordés", () => {
     // sur les compteurs agrégés (voir statistics.test.ts). Celles de la carte sont publiques
     // aussi : en lecture seule, sur les arbres approuvés et leur position arrondie (map.test.ts).
     // Celle de la galerie ne lit que les arbres approuvés qui ont une photo publiable, sans leur
-    // position (gallery.test.ts).
+    // position (gallery.test.ts). Les deux lectures de l'accueil ne montrent que ce que la galerie et
+    // les profils publics montrent déjà (public-pages.test.ts).
     const reading = [
+      "featured_planters",
       "gallery_page",
+      "latest_plantations",
       "map_cities",
       "plantations_in_bbox",
       "statistics_countries",
@@ -165,10 +170,9 @@ describe("privilèges accordés", () => {
     ];
     expect(rows).toEqual([
       ...reading.map((name) => ({ role: "anon", name })),
-      ...["gallery_page", "map_cities", "plantations_in_bbox", "rebuild_stats", ...reading.slice(3)].map((name) => ({
-        role: "authenticated",
-        name,
-      })),
+      ...["featured_planters", "gallery_page", "latest_plantations", "map_cities", "plantations_in_bbox", "rebuild_stats", ...reading.slice(5)].map(
+        (name) => ({ role: "authenticated", name }),
+      ),
     ]);
   });
 });

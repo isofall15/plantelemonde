@@ -29,6 +29,8 @@ export const serverEnvSchema = z.object({
   SASPAY_WEBHOOK_SECRET_HASH: optional,
   EMAIL_API_KEY: optional,
   EMAIL_FROM: optional,
+  // Qui reçoit les messages du formulaire de contact. Vide : l'adresse affichée sur le site.
+  CONTACT_NOTIFICATION_TO: optional,
   CRON_SECRET: optional,
 });
 

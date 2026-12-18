@@ -92,6 +92,10 @@ export const serverActions = {
   "auth.changePassword": { auth: "user", rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 } },
   "auth.logOutEverywhere": { auth: "user", rateLimit: { max: 10, windowSeconds: 900 } },
 
+  // Formulaire de contact, ouvert aux visiteurs. La limite par adresse e-mail est dans
+  // src/services/contact/send.ts.
+  "contact.send": { auth: "public", rateLimit: { max: 10, windowSeconds: 3600 } },
+
   "profile.update": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
   "profile.deleteAccount": { auth: "user", rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 } },
 

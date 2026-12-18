@@ -293,6 +293,116 @@ async function resetRateLimit() {
 
 let victimId: string;
 
+/** Les partenaires : lus par tous tant qu'ils sont actifs, gérés par l'administration seule. */
+function partnerCases(): Case[] {
+  const name = "matrice-partenaire";
+  const descriptions = { fr: "x" };
+  const remove = () => sql("delete from public.partners where name = $1", [name]);
+  const put = async (active: boolean) => {
+    await remove();
+    await sql("insert into public.partners (name, descriptions, category, active) values ($1, $2, 'ngo', $3)", [
+      name,
+      descriptions,
+      active,
+    ]);
+  };
+  const present = (where = "true") => exists(`select 1 from public.partners where name = $1 and ${where}`, [name]);
+  const visible = async (client: Client) =>
+    ((await client.from("partners").select("name").eq("name", name)).data?.length ?? 0) > 0;
+
+  return [
+    { table: "partners", operation: "select (actif)", allowed: everyone, reset: () => put(true), attempt: visible },
+    { table: "partners", operation: "select (caché)", allowed: admins, reset: () => put(false), attempt: visible },
+    {
+      table: "partners",
+      operation: "insert",
+      allowed: admins,
+      reset: async () => void (await remove()),
+      attempt: async (client) => {
+        await client.from("partners").insert({ name, descriptions, category: "ngo" });
+        return present();
+      },
+    },
+    {
+      table: "partners",
+      operation: "update",
+      allowed: admins,
+      reset: () => put(true),
+      attempt: async (client) => {
+        await client.from("partners").update({ position: 9 }).eq("name", name);
+        return present("position = 9");
+      },
+    },
+    {
+      table: "partners",
+      operation: "delete",
+      allowed: admins,
+      reset: () => put(true),
+      attempt: async (client) => {
+        await client.from("partners").delete().eq("name", name);
+        return !(await present());
+      },
+    },
+  ];
+}
+
+/** Les messages de contact : lus par l'administration seule, écrits par le serveur seul. */
+function contactCases(): Case[] {
+  const email = "matrice-contact@plantelemonde.test";
+  const row = { full_name: "Matrice", email, subject: "x", message: "x", ip_hash: "a".repeat(64) };
+  const remove = () => sql("delete from public.contact_messages where email = $1", [email]);
+  const put = async () => {
+    await remove();
+    await sql(
+      "insert into public.contact_messages (full_name, email, subject, message, ip_hash) values ($1, $2, $3, $4, $5)",
+      Object.values(row),
+    );
+  };
+  const present = (where = "true") =>
+    exists(`select 1 from public.contact_messages where email = $1 and ${where}`, [email]);
+
+  return [
+    {
+      table: "contact_messages",
+      operation: "select",
+      allowed: admins,
+      reset: put,
+      attempt: async (client) =>
+        ((await client.from("contact_messages").select("id").eq("email", email)).data?.length ?? 0) > 0,
+    },
+    {
+      table: "contact_messages",
+      operation: "insert",
+      allowed: nobody,
+      reset: async () => void (await remove()),
+      attempt: async (client) => {
+        await client.from("contact_messages").insert(row);
+        return present();
+      },
+    },
+    {
+      table: "contact_messages",
+      operation: "update",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client.from("contact_messages").update({ status: "read" }).eq("email", email);
+        return present("status = 'read'");
+      },
+    },
+    {
+      table: "contact_messages",
+      operation: "delete",
+      allowed: nobody,
+      reset: put,
+      attempt: async (client) => {
+        await client.from("contact_messages").delete().eq("email", email);
+        return !(await present());
+      },
+    },
+  ];
+}
+
 const cases: Case[] = [
   ...referenceCases(
     "continents",
@@ -773,6 +883,9 @@ const cases: Case[] = [
       return !(await exists("select 1 from public.rate_limits where key = $1", [rateKey]));
     },
   },
+
+  ...partnerCases(),
+  ...contactCases(),
 ];
 
 beforeAll(async () => {
@@ -807,6 +920,8 @@ afterAll(async () => {
   await sql("delete from public.countries where code = 'ZY'");
   await sql("delete from public.tree_types where slug = 'matrix-test'");
   await sql("delete from public.rate_limits where key like 'matrice:%'");
+  await sql("delete from public.partners where name = 'matrice-partenaire'");
+  await sql("delete from public.contact_messages where email = 'matrice-contact@plantelemonde.test'");
   // Les lignes de compteurs posées à la main sont remises d'aplomb.
   await sql("select public.rebuild_stats()");
   await closePool();

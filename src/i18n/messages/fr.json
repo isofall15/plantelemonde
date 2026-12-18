@@ -29,7 +29,71 @@
     "map": {
       "title": "Les arbres sur la carte",
       "open": "Ouvrir la carte",
-      "label": "Aperçu de la carte des arbres"
+      "label": "Aperçu de la carte des arbres",
+      "subtitle": "Chaque point est un arbre, ou un groupe d’arbres."
+    },
+    "hero": {
+      "lead": "Plantez un arbre, montrez-le, et faites grandir la forêt avec nous.",
+      "plant": "Planter un arbre maintenant",
+      "map": "Voir la carte"
+    },
+    "counter": {
+      "title": "Le compteur mondial",
+      "subtitle": "Chaque arbre compté a été vérifié par notre équipe.",
+      "label": "{count, plural, one {arbre planté} other {arbres plantés}}",
+      "unavailable": "Le compteur n’est pas disponible pour le moment."
+    },
+    "mission": {
+      "title": "Notre mission",
+      "subtitle": "Trois gestes simples.",
+      "plant": {
+        "title": "Planter",
+        "text": "Mettez un arbre en terre, chez vous, à l’école ou au village."
+      },
+      "share": {
+        "title": "Partager",
+        "text": "Photographiez-le et montrez-le : un geste en entraîne d’autres."
+      },
+      "protect": {
+        "title": "Protéger",
+        "text": "Arrosez-le et veillez sur lui : un arbre compte quand il grandit."
+      }
+    },
+    "figures": {
+      "title": "PlanteleMonde en chiffres",
+      "subtitle": "Mis à jour au fil des arbres approuvés.",
+      "planters": "{count, plural, one {planteur} other {planteurs}}",
+      "countries": "{count, plural, one {pays} other {pays}}",
+      "week": "cette semaine",
+      "unavailable": "Les chiffres ne sont pas disponibles pour le moment."
+    },
+    "latest": {
+      "title": "Les derniers arbres",
+      "subtitle": "Les plantations approuvées le plus récemment.",
+      "all": "Voir la galerie",
+      "emptyTitle": "Les premiers arbres arrivent bientôt",
+      "emptyText": "Soyez parmi les premiers à en planter un."
+    },
+    "planters": {
+      "title": "Les planteurs",
+      "subtitle": "Des femmes et des hommes qui reboisent.",
+      "anonymous": "Un planteur",
+      "trees": "{count, plural, one {# arbre} other {# arbres}}",
+      "emptyTitle": "Votre visage ici",
+      "emptyText": "Plantez un arbre : votre profil apparaîtra dès qu’il sera approuvé."
+    },
+    "partners": {
+      "title": "Nos partenaires",
+      "subtitle": "Ils reboisent avec nous.",
+      "all": "Voir les partenaires",
+      "emptyTitle": "Vous voulez reboiser avec nous ?",
+      "emptyText": "Associations, écoles, entreprises : écrivez-nous.",
+      "write": "Nous écrire"
+    },
+    "join": {
+      "title": "Rejoignez la communauté",
+      "text": "Un compte suffit pour déclarer vos arbres et suivre leur validation.",
+      "plant": "Planter un arbre"
     }
   },
   "auth": {
@@ -478,8 +542,38 @@
   },
   "about": {
     "title": "À propos",
-    "comingSoon": "Cette page arrive bientôt.",
-    "description": "Qui nous sommes et pourquoi nous reboisons."
+    "description": "Qui nous sommes et pourquoi nous reboisons.",
+    "lead": "Une plateforme pour planter des arbres ensemble, partout dans le monde.",
+    "missionTitle": "Notre mission",
+    "missionText": "Mobiliser des personnes du monde entier autour d’un même geste : planter des arbres et les préserver. Chacun peut déclarer les arbres qu’il plante, les montrer et prendre part à un reboisement partagé.",
+    "visionTitle": "Notre vision",
+    "visionText": "Une plateforme internationale accessible à tous, en ville comme à la campagne, même avec une connexion très faible.",
+    "ambition": "Notre ambition : au moins 10 000 000 d’arbres plantés et enregistrés d’ici décembre 2027. C’est un objectif, pas un résultat acquis.",
+    "goalsTitle": "Nos objectifs",
+    "goals": {
+      "record": "Enregistrer les arbres plantés partout dans le monde.",
+      "map": "Les montrer sur une carte mondiale.",
+      "count": "Compter les arbres vérifiés, par pays et par espèce.",
+      "honour": "Mettre à l’honneur les planteurs et leurs initiatives.",
+      "community": "Réunir une communauté internationale de planteurs.",
+      "mobilise": "Mobiliser les écoles, les associations, les entreprises et chaque personne."
+    },
+    "commitmentsTitle": "Nos engagements",
+    "commitments": {
+      "verified": "Seuls les arbres vérifiés par notre équipe sont comptés.",
+      "position": "La position exacte de vos arbres n’est jamais publiée.",
+      "light": "Un site léger, qui consomme peu de données."
+    },
+    "historyTitle": "L’histoire du projet",
+    "historyPending": "L’histoire de PlanteleMonde sera bientôt racontée ici.",
+    "peopleTitle": "Les personnes qui portent le projet",
+    "founderRole": "Fondateur et Directeur",
+    "referentRole": "Référent environnemental",
+    "referentDetail": "Doctorant chercheur",
+    "teamTitle": "L’équipe",
+    "teamPending": "Les membres de l’équipe seront bientôt présentés ici.",
+    "contactTitle": "Nous joindre",
+    "write": "Nous écrire"
   },
   "pages": {
     "comingSoon": "Cette page arrive bientôt.",
@@ -556,8 +650,65 @@
       "description": "La gestion de PlanteleMonde, réservée à son équipe."
     }
   },
-  "partners": {},
-  "contact": {},
+  "partners": {
+    "lead": "Les organisations, les écoles et les entreprises qui reboisent avec nous.",
+    "categories": {
+      "ngo": "ONG et associations",
+      "organisation": "Organisations et entreprises",
+      "school": "Écoles et universités"
+    },
+    "visit": "Visiter le site",
+    "newTab": "(s’ouvre dans un nouvel onglet)",
+    "emptyCategory": "Aucun partenaire dans cette catégorie pour le moment.",
+    "emptyTitle": "Les premiers partenaires arrivent bientôt",
+    "emptyText": "Vous représentez une association, une école ou une entreprise ?",
+    "unavailable": "La liste des partenaires n’est pas disponible pour le moment.",
+    "joinTitle": "Devenir partenaire",
+    "joinText": "Écrivez-nous : nous vous répondrons.",
+    "write": "Nous écrire"
+  },
+  "contact": {
+    "lead": "Une question, une idée, un partenariat ? Appelez-nous ou écrivez-nous.",
+    "speech": "Pour nous joindre, touchez le bouton vert pour nous appeler. Vous pouvez aussi remplir le formulaire avec votre nom, votre adresse e-mail, le sujet et votre message, puis toucher Envoyer.",
+    "listen": "Écouter",
+    "stopListening": "Arrêter la lecture",
+    "call": "Nous appeler",
+    "detailsTitle": "Nos coordonnées",
+    "address": "Adresse",
+    "phone": "Téléphone",
+    "email": "E-mail",
+    "hoursTitle": "Horaires",
+    "hoursPending": "Nos horaires seront bientôt indiqués ici.",
+    "socialTitle": "Réseaux sociaux",
+    "formTitle": "Écrivez-nous",
+    "fields": {
+      "fullName": "Nom complet",
+      "email": "Adresse e-mail",
+      "subject": "Sujet",
+      "message": "Message",
+      "homepage": "Ne remplissez pas ce champ"
+    },
+    "messageHint": "{max} caractères au plus.",
+    "submit": "Envoyer",
+    "sentTitle": "Message envoyé",
+    "sentText": "Merci. Nous vous répondrons à l’adresse que vous avez indiquée.",
+    "another": "Écrire un autre message",
+    "closed": "Le formulaire n’est pas disponible pour le moment. Appelez-nous ou envoyez un e-mail.",
+    "validation": {
+      "required": "Ce champ est nécessaire.",
+      "emailInvalid": "Cette adresse e-mail n’est pas complète.",
+      "nameTooLong": "Ce nom est trop long.",
+      "subjectTooLong": "Ce sujet est trop long.",
+      "messageTooShort": "Écrivez au moins {min} caractères.",
+      "messageTooLong": "Ce message est trop long : {max} caractères au plus."
+    },
+    "errors": {
+      "network": "Pas de connexion. Votre message est gardé à l’écran : réessayez.",
+      "captcha": "Attendez la fin de la vérification anti-robot, puis réessayez.",
+      "rateLimited": "Trop de messages. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "generic": "Le message n’est pas parti. Votre texte est gardé à l’écran : réessayez, ou appelez-nous."
+    }
+  },
   "donate": {},
   "errors": {
     "title": "Quelque chose n’a pas marché",
@@ -974,5 +1125,52 @@
       }
     }
   },
-  "marketplace": {}
+  "marketplace": {},
+  "legal": {
+    "draft": "Version provisoire, en cours de validation.",
+    "updated": "Dernière mise à jour : {date}",
+    "pending": "À compléter.",
+    "notice": {
+      "publisherTitle": "Éditeur du site",
+      "publisherText": "PlanteleMonde, plateforme de plantation d’arbres et de reboisement participatif.",
+      "directorTitle": "Responsable",
+      "directorText": "Ismaila FALL, Fondateur et Directeur.",
+      "registrationTitle": "Forme juridique et numéro d’enregistrement",
+      "hostingTitle": "Hébergement",
+      "hostingText": "Le site est hébergé par Vercel Inc. (vercel.com). La base de données, les comptes et les photos sont hébergés par Supabase (supabase.com).",
+      "contentTitle": "Contenus et photos",
+      "contentText": "Le nom, le logo et les textes du site appartiennent à PlanteleMonde. Les photos et les messages restent ceux de leurs auteurs, qui les publient sur le site en déclarant un arbre.",
+      "reportTitle": "Signaler un contenu",
+      "reportText": "Pour faire retirer une photo ou un texte, écrivez-nous.",
+      "creditsTitle": "Crédits",
+      "creditsText": "Fond de carte : © les contributeurs d’OpenStreetMap. Police : Poppins."
+    },
+    "privacy": {
+      "controllerTitle": "Qui est responsable de vos données",
+      "controllerText": "PlanteleMonde. Pour toute question, écrivez-nous.",
+      "collectTitle": "Ce que nous recueillons",
+      "collect": {
+        "account": "Votre compte : prénom, nom, adresse e-mail et mot de passe (gardé sous une forme que personne ne peut relire) ; si vous les ajoutez, pays, ville, présentation et photo.",
+        "trees": "Vos arbres : espèce, date, photos, message, lieu et position GPS. Les informations cachées dans vos photos sont effacées.",
+        "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
+        "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus."
+      },
+      "publicTitle": "Ce qui est public",
+      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
+      "cookiesTitle": "Cookies et mémoire du téléphone",
+      "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
+      "servicesTitle": "Les services qui nous aident",
+      "services": {
+        "vercel": "Vercel : hébergement du site.",
+        "supabase": "Supabase : base de données, comptes et photos.",
+        "cloudflare": "Cloudflare Turnstile : vérification anti-robot des formulaires.",
+        "resend": "Resend : envoi des e-mails.",
+        "osm": "OpenStreetMap : fond de la carte. Votre adresse IP lui est transmise quand la carte s’affiche."
+      },
+      "durationTitle": "Combien de temps",
+      "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité.",
+      "rightsTitle": "Vos droits",
+      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
+    }
+  }
 }

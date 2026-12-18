@@ -63,13 +63,13 @@ jobs:
       - run: npm run test:integration
       # Supabase reste allumé : Playwright ouvre les pages privées avec de vraies sessions.
       - run: npx playwright install --with-deps chromium
-      # Il faut une référence par fichier `*.visual.spec.ts` et par taille d'écran. S'il en manque,
+      # Il faut une référence par capture (`toHaveScreenshot`) et par taille d'écran. S'il en manque,
       # on produit ici les manquantes, sans toucher aux autres, et on les publie pour qu'elles
       # soient relues puis committées.
       - name: Produire les références visuelles manquantes
         id: references
         run: |
-          attendues=$(( $(find tests/e2e -maxdepth 1 -name '*.visual.spec.ts' | wc -l) * 3 ))
+          attendues=$(( $(grep -ho 'toHaveScreenshot(' tests/e2e/*.visual.spec.ts | wc -l) * 3 ))
           presentes=$(find tests/e2e/__screenshots__ -name '*.png' 2>/dev/null | wc -l)
           if [ "$presentes" -lt "$attendues" ]; then
             echo "::warning::Il manque des références visuelles dans le dépôt : téléchargez l'artefact « references-visuelles » et committez-le dans tests/e2e/__screenshots__/."

@@ -7,4 +7,6 @@ export const cacheTags = {
   statistics: "statistics",
   /** Arbres approuvés montrés sur la carte et dans la galerie. */
   map: "map",
+  /** Partenaires montrés sur l'accueil et sur leur page. */
+  partners: "partners",
 } as const;

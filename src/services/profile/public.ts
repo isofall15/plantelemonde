@@ -11,7 +11,7 @@ import { cacheTags } from "@/constants/cache-tags";
 import { AVATAR_BUCKET } from "@/constants/storage";
 import type { Locale } from "@/i18n/locales";
 import { fullName } from "@/lib/gallery/cards";
-import type { PublicProfile } from "@/lib/gallery/types";
+import type { FeaturedPlanter, PublicProfile } from "@/lib/gallery/types";
 import { AppError } from "@/lib/security/errors";
 import { createPublicSupabase } from "@/lib/supabase/public";
 
@@ -59,6 +59,10 @@ async function readProfile(id: string): Promise<z.output<typeof rowSchema> | nul
   return result.data;
 }
 
+/** L'adresse publique d'une photo de profil, ou `null`. */
+const avatarUrl = (path: string | null) =>
+  path ? createPublicSupabase().storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl : null;
+
 const readCachedProfile = unstable_cache(readProfile, ["profile:public"], {
   tags: [cacheTags.map],
   revalidate: GALLERY_REVALIDATE_SECONDS,
@@ -76,13 +80,52 @@ export async function getPublicProfile(id: string, locale: Locale): Promise<Publ
   return {
     id: row.id,
     name: fullName(row.first_name, row.last_name),
-    avatar: row.avatar_path
-      ? createPublicSupabase().storage.from(AVATAR_BUCKET).getPublicUrl(row.avatar_path).data.publicUrl
-      : null,
+    avatar: avatarUrl(row.avatar_path),
     country: row.country_code ? countryName(row.country_code, locale) : null,
     city: row.city,
     bio: row.bio,
     joinedOn: row.created_at.slice(0, 10),
     trees: row.approved_trees_count,
   };
+}
+
+/** Combien de planteurs l'accueil montre. */
+export const FEATURED_PLANTERS = 12;
+
+const featuredSchema = z.array(
+  z.object({
+    id: z.uuid(),
+    first_name: z.string().nullable(),
+    last_name: z.string().nullable(),
+    avatar_path: z.string().nullable(),
+    trees: z.number().int().positive(),
+  }),
+);
+
+async function readFeatured(): Promise<z.output<typeof featuredSchema>> {
+  const { data, error } = await createPublicSupabase()
+    .rpc("featured_planters", { how_many: FEATURED_PLANTERS })
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+  if (error) throw new AppError("INTERNAL", { cause: error });
+  const result = featuredSchema.safeParse(data);
+  if (!result.success) throw new AppError("INTERNAL", { cause: result.error });
+  return result.data;
+}
+
+const readCachedFeatured = unstable_cache(readFeatured, ["profile:featured"], {
+  tags: [cacheTags.map],
+  revalidate: GALLERY_REVALIDATE_SECONDS,
+});
+
+/** Les planteurs de l'accueil, ou `null` si la base était injoignable au build. */
+export async function getFeaturedPlanters(): Promise<FeaturedPlanter[] | null> {
+  const rows = await orNullWhileBuilding(readCachedFeatured);
+  return (
+    rows?.map((row) => ({
+      id: row.id,
+      name: fullName(row.first_name, row.last_name),
+      avatar: avatarUrl(row.avatar_path),
+      trees: row.trees,
+    })) ?? null
+  );
 }

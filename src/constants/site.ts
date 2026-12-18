@@ -24,3 +24,13 @@ export type SocialLink = {
 
 // Vide tant que le porteur de projet n'a pas fourni ses liens : rien ne s'affiche alors.
 export const SOCIAL_LINKS: readonly SocialLink[] = [];
+
+// Les personnes qui portent le projet : des noms propres, non traduits. Leurs rôles sont dans les
+// fichiers de traduction (about). Aucune photo n'a été fournie : leurs initiales en tiennent lieu.
+export const PEOPLE = [
+  { key: "founder", name: "Ismaila FALL" },
+  { key: "referent", name: "Ibrahima FALL" },
+] as const;
+
+// Date de la dernière mise à jour des pages légales.
+export const LEGAL_UPDATED = "2026-12-18";

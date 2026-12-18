@@ -14,7 +14,8 @@ for (const path of ["/fr", "/en/about"]) {
     test("l'emblème, le paysage et le feuillage s'affichent", async ({ page }) => {
       await page.goto(path);
 
-      const emblem = page.locator("main img");
+      // L'emblème seul : l'accueil peut aussi montrer les photos des arbres et des planteurs.
+      const emblem = page.locator('main img[src^="/logos/"]');
       await expect(emblem).toBeVisible();
       await expect.poll(() => emblem.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
 
@@ -37,11 +38,13 @@ for (const path of ["/fr", "/en/about"]) {
       }
     });
 
+    // Les photos des personnes viennent d'un autre serveur, déjà réduites : elles ne sont pas l'habillage.
     test("les images de la page pèsent moins de 25 Ko en tout", async ({ page }) => {
       await page.goto(path, { waitUntil: "networkidle" });
 
       const images = await page.evaluate(() =>
         (performance.getEntriesByType("resource") as PerformanceResourceTiming[])
+          .filter((entry) => new URL(entry.name).origin === location.origin)
           .filter((entry) => /\.(?:avif|gif|jpe?g|png|svg|webp)$/.test(new URL(entry.name).pathname))
           .map((entry) => ({ name: new URL(entry.name).pathname, size: entry.encodedBodySize })),
       );

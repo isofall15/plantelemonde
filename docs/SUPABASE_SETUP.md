@@ -84,6 +84,9 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 | `IP_HASH_SALT` | **Secrète**, sel des empreintes d'adresses IP | 32 caractères au hasard, de votre choix | 32 caractères au hasard, différents par environnement. Ne vient pas de Supabase |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Publique, clé de site du widget anti-robot | `1x00000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
 | `TURNSTILE_SECRET_KEY` | **Secrète** | `1x0000000000000000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
+| `EMAIL_API_KEY` | **Secrète**, clé Resend | laisser vide : les messages de contact sont seulement enregistrés | Resend > API Keys |
+| `EMAIL_FROM` | Adresse d'expédition des notifications | laisser vide | Une adresse d'un domaine vérifié chez Resend |
+| `CONTACT_NOTIFICATION_TO` | Destinataire des messages de contact | laisser vide | Facultative : sinon l'adresse du site (D-070) |
 
 En local, les valeurs vont dans `.env.local`, ignoré par Git. Sur Vercel, dans *Project Settings > Environment Variables*, avec les valeurs du projet de développement pour *Preview* et celles du projet de production pour *Production*.
 

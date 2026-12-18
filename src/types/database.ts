@@ -19,6 +19,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"contact_messages": {
+                  Row: {
+                    "created_at": string,"email": string,"full_name": string,"id": string,"ip_hash": string,"message": string,"status": Database["public"]['Enums']["contact_status"],"subject": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"full_name": string,"id"?: string,"ip_hash": string,"message": string,"status"?: Database["public"]['Enums']["contact_status"],"subject": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"ip_hash"?: string,"message"?: string,"status"?: Database["public"]['Enums']["contact_status"],"subject"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"continents": {
                   Row: {
                     "code": string,"names": NonNullable<Json>
@@ -84,6 +98,20 @@ isOneToOne: false
       referencedRelation: "public_profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"partners": {
+                  Row: {
+                    "active": boolean,"category": Database["public"]['Enums']["partner_category"],"created_at": string,"descriptions": NonNullable<Json>,"id": string,"logo_path": string | null,"name": string,"position": number,"updated_at": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"category": Database["public"]['Enums']["partner_category"],"created_at"?: string,"descriptions": NonNullable<Json>,"id"?: string,"logo_path"?: string | null,"name": string,"position"?: number,"updated_at"?: string,"website"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"category"?: Database["public"]['Enums']["partner_category"],"created_at"?: string,"descriptions"?: NonNullable<Json>,"id"?: string,"logo_path"?: string | null,"name"?: string,"position"?: number,"updated_at"?: string,"website"?: string | null
+                  }
+                  Relationships: [
+                    
                   ]
                 },"plantation_history": {
                   Row: {
@@ -491,8 +519,14 @@ isOneToOne: false
 "delete_account":
 { Args: { "p_photos": Json,"p_user_id": string }; Returns: undefined
                            },
+"featured_planters":
+{ Args: { "how_many"?: number }; Returns: Json
+                           },
 "gallery_page":
 { Args: { "after_date"?: string,"after_id"?: string,"filters"?: Json,"page_size"?: number,"skip"?: number }; Returns: Json
+                           },
+"latest_plantations":
+{ Args: { "how_many"?: number }; Returns: Json
                            },
 "map_cities":
 { Args: { "query": string }; Returns: Json
@@ -526,7 +560,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","location_source": "gps"|"manual","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended"
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","contact_status": "new"|"read"|"archived","location_source": "gps"|"manual","partner_category": "ngo"|"organisation"|"school","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -642,7 +676,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"location_source": ["gps", "manual"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"]
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"contact_status": ["new", "read", "archived"],"location_source": ["gps", "manual"],"partner_category": ["ngo", "organisation", "school"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"]
           }
         }
 } as const

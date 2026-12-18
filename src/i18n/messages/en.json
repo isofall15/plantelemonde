@@ -29,7 +29,71 @@
     "map": {
       "title": "The trees on the map",
       "open": "Open the map",
-      "label": "Preview of the tree map"
+      "label": "Preview of the tree map",
+      "subtitle": "Each point is a tree, or a group of trees."
+    },
+    "hero": {
+      "lead": "Plant a tree, show it, and help the forest grow with us.",
+      "plant": "Plant a tree now",
+      "map": "See the map"
+    },
+    "counter": {
+      "title": "The world counter",
+      "subtitle": "Every tree counted has been checked by our team.",
+      "label": "{count, plural, one {tree planted} other {trees planted}}",
+      "unavailable": "The counter is not available right now."
+    },
+    "mission": {
+      "title": "Our mission",
+      "subtitle": "Three simple actions.",
+      "plant": {
+        "title": "Plant",
+        "text": "Put a tree in the ground, at home, at school or in your village."
+      },
+      "share": {
+        "title": "Share",
+        "text": "Take a photo and show it: one action leads to others."
+      },
+      "protect": {
+        "title": "Protect",
+        "text": "Water it and look after it: a tree counts when it grows."
+      }
+    },
+    "figures": {
+      "title": "PlanteleMonde in figures",
+      "subtitle": "Updated as trees are approved.",
+      "planters": "{count, plural, one {planter} other {planters}}",
+      "countries": "{count, plural, one {country} other {countries}}",
+      "week": "this week",
+      "unavailable": "The figures are not available right now."
+    },
+    "latest": {
+      "title": "The latest trees",
+      "subtitle": "The most recently approved plantings.",
+      "all": "See the gallery",
+      "emptyTitle": "The first trees are coming soon",
+      "emptyText": "Be among the first to plant one."
+    },
+    "planters": {
+      "title": "The planters",
+      "subtitle": "Women and men who are reforesting.",
+      "anonymous": "A planter",
+      "trees": "{count, plural, one {# tree} other {# trees}}",
+      "emptyTitle": "Your face here",
+      "emptyText": "Plant a tree: your profile will appear as soon as it is approved."
+    },
+    "partners": {
+      "title": "Our partners",
+      "subtitle": "They are reforesting with us.",
+      "all": "See the partners",
+      "emptyTitle": "Want to reforest with us?",
+      "emptyText": "Associations, schools, companies: write to us.",
+      "write": "Write to us"
+    },
+    "join": {
+      "title": "Join the community",
+      "text": "One account is enough to record your trees and follow their approval.",
+      "plant": "Plant a tree"
     }
   },
   "auth": {
@@ -478,8 +542,38 @@
   },
   "about": {
     "title": "About",
-    "comingSoon": "This page is coming soon.",
-    "description": "Who we are and why we plant trees."
+    "description": "Who we are and why we plant trees.",
+    "lead": "A platform to plant trees together, all over the world.",
+    "missionTitle": "Our mission",
+    "missionText": "To bring people from all over the world together around one action: planting trees and looking after them. Everyone can record the trees they plant, show them and take part in a shared reforestation.",
+    "visionTitle": "Our vision",
+    "visionText": "An international platform everyone can use, in towns and in the countryside, even on a very weak connection.",
+    "ambition": "Our ambition: at least 10,000,000 trees planted and recorded by December 2027. It is a goal, not an achieved result.",
+    "goalsTitle": "Our objectives",
+    "goals": {
+      "record": "Record the trees planted all over the world.",
+      "map": "Show them on a world map.",
+      "count": "Count the checked trees, by country and by species.",
+      "honour": "Celebrate the planters and their initiatives.",
+      "community": "Bring together an international community of planters.",
+      "mobilise": "Mobilise schools, associations, companies and every person."
+    },
+    "commitmentsTitle": "Our commitments",
+    "commitments": {
+      "verified": "Only trees checked by our team are counted.",
+      "position": "The exact position of your trees is never published.",
+      "light": "A light site that uses little data."
+    },
+    "historyTitle": "The story of the project",
+    "historyPending": "The story of PlanteleMonde will soon be told here.",
+    "peopleTitle": "The people behind the project",
+    "founderRole": "Founder and Director",
+    "referentRole": "Environmental advisor",
+    "referentDetail": "PhD researcher",
+    "teamTitle": "The team",
+    "teamPending": "The team members will soon be introduced here.",
+    "contactTitle": "Contact us",
+    "write": "Write to us"
   },
   "pages": {
     "comingSoon": "This page is coming soon.",
@@ -556,8 +650,65 @@
       "description": "Managing PlanteleMonde, for its team only."
     }
   },
-  "partners": {},
-  "contact": {},
+  "partners": {
+    "lead": "The organisations, schools and companies reforesting with us.",
+    "categories": {
+      "ngo": "NGOs and associations",
+      "organisation": "Organisations and companies",
+      "school": "Schools and universities"
+    },
+    "visit": "Visit the website",
+    "newTab": "(opens in a new tab)",
+    "emptyCategory": "No partner in this category yet.",
+    "emptyTitle": "The first partners are coming soon",
+    "emptyText": "Do you represent an association, a school or a company?",
+    "unavailable": "The list of partners is not available right now.",
+    "joinTitle": "Become a partner",
+    "joinText": "Write to us: we will answer you.",
+    "write": "Write to us"
+  },
+  "contact": {
+    "lead": "A question, an idea, a partnership? Call us or write to us.",
+    "speech": "To reach us, tap the green button to call. You can also fill in the form with your name, your e-mail address, the subject and your message, then tap Send.",
+    "listen": "Listen",
+    "stopListening": "Stop reading",
+    "call": "Call us",
+    "detailsTitle": "Our contact details",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "E-mail",
+    "hoursTitle": "Opening hours",
+    "hoursPending": "Our opening hours will soon be shown here.",
+    "socialTitle": "Social networks",
+    "formTitle": "Write to us",
+    "fields": {
+      "fullName": "Full name",
+      "email": "E-mail address",
+      "subject": "Subject",
+      "message": "Message",
+      "homepage": "Do not fill in this field"
+    },
+    "messageHint": "{max} characters at most.",
+    "submit": "Send",
+    "sentTitle": "Message sent",
+    "sentText": "Thank you. We will answer at the address you gave.",
+    "another": "Write another message",
+    "closed": "The form is not available right now. Call us or send an e-mail.",
+    "validation": {
+      "required": "This field is required.",
+      "emailInvalid": "This e-mail address is not complete.",
+      "nameTooLong": "This name is too long.",
+      "subjectTooLong": "This subject is too long.",
+      "messageTooShort": "Write at least {min} characters.",
+      "messageTooLong": "This message is too long: {max} characters at most."
+    },
+    "errors": {
+      "network": "No connection. Your message is still on screen: try again.",
+      "captcha": "Wait for the anti-robot check to finish, then try again.",
+      "rateLimited": "Too many messages. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "generic": "The message was not sent. Your text is still on screen: try again, or call us."
+    }
+  },
   "donate": {},
   "errors": {
     "title": "Something went wrong",
@@ -974,5 +1125,52 @@
       }
     }
   },
-  "marketplace": {}
+  "marketplace": {},
+  "legal": {
+    "draft": "Draft version, awaiting approval.",
+    "updated": "Last updated: {date}",
+    "pending": "To be completed.",
+    "notice": {
+      "publisherTitle": "Publisher",
+      "publisherText": "PlanteleMonde, a tree planting and community reforestation platform.",
+      "directorTitle": "Person in charge",
+      "directorText": "Ismaila FALL, Founder and Director.",
+      "registrationTitle": "Legal form and registration number",
+      "hostingTitle": "Hosting",
+      "hostingText": "The site is hosted by Vercel Inc. (vercel.com). The database, accounts and photos are hosted by Supabase (supabase.com).",
+      "contentTitle": "Content and photos",
+      "contentText": "The name, logo and texts of the site belong to PlanteleMonde. Photos and messages remain their authors’, who publish them on the site by recording a tree.",
+      "reportTitle": "Report content",
+      "reportText": "To have a photo or a text removed, write to us.",
+      "creditsTitle": "Credits",
+      "creditsText": "Map background: © OpenStreetMap contributors. Font: Poppins."
+    },
+    "privacy": {
+      "controllerTitle": "Who is responsible for your data",
+      "controllerText": "PlanteleMonde. For any question, write to us.",
+      "collectTitle": "What we collect",
+      "collect": {
+        "account": "Your account: first name, last name, e-mail address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
+        "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
+        "contact": "The contact form: name, e-mail address, subject and message.",
+        "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
+      },
+      "publicTitle": "What is public",
+      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). The exact position, e-mail address and password are never published.",
+      "cookiesTitle": "Cookies and phone memory",
+      "cookiesText": "The site only uses what it needs: your sign-in, the language and data saver mode you choose, and your drafts, kept on your phone. There is no advertising and no audience tracking.",
+      "servicesTitle": "The services that help us",
+      "services": {
+        "vercel": "Vercel: hosting of the site.",
+        "supabase": "Supabase: database, accounts and photos.",
+        "cloudflare": "Cloudflare Turnstile: anti-robot check on forms.",
+        "resend": "Resend: e-mail delivery.",
+        "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown."
+      },
+      "durationTitle": "For how long",
+      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security.",
+      "rightsTitle": "Your rights",
+      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
+    }
+  }
 }

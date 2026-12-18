@@ -56,6 +56,9 @@ const email = z
     else if (!isEmail(value)) context.addIssue({ code: "custom", message: message("emailInvalid") });
   });
 
+/** Une adresse e-mail saisie, en minuscules : partagée avec le formulaire de contact. */
+export const emailAddress = email;
+
 const utf8Length = (value: string) => new TextEncoder().encode(value).length;
 
 function passwordIssue(value: string): ValidationKey | null {

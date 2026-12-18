@@ -121,6 +121,11 @@ export function getStatisticsSummary(): Promise<StatisticsSummary> {
   return readSummary();
 }
 
+/** Les chiffres clés de l'accueil, ou `null` si la base était injoignable au moment du build. */
+export function getHomeSummary(): Promise<StatisticsSummary | null> {
+  return orNullWhileBuilding(readSummary);
+}
+
 /** Les statistiques de la page, ou `null` si la base était injoignable au moment du build. */
 export function getStatistics(locale: Locale): Promise<StatisticsView | null> {
   return orNullWhileBuilding(async () => {

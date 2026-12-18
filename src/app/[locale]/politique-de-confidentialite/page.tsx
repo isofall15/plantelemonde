@@ -1,7 +1,16 @@
-import { definePlaceholderPage } from "@/components/layout/placeholder-page";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-// Page d'attente : le texte reste à fournir (question Q8).
-const { Page, generateMetadata } = definePlaceholderPage("privacy");
+import { PrivacyScreen } from "@/components/legal/privacy-screen";
+import { initLocale } from "@/i18n/server";
 
-export { generateMetadata };
-export default Page;
+export async function generateMetadata({ params }: PageProps<"/[locale]/politique-de-confidentialite">): Promise<Metadata> {
+  const locale = await initLocale(params);
+  const t = await getTranslations({ locale, namespace: "pages" });
+  return { title: t("privacy.title"), description: t("privacy.description") };
+}
+
+export default async function PrivacyPage({ params }: PageProps<"/[locale]/politique-de-confidentialite">) {
+  await initLocale(params);
+  return <PrivacyScreen />;
+}
