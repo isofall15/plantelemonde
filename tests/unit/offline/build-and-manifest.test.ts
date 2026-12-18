@@ -27,6 +27,16 @@ describe("fichiers d'une page", () => {
     expect(referencesIn("@font-face{src:url(../media/f-s.p.1.woff2)}")).toEqual(["/_next/static/media/f-s.p.1.woff2"]);
   });
 
+  it("reconnaît les fichiers que l'hébergeur range à part, sous « immutable »", () => {
+    expect(referencesIn('<script src="/_next/static/immutable/chunks/a.js">')).toEqual([
+      "/_next/static/immutable/chunks/a.js",
+    ]);
+    // Une police nommée par une feuille de style se trouve à côté d'elle, pas ailleurs.
+    expect(
+      referencesIn("src:url(../media/f-s.p.1.woff2)", "/_next/static/immutable/chunks/b.css"),
+    ).toEqual(["/_next/static/immutable/media/f-s.p.1.woff2"]);
+  });
+
   it("suit les références de proche en proche, sans boucle, et ignore les absents", () => {
     const files: Record<string, string> = {
       "/_next/static/chunks/a.js": '"static/chunks/b.js"',
@@ -75,6 +85,37 @@ describe("liste installée d'avance", () => {
     // Une révision pour ce qui garde son nom d'un build à l'autre.
     expect(entries[0]!.revision).toMatch(/^[0-9a-f]{16}$/);
     expect(entries.at(-1)!.revision).toBeNull();
+  });
+
+  it("trouve les pages là où l'hébergeur les prépare, avec leurs fichiers", () => {
+    project();
+    rmSync(join(root, ".next/server/app"), { recursive: true });
+    rmSync(join(root, ".next/static"), { recursive: true });
+    offlinePages.forEach(({ file }, index) => {
+      write(
+        `.next/server/route-cache/APP_PAGE/empreinte-${index % 2}/$/${file}`,
+        '<link href="/_next/static/immutable/chunks/style.css">' +
+          '<script src="/_next/static/immutable/chunks/a.js">',
+      );
+    });
+    write(".next/static/immutable/chunks/a.js", "formulaire");
+    write(".next/static/immutable/chunks/style.css", "src:url(../media/f-s.p.1.woff2)");
+    write(".next/static/immutable/media/f-s.p.1.woff2", "police");
+
+    expect(precacheEntries(root).map((entry) => entry.url)).toEqual([
+      ...offlinePages.map((page) => page.url),
+      ...publicAssets,
+      "/_next/static/immutable/chunks/a.js",
+      "/_next/static/immutable/chunks/style.css",
+      "/_next/static/immutable/media/f-s.p.1.woff2",
+    ]);
+  });
+
+  it("refuse d'installer des pages sans leurs scripts", () => {
+    project();
+    rmSync(join(root, ".next/static"), { recursive: true });
+
+    expect(() => precacheEntries(root)).toThrow("aucun script");
   });
 
   it("refuse un build où une page hors ligne n'est pas préparée à l'avance", () => {

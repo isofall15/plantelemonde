@@ -6,7 +6,7 @@
 //
 // Usage : node scripts/build-sw.mjs [--root <dossier du projet>]
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -30,28 +30,29 @@ export const publicAssets = [
   "/images/decor/paysage.svg",
 ];
 
-const REFERENCE = /static\/(?:chunks|media)\/[\w.~-]+\.(?:js|css|woff2|webp|svg)/g;
+// « immutable/ » : la disposition demandée par l'hébergeur (Vercel).
+const REFERENCE = /static\/(?:immutable\/)?(?:chunks|media)\/[\w.~-]+\.(?:js|css|woff2|webp|svg)/g;
 // Une feuille de style nomme ses polices par un chemin relatif.
 const CSS_MEDIA = /url\(\s*["']?\.\.\/media\/([\w.~-]+)["']?\s*\)/g;
 
-/** Les fichiers de `/_next/static` nommés dans un texte. */
-export function referencesIn(text) {
+/** Les fichiers de `/_next/static` nommés dans un texte. `from` : l'adresse de ce texte. */
+export function referencesIn(text, from = "/_next/static/chunks/") {
   const found = new Set([...text.matchAll(REFERENCE)].map(([path]) => `/_next/${path}`));
-  for (const [, name] of text.matchAll(CSS_MEDIA)) found.add(`/_next/static/media/${name}`);
+  for (const [, name] of text.matchAll(CSS_MEDIA)) found.add(new URL(`../media/${name}`, `file://${from}`).pathname);
   return [...found];
 }
 
 /** Tout ce que ces textes demandent, directement ou par un autre fichier. `read` rend `null` si absent. */
 export function collectAssets(texts, read) {
   const assets = new Set();
-  const queue = texts.flatMap(referencesIn);
+  const queue = texts.flatMap((text) => referencesIn(text));
   while (queue.length > 0) {
     const url = queue.pop();
     if (assets.has(url)) continue;
     const content = read(url);
     if (content === null) continue;
     assets.add(url);
-    if (/\.(?:js|css)$/.test(url)) queue.push(...referencesIn(content));
+    if (/\.(?:js|css)$/.test(url)) queue.push(...referencesIn(content, url));
   }
   return [...assets].sort();
 }
@@ -64,11 +65,21 @@ export const isNeededOffline = (url) => !url.endsWith(".woff2") || url.includes(
 
 const revisionOf = (content) => createHash("sha256").update(content).digest("hex").slice(0, 16);
 
+/**
+ * Le HTML préparé par le build. Chez l'hébergeur, Next.js ne le range pas dans `server/app` mais
+ * dans `server/route-cache/APP_PAGE/<empreinte de la route>/$/`.
+ */
+function pageFile(root, file) {
+  const server = join(root, ".next", "server");
+  const routes = join(server, "route-cache", "APP_PAGE");
+  const owners = existsSync(routes) ? readdirSync(routes) : [];
+  return [join(server, "app", file), ...owners.map((owner) => join(routes, owner, "$", file))].find(existsSync);
+}
+
 export function precacheEntries(root) {
-  const app = join(root, ".next", "server", "app");
   const html = offlinePages.map(({ file, url }) => {
-    const path = join(app, file);
-    if (!existsSync(path)) throw new Error(`${url} n'est pas préparée à l'avance (${file} absent du build)`);
+    const path = pageFile(root, file);
+    if (!path) throw new Error(`${url} n'est pas préparée à l'avance (${file} absent du build)`);
     return readFileSync(path, "utf8");
   });
   const readAsset = (url) => {
@@ -76,11 +87,15 @@ export function precacheEntries(root) {
     return existsSync(path) ? readFileSync(path, "utf8") : null;
   };
 
+  const assets = collectAssets(html, readAsset).filter(isNeededOffline);
+  // Sans eux, les pages hors ligne s'ouvriraient vides : mieux vaut arrêter la construction.
+  if (!assets.some((url) => url.endsWith(".js"))) throw new Error("aucun script trouvé pour les pages hors ligne");
+
   return [
     ...offlinePages.map(({ url }, index) => ({ url, revision: revisionOf(html[index]) })),
     ...publicAssets.map((url) => ({ url, revision: revisionOf(readFileSync(join(root, "public", url))) })),
     // Leur nom change avec leur contenu : pas besoin de révision.
-    ...collectAssets(html, readAsset).filter(isNeededOffline).map((url) => ({ url, revision: null })),
+    ...assets.map((url) => ({ url, revision: null })),
   ];
 }
 

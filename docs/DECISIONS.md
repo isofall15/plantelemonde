@@ -574,6 +574,7 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-18
 - **Contexte :** le greffon `@serwist/next` passe par webpack ; ce projet construit avec Turbopack. Serwist propose un mode « configurateur », indépendant de l’outil de construction.
 - **Décision :** `serwist` 9.6.0 dans `src/app/sw.ts`, assemblé par `scripts/build-sw.mjs` (esbuild) après `next build`, vers `public/sw.js` (non versionné). Sans `@serwist/cli` : le script choisit fichier par fichier ce qui est installé d’avance. En développement, aucun Service Worker n’est enregistré. Le script d’installation d’`esbuild` reste bloqué par `allowScripts`.
+- **Construction chez l’hébergeur :** Vercel construit avec un « adapter » de Next.js. Les pages préparées sont alors rangées dans `.next/server/route-cache/` (et non `server/app/`) et les fichiers sous `_next/static/immutable/`. Le script lit les deux dispositions, et arrête la construction s’il ne trouve aucun script pour les pages hors ligne. La CI construit sans « adapter » : seule la construction de l’hébergeur exerce cette disposition.
 - **Source :** Prompt 16.
 
 ## D-076 — Ce qui est installé d’avance, et ce qui est gardé en route
