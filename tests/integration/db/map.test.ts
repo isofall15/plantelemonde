@@ -398,6 +398,28 @@ describe("index", () => {
     const client = await pool.connect();
     try {
       await client.query("begin");
+      // Sur une table presque vide, l'index de la carte et un autre qui sait lire « approuvé »
+      // (celui des statuts, ceux de la galerie) coûtent presque pareil, et l'état laissé par les
+      // tests de charge (index gonflés, statistiques périmées) fait pencher la balance d'un côté
+      // ou de l'autre. On retire donc les concurrents, le temps de la transaction : la question
+      // posée est celle-ci, et elle n'a plus de coup de dés : la requête sait-elle se servir de
+      // l'index de la carte ? (Les index qui portent une contrainte restent : ils ne lisent
+      // ni le statut ni la position.)
+      await client.query(
+        `do $$
+         declare competitor record;
+         begin
+           for competitor in
+             select i.indexrelid::regclass as name
+               from pg_index i
+              where i.indrelid = 'public.plantations'::regclass
+                and i.indexrelid <> 'public.plantations_approved_position_idx'::regclass
+                and not exists (select 1 from pg_constraint c where c.conindid = i.indexrelid)
+           loop
+             execute format('drop index %s', competitor.name);
+           end loop;
+         end $$`,
+      );
       // Sur une table presque vide, PostgreSQL lirait tout : on lui retire les autres chemins.
       await client.query("set local enable_seqscan = off");
       const { rows } = await client.query<{ "QUERY PLAN": string }>(

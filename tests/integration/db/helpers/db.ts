@@ -115,6 +115,11 @@ type PlantationFixture = {
   message?: string | null;
   latitude?: number;
   longitude?: number;
+  city?: string | null;
+  /** Libellé libre, pour une plantation de type « Autre ». */
+  other?: string | null;
+  /** Avec une photo principale publiable. */
+  photo?: boolean;
 };
 
 /** Plantation posée directement en base, dans l'état voulu. */
@@ -122,22 +127,41 @@ export async function insertPlantation(userId: string, fixture: PlantationFixtur
   const rows = await sql<{ id: string }>(
     `insert into public.plantations
        (client_id, user_id, tree_type_id, country_code, latitude, longitude,
-        location_source, planted_on, message, status)
-     values ($1, $2, $3, $4, $5, $6, 'gps', $7, $8, $9)
+        location_source, planted_on, message, status, city, other_tree_label)
+     values ($1, $2, $3, $4, $5, $6, 'gps', $7, $8, $9, $10, $11)
      returning id`,
     [
       randomUUID(),
       userId,
-      await treeTypeId(fixture.tree ?? "mango"),
+      await treeTypeId(fixture.tree ?? (fixture.other ? "other" : "mango")),
       fixture.country ?? "SN",
       fixture.latitude ?? 12.923456,
       fixture.longitude ?? -16.743219,
       fixture.plantedOn ?? daysFromToday(-1),
       fixture.message ?? null,
       fixture.status ?? "pending",
+      fixture.city ?? null,
+      fixture.other ?? null,
     ],
   );
-  return rows[0]!.id;
+  const id = rows[0]!.id;
+  if (fixture.photo) await insertPhoto(userId, id);
+  return id;
+}
+
+/** Une photo principale, avec ses deux variantes, pour cette plantation. Rend l'identifiant de la photo. */
+export async function insertPhoto(userId: string, plantationId: string, color = "#2e9e65"): Promise<string> {
+  const base = `${userId}/${plantationId}/${randomUUID()}`;
+  const rows = await sql<{ id: string }>(
+    `insert into public.plantation_photos
+       (plantation_id, storage_path, thumbnail_path, medium_path, dominant_color, width, height, size_bytes)
+     values ($1, $2, $3, $2, $4, 960, 720, 40000)
+     returning id`,
+    [plantationId, `${base}-960.webp`, `${base}-480.webp`, color],
+  );
+  const id = rows[0]!.id;
+  await sql("update public.plantations set primary_photo_id = $2 where id = $1", [plantationId, id]);
+  return id;
 }
 
 /** Valeurs qu'un utilisateur envoie pour déclarer un arbre. */

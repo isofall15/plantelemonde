@@ -124,6 +124,7 @@ describe("la fiche d'un arbre", () => {
     city: "Kafountine",
     planted_on: "2026-12-10",
     message: "Pour ma fille",
+    planter_id: "2f1c9d0e-3b5a-4c7d-8e9f-0a1b2c3d4e5f",
     planter_first_name: "Awa",
     planter_last_name: "Diatta",
     photo_thumbnail_path: "arbre/a-480.webp",
@@ -143,9 +144,25 @@ describe("la fiche d'un arbre", () => {
       plantedOn: "2026-12-10",
       message: "Pour ma fille",
       planter: "Awa Diatta",
+      planterId: "2f1c9d0e-3b5a-4c7d-8e9f-0a1b2c3d4e5f",
       photo: { src: "https://fichiers.test/plantation-public/arbre/a-480.webp", width: 480, height: 360 },
     });
     expect(row.mock.calls[0]).toEqual(["public_plantations", id]);
+  });
+
+  it("d'un compte suspendu ou supprimé, ne donne ni nom ni lien", async () => {
+    row.mockReturnValue({
+      data: { ...tree, planter_id: null, planter_first_name: null, planter_last_name: null },
+      error: null,
+    });
+
+    await expect(readMapTree(id)).resolves.toMatchObject({ planter: null, planterId: null });
+  });
+
+  it("sans nom à afficher, ne donne pas de lien", async () => {
+    row.mockReturnValue({ data: { ...tree, planter_first_name: null, planter_last_name: null }, error: null });
+
+    await expect(readMapTree(id)).resolves.toMatchObject({ planter: null, planterId: null });
   });
 
   it.each([

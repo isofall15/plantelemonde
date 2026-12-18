@@ -54,11 +54,11 @@ export function activeFilters(filters: MapFilterValues): number {
 }
 
 /** Change de continent. Le pays choisi est gardé seulement s'il en fait partie. */
-export function withContinent(
-  filters: MapFilterValues,
+export function withContinent<T extends { continent: string | null; country: string | null }>(
+  filters: T,
   continent: string | null,
   countries: readonly { code: string; continent: string }[],
-): MapFilterValues {
+): T {
   const keep = !continent || countries.some((country) => country.code === filters.country && country.continent === continent);
   return { ...filters, continent, country: keep ? filters.country : null };
 }

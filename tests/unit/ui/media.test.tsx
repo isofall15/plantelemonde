@@ -107,3 +107,34 @@ describe("Avatar", () => {
     expect(screen.getByRole("img", { name: "Awa Diatta" })).toHaveTextContent("AD");
   });
 });
+
+describe("MediaFrame, couleur d'attente", () => {
+  const frame = () => screen.getByRole("img").parentElement!;
+
+  it("prend la couleur dominante de la photo en fond, le temps du chargement", () => {
+    render(<MediaFrame {...base} alt="Un baobab" placeholderColor="#2e9e65" />);
+
+    expect(frame()).toHaveStyle({ backgroundColor: "#2e9e65" });
+  });
+
+  it("garde le fond par défaut sans couleur", () => {
+    render(<MediaFrame {...base} alt="Un baobab" />);
+
+    expect(frame().getAttribute("style")).toBeNull();
+  });
+
+  it.each(["red", "#fff", "#12345", "url(https://x.test/a.png)", "#2e9e65; position: fixed", "var(--x)", ""])(
+    "ignore une valeur qui n'est pas #rrggbb : %j",
+    (color) => {
+      render(<MediaFrame {...base} alt="Un baobab" placeholderColor={color} />);
+
+      expect(frame().getAttribute("style")).toBeNull();
+    },
+  );
+
+  it("ignore une couleur absente (null)", () => {
+    render(<MediaFrame {...base} alt="Un baobab" placeholderColor={null} />);
+
+    expect(frame().getAttribute("style")).toBeNull();
+  });
+});

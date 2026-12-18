@@ -75,6 +75,7 @@ const tree: MapTree = {
   plantedOn: "2026-12-10",
   message: "Pour ma fille",
   planter: "Awa Diatta",
+  planterId: "2f1c9d0e-3b5a-4c7d-8e9f-0a1b2c3d4e5f",
   photo: { src: "https://fichiers.test/a-480.webp", width: 480, height: 360 },
 };
 
@@ -237,6 +238,24 @@ describe("la fiche d'un arbre", () => {
     }
   });
 
+  it("mène du nom du planteur à son profil public", async () => {
+    const dialog = await see();
+
+    expect(await within(dialog).findByRole("link", { name: "Awa Diatta" })).toHaveAttribute(
+      "href",
+      "/fr/profil/2f1c9d0e-3b5a-4c7d-8e9f-0a1b2c3d4e5f",
+    );
+  });
+
+  it("sans planteur connu, ne propose aucun lien", async () => {
+    api.fetchTree.mockResolvedValue({ ...tree, planter: null, planterId: null });
+
+    const dialog = await see();
+
+    expect(await within(dialog).findByText(t.tree.anonymous)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("affiche un message écrit en HTML comme du texte", async () => {
     api.fetchTree.mockResolvedValue({ ...tree, message: '<img src=x onerror="alert(1)"><b>gras</b>', photo: null });
 
@@ -247,7 +266,7 @@ describe("la fiche d'un arbre", () => {
   });
 
   it("sans compte ni message, ne montre ni nom ni ligne vide", async () => {
-    api.fetchTree.mockResolvedValue({ ...tree, planter: null, message: null });
+    api.fetchTree.mockResolvedValue({ ...tree, planter: null, planterId: null, message: null });
 
     const dialog = await see();
 

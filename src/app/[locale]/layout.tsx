@@ -23,8 +23,6 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

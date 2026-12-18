@@ -83,7 +83,7 @@ export async function readMapTree(id: string): Promise<MapTree> {
     .from("public_plantations")
     .select(
       "tree_type_id, other_tree_label, country_code, city, planted_on, message, " +
-        "planter_first_name, planter_last_name, photo_thumbnail_path, photo_width, photo_height",
+        "planter_id, planter_first_name, planter_last_name, photo_thumbnail_path, photo_width, photo_height",
     )
     .eq("id", id)
     .limit(1)
@@ -95,6 +95,7 @@ export async function readMapTree(id: string): Promise<MapTree> {
       city: string | null;
       planted_on: string;
       message: string | null;
+      planter_id: string | null;
       planter_first_name: string | null;
       planter_last_name: string | null;
       photo_thumbnail_path: string | null;
@@ -114,6 +115,8 @@ export async function readMapTree(id: string): Promise<MapTree> {
     plantedOn: data.planted_on,
     message: data.message,
     planter: planter || null,
+    // Sans nom à afficher, il n'y a rien à rendre cliquable.
+    planterId: planter ? data.planter_id : null,
     photo: thumbnailOf(data.photo_thumbnail_path, data.photo_width, data.photo_height),
   };
 }

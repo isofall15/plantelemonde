@@ -60,8 +60,20 @@ export function contentSecurityPolicy({
 
 export const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" } as const;
 
+// Une sélection de la galerie (`?country=SN`) montre des arbres déjà présents dans les pages
+// numérotées : elle n'a pas à être indexée, mais ses liens vers les profils, si.
+export const noIndexFollow = { key: "X-Robots-Tag", value: "noindex, follow" } as const;
+
+/** Les paramètres d'adresse qui font d'une page de la galerie une sélection. */
+export const galleryFilterParams = ["country", "continent", "tree", "q", "sort"] as const;
+
 type Header = { key: string; value: string };
-type HeaderRule = { source: string; headers: Header[] };
+type HeaderRule = {
+  source: string;
+  headers: Header[];
+  /** La règle ne s'applique que si la requête porte ce paramètre d'adresse. */
+  has?: { type: "query"; key: string }[];
+};
 
 /**
  * Règles pour `headers()` de next.config.ts. Quand deux règles posent le même en-tête, la
@@ -91,5 +103,12 @@ export function headerRules(): HeaderRule[] {
     // Les adresses sans préfixe de langue répondent par une redirection : elles aussi le disent.
     { source: "/:area(dashboard|admin)/:path*", headers: [noIndex] },
     { source: "/:locale/:area(dashboard|admin)/:path*", headers: [noIndex] },
+    // Une page statique ne peut pas lire son adresse : l'en-tête est posé ici, avant elle. Une règle
+    // par paramètre, car `has` demande qu'ils soient tous présents.
+    ...galleryFilterParams.map((key) => ({
+      source: "/:locale/:page(galerie|gallery)",
+      has: [{ type: "query" as const, key }],
+      headers: [noIndexFollow],
+    })),
   ];
 }

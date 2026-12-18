@@ -30,6 +30,7 @@ export const tree = {
   plantedOn: "2026-12-10",
   message: "Pour ma fille",
   planter: "Awa Diatta",
+  planterId: "2f1c9d0e-3b5a-4c7d-8e9f-0a1b2c3d4e5f",
   photo: { src: "/photo-de-test.png", width: 480, height: 360 },
 };
 

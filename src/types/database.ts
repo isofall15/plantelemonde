@@ -491,6 +491,9 @@ isOneToOne: false
 "delete_account":
 { Args: { "p_photos": Json,"p_user_id": string }; Returns: undefined
                            },
+"gallery_page":
+{ Args: { "after_date"?: string,"after_id"?: string,"filters"?: Json,"page_size"?: number,"skip"?: number }; Returns: Json
+                           },
 "map_cities":
 { Args: { "query": string }; Returns: Json
                            },

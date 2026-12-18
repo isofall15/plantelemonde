@@ -10,9 +10,12 @@ import { getCountryRanking } from "@/services/statistics/read";
 
 export const revalidate = 60;
 
-// Le layout racine n'accepte que les adresses préparées au build (dynamicParams = false) : on
-// prépare donc toutes les pages que le classement pourra remplir. Celles qui sont encore vides
-// le disent.
+// Seules les adresses préparées au build existent (dynamicParams = false) : on prépare donc toutes
+// les pages que le classement pourra remplir. Celles qui sont encore vides le disent. Ce réglage
+// est ici et non dans le layout racine : la galerie et les profils publics ont besoin d'adresses
+// préparées à la première visite (D-061).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return Array.from({ length: RANKING_PAGES }, (_, index) => ({ page: String(index + 1) }));
 }

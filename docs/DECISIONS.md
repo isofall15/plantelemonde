@@ -418,6 +418,7 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-17
 - **Contexte :** le layout racine n’accepte que les adresses préparées au build (`dynamicParams = false`), ce qu’une page fille ne peut pas rouvrir. Un classement préparé seulement pour les pays déjà présents répondrait 404 le jour où un 21ᵉ pays plante.
 - **Décision :** préparer les pages 1 à 13, de quoi ranger les 249 pays à 20 par page. Une page encore vide le dit ; au-delà de 13, l’adresse n’existe pas.
+- **Mise à jour (Prompt 14) :** le réglage `dynamicParams = false` n’est plus sur le layout racine mais sur la page du classement elle-même (D-061). Le comportement du classement ne change pas.
 - **Source :** Prompt 12.
 
 ## D-056 — Des statistiques illisibles ne bloquent ni ne vident le site
@@ -454,3 +455,53 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** une carte est ce qu’il y a de plus lourd sur le site : des dizaines de tuiles, et Leaflet.
 - **Décision :** le mode s’allume seul quand le navigateur annonce `saveData`, `2g` ou `slow-2g`, et un interrupteur visible l’emporte, retenu sur l’appareil. Il demande des tuiles d’un zoom plus bas, agrandies (quatre fois moins de fichiers), des groupes seulement, 100 au plus, et aucune photo. L’aperçu de l’accueil est toujours dans ce mode, placé sous le premier écran, et ni Leaflet ni tuile ni arbre ne sont demandés avant qu’il entre dans l’écran. `check:bundle` refuse qu’une page publique demande Leaflet d’emblée.
 - **Source :** Prompt 13.
+
+## D-061 — `dynamicParams` est posé page par page, plus sur le layout racine
+
+- **Date :** 2026-12-17
+- **Contexte :** les profils publics (`/profil/[id]`) et les pages numérotées de la galerie ne peuvent pas être listés au build : il y aura autant d’identifiants que de planteurs. Avec `dynamicParams = false` sur le layout racine, toute adresse non préparée répondait 404, même quand la page fille déclare `dynamicParams = true` (essayé : 404 sur un identifiant inconnu, puis 200 et `x-nextjs-cache: HIT` une fois la ligne retirée du layout).
+- **Décision :** retirer le réglage du layout racine et le poser sur la seule page qui en a besoin, le classement des pays (D-055), avec un test. Une langue inconnue reste refusée par le proxy et par `initLocale`. Les profils et les pages numérotées sont préparés à la première visite (`generateStaticParams` vide), puis relus chaque minute.
+- **Conséquence :** une adresse de profil jamais vue est rendue à la demande, même si l’identifiant est tiré au hasard : la base reçoit une lecture par clé primaire et Next.js garde la réponse 404 une minute. C’est borné par le coût d’une lecture indexée ; la limitation de débit du pare-feu de Vercel (Prompt 18) est la bonne protection contre un balayage.
+- **Source :** Prompt 14.
+
+## D-062 — La galerie est lue par une fonction, pas par la vue publique
+
+- **Date :** 2026-12-17
+- **Contexte :** la galerie veut une recherche (espèce, pays, ville), des filtres, deux ordres, un curseur stable et des noms dans la langue de la page. La vue `public_plantations` ne sait rien de tout cela, et la lire avec des filtres PostgREST laisserait le navigateur composer ses requêtes.
+- **Décision :** `public.gallery_page(filters jsonb, page_size, after_date, after_id, skip)`, `security definer`, `search_path` vide, ouverte au visiteur seul. Elle valide tout (erreur `22023`), compose une requête dynamique dont seules les directions sont du texte, passe toutes les valeurs par `USING`, et rend les lignes avec leurs noms en toutes langues (`tree_names`, `country_names`) : une page préparée sert les deux langues sans réécrire la requête. La recherche porte sur le début d’un mot (espèce, pays) ou d’un libellé (ville, « Autre ») ; elle passe par `private.search_key` (minuscules, sans accents, immuable) et par des bornes `>=` / `<`, pas par `LIKE` : `%`, `_` et `\` sont des caractères ordinaires. Sept index partiels (arbres approuvés qui ont leur photo principale, comme la requête) tiennent le tri et chaque filtre, et ne se présentent pas pour les autres lectures de ces arbres (carte, statistiques). Un test de charge (100 000 arbres, 2 000 planteurs, `tests/integration/db/gallery-load.test.ts`) mesure de 6 à 105 ms par page et fixe des limites de 300 à 1 500 ms : il attrape une perte d’index, pas une variation de machine. Le test de l’index de la carte (`map.test.ts`) retire de même, le temps de sa transaction annulée, les index qui pourraient le concurrencer : sur une table presque vide, l’optimiseur hésitait entre deux chemins de coût presque égal, et l’état laissé par les tests de charge décidait pour lui.
+- **Source :** Prompt 14.
+
+## D-063 — Ce que la galerie montre, et ce qui la quitte
+
+- **Date :** 2026-12-17
+- **Contexte :** une galerie de photos sans photo ne dit rien, et un compte suspendu n’a plus à être montré (D-049).
+- **Décision :** un arbre y figure s’il est approuvé, s’il a une photo principale publiée et si son planteur est actif. Un arbre dont le planteur a supprimé son compte reste, sans planteur (D-047). Le tri est la date de plantation, avec l’identifiant pour départager (D-053, comme la carte). Un arbre refusé, signalé, supprimé ou dont le compte est suspendu sort dès que la base le sait ; les pages préparées sont revalidées par les décisions de modération et de suspension (étiquette `map`), et les réponses de la route gardées une minute par le CDN.
+- **Source :** Prompt 14.
+
+## D-064 — « Voir plus » par curseur, pages numérotées pour les moteurs de recherche
+
+- **Date :** 2026-12-17
+- **Contexte :** le prompt veut un bouton « Voir plus » et des liens de pages pour l’indexation, sans défilement infini.
+- **Décision :** « Voir plus » demande la suite par curseur (date et identifiant du dernier arbre) : stable quand des arbres arrivent ou partent entre deux appels, sans doublon ni oubli (testé sur 100 arbres aux dates répétées). Les pages `/galerie/page/2` à `/galerie/page/50` se lisent par décalage (`skip`, jusqu’à 2 400) et sont préparées à la première visite. Sur la galerie, « Voir plus » est un vrai lien vers la page suivante : sans JavaScript, ou ouvert dans un autre onglet, il y mène ; avec JavaScript, un clic simple charge la suite sur place. Un lien « Page précédente » relie les pages. Au-delà de la page 50, les anciens arbres se lisent avec « Voir plus » et les filtres.
+- **Source :** Prompt 14.
+
+## D-065 — Recherche et filtres dans l’adresse, appliqués par le navigateur
+
+- **Date :** 2026-12-17
+- **Contexte :** la page de la galerie doit rester statique (rapide, indexable) ; un filtre ne peut donc pas être lu côté serveur.
+- **Décision :** la page statique dessine la première page ; un îlot client lit `window.location.search` (même mécanisme que la carte, factorisé dans `createUrlFilters`), demande la sélection à `GET /api/gallery` et remplace la grille. L’adresse est réécrite sans nouvelle entrée d’historique. La recherche part à la validation, pas à chaque lettre, à partir de deux caractères. Les listes de pays et d’espèces ne sont demandées qu’à la première ouverture du panneau de filtres. Une sélection n’est pas indexée : `X-Robots-Tag: noindex, follow`, posé par une règle d’en-têtes de `next.config.ts` pour chacun des paramètres `country`, `continent`, `tree`, `q` et `sort` (une page statique ne peut pas lire son adresse), les liens vers les profils restant suivis. **Limite connue :** un lien filtré partagé montre un instant la première page non filtrée, le temps que le navigateur ait chargé le JavaScript de l’îlot.
+- **Source :** Prompt 14.
+
+## D-066 — Images de la grille : miniature, largeur choisie, poids vérifié
+
+- **Date :** 2026-12-17
+- **Contexte :** la galerie est la page la plus chargée en images, souvent sur des connexions faibles.
+- **Décision :** chaque carte déclare la miniature (480 px) et la variante moyenne (960 px) avec `sizes` calé sur les colonnes de la grille (100 vw, puis 50 vw, 33 vw et 25 vw à 768, 1 024 et 1 280 px), pour qu’un écran à densité 1 reçoive la miniature. Seule la première photo de la première page est prioritaire ; les autres sont en chargement différé. Cette image prioritaire est rendue par un petit composant client (`MediaImage`) : React annonce comme « à précharger », dans la réponse que le navigateur lit en anticipant un lien, toute image non différée d’un composant serveur. Sans cela, chaque page du site qui mène à la galerie aurait téléchargé sa première photo en grande taille (trouvé par le test de poids de `/en/about`). Dans le HTML de la galerie elle-même, l’annonce reste, et un test de bout en bout vérifie les deux. La couleur dominante de la photo (validée `#rrggbb` avant d’entrer dans un style) sert de fond en attendant. Un test de bout en bout charge douze arbres aux photos réalistes à densité 1 et vérifie qu’aucune variante moyenne n’est demandée, que le total reste sous `galleryImageBudgetBytes` (600 Ko) et, sur téléphone, que seules les premières photos partent au chargement.
+- **Source :** Prompt 14.
+
+## D-067 — Un profil public est un 404 pour qui n’a rien à montrer
+
+- **Date :** 2026-12-17
+- **Contexte :** dire « ce compte est suspendu » ou « ce compte existe mais n’a pas d’arbre » apprend quelque chose sur une personne.
+- **Décision :** `/profil/[id]` lit la vue `public_profiles` (compte actif, au moins un arbre approuvé, colonnes non sensibles). Un identifiant inconnu, suspendu, supprimé ou sans arbre approuvé répond la même chose : 404, sans indexation. La page montre photo, prénom et nom, pays, ville, biographie, **mois** d’inscription (le jour n’est pas publié), nombre d’arbres approuvés et la liste paginée de ses arbres. Les données structurées Schema.org `Person` reprennent le nom, l’adresse publiée, la biographie et l’avatar, jamais l’e-mail, la date exacte ni le nombre d’arbres, et sont rendues sûres pour une balise `<script>`. `/profil` sans identifiant renvoie à la galerie. Le nom du planteur, dans la fiche d’un arbre de la carte, y mène aussi : la réponse de la fiche gagne `planterId`, lu dans la même vue publique, donc vide pour un compte suspendu ou supprimé. Les commentaires et les réactions ne sont pas encore construits : aucun compteur ni bouton n’est affiché, et le pied de chaque carte est la place prévue.
+- **Source :** Prompt 14.

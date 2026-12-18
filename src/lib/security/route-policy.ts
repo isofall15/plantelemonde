@@ -67,6 +67,9 @@ export const apiRoutes = {
   "GET /api/map/cities": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
   "GET /api/map/places": { auth: "public", rateLimit: { max: 30, windowSeconds: 600 } },
 
+  // Galerie et liste d'arbres d'un profil : une requête par filtre changé ou par « Voir plus ».
+  "GET /api/gallery": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
+
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;

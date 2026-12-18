@@ -349,7 +349,70 @@
       "empty": "No plantings to show here."
     }
   },
-  "gallery": {},
+  "gallery": {
+    "heading": "Tree gallery",
+    "approved": "Only trees checked by our team are shown.",
+    "loading": "Loading trees",
+    "offline": "No connection. The gallery shows what was already loaded.",
+    "unavailable": "The gallery isn’t available right now. Please try again in a moment.",
+    "pages": "Gallery pages",
+    "pageTitle": "Gallery, page {page}",
+    "card": {
+      "photo": "Photo of the tree: {tree}, {place}",
+      "anonymous": "A PlanteleMonde planter"
+    },
+    "search": {
+      "label": "Search for a tree, a country or a city",
+      "placeholder": "Baobab, Senegal, Kafountine…",
+      "submit": "Search"
+    },
+    "filters": {
+      "title": "Filters",
+      "active": "{count, plural, one {# filter on} other {# filters on}}",
+      "continent": "Continent",
+      "anyContinent": "All continents",
+      "country": "Country",
+      "anyCountry": "All countries",
+      "tree": "Tree type",
+      "anyTree": "All trees",
+      "sort": "Sort by",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "reset": "Clear filters"
+    },
+    "more": {
+      "label": "Show more trees",
+      "added": "{count, plural, one {# more tree shown} other {# more trees shown}}",
+      "previous": "Previous page"
+    },
+    "error": {
+      "title": "The trees couldn’t be loaded",
+      "retry": "Try again"
+    },
+    "empty": {
+      "none": {
+        "title": "The first trees are coming soon",
+        "description": "They will appear here as soon as our team has checked them."
+      },
+      "filtered": {
+        "title": "No tree matches",
+        "description": "Try other words, or remove a filter."
+      }
+    }
+  },
+  "publicProfile": {
+    "anonymous": "A PlanteleMonde planter",
+    "trees": "{count, plural, one {# approved tree} other {# approved trees}}",
+    "joined": "Member since {date}",
+    "listTitle": "Trees planted",
+    "back": "Back to the gallery",
+    "noPhotos": {
+      "title": "Their photos are coming soon",
+      "description": "This person’s trees will appear here with their photo."
+    },
+    "unavailable": "This person’s trees aren’t available right now.",
+    "description": "{name} has planted {count, plural, one {# tree} other {# trees}} with PlanteleMonde."
+  },
   "stats": {
     "approvedOnly": "Only approved plantings are counted",
     "approvedOnlyDetail": "Our team checks every tree before adding it to these figures.",
@@ -455,10 +518,6 @@
     "shop": {
       "title": "Shop",
       "description": "PlanteleMonde partner shops."
-    },
-    "profile": {
-      "title": "Profile",
-      "description": "The people who plant trees with PlanteleMonde."
     },
     "login": {
       "title": "Log in",

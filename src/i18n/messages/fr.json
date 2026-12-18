@@ -349,7 +349,70 @@
       "empty": "Aucune plantation à montrer ici."
     }
   },
-  "gallery": {},
+  "gallery": {
+    "heading": "Galerie des arbres",
+    "approved": "Seuls les arbres vérifiés par notre équipe sont montrés.",
+    "loading": "Chargement des arbres",
+    "offline": "Pas de connexion. La galerie montre ce qui était déjà chargé.",
+    "unavailable": "La galerie n’est pas disponible pour le moment. Réessayez dans un instant.",
+    "pages": "Pages de la galerie",
+    "pageTitle": "Galerie, page {page}",
+    "card": {
+      "photo": "Photo de l’arbre : {tree}, {place}",
+      "anonymous": "Un planteur de PlanteleMonde"
+    },
+    "search": {
+      "label": "Chercher un arbre, un pays ou une ville",
+      "placeholder": "Baobab, Sénégal, Kafountine…",
+      "submit": "Chercher"
+    },
+    "filters": {
+      "title": "Filtres",
+      "active": "{count, plural, one {# filtre actif} other {# filtres actifs}}",
+      "continent": "Continent",
+      "anyContinent": "Tous les continents",
+      "country": "Pays",
+      "anyCountry": "Tous les pays",
+      "tree": "Type d’arbre",
+      "anyTree": "Tous les arbres",
+      "sort": "Trier par",
+      "newest": "Les plus récents",
+      "oldest": "Les plus anciens",
+      "reset": "Effacer les filtres"
+    },
+    "more": {
+      "label": "Voir plus d’arbres",
+      "added": "{count, plural, one {# arbre de plus affiché} other {# arbres de plus affichés}}",
+      "previous": "Page précédente"
+    },
+    "error": {
+      "title": "Les arbres n’ont pas pu être chargés",
+      "retry": "Réessayer"
+    },
+    "empty": {
+      "none": {
+        "title": "Les premiers arbres arrivent bientôt",
+        "description": "Ils apparaîtront ici dès que notre équipe les aura vérifiés."
+      },
+      "filtered": {
+        "title": "Aucun arbre ne correspond",
+        "description": "Essayez d’autres mots, ou retirez un filtre."
+      }
+    }
+  },
+  "publicProfile": {
+    "anonymous": "Un planteur de PlanteleMonde",
+    "trees": "{count, plural, one {# arbre approuvé} other {# arbres approuvés}}",
+    "joined": "Inscrit depuis {date}",
+    "listTitle": "Les arbres plantés",
+    "back": "Retour à la galerie",
+    "noPhotos": {
+      "title": "Ses photos arrivent bientôt",
+      "description": "Les arbres de cette personne apparaîtront ici avec leur photo."
+    },
+    "unavailable": "Les arbres de cette personne ne sont pas disponibles pour le moment.",
+    "description": "{name} a planté {count, plural, one {# arbre} other {# arbres}} avec PlanteleMonde."
+  },
   "stats": {
     "approvedOnly": "Seules les plantations approuvées sont comptées",
     "approvedOnlyDetail": "Notre équipe vérifie chaque arbre avant de l’ajouter à ces chiffres.",
@@ -455,10 +518,6 @@
     "shop": {
       "title": "Boutique",
       "description": "Les boutiques partenaires de PlanteleMonde."
-    },
-    "profile": {
-      "title": "Profil",
-      "description": "Les personnes qui plantent avec PlanteleMonde."
     },
     "login": {
       "title": "Connexion",

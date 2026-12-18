@@ -35,6 +35,8 @@ export type MapTree = {
   message: string | null;
   /** Prénom et nom. Absent si le compte est suspendu ou supprimé. */
   planter: string | null;
+  /** Mène au profil public du planteur : absent quand `planter` l'est, ou quand il n'a pas de nom. */
+  planterId: string | null;
   photo: { src: string; width: number; height: number } | null;
 };
 

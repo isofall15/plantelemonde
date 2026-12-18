@@ -1,5 +1,7 @@
 import { cn } from "@/lib/utils/cn";
 
+import { MediaImage } from "./media-image";
+
 const ratioClasses = {
   "1/1": "aspect-square",
   "4/3": "aspect-4/3",
@@ -21,6 +23,11 @@ type MediaFrameProps = {
   priority?: boolean;
   /** `contain` montre l'image entière, sans la recadrer. */
   fit?: "cover" | "contain";
+  /**
+   * Couleur de fond pendant le chargement, en `#rrggbb` : la couleur dominante de la photo. Une
+   * autre forme est ignorée, la valeur finissant dans une propriété de style.
+   */
+  placeholderColor?: string | null;
   className?: string;
 };
 
@@ -35,6 +42,7 @@ export function MediaFrame({
   sizes,
   priority = false,
   fit = "cover",
+  placeholderColor,
   className,
 }: MediaFrameProps) {
   if (typeof alt !== "string" || alt.trim() === "") {
@@ -45,6 +53,8 @@ export function MediaFrame({
     ? variants.map((variant) => `${variant.src} ${variant.width}w`).join(", ")
     : undefined;
 
+  const imageClass = cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover");
+
   return (
     <div
       className={cn(
@@ -52,19 +62,31 @@ export function MediaFrame({
         ratioClasses[ratio],
         className,
       )}
+      style={placeholderColor && /^#[0-9a-f]{6}$/i.test(placeholderColor) ? { backgroundColor: placeholderColor } : undefined}
     >
-      <img
-        src={src}
-        srcSet={srcSet}
-        sizes={srcSet ? sizes : undefined}
-        alt={alt}
-        width={width}
-        height={height}
-        loading={priority ? "eager" : "lazy"}
-        decoding={priority ? "auto" : "async"}
-        fetchPriority={priority ? "high" : undefined}
-        className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")}
-      />
+      {priority ? (
+        <MediaImage
+          src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
+          alt={alt}
+          width={width}
+          height={height}
+          className={imageClass}
+        />
+      ) : (
+        <img
+          src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          className={imageClass}
+        />
+      )}
     </div>
   );
 }

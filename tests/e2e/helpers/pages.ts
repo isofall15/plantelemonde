@@ -12,6 +12,11 @@ export type ServedLocale = keyof typeof messages;
 // Pages dont le module n'existe pas encore : elles répondent 404 (voir constants/features.ts).
 const disabled = new Set<string>(features.marketplace ? [] : ["/marketplace", "/boutique"]);
 
+// Adresses qui ne sont pas des pages à visiter une à une : un profil demande un compte, une page
+// numérotée de la galerie demande assez d'arbres, et /profil seul renvoie vers la galerie. Chacune
+// a ses tests dans gallery.spec.ts.
+const dynamic = new Set(["/profil", "/profil/[id]", "/galerie/page/[page]"]);
+
 // Pages réservées aux personnes connectées (src/lib/security/route-policy.ts).
 const restricted = (route: string) => route === "/planter" || /^\/(?:dashboard|admin)(?:\/|$)/.test(route);
 
@@ -20,7 +25,7 @@ type ServedPage = { locale: ServedLocale; path: string; account?: Account };
 /** Toutes les pages publiques servies, dans chaque langue, avec leur URL traduite. */
 export const publicPages: ServedPage[] = (["fr", "en"] as const).flatMap((locale) =>
   Object.entries(routing.pathnames)
-    .filter(([route]) => !disabled.has(route) && !restricted(route))
+    .filter(([route]) => !disabled.has(route) && !restricted(route) && !dynamic.has(route))
     .map(([, localized]) => {
       // Une adresse paginée est visitée à sa première page.
       const path = (typeof localized === "string" ? localized : localized[locale]).replace("[page]", "1");

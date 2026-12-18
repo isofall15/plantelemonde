@@ -66,8 +66,13 @@ describe("/statistiques/pays/[page]", () => {
     expect(RankingPage.revalidate).toBe(60);
   });
 
-  // Le layout racine n'accepte que les adresses préparées au build : une page du classement qui ne
-  // l'est pas répond 404. Il faut donc de quoi ranger tous les pays du monde.
+  // Seules les adresses préparées au build existent (dynamicParams = false, posé sur cette page et
+  // non plus sur le layout racine, D-061) : une page du classement qui ne l'est pas répond 404. Il
+  // faut donc de quoi ranger tous les pays du monde.
+  it("refuse toute page qui n'a pas été préparée au build", () => {
+    expect(RankingPage.dynamicParams).toBe(false);
+  });
+
   it("prépare au build toutes les pages que 250 pays peuvent remplir, à 20 par page", () => {
     expect(RankingPage.generateStaticParams()).toEqual(
       Array.from({ length: 13 }, (_, index) => ({ page: String(index + 1) })),

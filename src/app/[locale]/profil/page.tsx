@@ -1,7 +1,9 @@
-import { definePlaceholderPage } from "@/components/layout/placeholder-page";
+import { redirect } from "@/i18n/navigation";
+import { initLocale } from "@/i18n/server";
 
-// Page d'attente : les profils publics sont construits au Prompt 14.
-const { Page, generateMetadata } = definePlaceholderPage("profile");
-
-export { generateMetadata };
-export default Page;
+// Un profil public a toujours un identifiant : /profil/[id]. Sans lui, la liste des planteurs, c'est
+// la galerie.
+export default async function ProfileIndexPage({ params }: PageProps<"/[locale]/profil">) {
+  const locale = await initLocale(params);
+  redirect({ href: "/galerie", locale });
+}

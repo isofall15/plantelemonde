@@ -9,15 +9,24 @@ import { MediaFrame } from "@/components/ui/media-frame";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MapReferences } from "@/hooks/use-map-references";
 import { useMapTree, type MapTreeState } from "@/hooks/use-map-tree";
+import { Link } from "@/i18n/navigation";
 import { placeLabel, treeLabel } from "@/lib/map/labels";
 import type { MapTree } from "@/lib/map/types";
 import { formatDate } from "@/lib/utils/format";
 
-function Line({ term, value }: { term: string; value: string }) {
+function Line({ term, value, profile }: { term: string; value: string; profile?: string | null }) {
   return (
     <div className="flex flex-col">
       <dt className="text-caption text-gray">{term}</dt>
-      <dd className="text-body break-words whitespace-pre-line text-dark">{value}</dd>
+      <dd className="text-body break-words whitespace-pre-line text-dark">
+        {profile ? (
+          <Link href={{ pathname: "/profil/[id]", params: { id: profile } }} prefetch={false}>
+            {value}
+          </Link>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
   );
 }
@@ -32,7 +41,7 @@ function Details({ tree, name, saver, references }: { tree: MapTree; name: strin
       {!saver && tree.photo && <MediaFrame {...tree.photo} ratio="4/3" alt={t("photo", { name })} />}
       {/* Tout le texte saisi par le planteur passe par React, qui l'échappe. */}
       <dl className="flex flex-col gap-3">
-        <Line term={t("planter")} value={tree.planter ?? t("anonymous")} />
+        <Line term={t("planter")} value={tree.planter ?? t("anonymous")} profile={tree.planterId} />
         <Line term={t("place")} value={placeLabel(references.countries, tree.country, tree.city, locale)} />
         <Line term={t("date")} value={formatDate(tree.plantedOn, locale)} />
         {tree.message && <Line term={t("message")} value={tree.message} />}

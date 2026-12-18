@@ -81,11 +81,9 @@ type PageModule = {
 };
 
 const pages = [
-  ["galerie", "gallery"],
   ["partenaires", "partners"],
   ["contact", "contact"],
   ["don", "donate"],
-  ["profil", "profile"],
   ["mentions-legales", "legalNotice"],
   ["politique-de-confidentialite", "privacy"],
 ] as const;
@@ -136,6 +134,11 @@ describe("pages provisoires", () => {
       // Les statistiques et le classement des pays (testés dans statistics/).
       "/statistiques",
       "/statistiques/pays/[page]",
+      // La galerie, ses pages numérotées et les profils publics (testés dans gallery/).
+      "/galerie",
+      "/galerie/page/[page]",
+      "/profil",
+      "/profil/[id]",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 

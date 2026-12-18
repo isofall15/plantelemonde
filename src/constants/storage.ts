@@ -1,0 +1,8 @@
+// Noms des buckets publics de Supabase Storage. Dans un fichier à part pour que les pages
+// publiques les lisent sans charger les services d'écriture (traitement d'image, clé Service Role).
+
+/** Photos des arbres approuvés. */
+export const PUBLIC_BUCKET = "plantation-public";
+
+/** Photos de profil. */
+export const AVATAR_BUCKET = "avatars";

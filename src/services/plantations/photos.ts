@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { PUBLIC_BUCKET } from "@/constants/storage";
 import type { ProcessedPhoto } from "@/lib/images/process";
 import { AppError } from "@/lib/security/errors";
 import { logger } from "@/lib/security/logger";
@@ -10,7 +11,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 // Les fichiers des photos. Cycle de vie : docs/ARCHITECTURE.md, section 5.2.
 
 export const PENDING_BUCKET = "plantation-pending";
-export const PUBLIC_BUCKET = "plantation-public";
+export { PUBLIC_BUCKET };
 
 type Bucket = typeof PENDING_BUCKET | typeof PUBLIC_BUCKET;
 

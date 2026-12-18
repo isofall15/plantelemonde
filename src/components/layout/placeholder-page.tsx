@@ -1,14 +1,12 @@
 import {
   Handshake,
   HeartHandshake,
-  Images,
   LayoutDashboard,
   Mail,
   Scale,
   ShieldCheck,
   Store,
   UserCog,
-  UserRound,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -31,13 +29,11 @@ type PlaceholderConfig = {
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  gallery: { icon: Images, scenery: true },
   partners: { icon: Handshake, scenery: true },
   contact: { icon: Mail, scenery: true },
   donate: { icon: HeartHandshake, scenery: true },
   marketplace: { icon: Store, scenery: true, feature: "marketplace" },
   shop: { icon: Store, scenery: true, feature: "marketplace" },
-  profile: { icon: UserRound, scenery: false },
   legalNotice: { icon: Scale, scenery: false },
   privacy: { icon: ShieldCheck, scenery: false },
   dashboard: { icon: LayoutDashboard, scenery: false },

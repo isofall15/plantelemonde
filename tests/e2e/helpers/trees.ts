@@ -1,5 +1,5 @@
 // Arbres posés directement en base pour les tests de l'espace personnel, avec leur photo.
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 
 import sharp from "sharp";
 
@@ -15,7 +15,11 @@ type TreeFixture = {
   message?: string;
   note?: string;
   correction?: boolean;
-  photo?: boolean;
+  /**
+   * `true` : une photo en attente de validation. `"public"` : une photo publiée, comme celle d'un
+   * arbre approuvé, avec des fichiers d'un poids réaliste (la galerie les sert vraiment).
+   */
+  photo?: boolean | "public";
   plantedOn?: string;
   minutesAgo?: number;
   /** Date de déclaration fixe, pour une capture visuelle ; l'emporte sur `minutesAgo`. */
@@ -27,13 +31,34 @@ const picture = () =>
     .webp()
     .toBuffer();
 
-async function addPhoto(userId: string, plantationId: string) {
+/**
+ * Une image qui ressemble à une photo : du bruit adouci, donc un poids proche d'une vraie (≈ 26 Ko
+ * à 480 px, ≈ 100 Ko à 960 px). Produite une fois par largeur : tous les arbres de test la partagent.
+ */
+const realisticPictures = new Map<number, Promise<Buffer>>();
+const realistic = (width: number, height: number) => {
+  let picture = realisticPictures.get(width);
+  if (!picture) {
+    picture = sharp(randomBytes(width * height * 3), { raw: { width, height, channels: 3 } })
+      .blur(1.4)
+      .webp({ quality: 72 })
+      .toBuffer();
+    realisticPictures.set(width, picture);
+  }
+  return picture;
+};
+
+async function addPhoto(userId: string, plantationId: string, bucket: "plantation-pending" | "plantation-public") {
   const db = trustedClient();
   const base = `${userId}/${plantationId}/${randomUUID()}`;
   const paths = { medium: `${base}-960.webp`, thumbnail: `${base}-480.webp` };
-  const file = await picture();
-  for (const path of Object.values(paths)) {
-    const stored = await db.storage.from("plantation-pending").upload(path, file, { contentType: "image/webp" });
+  const files =
+    bucket === "plantation-public"
+      ? { [paths.medium]: await realistic(960, 720), [paths.thumbnail]: await realistic(480, 360) }
+      : { [paths.medium]: await picture(), [paths.thumbnail]: await picture() };
+  const file = files[paths.medium]!;
+  for (const [path, body] of Object.entries(files)) {
+    const stored = await db.storage.from(bucket).upload(path, body, { contentType: "image/webp" });
     if (stored.error) throw new Error(`Photo de test impossible : ${stored.error.message}`);
   }
 
@@ -44,6 +69,7 @@ async function addPhoto(userId: string, plantationId: string) {
       storage_path: paths.medium,
       thumbnail_path: paths.thumbnail,
       medium_path: paths.medium,
+      dominant_color: "#2e9e65",
       width: 960,
       height: 720,
       size_bytes: file.byteLength,
@@ -83,7 +109,7 @@ export async function plantFor(userId: string, fixture: TreeFixture = {}): Promi
     .single();
   if (inserted.error) throw new Error(`Arbre de test impossible : ${inserted.error.message}`);
 
-  if (fixture.photo) await addPhoto(userId, inserted.data.id);
+  if (fixture.photo) await addPhoto(userId, inserted.data.id, fixture.photo === "public" ? "plantation-public" : "plantation-pending");
   return inserted.data.id;
 }
 
@@ -103,7 +129,7 @@ export async function filesUnder(bucket: string, folder: string): Promise<string
 export async function discard(account: Account) {
   const db = trustedClient();
   await db.from("plantations").delete().eq("user_id", account.id);
-  for (const bucket of ["plantation-pending", "avatars"]) {
+  for (const bucket of ["plantation-pending", "plantation-public", "avatars"]) {
     const paths = await filesUnder(bucket, account.id);
     if (paths.length > 0) await db.storage.from(bucket).remove(paths);
   }

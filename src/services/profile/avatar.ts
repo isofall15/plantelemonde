@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
+import { AVATAR_BUCKET } from "@/constants/storage";
 import { processAvatar } from "@/lib/images/process";
 import { AppError } from "@/lib/security/errors";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -11,7 +12,7 @@ import { fromDatabase } from "@/services/plantations/errors";
 
 import { removeFolder } from "./folders";
 
-export const AVATAR_BUCKET = "avatars";
+export { AVATAR_BUCKET };
 
 /** Adresse publique d'une photo de profil, à partir de son chemin dans le bucket. */
 export function avatarUrl(path: string): string {

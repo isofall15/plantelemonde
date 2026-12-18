@@ -233,6 +233,7 @@ describe("GET /api/map/plantations/[id]", () => {
       plantedOn: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       message: "Pour l'école de Diannah",
       planter: "Awa Diatta",
+      planterId: planter.id,
       photo: { src: `${config.apiUrl}/storage/v1/object/public/plantation-public/${thumbnail}`, width: 480, height: 360 },
     });
   });
@@ -249,7 +250,7 @@ describe("GET /api/map/plantations/[id]", () => {
     const answer = await tree(id);
 
     expect(answer.status, answer.raw).toBe(200);
-    expect(answer.data).toMatchObject({ planter: null, photo: null });
+    expect(answer.data).toMatchObject({ planter: null, planterId: null, photo: null });
     expect(answer.raw).not.toContain(planter.id);
   });
 

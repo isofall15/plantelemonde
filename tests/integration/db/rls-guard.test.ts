@@ -153,7 +153,10 @@ describe("privilèges accordés", () => {
     // `statistics_*` sont publiques par nature : en lecture seule, avec les droits de l'appelant,
     // sur les compteurs agrégés (voir statistics.test.ts). Celles de la carte sont publiques
     // aussi : en lecture seule, sur les arbres approuvés et leur position arrondie (map.test.ts).
+    // Celle de la galerie ne lit que les arbres approuvés qui ont une photo publiable, sans leur
+    // position (gallery.test.ts).
     const reading = [
+      "gallery_page",
       "map_cities",
       "plantations_in_bbox",
       "statistics_countries",
@@ -162,7 +165,7 @@ describe("privilèges accordés", () => {
     ];
     expect(rows).toEqual([
       ...reading.map((name) => ({ role: "anon", name })),
-      ...["map_cities", "plantations_in_bbox", "rebuild_stats", ...reading.slice(2)].map((name) => ({
+      ...["gallery_page", "map_cities", "plantations_in_bbox", "rebuild_stats", ...reading.slice(3)].map((name) => ({
         role: "authenticated",
         name,
       })),

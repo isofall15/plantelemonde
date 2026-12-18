@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import nextConfig from "../../../next.config";
-import { contentSecurityPolicy, headerRules } from "@/lib/security/headers";
+import { contentSecurityPolicy, galleryFilterParams, headerRules } from "@/lib/security/headers";
 import { refreshSession } from "@/lib/supabase/proxy-session";
 import { config, proxy } from "@/proxy";
 
@@ -355,5 +355,21 @@ describe("headerRules", () => {
 
   it.each(["/:area(dashboard|admin)/:path*", "/:locale/:area(dashboard|admin)/:path*"])("%s ne s'indexe pas", (source) => {
     expect(of(source)).toEqual({ "X-Robots-Tag": "noindex, nofollow" });
+  });
+
+  describe("sélections de la galerie", () => {
+    const rules = () => headerRules().filter((rule) => rule.source === "/:locale/:page(galerie|gallery)");
+
+    it("ne s'indexent pas, mais leurs liens vers les profils sont suivis", () => {
+      expect(galleryFilterParams).toEqual(["country", "continent", "tree", "q", "sort"]);
+      expect(rules().map((rule) => rule.has)).toEqual(galleryFilterParams.map((key) => [{ type: "query", key }]));
+      for (const rule of rules()) expect(rule.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, follow" }]);
+    });
+
+    it("ne touchent ni la galerie sans filtre ni ses pages numérotées, que les moteurs de recherche suivent", () => {
+      // La règle ne vise que la galerie elle-même, et seulement quand un paramètre de filtre est présent.
+      expect(headerRules().filter((rule) => /galerie|gallery/.test(rule.source))).toEqual(rules());
+      expect(rules().every((rule) => (rule.has ?? []).length === 1)).toBe(true);
+    });
   });
 });
