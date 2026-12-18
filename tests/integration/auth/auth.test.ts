@@ -423,7 +423,7 @@ describe("la session dans le navigateur", () => {
     await openBrowserSession(result.tokens);
     expect([...jar.keys()].some((name) => /^sb-.+-auth-token/.test(name))).toBe(true);
     expect(jar.get(SIGNED_IN_COOKIE)).toBe("1");
-    expect(await readAccountSummary()).toEqual({ firstName: "Awa" });
+    expect(await readAccountSummary()).toEqual({ id: expect.any(String), firstName: "Awa" });
 
     await closeBrowserSession();
     expect([...jar.keys()]).toEqual([]);

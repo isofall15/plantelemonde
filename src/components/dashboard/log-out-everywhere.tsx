@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { FormError } from "@/components/auth/form-error";
 import { useSubmission } from "@/components/auth/use-submission";
+import { UnsentWarning } from "@/components/auth/unsent-warning";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { Locale } from "@/i18n/locales";
@@ -47,6 +48,7 @@ export function LogOutEverywhere() {
       >
         <div className="flex flex-col gap-3">
           <FormError failure={failure} />
+          <UnsentWarning />
           <Button size="lg" icon={LogOut} loading={busy || leaving} onClick={logOut} className="px-4">
             {t("devices.confirm")}
           </Button>

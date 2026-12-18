@@ -568,3 +568,53 @@ Format : date, contexte, décision, justification, source.
 - **Contexte :** la CI ne produisait les références manquantes qu’en comptant les fichiers `*.visual.spec.ts` ; un fichier à quatre captures aurait faussé le compte.
 - **Décision :** elle compte les appels à `toHaveScreenshot(`, fois trois tailles. Écrire une capture par appel, sans boucle.
 - **Source :** Prompt 15.
+
+## D-075 — Serwist gardé, avec notre propre script de construction
+
+- **Date :** 2026-12-18
+- **Contexte :** le greffon `@serwist/next` passe par webpack ; ce projet construit avec Turbopack. Serwist propose un mode « configurateur », indépendant de l’outil de construction.
+- **Décision :** `serwist` 9.6.0 dans `src/app/sw.ts`, assemblé par `scripts/build-sw.mjs` (esbuild) après `next build`, vers `public/sw.js` (non versionné). Sans `@serwist/cli` : le script choisit fichier par fichier ce qui est installé d’avance. En développement, aucun Service Worker n’est enregistré. Le script d’installation d’`esbuild` reste bloqué par `allowScripts`.
+- **Source :** Prompt 16.
+
+## D-076 — Ce qui est installé d’avance, et ce qui est gardé en route
+
+- **Date :** 2026-12-18
+- **Contexte :** chaque fichier installé d’avance est payé par la personne, sur une connexion faible.
+- **Décision :** d’avance, seulement la page de repli et le formulaire hors ligne (deux langues), leurs fichiers, et quelques images : 47 fichiers, environ 440 Ko transférés. Les polices devanagari, qu’aucune de ces pages n’affiche, en sont écartées. Le reste se garde à l’usage, avec des plafonds de nombre, de durée et de poids (`cacheLimits`). Tout ce qui n’est pas nommé dans `cache-policy.ts` passe par le réseau et n’est jamais gardé : pages privées, administration, connexion, API privées, paiements, webhooks, réponses `private` ou `no-store`.
+- **Préparation :** une personne connectée reçoit les listes du formulaire, les chiffres et la galerie, une fois par jour, jamais en mode économie de données ; ce qu’une coupure a fait manquer est redemandé à l’ouverture suivante.
+- **Textes envoyés au navigateur :** chaque écran ne reçoit que sa part de l’espace `offline` (`SHELL_MESSAGES`, `WIZARD_MESSAGES`), pour ne pas alourdir toutes les pages.
+- **Scripts de « worker » :** servis depuis le cache, ils perdaient les réglages que Turbopack place dans leur adresse, et la compression des photos retombait sur le fil principal. Ils sont rendus sans adresse propre.
+- **Source :** Prompt 16.
+
+## D-077 — Planter sans réseau : une page à part, et la personne notée sur l’appareil
+
+- **Date :** 2026-12-18
+- **Contexte :** `/planter` est rendue par le serveur pour une personne connectée : elle ne peut pas être gardée.
+- **Décision :** `/hors-ligne/planter` est une page statique, sans donnée personnelle, qui reprend le même assistant. Elle lit dans IndexedDB l’identifiant, le nom et le pays notés lors d’une visite connectée (ni adresse e-mail ni jeton). Sans cette note, elle demande de se connecter. Sans réseau, `/planter` y mène.
+- **Source :** Prompt 16.
+
+## D-078 — La file d’attente : un arbre ne part jamais au nom d’une autre personne
+
+- **Date :** 2026-12-18
+- **Contexte :** les téléphones se partagent ; la session peut changer ou expirer entre la saisie et l’envoi.
+- **Décision :** chaque arbre gardé porte son compte. L’envoi ajoute l’en-tête `x-ptm-owner` et le serveur refuse (409 `ACCOUNT_MISMATCH`) si la session est celle de quelqu’un d’autre ; l’en-tête ne donne aucun droit. Session expirée : l’arbre attend la reconnexion. Refus définitif : la personne peut réessayer ou supprimer, sans corriger sur place (la correction demande le serveur). Vingt arbres au plus ; huit essais, avec attente croissante, puis le bouton « Réessayer ». La déconnexion prévient, puis efface file et données.
+- **Source :** Prompt 16.
+
+## D-079 — Mise à jour et installation : toujours à la demande
+
+- **Date :** 2026-12-18
+- **Décision :** une nouvelle version attend que la personne touche « Mettre à jour » ; la saisie en cours revient ensuite par le brouillon. La proposition d’installation arrive après une première plantation, et un refus est retenu. Sur iOS, qui n’a pas de demande native, elle explique le geste.
+- **Source :** Prompt 16.
+
+## D-080 — Installabilité vérifiée sans Lighthouse
+
+- **Date :** 2026-12-18
+- **Contexte :** le Prompt 16 demande un contrôle « Lighthouse PWA » ; Lighthouse 12 a supprimé cette catégorie.
+- **Décision :** le test de bout en bout interroge Chromium (`Page.getInstallabilityErrors`, `Page.getAppManifest`) pour les deux langues. Les autres tests Playwright bloquent le Service Worker, qui répondrait à la place du réseau qu’ils interceptent.
+- **Source :** Prompt 16.
+
+## D-081 — Manifeste par langue, icônes tirées du logo officiel
+
+- **Date :** 2026-12-18
+- **Décision :** `public/manifest.json` (français) et `public/manifest.en.json`, avec nom, description, page de départ et raccourcis dans la langue. Icônes 192 et 512, dont une « maskable », et icône Apple : l’emblème (globe et pousse) découpé dans `design/logos/logos.pdf`, sur fond blanc.
+- **Source :** Prompt 16.

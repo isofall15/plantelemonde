@@ -15,7 +15,16 @@ export async function clearLocalData(): Promise<void> {
     async () => {
       if (!("caches" in window)) return;
       const names = await window.caches.keys();
-      await Promise.all(names.map((name) => window.caches.delete(name)));
+      // Les pages « hors ligne » installées d'avance ne contiennent rien de personnel : sans elles,
+      // le téléphone n'aurait plus de réponse sans réseau.
+      const personal = names.filter((name) => !name.includes("precache"));
+      await Promise.all(personal.map((name) => window.caches.delete(name)));
+    },
+    // La file des arbres à envoyer et la personne connue.
+    async () => {
+      if (!("indexedDB" in window)) return;
+      const { deleteDatabase } = await import("@/lib/offline/db");
+      await deleteDatabase();
     },
   ];
 

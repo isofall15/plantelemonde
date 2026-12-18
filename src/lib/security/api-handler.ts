@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import { OWNER_HEADER } from "@/constants/offline";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { requireUser } from "@/lib/auth/guards";
 
@@ -176,6 +177,10 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         let rawBody: string | undefined;
         if (policy.auth === "user") {
           user = policy.roles ? await requireRoleFor(policy.roles, route, request.headers) : await requireUser();
+          // Un envoi gardé hors ligne dit à qui il appartient. L'en-tête ne choisit jamais le compte :
+          // il permet seulement de refuser de l'attribuer à un autre.
+          const owner = request.headers.get(OWNER_HEADER);
+          if (owner !== null && owner !== user.id) throw new AppError("ACCOUNT_MISMATCH");
         } else if (policy.auth === "webhook") {
           rawBody = await readBody(request);
           const signed = await options.verifySignature?.(rawBody, request.headers);

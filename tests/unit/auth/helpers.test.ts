@@ -253,6 +253,28 @@ describe("clearLocalData", () => {
     window.localStorage.clear();
   });
 
+  it("garde les pages hors ligne installées d'avance, qui n'ont rien de personnel", async () => {
+    const remove = vi.fn(async () => true);
+    vi.stubGlobal("caches", { keys: async () => ["serwist-precache-v2-https://site/", "ptm-pages"], delete: remove });
+
+    await clearLocalData();
+
+    expect(remove.mock.calls).toEqual([["ptm-pages"]]);
+  });
+
+  it("efface la file des arbres à envoyer et la personne connue", async () => {
+    const deleteDatabase = vi.fn(() => {
+      const request = {} as IDBOpenDBRequest;
+      queueMicrotask(() => request.onsuccess?.(new Event("success")));
+      return request;
+    });
+    vi.stubGlobal("indexedDB", { deleteDatabase });
+
+    await clearLocalData();
+
+    expect(deleteDatabase).toHaveBeenCalledWith("ptm-offline");
+  });
+
   it("fonctionne sans Cache Storage", async () => {
     delete (window as { caches?: unknown }).caches;
 

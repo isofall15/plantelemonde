@@ -2,10 +2,10 @@ import { NextIntlClientProvider, type Messages } from "next-intl";
 import { getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { pickNamespaces } from "@/lib/utils/messages";
+import { pickNamespaces, type MessagePath } from "@/lib/utils/messages";
 
 type ClientMessagesProps = {
-  namespaces: readonly (keyof Messages)[];
+  namespaces: readonly MessagePath<Messages>[];
   children: ReactNode;
 };
 

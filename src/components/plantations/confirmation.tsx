@@ -4,6 +4,7 @@ import { CircleCheck, Clock, Sprout, TreeDeciduous, WifiOff } from "lucide-react
 import { useLocale, useTranslations } from "next-intl";
 import type { Ref } from "react";
 
+import { InstallPrompt } from "@/components/layout/install-prompt";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SpeakButton } from "@/components/ui/speak-button";
@@ -75,6 +76,7 @@ export function Confirmation({ outcome, onAgain, headingRef }: ConfirmationProps
           {t("done.list")}
         </a>
       </div>
+      <InstallPrompt />
     </div>
   );
 }

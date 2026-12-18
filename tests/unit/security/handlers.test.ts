@@ -151,6 +151,23 @@ describe("withApi", () => {
   });
 
   it.each([
+    ["à son nom", "awa", 200],
+    ["au nom d'un autre compte", "moussa", 409],
+  ])("un envoi différé %s", async (_name, owner, status) => {
+    const post = api({ route: "GET /api/me" }, async ({ user }) => ({ data: user.id }));
+
+    const response = await post(
+      new Request("http://localhost:3000/api/me", { headers: { "x-ptm-owner": owner } }),
+      context(),
+    );
+
+    expect(response.status).toBe(status);
+    // Refusé avant la limitation de débit et l'exécution.
+    expect(calls).toEqual(status === 200 ? ["auth", "rate-limit"] : ["auth"]);
+    if (status === 409) expect(await response.json()).toMatchObject({ error: { code: "ACCOUNT_MISMATCH" } });
+  });
+
+  it.each([
     ["UNAUTHENTICATED", 401],
     ["FORBIDDEN", 403],
     ["ACCOUNT_SUSPENDED", 403],

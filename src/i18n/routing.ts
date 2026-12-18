@@ -32,6 +32,9 @@ export const routing = defineRouting({
     "/a-propos": { fr: "/a-propos", en: "/about" },
     "/partenaires": { fr: "/partenaires", en: "/partners" },
     "/contact": "/contact",
+    // Sans réseau : la page de repli et le formulaire, installés par le Service Worker.
+    "/hors-ligne": { fr: "/hors-ligne", en: "/offline" },
+    "/hors-ligne/planter": { fr: "/hors-ligne/planter", en: "/offline/plant" },
     "/don": { fr: "/don", en: "/donate" },
     "/marketplace": "/marketplace",
     "/boutique": { fr: "/boutique", en: "/shop" },

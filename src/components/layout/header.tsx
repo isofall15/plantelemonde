@@ -49,6 +49,9 @@ export function Header() {
               dashboard: account("dashboard"),
               logOut: account("logOut"),
               logOutFailed: account("logOutFailed"),
+              unsent: account("unsent"),
+              leave: account("leave"),
+              stay: account("stay"),
             }}
           >
             <Link

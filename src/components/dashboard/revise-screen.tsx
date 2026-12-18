@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 
 import { ClientMessages } from "@/components/layout/client-messages";
 import { PlantWizard, type Revision } from "@/components/plantations/plant-wizard";
+import { WIZARD_MESSAGES } from "@/constants/offline";
 
 import { DashboardShell } from "./dashboard-shell";
 
@@ -19,7 +20,7 @@ export function ReviseScreen(props: ReviseScreenProps) {
   return (
     <DashboardShell current="trees" title={t("title")}>
       <div className="mx-auto w-full max-w-md">
-        <ClientMessages namespaces={["plant"]}>
+        <ClientMessages namespaces={WIZARD_MESSAGES}>
           <PlantWizard {...props} />
         </ClientMessages>
       </div>

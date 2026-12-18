@@ -141,6 +141,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "blob-report/**",
     "next-env.d.ts",
+    // Construit par scripts/build-sw.mjs.
+    "public/sw.js",
   ]),
 ]);
 

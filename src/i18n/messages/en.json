@@ -192,7 +192,10 @@
       "menu": "My account",
       "dashboard": "My space",
       "logOut": "Log me out",
-      "logOutFailed": "No connection: you are still logged in. Try again."
+      "logOutFailed": "No connection: you are still logged in. Try again.",
+      "unsent": "Some trees have not been sent yet. They will be lost if you log out.",
+      "leave": "Log out anyway",
+      "stay": "Stay logged in"
     }
   },
   "plant": {
@@ -323,7 +326,9 @@
       "invalidHelp": "Nothing is lost.",
       "fix": "Correct it",
       "locked": "This tree can no longer be corrected",
-      "lockedHelp": "It may already have been reviewed. Check its status in “My trees”."
+      "lockedHelp": "It may already have been reviewed. Check its status in “My trees”.",
+      "storage": "No room to keep the tree",
+      "storageHelp": "First send the trees kept on this phone, when the network is back. Then tap “Plant”."
     },
     "done": {
       "title": "Thank you for this tree",
@@ -332,8 +337,8 @@
       "reference": "Your planting number",
       "speech": "Thank you for this tree. Your planting is waiting to be checked. It will only be counted once approved. You can plant another tree, or see your trees.",
       "queuedTitle": "Your tree is saved",
-      "queued": "It will be sent by itself as soon as the network is back.",
-      "queuedSpeech": "Your tree is saved on your phone. It will be sent by itself as soon as the network is back.",
+      "queued": "Your tree is saved on your phone. It will be sent as soon as the connection returns.",
+      "queuedSpeech": "Your tree is saved on your phone. It will be sent as soon as the connection returns.",
       "again": "Plant another tree",
       "list": "See my trees"
     },
@@ -881,7 +886,8 @@
     },
     "security": {
       "title": "Security"
-    }
+    },
+    "unsent": "Some trees have not been sent from this phone yet. They will be lost."
   },
   "admin": {
     "nav": {
@@ -1171,6 +1177,74 @@
       "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security.",
       "rightsTitle": "Your rights",
       "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
+    }
+  },
+  "offline": {
+    "banner": "No connection. You can carry on: what cannot be sent is kept on your phone.",
+    "update": {
+      "title": "A new version is ready",
+      "button": "Update",
+      "later": "Later"
+    },
+    "install": {
+      "title": "Keep PlanteleMonde on your phone",
+      "description": "An icon to open it in one tap, even with a weak signal.",
+      "button": "Install the app",
+      "later": "No thanks",
+      "ios": "Tap “Share”, then “Add to Home Screen”."
+    },
+    "sync": {
+      "pending": "{count, plural, one {# tree to send} other {# trees to send}}",
+      "sending": "Sending…",
+      "needsLogin": "Log in again to send your trees",
+      "problem": "A tree could not be sent",
+      "see": "See",
+      "logIn": "Log in"
+    },
+    "list": {
+      "title": "Kept on this phone",
+      "description": "These trees have not been sent yet.",
+      "other": "Tree",
+      "status": {
+        "pending": "Waiting",
+        "sending": "Sending",
+        "needsLogin": "Log in again",
+        "rejected": "To correct",
+        "abandoned": "Sending stopped"
+      },
+      "help": {
+        "needsLogin": "Log in again with the same account: the tree will leave on its own.",
+        "invalid": "Some information was refused. Delete this tree, then declare it again.",
+        "photo": "The photo was refused. Delete this tree, then take a new photo.",
+        "suspended": "Your account is suspended: the tree cannot be sent.",
+        "abandoned": "Too many attempts without an answer. Tap “Try again” when the network is good."
+      },
+      "retry": "Try again",
+      "delete": "Delete",
+      "confirmTitle": "Delete this tree?",
+      "confirmDescription": "It has not been sent: its photo and details will be lost.",
+      "confirm": "Delete for good",
+      "cancel": "Keep",
+      "lowStorage": "Your phone memory is almost full. Send your trees as soon as you can.",
+      "photo": "Photo of the tree to send"
+    },
+    "page": {
+      "title": "No connection",
+      "description": "This page is not kept on your phone. It will come back with the network.",
+      "retry": "Try again",
+      "plant": "Plant a tree without network",
+      "seen": "Pages you have seen remain readable:",
+      "home": "Home",
+      "gallery": "Gallery",
+      "map": "Map",
+      "statistics": "Figures"
+    },
+    "planter": {
+      "title": "Plant a tree",
+      "description": "Without network, the tree is kept on your phone and sent later.",
+      "needsLogin": "Log in first",
+      "needsLoginHelp": "When the network is back, log in once. After that, you can plant even without network.",
+      "home": "Back to home"
     }
   }
 }

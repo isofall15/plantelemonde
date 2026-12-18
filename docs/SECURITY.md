@@ -369,3 +369,11 @@ Deux pages et une route publiques, en lecture seule.
 - **Envoi.** Action serveur sous `withAction` (`contact.send`) : origine vérifiée, Zod, texte nettoyé (caractères de contrôle et de sens d’écriture retirés, champs d’une ligne sans saut), champ piège, Turnstile, deux limites de débit. La réponse ne reprend rien de la saisie. La notification est en texte brut, envoyée en JSON à Resend, avec l’adresse de la personne en `reply_to` seulement ; un échec d’envoi est journalisé sans le contenu du message.
 - **Lectures de l’accueil.** `latest_plantations` et `featured_planters` : `security definer`, `search_path` vide, bornées (12 et 24), ouvertes au visiteur (liste tenue par le test de garde). Elles ne rendent que ce que la galerie et les profils publics montrent déjà ; un compte suspendu en sort.
 - **Ce qui reste.** La conservation des messages de contact n’a pas de durée chiffrée ni de purge : à fixer avec la politique de confidentialité, et à gérer avec l’administration (Prompt 24).
+
+## 16. Application installable et hors ligne (Prompt 16)
+
+- **Portée.** Le Service Worker ne sert que notre origine et les images des buckets publics de Supabase. Il n’intercepte ni connexion, ni paiement, ni webhook, ni administration, ni API privée ; une réponse `private`, `no-store` ou autre que 200 n’est jamais gardée (`tests/unit/offline/cache-policy.test.ts`).
+- **En-têtes.** `/sw.js` a sa propre politique de contenu (notre origine et Supabase) et `Cache-Control: no-cache`. Les en-têtes du Prompt 06 ne changent pas ailleurs.
+- **Sur l’appareil.** IndexedDB garde la file (saisie, photo compressée sans métadonnées, position) et, pour la personne connue, identifiant, nom et pays. Aucun jeton, aucune adresse e-mail. La déconnexion, « se déconnecter partout » et la suppression du compte préviennent s’il reste des arbres, puis effacent la base, les caches de données et les clés locales ; les fichiers du site installés d’avance restent.
+- **Envoi différé.** `x-ptm-owner` empêche qu’un arbre parte sous un autre compte ; c’est une restriction supplémentaire, jamais une authentification. L’idempotence repose sur `client_id` (`tests/integration/plantations/offline-sync.test.ts`).
+- **Limite assumée.** Qui tient le téléphone déverrouillé peut lire les arbres encore en attente, photo et position comprises : ils n’y restent que jusqu’à l’envoi.

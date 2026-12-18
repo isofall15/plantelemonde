@@ -110,6 +110,9 @@ describe("pages provisoires", () => {
       "/contact",
       "/mentions-legales",
       "/politique-de-confidentialite",
+      // Les pages sans réseau (testées dans offline/).
+      "/hors-ligne",
+      "/hors-ligne/planter",
       "/planter",
       "/connexion",
       "/inscription",

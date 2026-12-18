@@ -2,14 +2,15 @@
 
 import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/locales";
 import { clearLocalData } from "@/lib/auth/local-data";
 import { localizedPath } from "@/lib/auth/private-paths";
+import { unsentCount } from "@/lib/offline/events";
 import { cn } from "@/lib/utils/cn";
 import { logOutAction } from "@/services/auth/actions";
 
@@ -22,6 +23,10 @@ export type AccountLabels = {
   dashboard: string;
   logOut: string;
   logOutFailed: string;
+  /** Avertissement quand des arbres ne sont pas encore envoyés, et ses deux réponses. */
+  unsent: string;
+  leave: string;
+  stay: string;
 };
 
 type AccountAreaProps = {
@@ -38,6 +43,7 @@ const entry =
 function Entries({ labels }: { labels: AccountLabels }) {
   const locale = useLocale() as Locale;
   const { failure, submit } = useSubmission();
+  const [warning, setWarning] = useState(false);
 
   async function logOut() {
     await submit(async () => {
@@ -54,10 +60,21 @@ function Entries({ labels }: { labels: AccountLabels }) {
         <LayoutDashboard aria-hidden className="size-6 shrink-0 text-primary" />
         {labels.dashboard}
       </a>
-      <button type="button" onClick={logOut} className={entry}>
-        <LogOut aria-hidden className="size-6 shrink-0 text-primary rtl:rotate-180" />
-        {labels.logOut}
-      </button>
+      {warning ? (
+        <div role="alert" className="flex flex-col gap-2 rounded-md bg-accent-soft p-3">
+          <p className="text-body text-dark">{labels.unsent}</p>
+          <Button variant="secondary" onClick={logOut}>
+            {labels.leave}
+          </Button>
+          <Button onClick={() => setWarning(false)}>{labels.stay}</Button>
+        </div>
+      ) : (
+        // La déconnexion efface aussi les arbres pas encore envoyés : on prévient d'abord.
+        <button type="button" onClick={() => (unsentCount() > 0 ? setWarning(true) : void logOut())} className={entry}>
+          <LogOut aria-hidden className="size-6 shrink-0 text-primary rtl:rotate-180" />
+          {labels.logOut}
+        </button>
+      )}
       {failure && <Alert variant="error" title={labels.logOutFailed} />}
     </>
   );

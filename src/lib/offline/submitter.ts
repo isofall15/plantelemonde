@@ -1,11 +1,14 @@
-// Envoi d'une déclaration d'arbre. Le formulaire ne connaît que `PlantationSubmitter` : au
-// Prompt 16, l'implémentation gardera l'arbre dans IndexedDB quand le réseau manque et répondra
-// `queued`, sans que le formulaire change.
+// Envoi d'une déclaration d'arbre. Le formulaire ne connaît que `PlantationSubmitter` : quand le
+// réseau manque, l'arbre est gardé sur le téléphone et la réponse est `queued`.
 
 import type { z } from "zod";
 
+import { DIRECT_SEND_TIMEOUT_MS } from "@/constants/offline";
 import type { ErrorCode } from "@/lib/security/errors";
 import type { createPlantationSchema } from "@/lib/validations/plantation";
+
+import { OfflinePlantationSubmitter } from "./offline-submitter";
+import { ownerFetch } from "./owner-fetch";
 
 export type PlantationSubmission = {
   clientId: string;
@@ -17,7 +20,17 @@ export type PlantationSubmission = {
 export type SubmitFailure = {
   status: "failed";
   /** `locked` : l'arbre à corriger a changé d'état entre-temps, ou n'existe plus. */
-  reason: "network" | "unavailable" | "unauthenticated" | "suspended" | "rateLimited" | "photo" | "invalid" | "locked";
+  reason:
+    | "network"
+    | "unavailable"
+    | "unauthenticated"
+    | "suspended"
+    | "rateLimited"
+    | "photo"
+    | "invalid"
+    | "locked"
+    /** Plus de place pour garder l'arbre sur le téléphone. */
+    | "storage";
   /** Champs refusés par le serveur, quand `reason` vaut `invalid`. */
   fields: readonly string[];
 };
@@ -49,6 +62,8 @@ type Body = {
 
 function failureFor(status: number, body: Body): SubmitFailure {
   switch (body.error?.code) {
+    // La session est celle d'une autre personne : il faut se reconnecter avec le bon compte.
+    case "ACCOUNT_MISMATCH":
     case "UNAUTHENTICATED":
       return failed("unauthenticated");
     case "ACCOUNT_SUSPENDED":
@@ -157,7 +172,10 @@ export function createApiReviser(
   };
 }
 
-/** L'implémentation en service. Le Prompt 16 change cette fonction, et rien d'autre. */
+/** L'implémentation en service : elle garde sur le téléphone ce qui ne peut pas partir. */
 export function getPlantationSubmitter(): PlantationSubmitter {
-  return createApiSubmitter();
+  return new OfflinePlantationSubmitter({
+    direct: (ownerId) =>
+      createApiSubmitter(ownerId ? ownerFetch(ownerId) : browserFetch, DIRECT_SEND_TIMEOUT_MS),
+  });
 }

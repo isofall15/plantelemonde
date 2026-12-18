@@ -192,7 +192,10 @@
       "menu": "Mon compte",
       "dashboard": "Mon espace",
       "logOut": "Me déconnecter",
-      "logOutFailed": "Pas de connexion : vous êtes encore connecté. Réessayez."
+      "logOutFailed": "Pas de connexion : vous êtes encore connecté. Réessayez.",
+      "unsent": "Des arbres ne sont pas encore envoyés. Ils seront perdus si vous vous déconnectez.",
+      "leave": "Se déconnecter quand même",
+      "stay": "Rester connecté"
     }
   },
   "plant": {
@@ -323,7 +326,9 @@
       "invalidHelp": "Rien n’est perdu.",
       "fix": "Corriger",
       "locked": "Cet arbre ne peut plus être corrigé",
-      "lockedHelp": "Il a peut-être déjà été traité. Regardez son état dans « Mes arbres »."
+      "lockedHelp": "Il a peut-être déjà été traité. Regardez son état dans « Mes arbres ».",
+      "storage": "Plus de place pour garder l’arbre",
+      "storageHelp": "Envoyez d’abord les arbres gardés sur ce téléphone, quand le réseau revient. Puis touchez « Planter »."
     },
     "done": {
       "title": "Merci pour cet arbre",
@@ -331,9 +336,9 @@
       "counted": "Elle ne sera comptée qu’une fois approuvée.",
       "reference": "Numéro de votre plantation",
       "speech": "Merci pour cet arbre. Votre plantation est en attente de vérification. Elle ne sera comptée qu’une fois approuvée. Vous pouvez planter un autre arbre, ou voir vos arbres.",
-      "queuedTitle": "Votre arbre est gardé",
-      "queued": "Il partira tout seul dès que le réseau reviendra.",
-      "queuedSpeech": "Votre arbre est gardé dans le téléphone. Il partira tout seul dès que le réseau reviendra.",
+      "queuedTitle": "Votre arbre est enregistré",
+      "queued": "Votre arbre est enregistré sur votre téléphone. Il sera envoyé dès que la connexion reviendra.",
+      "queuedSpeech": "Votre arbre est enregistré sur votre téléphone. Il sera envoyé dès que la connexion reviendra.",
       "again": "Planter un autre arbre",
       "list": "Voir mes arbres"
     },
@@ -881,7 +886,8 @@
     },
     "security": {
       "title": "Sécurité"
-    }
+    },
+    "unsent": "Des arbres ne sont pas encore envoyés par ce téléphone. Ils seront perdus."
   },
   "admin": {
     "nav": {
@@ -1171,6 +1177,74 @@
       "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité.",
       "rightsTitle": "Vos droits",
       "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
+    }
+  },
+  "offline": {
+    "banner": "Pas de connexion. Vous pouvez continuer : ce qui ne peut pas partir est gardé sur le téléphone.",
+    "update": {
+      "title": "Une nouvelle version est prête",
+      "button": "Mettre à jour",
+      "later": "Plus tard"
+    },
+    "install": {
+      "title": "Gardez PlanteleMonde sur votre téléphone",
+      "description": "Une icône pour l’ouvrir d’un seul geste, même avec peu de réseau.",
+      "button": "Installer l’application",
+      "later": "Non merci",
+      "ios": "Touchez « Partager », puis « Sur l’écran d’accueil »."
+    },
+    "sync": {
+      "pending": "{count, plural, one {# arbre à envoyer} other {# arbres à envoyer}}",
+      "sending": "Envoi en cours…",
+      "needsLogin": "Reconnectez-vous pour envoyer vos arbres",
+      "problem": "Un arbre n’a pas pu partir",
+      "see": "Voir",
+      "logIn": "Se connecter"
+    },
+    "list": {
+      "title": "Gardés sur ce téléphone",
+      "description": "Ces arbres ne sont pas encore envoyés.",
+      "other": "Arbre",
+      "status": {
+        "pending": "En attente",
+        "sending": "Envoi en cours",
+        "needsLogin": "Se reconnecter",
+        "rejected": "À corriger",
+        "abandoned": "Envoi arrêté"
+      },
+      "help": {
+        "needsLogin": "Reconnectez-vous avec le même compte : l’arbre partira tout seul.",
+        "invalid": "Une information est refusée. Supprimez cet arbre, puis déclarez-le à nouveau.",
+        "photo": "La photo est refusée. Supprimez cet arbre, puis reprenez une photo.",
+        "suspended": "Votre compte est suspendu : l’arbre ne peut pas être envoyé.",
+        "abandoned": "Trop d’essais sans réponse. Touchez « Réessayer » quand le réseau est bon."
+      },
+      "retry": "Réessayer",
+      "delete": "Supprimer",
+      "confirmTitle": "Supprimer cet arbre ?",
+      "confirmDescription": "Il n’a pas été envoyé : sa photo et ses informations seront perdues.",
+      "confirm": "Supprimer pour de bon",
+      "cancel": "Garder",
+      "lowStorage": "La mémoire du téléphone est presque pleine. Envoyez vos arbres dès que possible.",
+      "photo": "Photo de l’arbre à envoyer"
+    },
+    "page": {
+      "title": "Pas de connexion",
+      "description": "Cette page n’est pas gardée sur votre téléphone. Elle reviendra avec le réseau.",
+      "retry": "Réessayer",
+      "plant": "Planter un arbre sans réseau",
+      "seen": "Les pages déjà vues restent lisibles :",
+      "home": "Accueil",
+      "gallery": "Galerie",
+      "map": "Carte",
+      "statistics": "Chiffres"
+    },
+    "planter": {
+      "title": "Planter un arbre",
+      "description": "Sans réseau, l’arbre est gardé sur le téléphone et envoyé plus tard.",
+      "needsLogin": "Connectez-vous d’abord",
+      "needsLoginHelp": "Quand le réseau revient, connectez-vous une fois. Ensuite, vous pourrez planter même sans réseau.",
+      "home": "Retour à l’accueil"
     }
   }
 }

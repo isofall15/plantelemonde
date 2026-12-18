@@ -810,11 +810,11 @@ describe("session du navigateur", () => {
       [{ first_name: "Awa" }, "Awa"],
       [{ first_name: null }, null],
       [null, null],
-    ])("ne rend que le prénom : %j donne %j", async (data, firstName) => {
+    ])("ne rend que l’identifiant et le prénom : %j donne %j", async (data, firstName) => {
       mocks.currentUser.mockResolvedValue({ id: "awa" });
       mocks.server.profile.mockResolvedValue({ data, error: null });
 
-      await expect(readAccountSummary()).resolves.toEqual({ firstName });
+      await expect(readAccountSummary()).resolves.toEqual({ id: "awa", firstName });
     });
 
     it("signale une panne", async () => {

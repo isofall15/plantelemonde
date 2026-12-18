@@ -61,8 +61,8 @@ export async function closeEverySession(): Promise<void> {
   await closeBrowserSession();
 }
 
-/** Ce que l'en-tête affiche de la personne connectée, ou `null` pour un visiteur. Rien de plus. */
-export async function readAccountSummary(): Promise<{ firstName: string | null } | null> {
+/** De la personne connectée : son identifiant et son prénom, ou `null` pour un visiteur. Rien de plus. */
+export async function readAccountSummary(): Promise<{ id: string; firstName: string | null } | null> {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -70,5 +70,6 @@ export async function readAccountSummary(): Promise<{ firstName: string | null }
   const { data, error } = await supabase.from("profiles").select("first_name").eq("id", user.id).maybeSingle();
   if (error) throw new AppError("SERVICE_UNAVAILABLE", { message: "Lecture du profil impossible", cause: error });
 
-  return { firstName: data?.first_name ?? null };
+  // `id` : la file d'envoi hors ligne vérifie ainsi que la session est bien celle de l'arbre.
+  return { id: user.id, firstName: data?.first_name ?? null };
 }

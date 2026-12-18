@@ -4,10 +4,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect as baseExpect, test, type BrowserContext, type Page } from "@playwright/test";
-import sharp from "sharp";
 
 import { messages } from "./helpers/pages";
 import { localSupabase, sessionCookies, temporaryAccount } from "./helpers/session";
+import { back, button, chooseBaobab, choosePhoto, heading, next, writePosition } from "./helpers/wizard";
 
 // Compression dans le navigateur, puis ré-encodage sur le serveur : sur une machine chargée,
 // ces attentes dépassent largement les 5 s par défaut.
@@ -16,51 +16,9 @@ const expect = baseExpect.configure({ timeout: 30_000 });
 const t = messages.fr.plant;
 const URL_PATH = "/fr/planter";
 
-// Kafountine : 12° 55′ 24″ N, 16° 44′ 35″ O. La position du téléphone et celle de la photo.
+// Kafountine : 12° 55′ 24″ N, 16° 44′ 35″ O. La position du téléphone (et celle de la photo).
 const kafountine = { latitude: 12.9234, longitude: -16.7432, accuracy: 12 };
-const gpsExif = {
-  IFD0: { Make: "AppareilDeTest" },
-  IFD3: { GPSLatitudeRef: "N", GPSLatitude: "12/1 55/1 24/1", GPSLongitudeRef: "W", GPSLongitude: "16/1 44/1 35/1" },
-};
-
-function photoFile() {
-  return sharp({
-    create: {
-      width: 2400,
-      height: 1800,
-      channels: 3,
-      background: "#1e8232",
-      noise: { type: "gaussian", mean: 120, sigma: 12 },
-    },
-  })
-    .withExif(gpsExif)
-    .jpeg({ quality: 95 })
-    .toBuffer()
-    .then((buffer) => ({ name: "arbre.jpg", mimeType: "image/jpeg", buffer }));
-}
-
-const heading = (page: Page, name: string) => page.getByRole("heading", { level: 2, name });
 const confirmed = (page: Page) => expect(heading(page, t.done.title)).toBeVisible();
-const button = (page: Page, name: string) => page.locator("main").getByRole("button", { name, exact: true });
-const next = (page: Page) => button(page, t.next).click();
-const back = (page: Page) => button(page, t.back).click();
-
-async function choosePhoto(page: Page) {
-  await page.locator('input[type="file"]:not([capture])').setInputFiles(await photoFile());
-  await expect(page.getByRole("img", { name: t.photo.alt })).toBeVisible({ timeout: 30_000 });
-}
-
-async function writePosition(page: Page, latitude: string, longitude: string) {
-  const manual = page.locator("details");
-  if ((await manual.getAttribute("open")) === null) await page.getByText(t.position.manual).click();
-  await page.getByLabel(t.position.latitude).fill(latitude);
-  await page.getByLabel(t.position.longitude).fill(longitude);
-}
-
-async function chooseBaobab(page: Page) {
-  await page.getByLabel(t.tree.search).fill("baob");
-  await page.getByText("Baobab", { exact: true }).click();
-}
 
 /** De la première étape au récapitulatif, avec une position écrite à la main. */
 async function reachSummary(page: Page, latitude = "12,9234", longitude = "-16,7432") {
@@ -340,12 +298,15 @@ test.describe("planter un arbre", () => {
       expect(await declared(context)).toHaveLength(1);
     });
 
-    test("réseau coupé, puis réponse perdue : la saisie reste et l'arbre n'est créé qu'une fois", async ({
+    test("sans base locale, réseau coupé puis réponse perdue : la saisie reste et l'arbre n'est créé qu'une fois", async ({
       page,
       context,
     }) => {
       // Position déclarée à Dakar, loin de celle inscrite dans la photo.
       await reachSummary(page, "14,7167", "-17,4677");
+      // D'ordinaire, l'arbre est alors gardé sur le téléphone (pwa.spec.ts). Ici, le navigateur refuse
+      // la base locale : rien n'est gardé, la saisie doit donc rester à l'écran.
+      await page.evaluate(() => Object.defineProperty(window, "indexedDB", { configurable: true, value: undefined }));
 
       await context.setOffline(true);
       await button(page, t.summary.submit).click();

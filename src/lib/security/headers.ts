@@ -58,6 +58,15 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
+/**
+ * La CSP du Service Worker vient des en-têtes de son propre fichier : ce qu'il a le droit d'aller
+ * chercher pour le mettre en cache, et rien d'autre.
+ */
+export function serviceWorkerCsp(supabaseUrl: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL): string {
+  const connect = ["'self'", ...originsOf(supabaseUrl).http, ...MAP_TILES];
+  return `default-src 'none'; script-src 'self'; connect-src ${connect.join(" ")}; frame-ancestors 'none'`;
+}
+
 export const noIndex = { key: "X-Robots-Tag", value: "noindex, nofollow" } as const;
 
 // Une sélection de la galerie (`?country=SN`) montre des arbres déjà présents dans les pages
@@ -94,6 +103,14 @@ export function headerRules(): HeaderRule[] {
           value: "geolocation=(self), camera=(self), microphone=(), payment=(), usb=(), browsing-topics=()",
         },
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      ],
+    },
+    {
+      source: "/sw.js",
+      headers: [
+        { key: "Content-Security-Policy", value: serviceWorkerCsp() },
+        // Le navigateur doit voir une nouvelle version dès qu'elle est publiée.
+        { key: "Cache-Control", value: "no-cache" },
       ],
     },
     {

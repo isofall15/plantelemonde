@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ListFilter, Sprout, TreeDeciduous } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -83,16 +84,19 @@ type TreesScreenProps = {
   search: PlantationListSearch;
   /** Un arbre vient d'être supprimé. */
   deleted: boolean;
+  /** Les arbres que ce téléphone n'a pas encore envoyés. */
+  local?: ReactNode;
 };
 
 /** « Mes arbres » : la liste, filtrée par état, page par page. */
-export function TreesScreen({ page, search, deleted }: TreesScreenProps) {
+export function TreesScreen({ page, search, deleted, local }: TreesScreenProps) {
   const t = useTranslations("dashboard.trees");
   const filter = search.statut ? { statut: search.statut } : {};
 
   return (
     <DashboardShell current="trees" title={t("title")}>
       {deleted && <Alert variant="success" title={t("deleted")} />}
+      {local}
 
       <Filters current={search.statut} />
 

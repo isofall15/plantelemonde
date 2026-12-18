@@ -6,6 +6,8 @@
 /out/
 /build
 next-env.d.ts
+# Construit après chaque build (scripts/build-sw.mjs)
+/public/sw.js
 
 # Variables d'environnement : seul le modèle sans valeur est versionné
 .env*

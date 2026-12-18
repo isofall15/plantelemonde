@@ -9,6 +9,7 @@ import type { z } from "zod";
 
 import { PasswordField } from "@/components/auth/fields";
 import { FormError } from "@/components/auth/form-error";
+import { UnsentWarning } from "@/components/auth/unsent-warning";
 import { useSubmission, type Failure } from "@/components/auth/use-submission";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -62,6 +63,7 @@ function DeletionForm({ onCancel }: { onCancel: () => void }) {
         </li>
       </ul>
       <PasswordField control={control} name="password" label={t("account.password")} autoComplete="current-password" />
+      <UnsentWarning />
       <DeletionError failure={failure} />
       <Button type="submit" variant="destructive" size="lg" icon={Trash2} loading={busy} className="px-4">
         {t("account.confirm")}

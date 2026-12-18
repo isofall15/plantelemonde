@@ -1,0 +1,117 @@
+// Construit public/sw.js après `next build` (voir docs/DECISIONS.md).
+//
+// Sur une connexion faible, on n'installe que le nécessaire : les pages « hors ligne » et le
+// formulaire, avec les fichiers dont ils ont besoin, de proche en proche. Le reste du site entre
+// dans le cache au fil des visites.
+//
+// Usage : node scripts/build-sw.mjs [--root <dossier du projet>]
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+/** Pages publiques et sans aucune donnée, prêtes dès l'installation. `file` : le HTML du build. */
+export const offlinePages = [
+  { url: "/fr/hors-ligne", file: "fr/hors-ligne.html" },
+  { url: "/en/offline", file: "en/hors-ligne.html" },
+  { url: "/fr/hors-ligne/planter", file: "fr/hors-ligne/planter.html" },
+  { url: "/en/offline/plant", file: "en/hors-ligne/planter.html" },
+];
+
+export const publicAssets = [
+  "/manifest.json",
+  "/manifest.en.json",
+  "/icons/icon-192.png",
+  "/logos/globe-96.webp",
+  "/logos/globe-160.webp",
+  "/logos/globe-240.webp",
+  // Les décors de fond, demandés par la feuille de style.
+  "/images/decor/feuillage.svg",
+  "/images/decor/paysage.svg",
+];
+
+const REFERENCE = /static\/(?:chunks|media)\/[\w.~-]+\.(?:js|css|woff2|webp|svg)/g;
+// Une feuille de style nomme ses polices par un chemin relatif.
+const CSS_MEDIA = /url\(\s*["']?\.\.\/media\/([\w.~-]+)["']?\s*\)/g;
+
+/** Les fichiers de `/_next/static` nommés dans un texte. */
+export function referencesIn(text) {
+  const found = new Set([...text.matchAll(REFERENCE)].map(([path]) => `/_next/${path}`));
+  for (const [, name] of text.matchAll(CSS_MEDIA)) found.add(`/_next/static/media/${name}`);
+  return [...found];
+}
+
+/** Tout ce que ces textes demandent, directement ou par un autre fichier. `read` rend `null` si absent. */
+export function collectAssets(texts, read) {
+  const assets = new Set();
+  const queue = texts.flatMap(referencesIn);
+  while (queue.length > 0) {
+    const url = queue.pop();
+    if (assets.has(url)) continue;
+    const content = read(url);
+    if (content === null) continue;
+    assets.add(url);
+    if (/\.(?:js|css)$/.test(url)) queue.push(...referencesIn(content));
+  }
+  return [...assets].sort();
+}
+
+/**
+ * Des polices, seules celles que la page précharge (`.p.` dans leur nom) : les autres couvrent des
+ * écritures absentes du site, que le navigateur ne demanderait jamais.
+ */
+export const isNeededOffline = (url) => !url.endsWith(".woff2") || url.includes("-s.p.");
+
+const revisionOf = (content) => createHash("sha256").update(content).digest("hex").slice(0, 16);
+
+export function precacheEntries(root) {
+  const app = join(root, ".next", "server", "app");
+  const html = offlinePages.map(({ file, url }) => {
+    const path = join(app, file);
+    if (!existsSync(path)) throw new Error(`${url} n'est pas préparée à l'avance (${file} absent du build)`);
+    return readFileSync(path, "utf8");
+  });
+  const readAsset = (url) => {
+    const path = join(root, ".next", url.slice("/_next/".length));
+    return existsSync(path) ? readFileSync(path, "utf8") : null;
+  };
+
+  return [
+    ...offlinePages.map(({ url }, index) => ({ url, revision: revisionOf(html[index]) })),
+    ...publicAssets.map((url) => ({ url, revision: revisionOf(readFileSync(join(root, "public", url))) })),
+    // Leur nom change avec leur contenu : pas besoin de révision.
+    ...collectAssets(html, readAsset).filter(isNeededOffline).map((url) => ({ url, revision: null })),
+  ];
+}
+
+async function main() {
+  const option = process.argv.indexOf("--root");
+  const root = resolve(option > 0 ? process.argv[option + 1] : join(fileURLToPath(import.meta.url), "..", ".."));
+  const { default: nextEnv } = await import("@next/env");
+  nextEnv.loadEnvConfig(root);
+  const { build } = await import("esbuild");
+
+  const entries = precacheEntries(root);
+  const env = (name) => JSON.stringify(process.env[name] ?? "");
+  await build({
+    absWorkingDir: root,
+    entryPoints: ["src/app/sw.ts"],
+    outfile: "public/sw.js",
+    bundle: true,
+    minify: true,
+    format: "iife",
+    target: "es2020",
+    legalComments: "none",
+    logLevel: "warning",
+    define: {
+      "self.__SW_MANIFEST": JSON.stringify(entries),
+      "process.env.NODE_ENV": '"production"',
+      "process.env.NEXT_PUBLIC_SUPABASE_URL": env("NEXT_PUBLIC_SUPABASE_URL"),
+      "process.env.NEXT_PUBLIC_I18N_PREVIEW_AR": env("NEXT_PUBLIC_I18N_PREVIEW_AR"),
+    },
+  });
+  const size = readFileSync(join(root, "public", "sw.js")).byteLength;
+  console.log(`Service Worker : ${entries.length} fichiers installés d'avance, sw.js ${Math.round(size / 1024)} Ko`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

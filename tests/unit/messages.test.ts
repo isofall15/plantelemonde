@@ -15,6 +15,15 @@ describe("pickNamespaces", () => {
     });
   });
 
+  it("peut ne garder qu'une partie d'un espace de noms", () => {
+    const nested = { offline: { banner: "Sans réseau", list: { pending: "En attente" }, sync: "Envoi" }, plant: {} };
+
+    expect(pickNamespaces(nested, ["offline.banner", "offline.sync", "plant"])).toEqual({
+      offline: { banner: "Sans réseau", sync: "Envoi" },
+      plant: {},
+    });
+  });
+
   it("ne garde rien si rien n'est demandé", () => {
     expect(pickNamespaces(messages, [])).toEqual({});
   });

@@ -612,7 +612,15 @@ describe("avant que la page sache lire son URL", () => {
 });
 
 describe("la place du compte", () => {
-  const labels = { menu: "Mon compte", dashboard: "Mon espace", logOut: "Me déconnecter", logOutFailed: "Encore connecté." };
+  const labels = {
+    menu: "Mon compte",
+    dashboard: "Mon espace",
+    logOut: "Me déconnecter",
+    logOutFailed: "Encore connecté.",
+    unsent: "Des arbres ne sont pas envoyés.",
+    leave: "Me déconnecter quand même",
+    stay: "Rester",
+  };
   const visitor = <a href="#connexion">{"Connexion"}</a>;
 
   /** `use-account` garde son état pour la durée de la page : chaque test reçoit une page neuve. */
@@ -740,5 +748,26 @@ describe("la place du compte", () => {
     expect(window.sessionStorage.getItem("brouillon")).toBe("1");
     expect(assign).not.toHaveBeenCalled();
     window.sessionStorage.clear();
+  });
+
+  it("avec des arbres pas encore envoyés, prévient avant de déconnecter", async () => {
+    document.cookie = "ptm_signed_in=1; Path=/";
+    session({ firstName: "Awa" });
+    window.localStorage.setItem("ptm:outbox", "2");
+    actions.logOutAction.mockResolvedValue(success("/fr"));
+    const Area = await freshArea();
+    renderWithIntl(<Area labels={labels} variant="list">{visitor}</Area>);
+
+    fireEvent.click(await screen.findByRole("button", { name: labels.logOut }));
+    expect(screen.getByRole("alert")).toHaveTextContent(labels.unsent);
+    expect(actions.logOutAction).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: labels.stay }));
+    expect(screen.queryByRole("alert")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: labels.logOut }));
+    fireEvent.click(screen.getByRole("button", { name: labels.leave }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/fr"));
+    expect(window.localStorage.getItem("ptm:outbox")).toBeNull();
   });
 });
