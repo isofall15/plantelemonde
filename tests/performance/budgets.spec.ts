@@ -41,7 +41,7 @@ test("la galerie charge sa première page sous son budget", async ({ browser, ba
   const gallery = keep(await median(() => measurePage(browser, baseURL!, "/fr/galerie")));
   const saver = keep(await measurePage(browser, baseURL!, "/fr/galerie", { saveData: true }));
 
-  expect.soft(gallery.lcpMs, "LCP").toBeLessThan(budget.galleryLcpMs);
+  expect.soft(gallery.lcpMs, "LCP").toBeLessThan(budget.lcpMs);
   expect.soft(gallery.cls, "CLS").toBeLessThan(budget.cls);
   expect.soft(gallery.total, "poids total").toBeLessThanOrEqual(budget.galleryTotalBytes);
   expect.soft(gallery.urls.filter((url) => url.includes("-960.webp")), "photos de 960 px sur un téléphone").toEqual([]);

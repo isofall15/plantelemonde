@@ -18,11 +18,6 @@ export const performanceBudget = {
   // Ce qui suit se mesure dans le navigateur, en « 3G lente ».
   /** Plus grand élément affiché (LCP) : l'objectif, tenu par l'accueil (2,0 s). */
   lcpMs: 2_500,
-  /**
-   * La galerie vise le même objectif sans le tenir à coup sûr : médiane autour de 2,5 s, au temps
-   * d'arrivée de sa première photo. Ce garde-fou empêche de reculer ; à ramener à `lcpMs`.
-   */
-  galleryLcpMs: 3_000,
   /** Décalages de mise en page cumulés (CLS). */
   cls: 0.1,
   /** Tout ce que l'accueil télécharge à la première visite, images comprises. */

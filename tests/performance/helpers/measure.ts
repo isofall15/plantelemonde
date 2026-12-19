@@ -2,6 +2,8 @@
 // cache vide, sans Service Worker.
 import { devices, type Browser, type Cookie, type Page } from "@playwright/test";
 
+import { waitForQuiet } from "./quiet";
+
 export type Profile = { name: string; latencyMs: number; bytesPerSecond: number; cpuSlowdown: number };
 
 /** « 3G lente » : 400 kbit/s, 400 ms d'aller-retour, processeur quatre fois plus lent. */
@@ -23,6 +25,8 @@ export type Measure = {
   readyMs: number;
   /** Adresses demandées, pour chercher ce qui n'aurait pas dû l'être. */
   urls: string[];
+  /** Vide, sauf si le réseau ne s'est jamais tu : les dernières adresses demandées. */
+  neverQuiet: string[];
 };
 
 const weightOf = (type: string): Weight => {
@@ -45,7 +49,15 @@ export async function measurePage(
     cookies = [] as Cookie[],
     saveData = false,
     ready,
-  }: { profile?: Profile; cookies?: Cookie[]; saveData?: boolean; ready?: (page: Page) => Promise<unknown> } = {},
+    requireQuiet = true,
+  }: {
+    profile?: Profile;
+    cookies?: Cookie[];
+    saveData?: boolean;
+    ready?: (page: Page) => Promise<unknown>;
+    /** Faux pour un relevé : une page qui ne se tait jamais est signalée au lieu d'échouer. */
+    requireQuiet?: boolean;
+  } = {},
 ): Promise<Measure> {
   const context = await browser.newContext({
     ...devices["Pixel 5"],
@@ -106,7 +118,9 @@ export async function measurePage(
     }
     await page.waitForLoadState("load", { timeout: 90_000 });
     // Ce que la page demande encore après son chargement compte aussi.
-    await page.waitForLoadState("networkidle", { timeout: 90_000 });
+    const quiet = await waitForQuiet(page, { required: requireQuiet, timeoutMs: requireQuiet ? 90_000 : 30_000 });
+    // Sans les paramètres : ils peuvent porter des jetons.
+    const neverQuiet = quiet ? [] : [...new Set(urls.slice(-20).map((url) => url.split("?")[0]!))];
     const vitals = await page.evaluate(() => {
       const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
       const seen = (window as unknown as { __vitals: { fcp: number; lcp: number; cls: number } }).__vitals;
@@ -124,6 +138,7 @@ export async function measurePage(
       loadMs: Math.round(vitals.load),
       readyMs,
       urls,
+      neverQuiet,
     };
   } finally {
     await context.close();

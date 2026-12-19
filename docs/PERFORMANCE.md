@@ -53,8 +53,8 @@ La catégorie « PWA » n’existe plus dans Lighthouse : voir D-080.
 | Feuille de style (gzip) | 12 Ko | 9 Ko | `check:bundle` |
 | Polices préchargées | 1 fichier, 10 Ko | 1, 8 Ko | `check:bundle` |
 | Carte, graphiques ou administration sur une page publique sans rapport | aucun | aucun | `check:bundle` |
-| LCP, accueil | 2,5 s | 2,0 s | `npm run test:perf` |
-| LCP, galerie (garde-fou, voir ci-dessous) | 3,0 s | 2,4 à 2,6 s | `test:perf` |
+| LCP, accueil | 2,5 s | 2,0 s sur le poste, 1,4 s en CI | `npm run test:perf` |
+| LCP, galerie (voir ci-dessous) | 2,5 s | 2,4 à 2,6 s sur le poste, 1,9 s en CI | `test:perf` |
 | CLS | 0,1 | 0,00 à 0,03 | `test:perf` |
 | Poids total de l’accueil, images comprises | 300 Ko | 278 Ko | `test:perf` |
 | Poids de la première page de galerie | 500 Ko (450 en économie de données) | 433 Ko (431) | `test:perf` |
@@ -66,7 +66,7 @@ La catégorie « PWA » n’existe plus dans Lighthouse : voir D-080.
 
 ## 4. Ce qui n’est pas atteint
 
-- **Galerie, LCP < 2,5 s :** non tenu à coup sûr (mesures isolées de 2,2 à 3,2 s, médianes de cinq autour de 2,5 s). Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
+- **Galerie, LCP < 2,5 s, sur ce poste seulement :** la CI le tient avec de la marge (1,9 s), mais sur le poste de développement les mesures vont de 2,2 à 3,2 s (médianes autour de 2,5 s) : `test:perf` peut y échouer. Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
 - **Connexion, LCP :** 2,5 s avant, 3,8 s après, alors que le premier affichage est plus tôt (2,1 s contre 2,5 s). L’élément mesuré est le feuillage décoratif d’arrière-plan (350 octets), qui arrive désormais après les polices. Page hors budget.
 - **« Planter » :** l’assistant n’existe que dans le navigateur, où se trouve son brouillon ; il attend donc 260 Ko de scripts, dont 31 Ko de validation (Zod) et 14 Ko de gestion de formulaire. Les alléger demande de revoir les validations partagées avec le serveur.
 - **Carte, Lighthouse 0,66 :** Leaflet occupe le processeur au moment d’afficher la carte.
@@ -90,5 +90,7 @@ npm run test:lighthouse
 ```powershell
 npm run check:bundle
 ```
+
+Le relevé de toutes les pages (`tests/performance/audit.spec.ts`) ne juge rien : si une page ne cesse jamais de demander quelque chose au réseau, il le signale sous son tableau, avec les adresses, au lieu d’échouer.
 
 Analyse du contenu des paquets : `npx next analyze`.
