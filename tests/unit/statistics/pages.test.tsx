@@ -12,6 +12,7 @@ import { statisticsFixture } from "@/components/ui/styleguide/statistics-fixture
 import { rankingPageSchema } from "@/lib/validations/statistics";
 
 import { messages } from "../helpers/render-with-intl";
+import { seoFields } from "../helpers/seo";
 
 const getStatistics = vi.hoisted(() => vi.fn());
 const getCountryRanking = vi.hoisted(() => vi.fn());
@@ -19,13 +20,16 @@ const getCountryRanking = vi.hoisted(() => vi.fn());
 vi.mock("@/services/statistics/read", () => ({ getStatistics, getCountryRanking }));
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 vi.mock("next/navigation", () => ({
+  // Lus au chargement par next-intl (src/i18n/pathname.ts, pour les adresses canoniques).
+  redirect: () => {},
+  permanentRedirect: () => {},
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
 }));
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => {},
-  getTranslations: async ({ locale, namespace }: { locale: "fr" | "en"; namespace: "pages" | "stats.ranking" }) =>
+  getTranslations: async ({ locale, namespace }: { locale: "fr" | "en"; namespace: "pages" | "stats.ranking" | "seo" }) =>
     createTranslator({ locale, messages: messages[locale], namespace }),
 }));
 
@@ -44,10 +48,9 @@ describe("/statistiques", () => {
   });
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
-    await expect(StatisticsPage.generateMetadata(props(locale))).resolves.toEqual({
-      title: messages[locale].pages.statistics.title,
-      description: messages[locale].pages.statistics.description,
-    });
+    const { title, description } = messages[locale].pages.statistics;
+    const fields = seoFields({ locale, paths: { fr: "/fr/statistiques", en: "/en/statistics" }, title, description });
+    await expect(StatisticsPage.generateMetadata(props(locale))).resolves.toEqual({ title, description, ...fields });
   });
 
   it.each(["fr", "en"] as const)("affiche les statistiques lues en %s, avec un compteur tenu à jour", async (locale) => {
@@ -80,10 +83,20 @@ describe("/statistiques/pays/[page]", () => {
   });
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
+    const { title, description } = messages[locale].stats.ranking;
+    const paths = { fr: "/fr/statistiques/pays/1", en: "/en/statistics/countries/1" };
     await expect(RankingPage.generateMetadata(rankingProps(locale, "1"))).resolves.toEqual({
-      title: messages[locale].stats.ranking.title,
-      description: messages[locale].stats.ranking.description,
+      title,
+      description,
+      ...seoFields({ locale, paths, title, description }),
     });
+  });
+
+  it("distingue les pages suivantes par leur numéro", async () => {
+    const { title, description } = await RankingPage.generateMetadata(rankingProps("fr", "3"));
+
+    expect(title).toBe(`${messages.fr.stats.ranking.title}, page 3`);
+    expect(description).toBe(`${messages.fr.stats.ranking.description} Page 3.`);
   });
 
   it("lit la page demandée", async () => {

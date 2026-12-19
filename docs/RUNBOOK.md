@@ -1,0 +1,109 @@
+# Incidents courants
+
+## 1. Contacts et responsabilités
+
+Public : contact@plantelemonde.com, +221 77 133 14 82.
+
+| Rôle | Responsable | Ce qu'il décide et fait |
+|---|---|---|
+| Responsable du site (superadministrateur) | *à nommer* | Publication, rôles, suspensions d'administrateurs, restauration d'une sauvegarde, dépenses |
+| Responsable technique | *à nommer* | Vercel, Supabase, Cloudflare, Resend, domaine, sauvegardes, journaux |
+| Modération (au moins deux personnes) | *à nommer* | File des déclarations, retrait des publications frauduleuses, réponse aux planteurs |
+| Messages de contact | *à nommer* | Lecture de `contact_messages`, réponse sous quelques jours |
+
+Les accès (Vercel, Supabase, GitHub, registraire, Cloudflare, Resend) sont à **deux personnes au moins**, avec la double authentification, et leurs codes de secours dans un gestionnaire de mots de passe.
+
+## 2. Par où commencer
+
+1. **Noter** l'heure, ce qui est vu, par qui, sur quelle page.
+2. **Regarder les journaux** : Vercel > Logs. Chaque erreur de l'API porte un `requestId`, aussi renvoyé à la personne. Supabase > Logs pour la base et l'authentification.
+3. **Vérifier les services** : [status.supabase.com](https://status.supabase.com), [vercel-status.com](https://www.vercel-status.com), [cloudflarestatus.com](https://www.cloudflarestatus.com).
+4. Si une publication récente en est la cause : Vercel > Deployments, choisir la précédente, **Promote to Production** (voir `docs/RELEASE_CHECKLIST.md`, retour arrière). La base, elle, ne revient pas en arrière.
+
+Sur l'offre gratuite, Supabase met un projet en pause après une semaine sans activité : le site affiche alors des erreurs partout. Le relancer depuis le tableau de bord.
+
+## 3. Le compteur ou les statistiques sont faux
+
+**Ce qu'on voit.** Le total, un pays ou un continent ne correspond pas au nombre d'arbres approuvés.
+
+**D'abord attendre une minute** : les pages publiques sont mises en cache et se rafraîchissent d'elles-mêmes.
+
+**Vérifier**, dans l'éditeur SQL de Supabase :
+
+```sql
+select (select approved_count from public.stats_global) as compteur,
+       (select count(*) from public.plantations where status = 'approved') as arbres_approuves;
+```
+
+**Corriger** : recalcule tous les compteurs à partir des arbres. Sans risque, on peut le relancer.
+
+```sql
+select public.rebuild_stats();
+```
+
+La table des plantations est bloquée en écriture le temps du calcul (quelques secondes). Si l'écart revient, c'est un défaut à corriger : noter quelle action le précède, et ouvrir un ticket.
+
+## 4. Un compte suspendu à tort
+
+1. Administration > **Comptes**, chercher le nom ou l'adresse e-mail exacte.
+2. Ouvrir le compte, **Réactiver ce compte**, écrire le motif. L'action entre au journal.
+3. La personne se reconnecte : ses sessions ont été fermées à la suspension. Ses arbres sont toujours là ; son nom et ses photos réapparaissent sous une minute.
+4. La prévenir.
+
+Seul un superadministrateur réactive un administrateur. Pour savoir qui a suspendu et pourquoi :
+
+```sql
+select created_at, actor_id, action, metadata
+  from public.audit_logs
+ where entity_id = '<identifiant du compte>' and action like 'account.%'
+ order by created_at desc;
+```
+
+## 5. Un arbre gardé sur le téléphone ne part pas
+
+Les arbres déclarés sans réseau attendent **dans le téléphone de la personne** (20 au plus), pas sur le serveur : personne d'autre ne peut les voir ni les envoyer. Ils partent au retour du réseau, le site étant ouvert.
+
+Dans **Mon espace**, « Gardés sur ce téléphone », chaque arbre dit où il en est :
+
+| Affiché | Ce que la personne fait |
+|---|---|
+| En attente | Rien : ouvrir le site avec du réseau |
+| Se reconnecter | Se connecter **avec le même compte** ; l'arbre part tout seul |
+| À corriger | Le message dit quoi (information ou photo refusée) : supprimer cet arbre, puis le déclarer à nouveau. Compte suspendu : voir section 4 |
+| Envoi arrêté | Après 8 essais sans réponse : toucher « Réessayer » quand le réseau est bon |
+
+**Attention :** vider les données du navigateur, ou désinstaller l'application, efface les arbres en attente. Ne jamais le conseiller avant qu'ils soient partis.
+
+Si beaucoup de personnes sont bloquées en même temps, l'envoi est refusé côté serveur : chercher `POST /api/plantations` dans les journaux Vercel. Un même arbre n'est jamais créé deux fois, même envoyé plusieurs fois.
+
+## 6. Un paiement bloqué
+
+**La version 1 n'encaisse aucun paiement** : ni don, ni achat. La page « Faire un don » annonce son arrivée. Toute demande d'argent faite au nom de PlanteleMonde par le site est donc fausse : la signaler au responsable du site.
+
+Quand les paiements saspay seront en service (Prompt 21), cette section décrira : retrouver la transaction, la comparer au tableau de bord saspay, rejouer la notification, rembourser.
+
+## 7. Personne ne reçoit son code par e-mail
+
+1. Vérifier l'envoi chez Resend (Logs) : adresse refusée, domaine non vérifié, quota atteint.
+2. Vérifier **Authentication > Rate Limits** dans Supabase : la limite d'e-mails par heure est commune à tous les visiteurs.
+3. Vérifier le SMTP (`docs/SUPABASE_SETUP.md`, 7.2).
+
+## 8. Personne ne peut s'inscrire ni se connecter
+
+Le plus souvent, Turnstile : clés absentes ou de deux widgets différents entre Vercel et Supabase, ou domaine non inscrit sur le widget. Les journaux portent alors `turnstile.not_configured`, `turnstile.unreachable` ou `turnstile.service_error`. Sans vérification possible, le site refuse : c'est voulu.
+
+## 9. Une publication frauduleuse est en ligne
+
+Administration > ouvrir la déclaration > **Supprimer la publication**, avec un motif : la photo quitte le bucket public, les compteurs suivent et la personne est prévenue. La suppression est définitive. En cas de doute, **Signaler** d'abord : l'arbre quitte le public sans être effacé.
+
+## 10. Une clé a fuité
+
+1. La remplacer **immédiatement** chez son fournisseur (Supabase, Cloudflare, Resend, saspay).
+2. Mettre la nouvelle valeur dans Vercel, puis redéployer.
+3. `IP_HASH_SALT` peut changer sans dommage : les compteurs d'essais repartent de zéro.
+4. Regarder `audit_logs` et les journaux depuis la date possible de la fuite.
+5. Une clé parue dans Git reste dans l'historique : la remplacer suffit, effacer l'historique ne suffit pas.
+
+## 11. Des données ont été perdues
+
+Ne rien écrire de plus. Suivre `docs/BACKUP_RESTORE.md`, section 4, sur un projet neuf d'abord.

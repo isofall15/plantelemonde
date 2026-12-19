@@ -28,6 +28,7 @@
 
 `npm run verify` enchaîne : typecheck, lint, check:i18n, check:routes, tests unitaires, tests d'intégration, build. Il demande donc que Docker et le Supabase local soient démarrés.
 Les tests Playwright concernés s'ajoutent à cette commande dans la définition de terminé. Ils se lancent en deux fois : `npm run test:e2e` sur le build tel qu'il sera publié, puis `npm run test:e2e:rtl` sur un build qui active l'arabe.
+Après chaque déploiement, la suite de fumée (`npm run test:smoke`, `tests/smoke/`) vise une adresse en ligne : lecture seule partout, parcours complet en préproduction seulement (voir `docs/RELEASE_CHECKLIST.md`, section 7).
 Les performances se vérifient à part, sur une machine au calme, avec le Supabase local : `npm run check:bundle` (après un build), `npm run test:perf` (budgets en « 3G lente ») et `npm run test:lighthouse` (notes minimales). Les limites sont dans `src/constants/performance-budget.ts`, les mesures dans `docs/PERFORMANCE.md`.
 
 ## 5. Matrice fonctionnalité → tests
@@ -55,6 +56,10 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Pages publiques et contact | 15 | ⬜ | ⬜ | ⬜ | Honeypot, Turnstile invalide |
 | PWA et hors ligne | 16 | ⬜ | ⬜ | ⬜ | Coupure pendant l'envoi, reprise sans doublon |
 | Performance | 17 | ✅ `tests/unit/performance/`, `tests/unit/data-saver/`, `tests/unit/check-bundle.test.ts` | — | ✅ `tests/e2e/static-cache.spec.ts`, `data-saver.spec.ts`, `tests/performance/budgets.spec.ts` (`npm run test:perf`), Lighthouse CI | Budgets par page, ni carte ni administration d'emblée, cache et compression, LCP et CLS en réseau lent |
+| SEO et indexation | 18 | ✅ `tests/unit/seo/` | — | ✅ `tests/e2e/seo.spec.ts` | Titres et descriptions uniques, canonical, hreflang, zones privées non indexées, sitemap et robots.txt, 404 localisée |
+| Intrusion et secrets | 18 | ✅ `tests/unit/check-client-secrets.test.ts` | ✅ `tests/integration/db/server-writes.test.ts` | ✅ `tests/e2e/intrusion.spec.ts` | Accès anonyme, élévation de privilèges, injections, faux fichiers, redirection ouverte, autre origine, énumération de comptes, secret dans les fichiers servis |
+| Sauvegarde et restauration | 18 | — | ✅ `tests/integration/backup/restore.test.ts` | — | Phrase secrète courte ou fausse, restauration sans confirmation, fichier incomplet |
+| Publication | 18 | — | — | ✅ `tests/smoke/` (adresse en ligne) | Jamais de compte d'essai en production |
 | Réseau social | 19 | ⬜ | ⬜ | ⬜ | XSS, anti-spam, signalements |
 | Messagerie | 20 | ⬜ | ⬜ | ⬜ | Lecture de la conversation d'un tiers |
 | Dons | 21 | ⬜ | ⬜ | ⬜ | Webhook non signé, rejoué, montant divergent |

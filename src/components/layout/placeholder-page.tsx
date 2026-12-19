@@ -10,7 +10,9 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { features, type Feature } from "@/constants/features";
+import type { StaticPagePath } from "@/constants/seo";
 import { initLocale } from "@/i18n/server";
+import { staticPageMetadata } from "@/lib/seo/metadata";
 
 import { PageIcon } from "./page-icon";
 import { ProvisionalPage } from "./provisional-page";
@@ -21,13 +23,15 @@ type PlaceholderConfig = {
   scenery: boolean;
   /** La page répond 404 tant que cette fonctionnalité n'est pas activée. */
   feature?: Feature;
+  /** Son adresse publique, pour les moteurs de recherche. Absente d'une page privée. */
+  path?: StaticPagePath;
 };
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  donate: { icon: HeartHandshake, scenery: true },
-  marketplace: { icon: Store, scenery: true, feature: "marketplace" },
-  shop: { icon: Store, scenery: true, feature: "marketplace" },
+  donate: { icon: HeartHandshake, scenery: true, path: "/don" },
+  marketplace: { icon: Store, scenery: true, feature: "marketplace", path: "/marketplace" },
+  shop: { icon: Store, scenery: true, feature: "marketplace", path: "/boutique" },
   dashboard: { icon: LayoutDashboard, scenery: false },
   admin: { icon: UserCog, scenery: false },
 } satisfies Record<string, PlaceholderConfig>;
@@ -41,7 +45,7 @@ type RouteProps = { params: Promise<{ locale: string }> };
  * Le fichier de route n'a plus qu'à les exporter.
  */
 export function definePlaceholderPage(key: PlaceholderKey) {
-  const { icon, scenery, feature }: PlaceholderConfig = placeholderPages[key];
+  const { icon, scenery, feature, path }: PlaceholderConfig = placeholderPages[key];
 
   async function Page({ params }: RouteProps) {
     await initLocale(params);
@@ -60,6 +64,7 @@ export function definePlaceholderPage(key: PlaceholderKey) {
 
   async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
     const locale = await initLocale(params);
+    if (path) return staticPageMetadata(locale, path);
     const t = await getTranslations({ locale, namespace: "pages" });
     return { title: t(`${key}.title`), description: t(`${key}.description`) };
   }

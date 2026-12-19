@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { messages, privatePages, publicPages } from "./helpers/pages";
+import { expectSoundScreen } from "./helpers/screens";
 import { useSession } from "./helpers/session";
 
 // Ces tests tournent dans les trois projets : 375, 768 et 1280 px. Les pages privées passent
@@ -55,5 +56,14 @@ for (const { locale, path, account } of [...publicPages, ...privatePages]) {
         [],
       );
     });
+  });
+}
+
+// La page 404 n'est pas une adresse du site : elle est vérifiée à part, aux trois tailles.
+for (const path of ["/fr/cette-page-n-existe-pas", "/en/this-page-does-not-exist"]) {
+  test(`la page introuvable ${path} tient dans l'écran et ne présente aucune violation axe`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await expectSoundScreen(page);
   });
 }

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { GalleryScreen } from "@/components/gallery/gallery-screen";
 import { initLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { galleryPageSchema } from "@/lib/validations/gallery";
 import { getGalleryPage } from "@/services/gallery/read";
 
@@ -25,8 +26,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page.success) return {};
 
   const t = await getTranslations({ locale, namespace: "gallery" });
-  const pages = await getTranslations({ locale, namespace: "pages" });
-  return { title: t("pageTitle", { page: page.data }), description: pages("gallery.description") };
+  const seo = await getTranslations({ locale, namespace: "seo" });
+  return pageMetadata(locale, {
+    href: { pathname: "/galerie/page/[page]", params: { page: String(page.data) } },
+    title: t("pageTitle", { page: page.data }),
+    description: seo("galleryPageDescription", { page: page.data }),
+  });
 }
 
 export default async function GalleryNumberedPage({ params }: Props) {

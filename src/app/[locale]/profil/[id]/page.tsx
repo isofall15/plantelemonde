@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { ProfileScreen } from "@/components/gallery/profile-screen";
 import { galleryLimits } from "@/constants/gallery";
 import { SITE_NAME } from "@/constants/site";
-import { getPathname } from "@/i18n/navigation";
 import { initLocale } from "@/i18n/server";
-import { getPublicEnv } from "@/lib/env";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { pageUrl } from "@/lib/seo/urls";
 import { personData, serializeStructuredData } from "@/lib/gallery/structured-data";
 import { truncateText } from "@/lib/gallery/text";
 import { profileParamsSchema } from "@/lib/validations/gallery";
@@ -34,12 +34,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const t = await getTranslations({ locale, namespace: "publicProfile" });
   const name = profile.name || t("anonymous");
-  return {
+  return pageMetadata(locale, {
+    href: { pathname: "/profil/[id]", params: { id: profile.id } },
     title: name,
     description: profile.bio
       ? truncateText(profile.bio, galleryLimits.descriptionChars)
       : t("description", { name, count: profile.trees }),
-  };
+    ...(profile.avatar ? { image: profile.avatar } : {}),
+    type: "profile",
+  });
 }
 
 export default async function PublicProfilePage({ params }: Props) {
@@ -51,10 +54,7 @@ export default async function PublicProfilePage({ params }: Props) {
   if (!profile) notFound();
 
   const t = await getTranslations({ locale, namespace: "publicProfile" });
-  const url = new URL(
-    getPathname({ locale, href: { pathname: "/profil/[id]", params: { id: profile.id } } }),
-    getPublicEnv().NEXT_PUBLIC_SITE_URL,
-  ).href;
+  const url = pageUrl(locale, { pathname: "/profil/[id]", params: { id: profile.id } });
   const structuredData = serializeStructuredData(
     personData(profile, { url, name: profile.name || t("anonymous"), site: SITE_NAME }),
   );

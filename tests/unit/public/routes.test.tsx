@@ -14,6 +14,7 @@ import * as Privacy from "@/app/[locale]/politique-de-confidentialite/page";
 import { PARTNERS_REVALIDATE_SECONDS } from "@/services/partners/read";
 
 import { messages } from "../helpers/render-with-intl";
+import { seoFields } from "../helpers/seo";
 
 const request = vi.hoisted(() => ({ locale: "" }));
 
@@ -21,7 +22,7 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: string) => {
     request.locale = locale;
   },
-  getTranslations: async (options: { locale: "fr" | "en"; namespace: "pages" | "about" }) =>
+  getTranslations: async (options: { locale: "fr" | "en"; namespace?: "pages" | "about" | "seo" }) =>
     createTranslator({ locale: options.locale, messages: messages[options.locale], namespace: options.namespace }),
 }));
 vi.mock("next/cache", () => ({ unstable_cache: <T,>(read: T) => read }));
@@ -55,7 +56,15 @@ const routes: [string, Route, (locale: Locale) => { title: string; description: 
   ["Confidentialité", Privacy, (locale) => messages[locale].pages.privacy, (locale) => messages[locale].pages.privacy.title],
 ];
 
-describe.each(routes)("%s", (_, route, meta, heading) => {
+const paths: Record<string, { fr: string; en: string }> = {
+  "À propos": { fr: "/fr/a-propos", en: "/en/about" },
+  Partenaires: { fr: "/fr/partenaires", en: "/en/partners" },
+  Contact: { fr: "/fr/contact", en: "/en/contact" },
+  "Mentions légales": { fr: "/fr/mentions-legales", en: "/en/legal-notice" },
+  "Confidentialité": { fr: "/fr/politique-de-confidentialite", en: "/en/privacy-policy" },
+};
+
+describe.each(routes)("%s", (name, route, meta, heading) => {
   it.each(["fr", "en"] as const)("a un seul titre de premier niveau, traduit en %s", async (locale) => {
     render(
       <NextIntlClientProvider locale={locale} messages={messages[locale]} timeZone="UTC">
@@ -68,7 +77,8 @@ describe.each(routes)("%s", (_, route, meta, heading) => {
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
     const { title, description } = meta(locale);
-    expect(await route.generateMetadata(props(locale))).toEqual({ title, description });
+    const fields = seoFields({ locale, paths: paths[name]!, title, description });
+    expect(await route.generateMetadata(props(locale))).toEqual({ title, description, ...fields });
   });
 });
 

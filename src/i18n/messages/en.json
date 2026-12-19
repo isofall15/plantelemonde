@@ -678,21 +678,21 @@
   },
   "contact": {
     "lead": "A question, an idea, a partnership? Call us or write to us.",
-    "speech": "To reach us, tap the green button to call. You can also fill in the form with your name, your e-mail address, the subject and your message, then tap Send.",
+    "speech": "To reach us, tap the green button to call. You can also fill in the form with your name, your email address, the subject and your message, then tap Send.",
     "listen": "Listen",
     "stopListening": "Stop reading",
     "call": "Call us",
     "detailsTitle": "Our contact details",
     "address": "Address",
     "phone": "Phone",
-    "email": "E-mail",
+    "email": "Email",
     "hoursTitle": "Opening hours",
     "hoursPending": "Our opening hours will soon be shown here.",
     "socialTitle": "Social networks",
     "formTitle": "Write to us",
     "fields": {
       "fullName": "Full name",
-      "email": "E-mail address",
+      "email": "Email address",
       "subject": "Subject",
       "message": "Message",
       "homepage": "Do not fill in this field"
@@ -702,10 +702,10 @@
     "sentTitle": "Message sent",
     "sentText": "Thank you. We will answer at the address you gave.",
     "another": "Write another message",
-    "closed": "The form is not available right now. Call us or send an e-mail.",
+    "closed": "The form is not available right now. Call us or send an email.",
     "validation": {
       "required": "This field is required.",
-      "emailInvalid": "This e-mail address is not complete.",
+      "emailInvalid": "This email address is not complete.",
       "nameTooLong": "This name is too long.",
       "subjectTooLong": "This subject is too long.",
       "messageTooShort": "Write at least {min} characters.",
@@ -1082,7 +1082,7 @@
     },
     "account": {
       "title": "Account",
-      "description": "This account's information, status and roles.",
+      "description": "This account’s information, status and roles.",
       "back": "Back to accounts",
       "details": "Information",
       "email": "Email address",
@@ -1098,12 +1098,12 @@
         "locked": "You cannot suspend or reactivate this account.",
         "suspend": "Suspend this account",
         "suspendTitle": "Suspend this account",
-        "suspendDescription": "The person is signed out right away and can no longer do anything. Their name and photos are no longer shown. Their approved trees are still counted.",
+        "suspendDescription": "The person is logged out right away and can no longer do anything. Their name and photos are no longer shown. Their approved trees are still counted.",
         "suspendSubmit": "Suspend",
         "suspended": "The account is suspended.",
         "reactivate": "Reactivate this account",
         "reactivateTitle": "Reactivate this account",
-        "reactivateDescription": "The person will be able to sign in and plant again.",
+        "reactivateDescription": "The person will be able to log in and plant again.",
         "reactivateSubmit": "Reactivate",
         "reactivated": "The account is active again."
       },
@@ -1160,21 +1160,21 @@
       "controllerText": "PlanteleMonde. For any question, write to us.",
       "collectTitle": "What we collect",
       "collect": {
-        "account": "Your account: first name, last name, e-mail address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
+        "account": "Your account: first name, last name, email address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
         "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
-        "contact": "The contact form: name, e-mail address, subject and message.",
+        "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
       },
       "publicTitle": "What is public",
-      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). The exact position, e-mail address and password are never published.",
+      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). The exact position, email address and password are never published.",
       "cookiesTitle": "Cookies and phone memory",
-      "cookiesText": "The site only uses what it needs: your sign-in, the language and data saver mode you choose, and your drafts, kept on your phone. There is no advertising and no audience tracking.",
+      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, kept on your phone. There is no advertising and no audience tracking.",
       "servicesTitle": "The services that help us",
       "services": {
         "vercel": "Vercel: hosting of the site.",
         "supabase": "Supabase: database, accounts and photos.",
         "cloudflare": "Cloudflare Turnstile: anti-robot check on forms.",
-        "resend": "Resend: e-mail delivery.",
+        "resend": "Resend: email delivery.",
         "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown."
       },
       "durationTitle": "For how long",
@@ -1250,5 +1250,12 @@
       "needsLoginHelp": "When the network is back, log in once. After that, you can plant even without network.",
       "home": "Back to home"
     }
+  },
+  "seo": {
+    "homeTitle": "Together, let’s reforest the world",
+    "imageAlt": "PlanteleMonde: together, let’s reforest the world",
+    "galleryPageDescription": "Photos of the trees planted with PlanteleMonde, page {page}.",
+    "rankingPageTitle": "{title}, page {page}",
+    "rankingPageDescription": "{description} Page {page}."
   }
 }

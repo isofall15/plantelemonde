@@ -1,0 +1,2 @@
+# Un script bash en fins de ligne Windows ne s' exécute pas.
+*.sh text eol=lf

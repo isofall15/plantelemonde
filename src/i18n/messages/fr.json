@@ -356,7 +356,7 @@
   },
   "map": {
     "heading": "Carte mondiale des arbres",
-    "approximate": "La position des arbres est approximative, à 1 km près environ, pour protéger les planteurs.",
+    "approximate": "La position des arbres est approximative, à environ 1 km près, pour protéger les planteurs.",
     "label": "Carte des arbres plantés",
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
@@ -1250,5 +1250,12 @@
       "needsLoginHelp": "Quand le réseau revient, connectez-vous une fois. Ensuite, vous pourrez planter même sans réseau.",
       "home": "Retour à l’accueil"
     }
+  },
+  "seo": {
+    "homeTitle": "Ensemble, reboisons le monde",
+    "imageAlt": "PlanteleMonde : ensemble, reboisons le monde",
+    "galleryPageDescription": "Les photos des arbres plantés avec PlanteleMonde, page {page}.",
+    "rankingPageTitle": "{title}, page {page}",
+    "rankingPageDescription": "{description} Page {page}."
   }
 }

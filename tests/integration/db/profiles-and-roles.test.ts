@@ -7,6 +7,7 @@ import {
   createActor,
   expectPermissionDenied,
   insertPlantation,
+  service,
   sql,
   type Actor,
   type AppRole,
@@ -41,11 +42,13 @@ const holds = async (id: string, role: AppRole) =>
   (await sql("select 1 from public.user_roles where user_id = $1 and role = $2", [id, role]))
     .length > 0;
 
+// Rôles et statuts s'écrivent par le serveur, qui annonce la personne qui décide ; la base vérifie
+// ce qu'elle a le droit de faire. Les écritures directes sont refusées (server-writes.test.ts).
 const grant = (by: Actor, to: string, role: AppRole) =>
-  by.client.from("user_roles").insert({ user_id: to, role, assigned_by: by.id });
+  service.rpc("grant_role", { p_actor_id: by.id, p_user_id: to, p_role: role });
 
 const revoke = (by: Actor, from: string, role: AppRole) =>
-  by.client.from("user_roles").delete().eq("user_id", from).eq("role", role);
+  service.rpc("revoke_role", { p_actor_id: by.id, p_user_id: from, p_role: role });
 
 describe("attribution des rôles", () => {
   it.each(["planter", "seller", "moderator", "admin", "superadmin"] as const)(
@@ -81,12 +84,17 @@ describe("attribution des rôles", () => {
     expect(await holds(target.id, role)).toBe(true);
   });
 
-  it("la signature de l'attribution ne peut pas être falsifiée", async () => {
+  it("l'attribution est signée par la personne qui décide, jamais par une autre", async () => {
     const target = await createActor();
-    const { error } = await admin.client
+    const forged = await admin.client
       .from("user_roles")
       .insert({ user_id: target.id, role: "seller", assigned_by: superadmin.id });
-    expectPermissionDenied(error);
+    expectPermissionDenied(forged.error);
+
+    await grant(admin, target.id, "seller");
+    expect(
+      await sql("select assigned_by from public.user_roles where user_id = $1 and role = 'seller'", [target.id]),
+    ).toEqual([{ assigned_by: admin.id }]);
   });
 
   it("un administrateur suspendu ne peut plus attribuer de rôle", async () => {
@@ -127,7 +135,9 @@ describe("retrait des rôles", () => {
 
 describe("suspension", () => {
   const suspend = (by: Actor, id: string) =>
-    by.client.from("profiles").update({ status: "suspended" }).eq("id", id);
+    service.rpc("set_account_status", { p_actor_id: by.id, p_id: id, p_from: "active", p_to: "suspended" });
+  const reactivate = (by: Actor, id: string) =>
+    service.rpc("set_account_status", { p_actor_id: by.id, p_id: id, p_from: "suspended", p_to: "active" });
 
   it("un utilisateur ne peut pas changer son propre statut", async () => {
     const { error } = await suspend(user, user.id);
@@ -139,7 +149,7 @@ describe("suspension", () => {
     const target = await createActor();
     expect((await suspend(admin, target.id)).error).toBeNull();
     expect(await statusOf(target.id)).toBe("suspended");
-    const back = await admin.client.from("profiles").update({ status: "active" }).eq("id", target.id);
+    const back = await reactivate(admin, target.id);
     expect(back.error).toBeNull();
     expect(await statusOf(target.id)).toBe("active");
   });
@@ -165,10 +175,7 @@ describe("suspension", () => {
   it("un administrateur ne peut pas réactiver un administrateur suspendu", async () => {
     const target = await createActor(["admin"]);
     await sql("update public.profiles set status = 'suspended' where id = $1", [target.id]);
-    const { error } = await admin.client
-      .from("profiles")
-      .update({ status: "active" })
-      .eq("id", target.id);
+    const { error } = await reactivate(admin, target.id);
     expectPermissionDenied(error);
     expect(await statusOf(target.id)).toBe("suspended");
   });
@@ -177,10 +184,7 @@ describe("suspension", () => {
     const target = await createActor(["admin"]);
     expect((await suspend(superadmin, target.id)).error).toBeNull();
     expect(await statusOf(target.id)).toBe("suspended");
-    const back = await superadmin.client
-      .from("profiles")
-      .update({ status: "active" })
-      .eq("id", target.id);
+    const back = await reactivate(superadmin, target.id);
     expect(back.error).toBeNull();
     expect(await statusOf(target.id)).toBe("active");
   });
@@ -200,8 +204,11 @@ describe("suspension", () => {
     ["biographie", { bio: "Texte posé par un tiers" }],
     ["avatar", { avatar_path: null, city: "Ailleurs" }],
   ])("un administrateur ne réécrit pas %s d'autrui", async (_label, changes) => {
-    const { error } = await admin.client.from("profiles").update(changes).eq("id", user.id);
-    expectPermissionDenied(error);
+    const read = () => sql("select first_name, bio, city, avatar_path from public.profiles where id = $1", [user.id]);
+    const before = await read();
+    const { data, error } = await admin.client.from("profiles").update(changes).eq("id", user.id).select("id");
+    expect({ data, error }).toEqual({ data: [], error: null });
+    expect(await read()).toEqual(before);
   });
 });
 

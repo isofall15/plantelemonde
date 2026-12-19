@@ -10,18 +10,29 @@ import { PwaShell } from "@/components/layout/pwa-shell";
 import { SkipLink } from "@/components/layout/skip-link";
 import { colors } from "@/constants/color-pairs";
 import { SHELL_MESSAGES } from "@/constants/offline";
+import { openGraphLocales, shareImage, shareImagePath } from "@/constants/seo";
 import { SITE_NAME, TITLE_TEMPLATE } from "@/constants/site";
 import { getDirection } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
-import { initLocale } from "@/i18n/server";
+import { layoutLocale } from "@/i18n/server";
+import { siteOrigin } from "@/lib/seo/urls";
 import { DATA_SAVER_BOOT_SCRIPT } from "@/lib/utils/data-saver";
 import { poppins } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
-  const { locale } = await params;
+  const locale = await layoutLocale(params);
   return {
+    metadataBase: new URL(siteOrigin()),
     title: { default: SITE_NAME, template: TITLE_TEMPLATE },
+    // Aperçu d'un lien partagé, pour les pages qui n'ont pas le leur.
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: openGraphLocales[locale],
+      images: [{ url: shareImagePath(locale), ...shareImage }],
+    },
+    twitter: { card: "summary_large_image" },
     // Un manifeste par langue validée : nom des raccourcis, description et page d'ouverture.
     manifest: locale === "en" ? "/manifest.en.json" : "/manifest.json",
     icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
@@ -40,7 +51,7 @@ export function generateStaticParams() {
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[locale]">) {
-  const locale = await initLocale(params);
+  const locale = await layoutLocale(params);
 
   return (
     // `data-saver` est posé par le script ci-dessous, avant que React ne reprenne la page.

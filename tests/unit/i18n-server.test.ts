@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ClientMessages } from "@/components/layout/client-messages";
 import fr from "@/i18n/messages/fr.json";
-import { initLocale } from "@/i18n/server";
+import { initLocale, layoutLocale } from "@/i18n/server";
 
 const setRequestLocale = vi.hoisted(() => vi.fn());
 
@@ -31,6 +31,24 @@ describe("initLocale", () => {
   it.each(["de", "ar", "FR", ""])("refuse %j par une page introuvable", async (locale) => {
     await expect(initLocale(Promise.resolve({ locale }))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(setRequestLocale).not.toHaveBeenCalled();
+  });
+});
+
+describe("layoutLocale", () => {
+  beforeEach(() => {
+    setRequestLocale.mockClear();
+  });
+
+  it("garde la langue de l'adresse", async () => {
+    await expect(layoutLocale(Promise.resolve({ locale: "en" }))).resolves.toBe("en");
+    expect(setRequestLocale).toHaveBeenCalledWith("en");
+  });
+
+  // `/nimporte.php` échappe au proxy : la mise en page reste, pour que la page « introuvable » soit
+  // la nôtre et non celle, anglaise, de Next.js. La page, elle, refuse toujours cette adresse.
+  it.each(["nimporte.php", "de", ""])("garde la mise en page en français pour %j", async (locale) => {
+    await expect(layoutLocale(Promise.resolve({ locale }))).resolves.toBe("fr");
+    expect(setRequestLocale).toHaveBeenCalledWith("fr");
   });
 });
 

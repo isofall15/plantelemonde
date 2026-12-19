@@ -2,6 +2,8 @@
 
 import type { PublicProfile } from "./types";
 
+export { serializeStructuredData } from "@/lib/seo/structured-data";
+
 type Context = {
   /** Adresse complète du profil. */
   url: string;
@@ -29,14 +31,4 @@ export function personData(profile: PublicProfile, { url, name, site }: Context)
       : {}),
     memberOf: { "@type": "Organization", name: site },
   };
-}
-
-/**
- * Le JSON qui entre dans une balise `<script type="application/ld+json">`. Les textes viennent de la
- * personne : un « </script> » dans sa biographie fermerait la balise et ouvrirait la page à du
- * code. « < », « > », « & » et les séparateurs de ligne sont donc écrits en \uXXXX, ce qui ne
- * change rien pour qui lit le JSON.
- */
-export function serializeStructuredData(data: object): string {
-  return JSON.stringify(data).replace(/[<>&\u2028\u2029]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }

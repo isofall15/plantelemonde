@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Locale } from "@/i18n/locales";
 
 import { messages } from "../helpers/render-with-intl";
+import { seoFields } from "../helpers/seo";
 
 const request = vi.hoisted(() => ({ locale: "fr" as "fr" | "en" }));
 
@@ -25,7 +26,7 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: "fr" | "en") => {
     request.locale = locale;
   },
-  getTranslations: async (options: "pages" | "auth" | { locale: "fr" | "en"; namespace: "pages" }) => {
+  getTranslations: async (options: "pages" | "auth" | { locale: "fr" | "en"; namespace?: "pages" | "seo" }) => {
     const locale = typeof options === "string" ? request.locale : options.locale;
     const namespace = typeof options === "string" ? options : options.namespace;
     return createTranslator({ locale, messages: messages[locale], namespace });
@@ -46,11 +47,17 @@ type PageModule = {
 };
 
 const pages = [
-  { segment: "connexion", key: "login", section: "logIn", search: "", indexed: true },
-  { segment: "inscription", key: "signup", section: "signUp", search: "", indexed: true },
-  { segment: "verification", key: "verification", section: "verify", search: "?email=awa%40exemple.sn", indexed: false },
-  { segment: "mot-de-passe-oublie", key: "forgotPassword", section: "forgot", search: "", indexed: true },
-  { segment: "reinitialiser-mot-de-passe", key: "resetPassword", section: "reset", search: "?email=awa%40exemple.sn", indexed: false },
+  { segment: "connexion", key: "login", section: "logIn", search: "", paths: { fr: "/fr/connexion", en: "/en/login" } },
+  { segment: "inscription", key: "signup", section: "signUp", search: "", paths: { fr: "/fr/inscription", en: "/en/signup" } },
+  { segment: "verification", key: "verification", section: "verify", search: "?email=awa%40exemple.sn", paths: null },
+  {
+    segment: "mot-de-passe-oublie",
+    key: "forgotPassword",
+    section: "forgot",
+    search: "",
+    paths: { fr: "/fr/mot-de-passe-oublie", en: "/en/forgot-password" },
+  },
+  { segment: "reinitialiser-mot-de-passe", key: "resetPassword", section: "reset", search: "?email=awa%40exemple.sn", paths: null },
 ] as const;
 
 const load = async (segment: string) =>
@@ -68,7 +75,7 @@ async function renderPage(segment: string, search: string, locale: "fr" | "en") 
   );
 }
 
-describe.each(pages)("page $segment", ({ segment, key, section, search, indexed }) => {
+describe.each(pages)("page $segment", ({ segment, key, section, search, paths }) => {
   it.each(["fr", "en"] as const)("a un seul titre de premier niveau et sa phrase d'accroche, en %s", async (locale) => {
     await renderPage(segment, search, locale);
 
@@ -79,12 +86,11 @@ describe.each(pages)("page $segment", ({ segment, key, section, search, indexed 
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
     const { generateMetadata } = await load(segment);
+    const { title, description } = messages[locale].pages[key];
+    // Sans adresses, la page n'est pas à garder : ni adresse de référence, ni aperçu.
+    const extra = paths ? seoFields({ locale, paths, title, description }) : { robots: { index: false, follow: false } };
 
-    expect(await generateMetadata(props(locale))).toEqual({
-      title: messages[locale].pages[key].title,
-      description: messages[locale].pages[key].description,
-      ...(indexed ? {} : { robots: { index: false, follow: false } }),
-    });
+    expect(await generateMetadata(props(locale))).toEqual({ title, description, ...extra });
   });
 
   it("propose d'appeler à l'aide, au numéro de contact", async () => {

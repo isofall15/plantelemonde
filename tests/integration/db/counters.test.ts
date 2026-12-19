@@ -11,6 +11,7 @@ import {
   daysFromToday,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   pool,
   service,
   sql,
@@ -135,13 +136,10 @@ describe("transitions", () => {
     expect(await drift()).toEqual([]);
   });
 
-  it("l'approbation faite par un modérateur, avec son jeton, compte aussi", async () => {
+  it("l'approbation écrite par le serveur pour un modérateur compte aussi", async () => {
     const before = await total();
     const id = await insertPlantation(planters[0]!.id);
-    const { error } = await moderator.client
-      .from("plantations")
-      .update({ status: "approved" })
-      .eq("id", id);
+    const { error } = await moderate(moderator, id, "approved");
     expect(error).toBeNull();
     expect(await total()).toBe(before + 1);
     expect(await drift()).toEqual([]);

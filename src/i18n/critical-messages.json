@@ -1,0 +1,12 @@
+{
+  "fr": {
+    "title": "Quelque chose n’a pas marché",
+    "description": "Vérifiez votre connexion, puis réessayez.",
+    "retry": "Réessayer"
+  },
+  "en": {
+    "title": "Something went wrong",
+    "description": "Check your connection, then try again.",
+    "retry": "Try again"
+  }
+}

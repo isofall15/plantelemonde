@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 
 import { messages } from "./helpers/render-with-intl";
+import { seoFields } from "./helpers/seo";
 
 const request = vi.hoisted(() => ({ locale: "" }));
 // La garde elle-même est testée dans auth/auth.test.ts : ici, on vérifie qu'elle est appelée.
@@ -60,15 +61,18 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
+  redirect: () => {},
+  permanentRedirect: () => {},
 }));
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: string) => {
     request.locale = locale;
   },
-  getTranslations: async (options: "pages" | { locale: "fr" | "en"; namespace: "pages" }) => {
+  getTranslations: async (options: "pages" | { locale: "fr" | "en"; namespace?: "pages" | "seo" }) => {
     const locale = typeof options === "string" ? (request.locale as "fr" | "en") : options.locale;
-    return createTranslator({ locale, messages: messages[locale], namespace: "pages" });
+    const namespace = typeof options === "string" ? options : options.namespace;
+    return createTranslator({ locale, messages: messages[locale], namespace });
   },
 }));
 
@@ -147,6 +151,8 @@ describe("pages provisoires", () => {
     expect([...pages, ...gated].map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
   });
 
+  const publicPaths: Record<string, { fr: string; en: string }> = { don: { fr: "/fr/don", en: "/en/donate" } };
+
   describe.each(pages)("%s", (segment, key) => {
     it.each(["fr", "en"] as const)("a un seul titre de premier niveau, traduit en %s", async (locale) => {
       await renderPage(segment, locale);
@@ -157,10 +163,12 @@ describe("pages provisoires", () => {
 
     it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
       const { generateMetadata } = await load(segment);
+      const { title, description } = messages[locale].pages[key];
 
       expect(await generateMetadata(props(locale))).toEqual({
-        title: messages[locale].pages[key].title,
-        description: messages[locale].pages[key].description,
+        title,
+        description,
+        ...seoFields({ locale, paths: publicPaths[segment]!, title, description }),
       });
     });
   });

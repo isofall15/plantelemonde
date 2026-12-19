@@ -14,6 +14,7 @@ import {
   daysFromToday,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   service,
   sql,
   type Actor,
@@ -153,7 +154,7 @@ describe("accueil : les derniers arbres approuvés", () => {
 
   /** Par la voie de la modération, la seule qui date l'approbation. */
   const approve = async (id: string) => {
-    const { error } = await moderator.client.from("plantations").update({ status: "approved" }).eq("id", id);
+    const { error } = await moderate(moderator, id, "approved");
     expect(error).toBeNull();
   };
 

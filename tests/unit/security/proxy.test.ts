@@ -301,6 +301,8 @@ describe("contentSecurityPolicy", () => {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    // Aucun attribut d'événement ne s'exécute, même là où les scripts en ligne sont admis.
+    "script-src-attr 'none'",
   ])("contient « %s »", (expected) => {
     expect(contentSecurityPolicy(production).split("; ")).toContain(expected);
   });

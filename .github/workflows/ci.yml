@@ -20,6 +20,16 @@ jobs:
     name: Qualité, tests unitaires et build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Des valeurs repères à la place des secrets, présentes pendant le build : si l'une d'elles
+    # glissait dans un fichier servi au navigateur, check:client-secrets la retrouverait.
+    env:
+      SUPABASE_SERVICE_ROLE_KEY: repere-cle-de-service-jamais-servie
+      IP_HASH_SALT: repere-sel-jamais-servi
+      TURNSTILE_SECRET_KEY: repere-secret-turnstile-jamais-servi
+      SASPAY_SECRET_KEY: repere-secret-saspay-jamais-servi
+      SASPAY_WEBHOOK_SECRET_HASH: repere-signature-saspay-jamais-servie
+      EMAIL_API_KEY: repere-cle-email-jamais-servie
+      CRON_SECRET: repere-secret-cron-jamais-servi
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,6 +49,8 @@ jobs:
       - run: npm run build
       # JavaScript initial de chaque page publique, mesuré sur ce build.
       - run: npm run check:bundle
+      # Aucune des valeurs repères ci-dessus n'a glissé dans un fichier servi au navigateur.
+      - run: npm run check:client-secrets
 
   integration-e2e:
     name: Tests d'intégration et end-to-end

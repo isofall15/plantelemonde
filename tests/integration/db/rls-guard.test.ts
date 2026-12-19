@@ -193,6 +193,29 @@ describe("fonctions", () => {
     expect(rows).toEqual([]);
   });
 
+  // Les deux vues publiques lisent avec les droits de leur propriétaire, exprès : toute colonne
+  // qu'on leur ajoute devient publique. Cette liste oblige à le décider.
+  it.each([
+    [
+      "public_profiles",
+      "approved_trees_count, avatar_path, bio, city, continent_code, country_code, created_at, first_name, id, last_name",
+    ],
+    [
+      "public_plantations",
+      "approved_at, city, continent_code, country_code, declared_at, id, message, other_tree_label, " +
+        "photo_dominant_color, photo_height, photo_medium_path, photo_thumbnail_path, photo_width, " +
+        "planted_on, planter_avatar_path, planter_first_name, planter_id, planter_last_name, " +
+        "public_latitude, public_location, public_longitude, tree_type_id",
+    ],
+  ])("la vue publique %s montre ces colonnes, et aucune autre", async (view, columns) => {
+    const [row] = await sql<{ columns: string }>(
+      `select string_agg(column_name::text, ', ' order by column_name) as columns
+         from information_schema.columns where table_schema = 'public' and table_name = $1`,
+      [view],
+    );
+    expect(row?.columns).toBe(columns);
+  });
+
   it("toute fonction SECURITY DEFINER du projet fixe son search_path", async () => {
     const rows = await sql<{ name: string }>(
       `select n.nspname || '.' || p.proname as name

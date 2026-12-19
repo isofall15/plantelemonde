@@ -28,6 +28,8 @@
     "check:routes": "node scripts/check-routes.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "test:smoke": "playwright test --config playwright.smoke.config.ts",
     "verify": "npm run typecheck && npm run lint && npm run check:i18n && npm run check:routes && npm run test && npm run test:integration && npm run build"
   },
   "dependencies": {
