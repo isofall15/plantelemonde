@@ -659,3 +659,44 @@ Format : date, contexte, décision, justification, source.
 - **Non retenus, faute de gain mesuré :** chargement différé de l’assistant de plantation (c’est le contenu de sa page), `preconnect` (le préchargement ouvre déjà la connexion), nouvel index en base (avec 50 000 arbres, chaque requête fréquente répond en moins de 25 ms ; la carte du monde entier, à 0,5 s, doit relire tous les arbres et sa réponse est gardée 60 s).
 - **Source :** Prompt 17.
 
+## D-087 — CSP des pages publiques : revue et maintenue, attributs d’événement refusés
+
+- **Date :** 2026-12-19
+- **Contexte :** D-032 demandait de revoir au Prompt 18 la CSP des pages publiques, qui affichent désormais du contenu écrit par les utilisateurs (galerie, profils).
+- **Décision :** les pages publiques restent statiques et gardent `script-src 'self' 'unsafe-inline'`. S’y ajoute `script-src-attr 'none'` : un attribut injecté (`onerror=`, `onclick=`) ne s’exécute pas.
+- **Justification :** le rendu statique passe avant (connexion faible). Aucun contenu d’utilisateur n’est injecté en HTML : React l’échappe, les données structurées passent par `serializeStructuredData`, et la règle `react/no-danger` signale tout ajout.
+- **Source :** Prompt 18.
+
+## D-088 — Les écritures sensibles sont réservées au serveur
+
+- **Date :** 2026-12-19
+- **Contexte :** la RLS laissait un modérateur décider ou supprimer, et un administrateur changer un rôle ou un statut, en parlant directement à la base avec son jeton : le droit était vérifié, mais rien n’entrait au journal.
+- **Décision :** ces politiques sont retirées. Cinq fonctions (`moderate_plantation`, `remove_plantation`, `set_account_status`, `grant_role`, `revoke_role`), réservées à la clé Service Role, reçoivent l’identité de la personne et revérifient ses droits en base. Le service vérifie la session, appelle la fonction, puis journalise.
+- **Non retenu :** un déclencheur d’audit en base, qui ne connaît ni le motif ni la requête et doublerait les lignes écrites par l’application.
+- **Conséquence :** des tests qui écrivaient avec le jeton d’un modérateur passent par ces fonctions ; la matrice d’accès attend désormais un refus.
+- **Source :** Prompt 18.
+
+## D-089 — Sauvegarde : les données seules, chiffrées, et jamais dans un dépôt public
+
+- **Date :** 2026-12-19
+- **Contexte :** l’offre gratuite de Supabase n’a ni sauvegarde ni restauration à un instant donné.
+- **Décision :** `scripts/db-backup.sh` copie les comptes et les tables publiques avec `pg_dump`, chiffrés par `gpg` (AES-256). Le schéma revient des migrations. La tâche nocturne garde le fichier 30 jours en pièce jointe, seulement si le dépôt est privé.
+- **Justification :** une sauvegarde de données seules se recharge dans un projet Supabase neuf sans se heurter aux schémas qu’il gère. `gpg` contrôle aussi l’intégrité, ce que `openssl enc` ne fait pas.
+- **Conséquence :** les photos ne sont pas comprises ; leur copie est manuelle (`docs/BACKUP_RESTORE.md`).
+- **Source :** Prompt 18.
+
+## D-090 — Référencement : ce qui est indexé, et les images de partage
+
+- **Date :** 2026-12-19
+- **Décision :** toute page publique a son titre, sa description, son adresse canonique et ses trois liens `hreflang` (fr, en, x-default = fr). Ne sont pas indexées : les pages privées, la vérification du code, la réinitialisation du mot de passe, la page hors ligne et le guide de style. Le plan du site comprend les pages publiques et les profils qui ont un arbre approuvé, ces derniers dans un second plan découpé par 1 000. La page « Faire un don », en attente, n’y est pas.
+- **Images de partage :** deux fichiers fixes de 1200 × 630 (`public/images/partage-fr.jpg` et `-en.jpg`), fabriqués par `scripts/build-share-images.mjs` à partir du logo et du slogan : rien n’est calculé à la demande.
+- **Adresse de référence :** `NEXT_PUBLIC_SITE_URL`, et à défaut `https://www.plantelemonde.com`, pour qu’un build sans variables reste possible.
+- **Source :** Prompt 18.
+
+## D-091 — Suite de fumée : lecture seule partout, parcours complet en préproduction
+
+- **Date :** 2026-12-19
+- **Décision :** `npm run test:smoke` vérifie un site déjà en ligne. Sans clé, elle ne fait que lire : elle peut viser la production. Avec la clé Service Role d’un projet de **préproduction**, elle ajoute le parcours inscription, connexion, plantation, validation, compteur, puis efface ce qu’elle a créé. Elle refuse ce parcours sur `plantelemonde.com`.
+- **Justification :** aucun compte de test ne doit exister en production. Le code reçu par e-mail est lu par l’API d’administration, faute de boîte aux lettres à interroger.
+- **Source :** Prompt 18.
+

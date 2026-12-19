@@ -19,6 +19,7 @@ import { galleryLimits } from "@/constants/gallery";
 import type { GalleryPage, PublicProfile } from "@/lib/gallery/types";
 
 import { messages, renderWithIntl } from "../helpers/render-with-intl";
+import { seoFields } from "../helpers/seo";
 
 const getGalleryPage = vi.hoisted(() => vi.fn());
 const getPublicProfile = vi.hoisted(() => vi.fn());
@@ -271,10 +272,9 @@ describe("/galerie", () => {
   });
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (language) => {
-    await expect(GalleryRoute.generateMetadata({ params: locale(language) } as never)).resolves.toEqual({
-      title: messages[language].pages.gallery.title,
-      description: messages[language].pages.gallery.description,
-    });
+    const { title, description } = messages[language].pages.gallery;
+    const fields = seoFields({ locale: language, paths: { fr: "/fr/galerie", en: "/en/gallery" }, title, description });
+    await expect(GalleryRoute.generateMetadata({ params: locale(language) } as never)).resolves.toEqual({ title, description, ...fields });
   });
 
   it("montre la première page, dans la langue de l'adresse", async () => {
@@ -324,9 +324,13 @@ describe("/galerie/page/[page]", () => {
   });
 
   it("a ses métadonnées avec le numéro de page", async () => {
+    const title = "Gallery, page 4";
+    const description = "Photos of the trees planted with PlanteleMonde, page 4.";
+    const paths = { fr: "/fr/galerie/page/4", en: "/en/gallery/page/4" };
     await expect(NumberedRoute.generateMetadata(numbered("4", "en") as never)).resolves.toEqual({
-      title: "Gallery, page 4",
-      description: messages.en.pages.gallery.description,
+      title,
+      description,
+      ...seoFields({ locale: "en", paths, title, description }),
     });
     await expect(NumberedRoute.generateMetadata(numbered("abc") as never)).resolves.toEqual({});
   });
@@ -353,7 +357,7 @@ describe("/profil/[id]", () => {
     expect(data).toMatchObject({
       "@type": "Person",
       name: "Awa Diatta",
-      url: `https://site.test/en/profile/${id}`,
+      url: `https://www.plantelemonde.com/en/profile/${id}`,
       memberOf: { name: "PlanteleMonde" },
     });
   });
@@ -383,9 +387,11 @@ describe("/profil/[id]", () => {
     expect(Array.from(description).length).toBeLessThanOrEqual(galleryLimits.descriptionChars);
 
     getPublicProfile.mockResolvedValue({ ...profile, bio: null });
+    const texts = { title: "Awa Diatta", description: "Awa Diatta has planted 1 tree with PlanteleMonde." };
+    const paths = { fr: `/fr/profil/${id}`, en: `/en/profile/${id}` };
     await expect(ProfileRoute.generateMetadata(profileProps(id, "en") as never)).resolves.toEqual({
-      title: "Awa Diatta",
-      description: "Awa Diatta has planted 1 tree with PlanteleMonde.",
+      ...texts,
+      ...seoFields({ locale: "en", paths, ...texts, image: profile.avatar ?? undefined, type: "profile" }),
     });
   });
 

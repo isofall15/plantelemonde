@@ -783,9 +783,20 @@ describe("modération", () => {
   const seen_at = "2026-12-16T10:00:00.123456+00:00";
   const row = { status: "pending", user_id: user, photo: paths };
 
-  function answerDecision(found: object = row, written: Result = { data: [{ id }] }) {
-    answer("plantations", { data: found }, written);
+  /** La lecture de la déclaration, puis la réponse de la fonction qui écrit la décision. */
+  function answerDecision(found: object = row, written: Result = { data: true }) {
+    answer("plantations", { data: found });
+    db.rpc.mockResolvedValueOnce({ data: null, error: null, ...written });
   }
+
+  /** Ce que la base a été chargée d'écrire. */
+  const decided = (change: Record<string, unknown>) =>
+    expect(db.rpc).toHaveBeenCalledWith("moderate_plantation", {
+      p_id: id,
+      p_actor_id: "mod",
+      p_seen_at: seen_at,
+      ...change,
+    });
 
   it.each([
     ["un simple utilisateur", { ...moderator, roles: ["user"] }],
@@ -834,13 +845,8 @@ describe("modération", () => {
     await approvePlantation(id, { seen_at }, context);
 
     expect(db.copy).toHaveBeenCalledTimes(2);
-    const written = db.calls[1]!;
-    expect(written.steps).toContainEqual([
-      "update",
-      [{ status: "approved", moderation_note: null, correction_requested_at: null }],
-    ]);
-    expect(written.steps).toContainEqual(["eq", ["updated_at", seen_at]]);
-    expect(db.calls[2]!.steps).toContainEqual([
+    decided({ p_status: "approved" });
+    expect(db.calls[1]!.steps).toContainEqual([
       "insert",
       [{ user_id: user, type: "plantation.approved", payload: { plantation_id: id } }],
     ]);
@@ -867,7 +873,8 @@ describe("modération", () => {
   });
 
   it("version dépassée : les fichiers copiés repartent", async () => {
-    answer("plantations", { data: row }, { data: [] }, { data: { status: "pending" } });
+    answerDecision(row, { data: false });
+    answer("plantations", { data: { status: "pending" } });
     answer("plantation_photos", { data: [paths] });
 
     await expect(approvePlantation(id, { seen_at }, context)).rejects.toMatchObject({ code: "CONFLICT" });
@@ -876,14 +883,16 @@ describe("modération", () => {
   });
 
   it("devancée par une autre approbation : les fichiers restent", async () => {
-    answer("plantations", { data: row }, { data: [] }, { data: { status: "approved" } });
+    answerDecision(row, { data: false });
+    answer("plantations", { data: { status: "approved" } });
 
     await expect(approvePlantation(id, { seen_at }, context)).rejects.toMatchObject({ code: "CONFLICT" });
     expect(db.remove).not.toHaveBeenCalled();
   });
 
   it("état impossible à relire après un échec : rien n'est retiré, et c'est journalisé", async () => {
-    answer("plantations", { data: row }, { data: [] }, { error: boom });
+    answerDecision(row, { data: false });
+    answer("plantations", { error: boom });
 
     await expect(approvePlantation(id, { seen_at }, context)).rejects.toMatchObject({ code: "CONFLICT" });
     expect(db.remove).not.toHaveBeenCalled();
@@ -904,10 +913,7 @@ describe("modération", () => {
       id,
       status: "rejected",
     });
-    expect(db.calls[1]!.steps).toContainEqual([
-      "update",
-      [{ status: "rejected", moderation_note: "Pas un arbre.", correction_requested_at: null }],
-    ]);
+    decided({ p_status: "rejected", p_note: "Pas un arbre." });
     expect(db.copy).not.toHaveBeenCalled();
     expect(revalidateTag).not.toHaveBeenCalled();
   });
@@ -918,24 +924,18 @@ describe("modération", () => {
 
     await requestCorrection(id, { seen_at, message: "Photo floue." }, context);
 
-    expect(db.calls[1]!.steps).toContainEqual([
-      "update",
-      [{ status: "rejected", moderation_note: "Photo floue.", correction_requested_at: expect.any(String) }],
-    ]);
+    decided({ p_status: "rejected", p_note: "Photo floue.", p_correction: true });
   });
 
   it.each([
-    ["avec motif", { seen_at, reason: "Doublon ?" }, "Doublon ?"],
-    ["sans motif", { seen_at }, null],
+    ["avec motif", { seen_at, reason: "Doublon ?" }, { p_note: "Doublon ?" }],
+    ["sans motif", { seen_at }, {}],
   ])("signaler %s : aucune notification", async (_name, decision, note) => {
     answerDecision();
 
     await expect(flagPlantation(id, decision, context)).resolves.toEqual({ id, status: "flagged" });
 
-    expect(db.calls[1]!.steps).toContainEqual([
-      "update",
-      [{ status: "flagged", moderation_note: note, correction_requested_at: null }],
-    ]);
+    decided({ p_status: "flagged", ...note });
     expect(db.calls.map((call) => call.table)).not.toContain("notifications");
   });
 

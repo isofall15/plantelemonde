@@ -9,6 +9,8 @@ import type { Locale } from "@/i18n/locales";
 import en from "@/i18n/messages/en.json";
 import fr from "@/i18n/messages/fr.json";
 
+import { seoFields } from "./helpers/seo";
+
 const request = vi.hoisted(() => ({ locale: "" }));
 // Les lectures de la base ont leurs propres tests (public/) : ici, la base est vide.
 const reads = vi.hoisted(() => ({
@@ -37,9 +39,10 @@ vi.mock("next-intl/server", () => ({
   setRequestLocale: (locale: string) => {
     request.locale = locale;
   },
-  getTranslations: async (options: "home" | { locale: Locale; namespace: "home" }) => {
+  getTranslations: async (options: "home" | { locale: Locale; namespace?: "home" | "seo" }) => {
     const locale = typeof options === "string" ? (request.locale as Locale) : options.locale;
-    return createTranslator({ locale, messages: locale === "en" ? en : fr, namespace: "home" });
+    const namespace = typeof options === "string" ? options : options.namespace;
+    return createTranslator({ locale, messages: locale === "en" ? en : fr, namespace });
   },
 }));
 
@@ -79,7 +82,9 @@ it.each([
 ] as const)("elle a sa description pour les moteurs de recherche, en %s", async (locale, signature) => {
   const metadata = await generateMetadata({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) });
 
-  expect(metadata).toEqual({ description: signature });
+  const title = `PlanteleMonde · ${locale === "en" ? "Together, let’s reforest the world" : "Ensemble, reboisons le monde"}`;
+  const fields = seoFields({ locale, paths: { fr: "/fr", en: "/en" }, title, description: signature });
+  expect(metadata).toEqual({ title: { absolute: title }, description: signature, ...fields });
 });
 
 it("elle déclare sa langue à next-intl avant de traduire, pour rester statique", async () => {

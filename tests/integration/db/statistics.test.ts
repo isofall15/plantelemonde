@@ -12,6 +12,7 @@ import {
   daysFromToday,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   sql,
   type Actor,
   type PlantationStatus,
@@ -74,7 +75,7 @@ describe("le compteur public", () => {
     const id = await insertPlantation(planters[0]!.id);
     const before = (await summary()).trees;
 
-    const { error } = await moderator.client.from("plantations").update({ status: "approved" }).eq("id", id);
+    const { error } = await moderate(moderator, id, "approved");
 
     expect(error).toBeNull();
     expect((await summary()).trees).toBe(before + 1);

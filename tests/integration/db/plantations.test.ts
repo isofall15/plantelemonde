@@ -11,6 +11,7 @@ import {
   declaration,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   sql,
   treeTypeId,
   type Actor,
@@ -198,10 +199,7 @@ describe("contraintes", () => {
         where id = $1`,
       [id],
     );
-    const { error } = await moderator.client
-      .from("plantations")
-      .update({ status: "approved" })
-      .eq("id", id);
+    const { error } = await moderate(moderator, id, "approved");
     expect(error).toBeNull();
     expect((await read(id)).status).toBe("approved");
   });
@@ -283,10 +281,7 @@ describe("colonnes protégées, côté propriétaire", () => {
 describe("modération et correction", () => {
   it("l'approbation date et signe la décision", async () => {
     const id = await insertPlantation(alice.id);
-    const { error } = await moderator.client
-      .from("plantations")
-      .update({ status: "approved" })
-      .eq("id", id);
+    const { error } = await moderate(moderator, id, "approved");
     expect(error).toBeNull();
     const row = await read(id);
     expect(row.approved_at).toBeInstanceOf(Date);
@@ -295,8 +290,8 @@ describe("modération et correction", () => {
 
   it("quitter l'état approuvé efface la date et la signature", async () => {
     const id = await insertPlantation(alice.id);
-    await moderator.client.from("plantations").update({ status: "approved" }).eq("id", id);
-    await moderator.client.from("plantations").update({ status: "flagged" }).eq("id", id);
+    await moderate(moderator, id, "approved");
+    await moderate(moderator, id, "flagged");
     const row = await read(id);
     expect(row.status).toBe("flagged");
     expect(row.approved_at).toBeNull();
@@ -310,8 +305,8 @@ describe("modération et correction", () => {
   ])("la modération ne peut pas réécrire %s", async (_label, changes) => {
     const id = await insertPlantation(alice.id);
     const before = await read(id);
-    const { error } = await moderator.client.from("plantations").update(changes).eq("id", id);
-    expectPermissionDenied(error);
+    const { data, error } = await moderator.client.from("plantations").update(changes).eq("id", id).select("id");
+    expect({ data, error }).toEqual({ data: [], error: null });
     expect(await read(id)).toEqual(before);
   });
 
@@ -323,14 +318,7 @@ describe("modération et correction", () => {
 
   it("une correction demandée rouvre la plantation, et la corriger la remet en attente", async () => {
     const id = await insertPlantation(alice.id);
-    const request = await moderator.client
-      .from("plantations")
-      .update({
-        status: "rejected",
-        moderation_note: "La photo est floue.",
-        correction_requested_at: new Date().toISOString(),
-      })
-      .eq("id", id);
+    const request = await moderate(moderator, id, "rejected", "La photo est floue.", true);
     expect(request.error).toBeNull();
 
     const { error } = await alice.client
@@ -387,7 +375,7 @@ describe("rôle planteur", () => {
   it("n'est pas donné par un refus", async () => {
     const actor = await createActor();
     const id = await insertPlantation(actor.id);
-    await moderator.client.from("plantations").update({ status: "rejected" }).eq("id", id);
+    await moderate(moderator, id, "rejected");
     expect(await roles(actor.id)).toEqual(["user"]);
   });
 
@@ -395,9 +383,9 @@ describe("rôle planteur", () => {
     const actor = await createActor();
     const first = await insertPlantation(actor.id);
     const second = await insertPlantation(actor.id);
-    await moderator.client.from("plantations").update({ status: "approved" }).eq("id", first);
+    await moderate(moderator, first, "approved");
     expect(await roles(actor.id)).toEqual(["user", "planter"]);
-    await moderator.client.from("plantations").update({ status: "approved" }).eq("id", second);
+    await moderate(moderator, second, "approved");
     expect(await roles(actor.id)).toEqual(["user", "planter"]);
   });
 });

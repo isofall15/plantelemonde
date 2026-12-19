@@ -27,8 +27,8 @@ async function notifyPlanter(userId: string | null, plantationId: string, reason
 /**
  * Supprime une publication frauduleuse, approuvée ou non, avec ses photos. Ça ne se défait pas.
  *
- * La ligne est effacée avec la session de la personne qui modère, donc sous la RLS. La clé Service
- * Role ne sert qu'aux fichiers et à la notification.
+ * La déclaration est lue avec la session de la personne qui modère, donc sous la RLS. La
+ * suppression passe par une fonction réservée au serveur, qui revérifie son rôle.
  */
 export async function removePlantation(
   actor: CurrentUser,
@@ -49,14 +49,13 @@ export async function removePlantation(
   if (!found.data) throw new AppError("NOT_FOUND");
 
   // Rien n'est supprimé si la déclaration a changé depuis qu'elle a été affichée.
-  const removed = await supabase
-    .from("plantations")
-    .delete()
-    .eq("id", input.id)
-    .eq("updated_at", input.seen_at)
-    .select("id");
+  const removed = await createAdminSupabase().rpc("remove_plantation", {
+    p_id: input.id,
+    p_actor_id: actor.id,
+    p_seen_at: input.seen_at,
+  });
   if (removed.error) throw fromDatabase(removed.error);
-  if (removed.data.length === 0) throw new AppError("CONFLICT");
+  if (!removed.data) throw new AppError("CONFLICT");
 
   // Les lignes des photos sont parties en cascade, pas les fichiers. Les compteurs suivent par déclencheur.
   const files = found.data.photos.flatMap(pathsOf);

@@ -1,6 +1,6 @@
 # Sécurité de PlanteleMonde
 
-> État : modèle cible. Déjà en place : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI (Prompt 01) ; RLS sur toutes les tables, droits par défaut retirés, politiques de stockage et journal d'audit immuable, vérifiés par `tests/integration/db/` (Prompt 05) ; gardes d'accès, registre des points d'entrée, limitation de débit et en-têtes de sécurité (Prompt 06, section 6). Les constats de l'audit seront ajoutés au Prompt 18.
+> État : modèle cible. Déjà en place : validation des variables d'environnement, secrets lus dans un module `server-only`, en-tête `X-Powered-By` désactivé, détection de secrets en CI (Prompt 01) ; RLS sur toutes les tables, droits par défaut retirés, politiques de stockage et journal d'audit immuable, vérifiés par `tests/integration/db/` (Prompt 05) ; gardes d'accès, registre des points d'entrée, limitation de débit et en-têtes de sécurité (Prompt 06, section 6). Audit de la version 1, tests d'intrusion et risques résiduels : section 18 (Prompt 18).
 
 ## 1. Actifs à protéger
 
@@ -83,9 +83,9 @@ Points à préciser lors des prompts concernés :
 | À la suppression d'un compte, la base détache les arbres approuvés de leur auteur, mais garde leur message, leur ville et leur position exacte. L'anonymisation doit effacer ce qui identifie encore la personne. | Fait au Prompt 10 (10.3) |
 | Rien n'empêche un modérateur d'approuver sa propre déclaration. À décider : l'interdire, ou l'autoriser en le journalisant. | Fait au Prompt 11 (D-048) |
 | `public_profiles` montre le prénom, le nom, la ville et la biographie de **tout** compte actif, y compris celui d'une personne qui n'a encore planté aucun arbre. À décider : ne montrer que les planteurs (`approved_trees_count > 0`), ou demander l'accord de la personne. | Fait au Prompt 10 (D-045) |
-| `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Prompt 18 |
+| `public_profiles` et `public_plantations` s'exécutent avec les droits de leur propriétaire, exprès. Le conseiller de sécurité de Supabase les signalera. Toute colonne qu'on leur ajoute devient publique. | Revu au Prompt 18 : voulu. La liste de leurs colonnes est gardée par `rls-guard.test.ts` |
 | Relevé au Prompt 08. Le chemin d'une photo publiée commence par l'identifiant du compte de son auteur. Il reste lisible quand le compte est suspendu ou supprimé, alors que `public_plantations` cache alors le planteur. | Compte supprimé : fait au Prompt 10 (10.3). Compte suspendu : fait au Prompt 11 (D-049) |
-| Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | L'écran : fait au Prompt 11. L'appel direct à la base avec un jeton de modérateur : Prompt 18 |
+| Relevé au Prompt 08. Une décision de modération écrite directement en base, avec le jeton d'un modérateur, passe la RLS mais ne publie ni ne retire la photo, ne prévient pas le planteur et n'entre pas au journal d'audit. L'écran de modération doit passer par `src/services/plantations/moderation.ts`. | L'écran : fait au Prompt 11. L'appel direct à la base : refusé depuis le Prompt 18 (18.2) |
 | Relevé au Prompt 08. Une correction écrite directement en base par l'auteur d'une déclaration en attente ne refait pas les contrôles de cohérence. `review_reasons` est une aide : l'écran de modération montre le point sur la carte dans tous les cas. | Fait au Prompt 11 (11.2) |
 
 ## 6. Couche de sécurité (Prompt 06)
@@ -209,7 +209,7 @@ Voir D-036 : une adresse inscrite par quelqu'un d'autre avant sa propriétaire n
 | `PATCH /api/plantations/[id]` | Compte actif | Les siennes : en attente, refusées, ou avec une correction demandée. Elles repassent en attente |
 | `POST /api/plantations/[id]/resubmit` | Compte actif | Les siennes : refusées ou à corriger |
 | `DELETE /api/plantations/[id]` | Compte actif | Les siennes, tant qu'elles ne sont pas approuvées. Au journal d'audit |
-| `POST /api/plantations/[id]/moderation` | `moderator`, `admin`, `superadmin` | Toutes. Rôle vérifié par `withApi`, par le service, puis par la RLS. Au journal d'audit |
+| `POST /api/plantations/[id]/moderation` | `moderator`, `admin`, `superadmin` | Toutes. Rôle vérifié par `withApi`, par le service, puis par la fonction `moderate_plantation`, réservée au serveur. Au journal d'audit |
 
 Un champ inconnu dans l'envoi est refusé : ni `user_id`, ni `status` ne se choisissent. Ce que l'API rend à l'auteur est une liste fermée de colonnes (`src/services/plantations/view.ts`), sans `user_id`, sans `review_reasons` et sans chemin de stockage.
 
@@ -327,7 +327,7 @@ Un accès refusé écrit `admin.access_denied` (D-052).
 
 ### 11.5. Ce qui reste
 
-- Un modérateur qui appelle PostgREST avec son propre jeton garde les droits que la RLS lui donne : une décision écrite ainsi ne prévient personne et n’entre pas au journal d’audit (elle entre dans `plantation_history`). À fermer au Prompt 18, en réservant ces écritures au serveur.
+- Fermé au Prompt 18 : les décisions, les suppressions, les rôles et les statuts ne s’écrivent plus avec le jeton d’une personne de l’équipe (18.2).
 
 ## 12. Statistiques (Prompt 12)
 
@@ -384,3 +384,58 @@ Deux pages et une route publiques, en lecture seule.
 - **Rapports :** Lighthouse CI n'envoie rien à un service extérieur : rapports sur la machine et en pièce jointe de la CI.
 - **Mesures :** les scripts de démonstration refusent toute base qui n'est pas locale, et ne retirent que leur propre compte.
 
+## 18. Audit de la version 1 (Prompt 18)
+
+Audit du 19 décembre 2026, sur le code de la branche `feature/17-release-mvp` et le Supabase local. **Aucun projet de production n’existe encore** : les réglages d’un projet hébergé (Auth, SMTP, captcha, buckets) restent à contrôler avec `docs/RELEASE_CHECKLIST.md`.
+
+### 18.1. Ce qui a été vérifié
+
+| Contrôle | Comment | Résultat |
+|---|---|:-:|
+| Aucun secret dans l’historique Git | Les motifs de `check-secrets.mjs` sur l’ajout de chaque ligne, toutes branches : 57 commits, 833 chemins | ✅ aucun ; aucun fichier `.env` n’a jamais été suivi ; adresses d’auteur en `noreply` |
+| Aucun secret dans le code | `npm run lint` (`check-secrets.mjs`), en CI | ✅ |
+| `.env.example` à jour | Variables lues par le code comparées au fichier | ✅ |
+| Aucune clé dans ce que reçoit le navigateur | `npm run check:client-secrets`, ajouté à la CI avec des valeurs repères présentes pendant le build | ✅ 93 fichiers |
+| Dépendances | `npm audit`, avec et sans les dépendances de développement | ✅ 0 vulnérabilité |
+| Routes et actions déclarées | `npm run check:routes` | ✅ 19 routes, 19 actions, 4 zones privées |
+| RLS | Toutes les tables du schéma `public` ; matrice d’accès exécutée rôle par rôle | ✅ 19 tables |
+| Politiques, table par table | Relevé de `pg_policies` et des droits ; `rate_limits` n’a aucune politique ni droit (serveur seul) | ✅ après 18.2 |
+| Vues publiques | Colonnes listées par un test : en ajouter une la rend publique | ✅ |
+| Fonctions à droits élevés | 11 fonctions `SECURITY DEFINER` du schéma public : `search_path` vide, exécution réservée | ✅ |
+| Buckets | Voir le tableau ci-dessous | ✅ |
+| Limitation de débit | Chaque entrée du registre en porte une | ✅ |
+| Cookies | Session `HttpOnly`, `Secure` en production, `SameSite=Lax` | ✅ |
+| Réponses d’erreur et journaux | Messages génériques avec `requestId` ; masque des adresses, jetons et clés ; aucune adresse IP en clair | ✅ |
+| Test d’intrusion automatisé | `tests/e2e/intrusion.spec.ts`, sur le build de production, à chaque CI | ✅ |
+
+| Bucket | Lecture | Écriture depuis le navigateur |
+|---|---|---|
+| `plantation-pending` (2 Mio, images) | Auteur et modération | L’auteur, dans son dossier, 20 fichiers au plus |
+| `plantation-public` (2 Mio, WebP) | Par adresse | Aucune |
+| `avatars` (512 Kio, images) | Par adresse | Aucune (l’envoi passe par le serveur) ; liste de son dossier |
+| `partner-logos` (512 Kio, images) | Par adresse | Aucune |
+
+Le test d’intrusion parcourt le registre des routes, si bien qu’une nouvelle route est couverte d’office : accès anonyme à chaque entrée privée, en-tête interne de Next.js contrefait, requêtes d’une autre origine sur chaque écriture, redirection ouverte, élévation de privilèges par l’API et en parlant directement à la base, lecture des tables internes, chaînes SQL et HTML, réponses d’erreur. Les faux fichiers sont essayés par `tests/integration/plantations/api.test.ts` et `tests/integration/db/storage.test.ts`, l’énumération de comptes (inscription, connexion, mot de passe oublié) par `tests/e2e/auth.spec.ts`.
+
+### 18.2. Constats et corrections
+
+| Constat | Gravité | Correction |
+|---|:-:|---|
+| Avec son propre jeton, sans passer par le site, un modérateur pouvait approuver, refuser ou **effacer** un arbre ; un administrateur, donner un rôle ou suspendre un compte. La RLS vérifiait le droit, mais rien n’entrait au journal d’audit, personne n’était prévenu et les sessions restaient ouvertes | Moyenne (exige un compte de l’équipe) | Migration `20261219090000` : ces écritures sont réservées au serveur, par cinq fonctions qui vérifient les mêmes règles pour la personne annoncée. Tests : `tests/integration/db/server-writes.test.ts` |
+| Sur les pages publiques, `script-src 'unsafe-inline'` laissait aussi s’exécuter un attribut injecté (`onerror=`) | Faible (aucune injection connue) | `script-src-attr 'none'` |
+| La règle « on ne valide pas son propre arbre » ne visait que les écritures du navigateur | Faible | Elle vaut pour toute écriture qui nomme la personne qui approuve |
+| Deux superadministrateurs se retirant le rôle en même temps auraient pu laisser le site sans aucun | Faible | La fonction `revoke_role` verrouille avant de compter |
+| Rien ne vérifiait qu’une clé secrète ne glissait pas dans le code servi au navigateur | Prévention | `check:client-secrets` en CI |
+
+### 18.3. Risques résiduels
+
+| Risque | Pourquoi il reste | Ce qui le réduit |
+|---|---|---|
+| Pas de double authentification pour les comptes de l’équipe | Non prévue dans la version 1 | Mot de passe, Turnstile, limites d’essais, journal d’audit. **À prévoir avant d’élargir l’équipe** |
+| `script-src 'unsafe-inline'` sur les pages publiques | Elles sont statiques : pas de nonce possible (D-032, D-087) | Aucun script d’un autre site sauf Turnstile, `script-src-attr 'none'`, aucun contenu d’utilisateur injecté en HTML, cookies `HttpOnly` |
+| Un administrateur peut modifier la table `partners` avec son jeton, sans journal | Aucun écran ne les gère encore | Réservé aux administrateurs ; rien de personnel dans la table. À fermer avec l’écran des partenaires |
+| Les photos ne sont pas sauvegardées automatiquement | Le stockage n’est pas dans la sauvegarde de la base | Copie manuelle mensuelle (`docs/BACKUP_RESTORE.md`, 6) |
+| Pas de restauration à un instant donné | Offre gratuite de Supabase | Sauvegarde chiffrée chaque nuit, une fois le dépôt redevenu privé |
+| Une adresse de photo notée avant une suspension reste ouverte | Le bucket public se lit par adresse | Supprimer la publication retire le fichier |
+| Le dépôt GitHub est public | Choix temporaire, pour les tâches de CI | Aucun secret dans l’historique ; aucune sauvegarde jointe tant qu’il est public |
+| Deux vues publiques lisent avec les droits de leur propriétaire | Voulu : la table, elle, est fermée | Le conseiller de Supabase les signalera ; colonnes gardées par un test |

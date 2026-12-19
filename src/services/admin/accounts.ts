@@ -215,14 +215,14 @@ async function setStatus(
   if (!mayChangeStatus(actor, input.id, roles)) throw new AppError("FORBIDDEN");
 
   // Le statut de départ est dans la condition : de deux décisions simultanées, une seule passe.
-  const written = await supabase
-    .from("profiles")
-    .update({ status: change.to })
-    .eq("id", input.id)
-    .eq("status", change.from)
-    .select("id");
+  const written = await createAdminSupabase().rpc("set_account_status", {
+    p_actor_id: actor.id,
+    p_id: input.id,
+    p_from: change.from,
+    p_to: change.to,
+  });
   if (written.error) throw fromDatabase(written.error);
-  if (written.data.length === 0) {
+  if (!written.data) {
     const found = await supabase.from("profiles").select("id").eq("id", input.id).maybeSingle();
     if (found.error) throw fromDatabase(found.error);
     throw new AppError(found.data ? "CONFLICT" : "NOT_FOUND");
@@ -269,12 +269,14 @@ async function prepareRoleChange(actor: CurrentUser, input: RoleChangeInput) {
 }
 
 export async function grantRole(actor: CurrentUser, input: RoleChangeInput, headers: Headers): Promise<void> {
-  const { supabase, roles } = await prepareRoleChange(actor, input);
+  const { roles } = await prepareRoleChange(actor, input);
   if (roles.includes(input.role)) throw new AppError("CONFLICT");
 
-  const { error } = await supabase
-    .from("user_roles")
-    .insert({ user_id: input.id, role: input.role, assigned_by: actor.id });
+  const { error } = await createAdminSupabase().rpc("grant_role", {
+    p_actor_id: actor.id,
+    p_user_id: input.id,
+    p_role: input.role,
+  });
   // Clé étrangère : ce compte n'existe pas.
   if (error) throw error.code === "23503" ? new AppError("NOT_FOUND") : fromDatabase(error);
 
@@ -302,14 +304,13 @@ export async function revokeRole(actor: CurrentUser, input: RoleChangeInput, hea
   if (!roles.includes(input.role)) throw new AppError("CONFLICT");
   if (input.role === "superadmin") await assertNotLastSuperadmin(supabase);
 
-  const removed = await supabase
-    .from("user_roles")
-    .delete()
-    .eq("user_id", input.id)
-    .eq("role", input.role)
-    .select("role");
+  const removed = await createAdminSupabase().rpc("revoke_role", {
+    p_actor_id: actor.id,
+    p_user_id: input.id,
+    p_role: input.role,
+  });
   if (removed.error) throw fromDatabase(removed.error);
-  if (removed.data.length === 0) throw new AppError("CONFLICT");
+  if (!removed.data) throw new AppError("CONFLICT");
 
   await recordAudit({
     action: "role.revoke",

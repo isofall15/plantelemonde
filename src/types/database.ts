@@ -525,11 +525,17 @@ isOneToOne: false
 "gallery_page":
 { Args: { "after_date"?: string,"after_id"?: string,"filters"?: Json,"page_size"?: number,"skip"?: number }; Returns: Json
                            },
+"grant_role":
+{ Args: { "p_actor_id": string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
+                           },
 "latest_plantations":
 { Args: { "how_many"?: number }; Returns: Json
                            },
 "map_cities":
 { Args: { "query": string }; Returns: Json
+                           },
+"moderate_plantation":
+{ Args: { "p_actor_id": string,"p_correction"?: boolean,"p_id": string,"p_note"?: string,"p_seen_at": string,"p_status": Database["public"]['Enums']["plantation_status"] }; Returns: boolean
                            },
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
@@ -540,8 +546,17 @@ isOneToOne: false
 "rebuild_stats":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"remove_plantation":
+{ Args: { "p_actor_id": string,"p_id": string,"p_seen_at": string }; Returns: boolean
+                           },
 "revise_plantation":
 { Args: { "p_content"?: Json,"p_expected_updated_at"?: string,"p_id": string,"p_photo"?: Json,"p_resubmit": boolean,"p_review_reasons"?: (string)[],"p_user_id": string }; Returns: undefined
+                           },
+"revoke_role":
+{ Args: { "p_actor_id": string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: boolean
+                           },
+"set_account_status":
+{ Args: { "p_actor_id": string,"p_from": Database["public"]['Enums']["profile_status"],"p_id": string,"p_to": Database["public"]['Enums']["profile_status"] }; Returns: boolean
                            },
 "stale_pending_files":
 { Args: { "p_limit": number,"p_user_id": string }; Returns: string[]

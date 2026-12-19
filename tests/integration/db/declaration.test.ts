@@ -16,6 +16,7 @@ import {
   declaration,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   service,
   sql,
   type Actor,
@@ -188,7 +189,7 @@ describe("historique", () => {
 
   it("une décision de modération y entre au nom de qui l'a prise", async () => {
     const id = await insertPlantation(alice.id);
-    await moderator.client.from("plantations").update({ status: "rejected", moderation_note: "non" }).eq("id", id);
+    await moderate(moderator, id, "rejected", "non");
     expect(await historyOf(id)).toEqual([
       { actor_id: moderator.id, previous: { status: "pending", moderation_note: null } },
     ]);

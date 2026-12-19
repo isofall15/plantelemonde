@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { CountriesScreen } from "@/components/statistics/countries-screen";
 import { initLocale } from "@/i18n/server";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { RANKING_PAGES } from "@/lib/statistics/ranking";
 import { rankingPageSchema } from "@/lib/validations/statistics";
 import { getCountryRanking } from "@/services/statistics/read";
@@ -24,8 +25,20 @@ type Props = PageProps<"/[locale]/statistiques/pays/[page]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = await initLocale(params);
+  const page = rankingPageSchema.safeParse((await params).page);
+  if (!page.success) return {};
+
   const t = await getTranslations({ locale, namespace: "stats.ranking" });
-  return { title: t("title"), description: t("description") };
+  const seo = await getTranslations({ locale, namespace: "seo" });
+  // La première page porte les textes du classement ; les suivantes s'en distinguent par leur numéro.
+  const first = page.data === 1;
+  const title = t("title");
+  const description = t("description");
+  return pageMetadata(locale, {
+    href: { pathname: "/statistiques/pays/[page]", params: { page: String(page.data) } },
+    title: first ? title : seo("rankingPageTitle", { title, page: page.data }),
+    description: first ? description : seo("rankingPageDescription", { description, page: page.data }),
+  });
 }
 
 export default async function CountryRankingPage({ params }: Props) {

@@ -501,7 +501,7 @@ const cases: Case[] = [
   {
     table: "profiles",
     operation: "update (suspension d'un tiers)",
-    allowed: admins,
+    allowed: nobody,
     reset: async () => {
       victimId = (await createUser()).id;
     },
@@ -535,7 +535,7 @@ const cases: Case[] = [
   {
     table: "user_roles",
     operation: "insert (rôle seller pour A)",
-    allowed: admins,
+    allowed: nobody,
     reset: async () =>
       void (await sql("delete from public.user_roles where user_id = $1 and role = 'seller'", [
         owner.id,
@@ -567,7 +567,7 @@ const cases: Case[] = [
   {
     table: "user_roles",
     operation: "delete (rôle seller de A)",
-    allowed: admins,
+    allowed: nobody,
     reset: async () =>
       void (await sql(
         "insert into public.user_roles (user_id, role) values ($1, 'seller') on conflict do nothing",
@@ -616,8 +616,9 @@ const cases: Case[] = [
   },
   {
     table: "plantations",
+    // Les décisions, les rôles et les statuts s'écrivent par le serveur (server-writes.test.ts).
     operation: "update (statut de la plantation de A)",
-    allowed: staff,
+    allowed: nobody,
     reset: resetPlantation,
     attempt: async (client) => {
       await client.from("plantations").update({ status: "approved" }).eq("id", plantationId);
@@ -629,7 +630,7 @@ const cases: Case[] = [
   {
     table: "plantations",
     operation: "delete (plantation en attente de A)",
-    allowed: ["A", ...staff],
+    allowed: ["A"],
     reset: resetPlantation,
     attempt: async (client) => {
       await client.from("plantations").delete().eq("id", plantationId);

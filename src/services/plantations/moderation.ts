@@ -27,21 +27,17 @@ type Action = ModerationInput["action"];
 
 export type ModerationResult = { id: string; status: PlantationStatus };
 
-/** Ce que chaque décision écrit sur la déclaration. */
+/** Ce que chaque décision écrit sur la déclaration : son statut, son motif, une correction attendue. */
 function changeFor(input: ModerationInput) {
   switch (input.action) {
     case "approve":
-      return { status: "approved", moderation_note: null, correction_requested_at: null } as const;
+      return { status: "approved" } as const;
     case "reject":
-      return { status: "rejected", moderation_note: input.reason, correction_requested_at: null } as const;
+      return { status: "rejected", note: input.reason } as const;
     case "request_correction":
-      return {
-        status: "rejected",
-        moderation_note: input.message,
-        correction_requested_at: new Date().toISOString(),
-      } as const;
+      return { status: "rejected", note: input.message, correction: true } as const;
     case "flag":
-      return { status: "flagged", moderation_note: input.reason ?? null, correction_requested_at: null } as const;
+      return { status: "flagged", note: input.reason } as const;
   }
 }
 
@@ -104,8 +100,8 @@ function refreshPublicData(published: boolean): void {
 /**
  * Applique une décision de modération : approuver, refuser, demander une correction, signaler.
  *
- * Le rôle est vérifié ici, puis par la RLS : la décision est écrite avec la session de la
- * personne qui modère. La clé Service Role ne sert qu'aux fichiers et à la notification.
+ * Le rôle est vérifié ici, puis par la base. La décision passe par une fonction réservée au
+ * serveur : écrite sans lui, avec le seul jeton d'un modérateur, elle n'entrerait pas au journal.
  */
 export async function moderatePlantation(
   id: string,
@@ -143,14 +139,16 @@ export async function moderatePlantation(
 
   // Rien n'est décidé si la déclaration ou sa photo ont changé depuis qu'elle a été affichée.
   const change = changeFor(input);
-  const written = await supabase
-    .from("plantations")
-    .update(change)
-    .eq("id", id)
-    .eq("updated_at", input.seen_at)
-    .select("id");
+  const written = await createAdminSupabase().rpc("moderate_plantation", {
+    p_id: id,
+    p_actor_id: actor.id,
+    p_status: change.status,
+    p_seen_at: input.seen_at,
+    ...("note" in change && change.note ? { p_note: change.note } : {}),
+    ...("correction" in change ? { p_correction: true } : {}),
+  });
 
-  if (written.error || written.data.length === 0) {
+  if (written.error || !written.data) {
     if (publishing) await withdrawUnlessApproved(id);
     throw written.error ? fromDatabase(written.error) : new AppError("CONFLICT");
   }

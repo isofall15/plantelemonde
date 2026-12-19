@@ -181,3 +181,16 @@ export async function declaration(userId: string) {
 export function expectPermissionDenied(error: { code?: string } | null) {
   expect(error?.code).toBe("42501");
 }
+
+/** Une décision de modération telle que le serveur l'écrit, au nom de la personne qui la prend. */
+export async function moderate(by: Actor, id: string, status: PlantationStatus, note?: string, correction = false) {
+  const [row] = await sql<{ seen: string }>("select updated_at::text as seen from public.plantations where id = $1", [id]);
+  return service.rpc("moderate_plantation", {
+    p_id: id,
+    p_actor_id: by.id,
+    p_status: status,
+    p_seen_at: row?.seen ?? new Date().toISOString(),
+    ...(note ? { p_note: note } : {}),
+    p_correction: correction,
+  });
+}

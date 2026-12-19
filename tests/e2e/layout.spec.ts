@@ -195,7 +195,7 @@ test.describe("accès refusé par défaut", () => {
 
 test.describe("titres des onglets", () => {
   for (const [path, title] of [
-    ["/fr", "PlanteleMonde"],
+    ["/fr", `PlanteleMonde · ${fr.seo.homeTitle}`],
     ["/fr/contact", `${fr.pages.contact.title} · PlanteleMonde`],
     ["/en/about", `${messages.en.about.title} · PlanteleMonde`],
   ] as const) {

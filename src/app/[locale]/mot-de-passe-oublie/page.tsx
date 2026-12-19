@@ -1,19 +1,15 @@
 import { KeyRound } from "lucide-react";
-import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { ClientMessages } from "@/components/layout/client-messages";
 import { initLocale } from "@/i18n/server";
+import { staticMetadata } from "@/lib/seo/metadata";
 
 type Props = { params: Promise<{ locale: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const locale = await initLocale(params);
-  const t = await getTranslations({ locale, namespace: "pages" });
-  return { title: t("forgotPassword.title"), description: t("forgotPassword.description") };
-}
+export const generateMetadata = staticMetadata("/mot-de-passe-oublie");
 
 export default async function ForgotPasswordPage({ params }: Props) {
   await initLocale(params);

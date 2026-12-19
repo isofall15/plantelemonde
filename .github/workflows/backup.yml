@@ -1,0 +1,57 @@
+name: Sauvegarde de la base
+
+# Chaque nuit, une copie chiffrée des données de production (docs/BACKUP_RESTORE.md). Les
+# déclenchements planifiés partent de la branche par défaut du dépôt.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde
+
+jobs:
+  backup:
+    name: Sauvegarde chiffrée
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Les fichiers joints à un dépôt public sont téléchargeables par n'importe qui : même
+      # chiffrée, une sauvegarde n'y a pas sa place.
+      - name: Vérifier que le dépôt est privé et les secrets posés
+        id: ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "true" ]; then
+            echo "::warning::Aucune sauvegarde : le dépôt est public."
+          elif [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Aucune sauvegarde : les secrets BACKUP_DATABASE_URL et BACKUP_PASSPHRASE ne sont pas posés."
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.ready.outputs.go == 'true'
+        uses: actions/checkout@v7
+
+      - name: Sauvegarder
+        if: steps.ready.outputs.go == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          # Les outils de la même version majeure que la base.
+          PG_RUN: docker run --rm -i --network host postgres:17
+        run: bash scripts/db-backup.sh
+
+      - if: steps.ready.outputs.go == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sauvegarde-base
+          path: backups/*.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

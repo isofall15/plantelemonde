@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-
 import { GalleryScreen } from "@/components/gallery/gallery-screen";
 import { initLocale } from "@/i18n/server";
+import { staticMetadata } from "@/lib/seo/metadata";
 import { getGalleryPage } from "@/services/gallery/read";
 
 // Page préparée à l'avance : la même pour tout le monde, relue une fois par minute. Les filtres de
@@ -12,11 +10,7 @@ import { getGalleryPage } from "@/services/gallery/read";
 // reprend GALLERY_REVALIDATE_SECONDS (60), vérifié par un test.
 export const revalidate = 60;
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/galerie">): Promise<Metadata> {
-  const locale = await initLocale(params);
-  const t = await getTranslations({ locale, namespace: "pages" });
-  return { title: t("gallery.title"), description: t("gallery.description") };
-}
+export const generateMetadata = staticMetadata("/galerie");
 
 export default async function GalleryPage({ params }: PageProps<"/[locale]/galerie">) {
   const locale = await initLocale(params);

@@ -2,6 +2,8 @@
 // next.config.ts : aucun import par alias ici.
 
 import { tileProvider } from "../../constants/map";
+import { noIndexPaths } from "../../constants/seo";
+import { routing } from "../../i18n/routing";
 import { DATA_SAVER_BOOT_HASH } from "../utils/data-saver";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
@@ -40,6 +42,9 @@ export function contentSecurityPolicy({
   const directives: Record<string, readonly string[]> = {
     "default-src": ["'self'"],
     "script-src": scripts,
+    // Les scripts en ligne admis sur les pages statiques sont des blocs, jamais des attributs :
+    // un `onerror=` glissé dans un contenu ne s'exécute pas.
+    "script-src-attr": ["'none'"],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...supabase.http, ...MAP_TILES],
     "font-src": ["'self'"],
@@ -76,6 +81,12 @@ export const noIndexFollow = { key: "X-Robots-Tag", value: "noindex, follow" } a
 
 /** Les paramètres d'adresse qui font d'une page de la galerie une sélection. */
 export const galleryFilterParams = ["country", "continent", "tree", "q", "sort"] as const;
+
+/** L'adresse d'un chemin interne dans une langue, telle que le visiteur la voit. */
+function localizedPath(path: string, locale: string): string {
+  const entry = (routing.pathnames as Record<string, string | Record<string, string>>)[path];
+  return (typeof entry === "string" ? entry : entry?.[locale]) ?? path;
+}
 
 type Header = { key: string; value: string };
 type HeaderRule = {
@@ -127,6 +138,10 @@ export function headerRules(): HeaderRule[] {
     // Les adresses sans préfixe de langue répondent par une redirection : elles aussi le disent.
     { source: "/:area(dashboard|admin)/:path*", headers: [noIndex] },
     { source: "/:locale/:area(dashboard|admin)/:path*", headers: [noIndex] },
+    // Les autres pages à ne pas garder, sous leur adresse de chaque langue.
+    ...noIndexPaths.flatMap((path) =>
+      routing.locales.map((locale) => ({ source: `/${locale}${localizedPath(path, locale)}/:path*`, headers: [noIndex] })),
+    ),
     // Une page statique ne peut pas lire son adresse : l'en-tête est posé ici, avant elle. Une règle
     // par paramètre, car `has` demande qu'ils soient tous présents.
     ...galleryFilterParams.map((key) => ({

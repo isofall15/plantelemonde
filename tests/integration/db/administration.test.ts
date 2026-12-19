@@ -14,6 +14,7 @@ import {
   createUser,
   expectPermissionDenied,
   insertPlantation,
+  moderate,
   service,
   sql,
   type Actor,
@@ -114,10 +115,9 @@ describe("compteurs de la modération", () => {
 });
 
 describe("valider son propre arbre", () => {
-  const approve = (by: Actor, id: string) =>
-    by.client.from("plantations").update({ status: "approved" }).eq("id", id).select("id");
+  const approve = (by: Actor, id: string) => moderate(by, id, "approved");
 
-  it.each(["moderator", "admin"] as const)("est refusé à un %s, même avec son propre jeton", async (role) => {
+  it.each(["moderator", "admin"] as const)("est refusé à un %s, même par la fonction du serveur", async (role) => {
     const actor = await createActor([role]);
     const id = await insertPlantation(actor.id);
 
@@ -134,7 +134,7 @@ describe("valider son propre arbre", () => {
     const { data, error } = await approve(actor, id);
 
     expect(error).toBeNull();
-    expect(data).toEqual([{ id }]);
+    expect(data).toBe(true);
   });
 
   it("ne gêne ni l'arbre d'un autre, ni les autres décisions sur le sien", async () => {
@@ -143,13 +143,9 @@ describe("valider son propre arbre", () => {
     const own = await insertPlantation(actor.id);
 
     expect((await approve(actor, theirs)).error).toBeNull();
-    const rejected = await actor.client
-      .from("plantations")
-      .update({ status: "rejected", moderation_note: "photo floue" })
-      .eq("id", own)
-      .select("id");
+    const rejected = await moderate(actor, own, "rejected", "photo floue");
     expect(rejected.error).toBeNull();
-    expect(rejected.data).toEqual([{ id: own }]);
+    expect(rejected.data).toBe(true);
   });
 });
 
