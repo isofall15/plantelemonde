@@ -320,6 +320,27 @@ describe("Turnstile", () => {
     await expect(verifyTurnstile("jeton-du-widget")).resolves.toBe("unavailable");
   });
 
+  // Vu en ligne le 2026-12-22 : une mauvaise clé secrète donne un 400, et le journal n'en disait
+  // pas la raison.
+  it("journalise la raison que donne Cloudflare avec une réponse HTTP en erreur", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answer({ success: false, "error-codes": ["invalid-input-secret"] }, { status: 400 });
+
+    await expect(verifyTurnstile("jeton-du-widget")).resolves.toBe("unavailable");
+
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("invalid-input-secret"));
+    expect(log).not.toHaveBeenCalledWith(expect.stringContaining("secret-de-test"));
+  });
+
+  it("indisponible : page d'erreur qui n'est pas du JSON", async () => {
+    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>502</html>", { status: 502 })));
+
+    await expect(verifyTurnstile("jeton-du-widget")).resolves.toBe("unavailable");
+
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("turnstile.http_error"));
+  });
+
   it("indisponible : réseau coupé ou délai dépassé", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("trop long", "TimeoutError")));
 
