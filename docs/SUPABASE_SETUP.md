@@ -78,9 +78,9 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 
 | Variable | Visibilité | En local | Projet hébergé |
 |---|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Publique | `http://127.0.0.1:57321` | Project Settings > API |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publique, droits limités par la RLS | `npx supabase status` | Project Settings > API |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Secrète**, contourne la RLS | `npx supabase status` | Project Settings > API |
+| `NEXT_PUBLIC_SUPABASE_URL` | Publique | `http://127.0.0.1:57321` | `https://<référence-du-projet>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publique, droits limités par la RLS | `npx supabase status` | Project Settings > API Keys : **Publishable key** (`sb_publishable_…`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Secrète**, contourne la RLS | `npx supabase status` | Project Settings > API Keys : **Secret key** (`sb_secret_…`) |
 | `IP_HASH_SALT` | **Secrète**, sel des empreintes d'adresses IP | 32 caractères au hasard, de votre choix | 32 caractères au hasard, différents par environnement. Ne vient pas de Supabase |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Publique, clé de site du widget anti-robot | `1x00000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
 | `TURNSTILE_SECRET_KEY` | **Secrète** | `1x0000000000000000000000000000000AA`, la clé de test publiée par Cloudflare | Cloudflare > Turnstile (section 7) |
@@ -89,6 +89,8 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 | `CONTACT_NOTIFICATION_TO` | Destinataire des messages de contact | laisser vide | Facultative : sinon l'adresse du site (D-070) |
 
 En local, les valeurs vont dans `.env.local`, ignoré par Git. Sur Vercel, dans *Project Settings > Environment Variables*, avec les valeurs du projet de développement pour *Preview* et celles du projet de production pour *Production*.
+
+Sur Vercel, les variables `NEXT_PUBLIC_…` sont de type **Config** : le type *Secret* leur est refusé, et une variable déjà secrète ne se convertit pas (la supprimer, puis la recréer).
 
 Les tests d'intégration ne lisent aucune de ces variables : ils demandent l'adresse et les clés locales à `supabase status`.
 
@@ -131,20 +133,24 @@ npm run db:types
 
 Toujours sur le projet de développement d'abord, puis sur la production une fois vérifié.
 
+**Chaque commande destinée à un projet hébergé porte `--remote=<référence-du-projet>`.** Sans cette option, la CLI agit sur la base **locale** de votre poste et annonce une réussite : rien ne change en ligne. La référence est le nom de vingt lettres qui figure dans l'adresse du projet.
+
+Se connecter une fois à la CLI :
+
 ```powershell
-npx supabase link --project-ref <référence-du-projet>
+npx supabase login
 ```
 
 Regarder ce qui va partir, sans rien appliquer :
 
 ```powershell
-npx supabase db push --dry-run
+npx supabase db push --remote=<référence-du-projet> --dry-run
 ```
 
 Appliquer. `--include-seed` charge les continents, les pays et les types d'arbres, dont l'application a besoin partout ; le bloc des comptes de test ne fait rien hors du Supabase local (section 6) :
 
 ```powershell
-npx supabase db push --include-seed
+npx supabase db push --remote=<référence-du-projet> --include-seed
 ```
 
 Contrôler ensuite, dans l'éditeur SQL du projet, qu'aucun compte de test n'existe. La requête ne doit renvoyer aucune ligne :
@@ -237,9 +243,20 @@ La clé d'API se colle dans le tableau de bord Supabase, nulle part dans le dép
 
 Sans ces clés, personne ne peut créer de compte ni demander un nouveau mot de passe : en cas de doute, c'est non.
 
+Si une inscription répond « Le service ne répond pas pour le moment », le journal de Vercel en dit la raison : `turnstile.service_error` avec `invalid-input-secret` signifie que `TURNSTILE_SECRET_KEY` n'est pas la bonne. Après correction, redéployer.
+
 ### 7.4. Limites de débit de Supabase Auth
 
-Les appels partent de nos serveurs, donc de peu d'adresses IP : dans **Authentication > Rate Limits**, les limites « sign ups and sign ins » et « token verifications » comptent tous les visiteurs ensemble. Les relever au trafic attendu. La protection par visiteur et par adresse e-mail est faite par l'application (`docs/SECURITY.md`, section 7.1).
+Les appels partent de nos serveurs, donc de peu d'adresses IP : dans **Authentication > Rate Limits**, les limites par adresse IP comptent **tous les visiteurs ensemble**.
+
+| Limite | Réglage conseillé |
+|---|---|
+| Sign ups and sign ins | La relever au trafic attendu (**300** par 5 minutes en production). Un appel direct à Supabase reste soumis au captcha. |
+| Token verifications | **La laisser à 30** par 5 minutes. La saisie d'un code n'est pas protégée par le captcha : cette limite basse freine qui voudrait deviner un code à six chiffres en appelant Supabase directement. |
+| Token refreshes | La laisser à 150. |
+| Emails sent per hour | Au volume attendu (7.2), dans la limite de l'offre d'envoi (Resend gratuit : 100 par jour). |
+
+La protection par visiteur et par adresse e-mail est faite par l'application (`docs/SECURITY.md`, section 7.1). Si la limite d'e-mails monte nettement, revoir celle des vérifications : chaque code envoyé est destiné à être saisi.
 
 ### 7.5. Vérifier
 
@@ -250,7 +267,7 @@ Sur le projet de développement, avec une vraie adresse : créer un compte, rece
 Aucun écran ne permet de devenir superadministrateur quand il n'y en a pas encore. Le premier se crée à la main, une fois, depuis l'ordinateur de la personne responsable. Les suivants se nomment depuis l'administration du site.
 
 1. Créer son compte sur le site, comme n'importe qui, et confirmer son adresse avec le code reçu par e-mail.
-2. Créer à la racine du projet un fichier `.env.superadmin.local` (ignoré par Git) avec ces deux lignes. Après chaque `=`, coller la valeur lue dans **Project Settings → API** du projet Supabase visé : l'adresse du projet, puis sa clé `service_role`.
+2. Créer à la racine du projet un fichier `.env.superadmin.local` (ignoré par Git) avec ces deux lignes. Après le premier `=`, coller l'adresse du projet Supabase visé (`https://<référence-du-projet>.supabase.co`) ; après le second, sa **Secret key** (`sb_secret_…`), lue dans **Project Settings → API Keys**.
 
    ```text
    NEXT_PUBLIC_SUPABASE_URL=
@@ -265,7 +282,7 @@ Aucun écran ne permet de devenir superadministrateur quand il n'y en a pas enco
 
    Il affiche le projet visé, puis « C'est fait : ce compte est superadministrateur. » Le relancer ne change rien.
 
-4. Supprimer le fichier : la clé `service_role` donne tous les droits sur la base et n'a pas à rester sur le disque.
+4. Supprimer le fichier : la clé secrète donne tous les droits sur la base et n'a pas à rester sur le disque.
 
    ```powershell
    Remove-Item .env.superadmin.local

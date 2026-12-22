@@ -4,7 +4,7 @@
 
 | Élément | Où il est gardé | Comment il revient |
 |---|---|---|
-| Schéma de la base (tables, politiques, fonctions) | `supabase/migrations/`, dans Git | `npx supabase db push` |
+| Schéma de la base (tables, politiques, fonctions) | `supabase/migrations/`, dans Git | `npx supabase db push --remote=<référence>` |
 | Comptes (`auth.users`, `auth.identities`) et tables publiques | Sauvegarde chiffrée, chaque nuit | `scripts/db-restore.sh` |
 | **Photos** (buckets `plantation-pending`, `plantation-public`, `avatars`, `partner-logos`) | **Stockage Supabase seulement** | Voir section 6 |
 | Sessions ouvertes, compteurs d'essais (`rate_limits`) | Nulle part, volontairement | Les personnes se reconnectent |
@@ -48,7 +48,7 @@ bash scripts/db-backup.sh
 **La restauration efface les comptes et les données de la base visée.** Elle se fait en une seule transaction : si elle échoue, rien ne change.
 
 1. Choisir la base. En cas d'incident, restaurer d'abord dans un **projet neuf** ou le projet de développement, vérifier, puis seulement toucher à la production.
-2. Mettre la base au **même schéma** que la sauvegarde. Le nom du fichier porte la dernière migration (`…-schema-20261219090000…`) : se placer sur le code correspondant, puis `npx supabase db push` (sans `--include-seed` : les référentiels sont dans la sauvegarde).
+2. Mettre la base au **même schéma** que la sauvegarde. Le nom du fichier porte la dernière migration (`…-schema-20261219090000…`) : se placer sur le code correspondant, puis `npx supabase db push --remote=<référence-de-la-base-visée>` (sans `--include-seed` : les référentiels sont dans la sauvegarde ; sans `--remote`, la commande agit sur la base locale).
 3. Mettre le site en pause le temps de l'opération (Vercel > Deployments, ou retirer le domaine), pour que personne n'écrive entre-temps.
 4. Restaurer, dans Git Bash :
 
