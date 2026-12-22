@@ -35,20 +35,21 @@ export async function verifyTurnstile(token: unknown, remoteIp: string | null = 
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
-    if (!response.ok) {
-      logger.warn("turnstile.http_error", { status: response.status });
+    // Cloudflare donne ses codes même avec une réponse en erreur (400 pour une clé inconnue).
+    // Une page d'erreur n'est pas forcément du JSON ; une réponse 200 illisible reste une panne.
+    const verdict = (await (response.ok ? response.json() : response.json().catch(() => ({})))) as Verdict;
+    if (response.ok && verdict.success === true) return "valid";
+
+    const listed = verdict["error-codes"];
+    const codes = Array.isArray(listed) ? listed.filter((code): code is string => typeof code === "string") : [];
+    if (codes.some((code) => serverSideCodes.has(code))) {
+      logger.error("turnstile.service_error", { status: response.status, codes });
       return "unavailable";
     }
+    if (response.ok) return "invalid";
 
-    const verdict = (await response.json()) as Verdict;
-    if (verdict.success === true) return "valid";
-
-    const codes = Array.isArray(verdict["error-codes"]) ? (verdict["error-codes"] as unknown[]) : [];
-    if (codes.some((code) => typeof code === "string" && serverSideCodes.has(code))) {
-      logger.error("turnstile.service_error", { codes });
-      return "unavailable";
-    }
-    return "invalid";
+    logger.warn("turnstile.http_error", { status: response.status, codes });
+    return "unavailable";
   } catch (error) {
     logger.warn("turnstile.unreachable", { error });
     return "unavailable";
