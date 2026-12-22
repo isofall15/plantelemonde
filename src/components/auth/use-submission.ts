@@ -1,12 +1,17 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError as isUnknownAction } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import type { ActionResult } from "@/lib/security/action-handler";
 import type { ErrorCode } from "@/lib/security/errors";
 
-/** Ce qui a empêché l'envoi d'aboutir. `network` : la requête n'a pas reçu de réponse. */
-export type Failure = { code: ErrorCode | "network"; retryAfterSeconds?: number | undefined };
+/**
+ * Ce qui a empêché l'envoi d'aboutir. `network` : la requête n'a pas reçu de réponse.
+ * `outdated` : le site a été mis à jour depuis que la page est ouverte, et le serveur ne connaît
+ * plus l'action demandée ; réessayer ne sert à rien, il faut recharger.
+ */
+export type Failure = { code: ErrorCode | "network" | "outdated"; retryAfterSeconds?: number | undefined };
 
 type Data = { redirectTo: string } | null;
 
@@ -55,8 +60,8 @@ export function useSubmission() {
         return true;
       }
       outcome = result.error;
-    } catch {
-      outcome = { code: "network" };
+    } catch (error) {
+      outcome = { code: isUnknownAction(error) ? "outdated" : "network" };
     }
 
     running.current = false;

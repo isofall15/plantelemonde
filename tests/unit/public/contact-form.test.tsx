@@ -1,6 +1,7 @@
 // Le formulaire de contact dans le navigateur : ce qu'il vérifie, ce qu'il envoie, ce qu'il garde.
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { UnrecognizedActionError } from "next/dist/client/components/unrecognized-action-error";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ContactForm } from "@/components/contact/contact-form";
@@ -77,6 +78,16 @@ describe("formulaire de contact", () => {
     expect(await screen.findAllByText(t.validation.required)).toHaveLength(3);
     expect(screen.getByText(shown(t.validation.messageTooShort.replace("{min}", "10")))).toBeInTheDocument();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it("après une mise à jour du site, propose de recharger la page", async () => {
+    send.mockRejectedValue(new UnrecognizedActionError("Server Action was not found"));
+    const user = await fill();
+    await submit(user);
+
+    expect(await screen.findByText(shown(t.errors.outdated))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: t.errors.reload })).toBeInTheDocument();
+    expect(screen.getByLabelText(t.fields.message)).toHaveValue("Je voudrais planter des arbres.");
   });
 
   it.each([

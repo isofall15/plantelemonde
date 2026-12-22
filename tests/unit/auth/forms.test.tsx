@@ -2,6 +2,7 @@
 // captcha, renvoi du code, et la place du compte dans l'en-tête.
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { UnrecognizedActionError } from "next/dist/client/components/unrecognized-action-error";
 import { NextIntlClientProvider } from "next-intl";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +16,8 @@ import { RESEND_DELAY_SECONDS, VerifyForm } from "@/components/auth/verify-form"
 
 import { messages, renderWithIntl } from "../helpers/render-with-intl";
 
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   usePathname: () => "/",
   useParams: () => ({}),
   useSearchParams: () => new URLSearchParams(),
@@ -180,6 +182,24 @@ describe("inscription", () => {
     expect(field(t.fields.lastName)).toHaveValue("Diatta");
     expect(field(t.fields.password)).toHaveValue("Baobab2026");
     expect(submitButton(t.signUp.submit)).toBeEnabled();
+  });
+
+  // Vu en ligne le 2026-12-22 : une page restée ouverte pendant une mise à jour disait « pas de
+  // connexion », et chaque nouvel essai échouait pareil.
+  it("après une mise à jour du site, propose de recharger la page au lieu d'accuser le réseau", async () => {
+    const reload = vi.fn();
+    Object.defineProperty(window, "location", { configurable: true, value: { search: "", assign, reload } });
+    actions.signUpAction.mockRejectedValue(new UnrecognizedActionError("Server Action was not found"));
+    const user = userEvent.setup();
+    renderWithIntl(<SignUpForm />);
+    await fill(user);
+
+    await user.click(submitButton(t.signUp.submit));
+
+    expect(await screen.findByText(shown(t.errors.outdated))).toBeInTheDocument();
+    expect(screen.queryByText(shown(t.errors.network))).toBeNull();
+    await user.click(screen.getByRole("button", { name: t.errors.reload }));
+    expect(reload).toHaveBeenCalledOnce();
   });
 
   it("le bouton est bloqué pendant l'envoi : deux appuis ne font qu'un compte", async () => {

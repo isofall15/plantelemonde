@@ -3,6 +3,7 @@
 // (tests/integration/admin/).
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { Trash2 } from "lucide-react";
+import { UnrecognizedActionError } from "next/dist/client/components/unrecognized-action-error";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountControls } from "@/components/admin/account-controls";
@@ -211,6 +212,18 @@ describe("décisions sur une déclaration", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.failed);
   });
 
+  it("après une mise à jour du site, propose de recharger au lieu d'accuser la connexion", async () => {
+    actions.removePlantationAction.mockRejectedValue(new UnrecognizedActionError("Server Action was not found"));
+    show();
+    click(t2.remove);
+    write("Fraude");
+    fireEvent.click(screen.getByRole("checkbox"));
+    click(t2.removeSubmit);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.outdated);
+    expect(screen.getByRole("button", { name: t.errors.reload })).toBeInTheDocument();
+  });
+
   it("montre le refus d'une approbation, et laisse réessayer", async () => {
     answer(409, { error: { code: "CONFLICT" } });
     show();
@@ -383,6 +396,16 @@ describe("état et rôles d'un compte", () => {
     click(t3.roles.confirm);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.failed);
+  });
+
+  it("après une mise à jour du site, propose de recharger la page", async () => {
+    actions.grantRoleAction.mockRejectedValue(new UnrecognizedActionError("Server Action was not found"));
+    show();
+    roleButton("admin");
+    click(t3.roles.confirm);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(t.errors.outdated);
+    expect(screen.getByRole("button", { name: t.errors.reload })).toBeInTheDocument();
   });
 });
 

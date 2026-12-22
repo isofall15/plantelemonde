@@ -141,7 +141,9 @@
       "ACCOUNT_SUSPENDED": "This account is suspended. Call us to talk about it.",
       "RATE_LIMITED": "Too many tries. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "SERVICE_UNAVAILABLE": "The service is not responding right now. Try again in a moment.",
-      "generic": "Something did not work. Reload the page, then try again."
+      "generic": "Something did not work. Reload the page, then try again.",
+      "outdated": "The site has just been updated. Reload the page, then start again.",
+      "reload": "Reload the page"
     },
     "captcha": {
       "label": "Robot check",
@@ -715,7 +717,9 @@
       "network": "No connection. Your message is still on screen: try again.",
       "captcha": "Wait for the anti-robot check to finish, then try again.",
       "rateLimited": "Too many messages. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
-      "generic": "The message was not sent. Your text is still on screen: try again, or call us."
+      "generic": "The message was not sent. Your text is still on screen: try again, or call us.",
+      "outdated": "The site has just been updated. Keep a copy of your message, then reload the page.",
+      "reload": "Reload the page"
     }
   },
   "donate": {},
@@ -891,7 +895,9 @@
     "security": {
       "title": "Security"
     },
-    "unsent": "Some trees have not been sent from this phone yet. They will be lost."
+    "unsent": "Some trees have not been sent from this phone yet. They will be lost.",
+    "outdated": "The site has just been updated. Reload the page, then start again.",
+    "reload": "Reload the page"
   },
   "admin": {
     "nav": {
@@ -910,7 +916,8 @@
       "forbidden": "You are not allowed to do this.",
       "notFound": "This no longer exists.",
       "failed": "That didn’t work. Check your connection, then try again.",
-      "reload": "Reload the page"
+      "reload": "Reload the page",
+      "outdated": "The site has just been updated. Reload the page, then start again."
     },
     "overview": {
       "trees": "Declarations",

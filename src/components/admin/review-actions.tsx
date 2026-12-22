@@ -12,7 +12,7 @@ import { MODERATION_NOTE_MAX_LENGTH } from "@/lib/validations/plantation";
 import { removePlantationAction } from "@/services/admin/actions";
 import type { ReviewDetails } from "@/services/admin/review";
 
-import { ActionError, ConfirmDialog } from "./confirm-dialog";
+import { ActionError, ConfirmDialog, thrownCodeOf } from "./confirm-dialog";
 
 type Decision = Exclude<QueueDone, "approve">;
 
@@ -60,8 +60,8 @@ export function ReviewActions({ id, seenAt, can, own, hasPhoto, back }: ReviewAc
     try {
       const result = await removePlantationAction({ id, seen_at: seenAt, reason, confirm: true });
       return result.ok ? null : result.error.code;
-    } catch {
-      return "NETWORK";
+    } catch (error) {
+      return thrownCodeOf(error);
     }
   }
 
