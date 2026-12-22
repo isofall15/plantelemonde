@@ -13,7 +13,7 @@ Deux environnements, deux projets Supabase **distincts** :
 | Turnstile | Clés de test de Cloudflare | Widget réel |
 | Comptes d'essai | Créés puis effacés par la suite de fumée | **Aucun** |
 
-**État au 19 décembre 2026 :** aucun projet Supabase hébergé n'est branché (Vercel porte des valeurs factices), la branche `main` n'existe pas encore sur GitHub, et Vercel publie `development` sur www.plantelemonde.com.
+**État au 22 décembre 2026 :** Vercel publie `development` sur www.plantelemonde.com, relié au projet Supabase de production, avec Turnstile et Resend réels. Il n'y a pas encore de projet de préproduction (les aperçus gardent des valeurs factices), et la branche `main` n'existe pas encore sur GitHub.
 
 ## 1. Comptes et services
 
@@ -24,7 +24,7 @@ Deux environnements, deux projets Supabase **distincts** :
 
 ## 2. Chaque projet Supabase (préproduction d'abord)
 
-- [ ] Migrations et référentiels : `npx supabase link --project-ref <ref>`, puis `npx supabase db push --dry-run`, puis `npx supabase db push --include-seed`.
+- [ ] Migrations et référentiels : `npx supabase db push --remote=<ref> --dry-run`, puis `npx supabase db push --remote=<ref> --include-seed`. Sans `--remote`, la commande agit sur la base locale.
 - [ ] Schéma exposé par l'API : `public` seulement.
 - [ ] Authentification : tous les réglages de `docs/SUPABASE_SETUP.md`, 7.1 (code à **6 chiffres**, 10 minutes, mot de passe de 8 caractères avec lettres et chiffres, confirmation d'adresse).
 - [ ] Modèles d'e-mail collés depuis `supabase/templates/` (7.2), SMTP Resend, limite d'e-mails par heure relevée.
@@ -74,11 +74,11 @@ Aucun `vercel.json` : la détection de Next.js suffit, et les en-têtes viennent
 1. [ ] **Créer `main` sur GitHub** depuis l'état de `development` qui précède cette version (bouton *Branches > New branch*). On ne pousse rien sur `main` depuis un ordinateur.
 2. [ ] `npm run verify` et `npm run test:e2e` verts sur la branche de travail.
 3. [ ] Demande de fusion vers `development` : CI verte, relecture, fusion.
-4. [ ] Vercel déploie la préproduction. `npx supabase db push` sur `plantelemonde-dev` si la version porte des migrations.
+4. [ ] Vercel déploie la préproduction. `npx supabase db push --remote=<ref de plantelemonde-dev>` si la version porte des migrations.
 5. [ ] Suite de fumée complète sur la préproduction (section 7).
 6. [ ] Essai à la main sur un téléphone : inscription avec une vraie adresse, code reçu, plantation, validation, compteur.
 7. [ ] Demande de fusion de `development` vers `main`. **Accord explicite exigé.**
-8. [ ] Juste avant la fusion : sauvegarde de la production, puis `npx supabase db push` sur `plantelemonde-prod`.
+8. [ ] Juste avant la fusion : sauvegarde de la production, puis `npx supabase db push --remote=<ref de plantelemonde-prod>`.
 9. [ ] Fusion : Vercel publie.
 10. [ ] Suite de fumée en lecture seule sur la production.
 11. [ ] Premier superadministrateur (`docs/SUPABASE_SETUP.md`, section 8).
