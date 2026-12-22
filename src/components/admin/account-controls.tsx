@@ -19,7 +19,7 @@ import {
 } from "@/services/admin/actions";
 import type { AccountDetails } from "@/services/admin/accounts";
 
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog, thrownCodeOf } from "./confirm-dialog";
 
 type Change =
   | { kind: "suspend" }
@@ -66,8 +66,8 @@ export function AccountControls({ account }: AccountControlsProps) {
     try {
       const result = await send(account.id, current, account.self, reason);
       code = result.ok ? null : result.error.code;
-    } catch {
-      return "NETWORK";
+    } catch (error) {
+      return thrownCodeOf(error);
     }
 
     if (code === "UNAUTHENTICATED") {

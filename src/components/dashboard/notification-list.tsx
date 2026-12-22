@@ -2,8 +2,10 @@
 
 import { ArrowRight, Check, CheckCheck, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { unstable_isUnrecognizedActionError as isUnknownAction } from "next/navigation";
 import { useState } from "react";
 
+import { ReloadAlert } from "@/components/layout/reload-alert";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -38,16 +40,16 @@ export function NotificationList({ items, unread }: NotificationListProps) {
   // Ce que la personne a lu depuis que la page est affichée.
   const [readIds, setReadIds] = useState<ReadonlySet<string>>(new Set());
   const [allRead, setAllRead] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"failed" | "outdated" | null>(null);
 
   async function run(call: () => Promise<ActionResult<null>>, done: () => void) {
-    setFailed(false);
+    setFailure(null);
     try {
       const result = await call();
       if (result.ok) done();
-      else setFailed(true);
-    } catch {
-      setFailed(true);
+      else setFailure("failed");
+    } catch (error) {
+      setFailure(isUnknownAction(error) ? "outdated" : "failed");
     }
   }
 
@@ -73,7 +75,8 @@ export function NotificationList({ items, unread }: NotificationListProps) {
         </div>
       )}
 
-      {failed && <Alert variant="error" title={common("failed")} />}
+      {failure === "failed" && <Alert variant="error" title={common("failed")} />}
+      {failure === "outdated" && <ReloadAlert title={common("outdated")} action={common("reload")} />}
 
       <ul className="flex flex-col gap-3">
         {items.map((item) => {

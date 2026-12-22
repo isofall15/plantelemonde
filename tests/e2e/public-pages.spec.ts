@@ -169,4 +169,25 @@ test.describe("formulaire de contact", () => {
     await expect(page.getByLabel(fr.contact.fields.fullName, { exact: true })).toHaveValue("Awa Diatta");
     await expect(page.getByLabel(fr.contact.fields.message, { exact: true })).toHaveValue("Nous voudrions planter des arbres avec vous.");
   });
+
+  // Une page restée ouverte pendant une mise à jour du site demande une action que le serveur ne
+  // connaît plus. C'est le vrai serveur qui la refuse ici : seul l'identifiant demandé est changé.
+  test("après une mise à jour du site, propose de recharger la page", async ({ page }) => {
+    await fill(page);
+    await page.route("**/fr/contact**", (route) => {
+      const headers = route.request().headers();
+      const action = headers["next-action"];
+      if (!action) return route.fallback();
+      return route.continue({ headers: { ...headers, "next-action": "0".repeat(action.length) } });
+    });
+
+    await page.getByRole("button", { name: fr.contact.submit }).click();
+
+    await expect(page.getByRole("alert").filter({ hasText: fr.contact.errors.outdated })).toBeVisible();
+    await expect(page.getByLabel(fr.contact.fields.message, { exact: true })).toHaveValue("Nous voudrions planter des arbres avec vous.");
+    await page.unroute("**/fr/contact**");
+    await page.getByRole("button", { name: fr.contact.errors.reload }).click();
+    await expect(page.getByText(fr.contact.errors.outdated)).toBeHidden();
+    await expect(page.getByRole("button", { name: fr.contact.submit })).toBeVisible();
+  });
 });

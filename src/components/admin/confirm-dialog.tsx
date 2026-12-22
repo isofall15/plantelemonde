@@ -2,6 +2,7 @@
 
 import { RotateCw, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { unstable_isUnrecognizedActionError as isUnknownAction } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
@@ -9,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
+
+/** Le code d'une action serveur qui n'a rendu aucune réponse : site mis à jour, ou réseau coupé. */
+export function thrownCodeOf(error: unknown): "OUTDATED" | "NETWORK" {
+  return isUnknownAction(error) ? "OUTDATED" : "NETWORK";
+}
 
 /** Ce que l'écran sait dire d'une action refusée. */
 function errorKeyOf(code: string) {
@@ -20,6 +26,8 @@ function errorKeyOf(code: string) {
       return "forbidden";
     case "NOT_FOUND":
       return "notFound";
+    case "OUTDATED":
+      return "outdated";
     default:
       return "failed";
   }
@@ -32,7 +40,7 @@ export function ActionError({ code }: { code: string }) {
   return (
     <div className="flex flex-col gap-3">
       <Alert variant="error" title={t(key)} />
-      {(key === "conflict" || key === "notFound") && (
+      {(key === "conflict" || key === "notFound" || key === "outdated") && (
         <Button variant="secondary" icon={RotateCw} onClick={() => window.location.reload()} className="px-4">
           {t("reload")}
         </Button>

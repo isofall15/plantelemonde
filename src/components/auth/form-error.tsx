@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
+import { ReloadAlert } from "@/components/layout/reload-alert";
 import { Alert } from "@/components/ui/alert";
 
 import type { Failure } from "./use-submission";
@@ -10,6 +11,7 @@ import type { Failure } from "./use-submission";
 export function FormError({ failure }: { failure: Failure | null }) {
   const t = useTranslations("auth");
   if (!failure) return null;
+  if (failure.code === "outdated") return <ReloadAlert title={t("errors.outdated")} action={t("errors.reload")} />;
 
   const { code, retryAfterSeconds = 60 } = failure;
   const message = () => {

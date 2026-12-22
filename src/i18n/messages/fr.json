@@ -141,7 +141,9 @@
       "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Appelez-nous pour en parler.",
       "RATE_LIMITED": "Trop d’essais. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
       "SERVICE_UNAVAILABLE": "Le service ne répond pas pour le moment. Réessayez dans un instant.",
-      "generic": "Quelque chose n’a pas marché. Rechargez la page, puis réessayez."
+      "generic": "Quelque chose n’a pas marché. Rechargez la page, puis réessayez.",
+      "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez.",
+      "reload": "Recharger la page"
     },
     "captcha": {
       "label": "Vérification anti-robot",
@@ -715,7 +717,9 @@
       "network": "Pas de connexion. Votre message est gardé à l’écran : réessayez.",
       "captcha": "Attendez la fin de la vérification anti-robot, puis réessayez.",
       "rateLimited": "Trop de messages. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
-      "generic": "Le message n’est pas parti. Votre texte est gardé à l’écran : réessayez, ou appelez-nous."
+      "generic": "Le message n’est pas parti. Votre texte est gardé à l’écran : réessayez, ou appelez-nous.",
+      "outdated": "Le site vient d’être mis à jour. Gardez une copie de votre message, puis rechargez la page.",
+      "reload": "Recharger la page"
     }
   },
   "donate": {},
@@ -891,7 +895,9 @@
     "security": {
       "title": "Sécurité"
     },
-    "unsent": "Des arbres ne sont pas encore envoyés par ce téléphone. Ils seront perdus."
+    "unsent": "Des arbres ne sont pas encore envoyés par ce téléphone. Ils seront perdus.",
+    "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez.",
+    "reload": "Recharger la page"
   },
   "admin": {
     "nav": {
@@ -910,7 +916,8 @@
       "forbidden": "Vous n’avez pas le droit de faire cela.",
       "notFound": "Ça n’existe plus.",
       "failed": "Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.",
-      "reload": "Recharger la page"
+      "reload": "Recharger la page",
+      "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez."
     },
     "overview": {
       "trees": "Les déclarations",

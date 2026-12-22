@@ -9,6 +9,7 @@ import type { z } from "zod";
 
 import { TurnstileWidget, useTurnstile } from "@/components/auth/turnstile";
 import { useSubmission, type Failure } from "@/components/auth/use-submission";
+import { ReloadAlert } from "@/components/layout/reload-alert";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
@@ -118,7 +119,11 @@ export function ContactForm() {
       </div>
 
       <TurnstileWidget round={round} onToken={setToken} locale={locale} />
-      {failure && <Alert variant="error" title={explain(failure)} />}
+      {failure?.code === "outdated" ? (
+        <ReloadAlert title={t("errors.outdated")} action={t("errors.reload")} />
+      ) : (
+        failure && <Alert variant="error" title={explain(failure)} />
+      )}
       <Button type="submit" size="lg" icon={Send} loading={formState.isSubmitting} className="w-full">
         {t("submit")}
       </Button>
