@@ -64,8 +64,12 @@ test("la fiche d'un arbre correspond à sa référence visuelle", { tag: "@visua
 });
 
 test("la page des nouvelles correspond à sa référence visuelle", { tag: "@visual" }, async ({ context, page, baseURL }) => {
-  const { error } = await trustedClient().from("notifications").update({ created_at: WHEN }).eq("user_id", planter.id);
-  if (error) throw new Error(`Date des nouvelles impossible à fixer : ${error.message}`);
+  // Deux heures distinctes, sinon la liste départage les deux nouvelles par leur identifiant, tiré
+  // au hasard : la référence changerait d'un passage à l'autre.
+  for (const [type, at] of [["reaction.received", WHEN], ["comment.received", "2026-12-01T10:05:00.000Z"]]) {
+    const { error } = await trustedClient().from("notifications").update({ created_at: at }).eq("user_id", planter.id).eq("type", type);
+    if (error) throw new Error(`Date des nouvelles impossible à fixer : ${error.message}`);
+  }
   await context.addCookies([...planter.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr/dashboard/notifications", { waitUntil: "networkidle" });
