@@ -81,6 +81,13 @@ afterEach(() => {
 describe("PlantationCard", () => {
   const render = (card: GalleryCard, priority = false) => renderWithIntl(<PlantationCard card={card} priority={priority} />);
 
+  it("sans auteur ni compteurs, ne garde pas sous le message un bloc vide et son espacement", () => {
+    render(makeCard(1, { planter: null }));
+    const message = screen.getByText("Message 1");
+
+    expect(message.parentElement!.lastElementChild).toBe(message);
+  });
+
   it("montre la photo avec ses deux variantes, la largeur choisie par la grille et un texte alternatif", () => {
     render(makeCard(1));
     const image = screen.getByRole("img", { name: "Photo de l’arbre\u00a0: Baobab 1, Kafountine, Sénégal" });
