@@ -2,19 +2,22 @@
 
 import { CircleAlert, CloudUpload, LogIn, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useSyncExternalStore } from "react";
 
 import { useLocalTrees } from "@/hooks/use-local-trees";
 import type { Locale } from "@/i18n/locales";
 import { localizedPath, loginPath } from "@/lib/auth/private-paths";
+import { subscribeOutbox, unsentMessageCount } from "@/lib/offline/events";
 import type { OutboxItem } from "@/lib/offline/outbox";
 
 type Summary = { icon: LucideIcon; text: string; href: string; action: string };
 
-/** La ligne sous l'en-tête qui dit où en sont les arbres gardés sur le téléphone. */
+/** La ligne sous l'en-tête qui dit où en sont les envois gardés sur le téléphone : arbres, messages. */
 export function SyncStatus() {
   const t = useTranslations("offline.sync");
   const locale = useLocale() as Locale;
   const trees = useLocalTrees();
+  const messages = useSyncExternalStore(subscribeOutbox, unsentMessageCount, () => 0);
 
   const has = (...statuses: OutboxItem["status"][]) => trees.some((tree) => statuses.includes(tree.status));
   const see = { href: localizedPath("/dashboard/plantations", locale), action: t("see") };
@@ -29,7 +32,18 @@ export function SyncStatus() {
     return { icon: CloudUpload, text: t("pending", { count: trees.length }), ...see };
   }
 
-  const shown = trees.length > 0 ? summary() : null;
+  // Les arbres passent devant : ils peuvent demander une correction.
+  const shown: Summary | null =
+    trees.length > 0
+      ? summary()
+      : messages > 0
+        ? {
+            icon: CloudUpload,
+            text: t("messages", { count: messages }),
+            href: localizedPath("/dashboard/messages", locale),
+            action: t("see"),
+          }
+        : null;
 
   return (
     // La région reste dans la page : un lecteur d'écran annonce ce qui y change.

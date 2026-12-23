@@ -1,4 +1,4 @@
-import { ArrowRight, FlagOff, MessageCircle, TreeDeciduous, User } from "lucide-react";
+import { ArrowRight, FlagOff, Mail, MessageCircle, TreeDeciduous, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ClientMessages } from "@/components/layout/client-messages";
@@ -15,7 +15,7 @@ import type { ReportGroup, ReportQueue, ReportedContent } from "@/services/admin
 import { AdminShell } from "./admin-shell";
 import { ReportActions } from "./report-actions";
 
-const typeIcons = { comment: MessageCircle, plantation: TreeDeciduous, profile: User } as const;
+const typeIcons = { comment: MessageCircle, plantation: TreeDeciduous, profile: User, message: Mail } as const;
 
 /** Les décisions qui ont un sens : rien à masquer sur un compte, ni sur un contenu disparu. */
 function actionsFor(content: ReportedContent | null): ReportAction[] {
@@ -42,6 +42,18 @@ function Content({ group, admin }: { group: ReportGroup; admin: boolean }) {
         <Link href={{ pathname: "/galerie/arbre/[id]", params: { id: content.plantationId } }} prefetch={false}>
           {t("see")}
         </Link>
+      </div>
+    );
+  }
+
+  if (content.type === "message") {
+    return (
+      <div className="flex flex-col gap-2">
+        <blockquote className="border-s-4 border-border ps-3 text-body break-words whitespace-pre-line">
+          {content.text}
+        </blockquote>
+        <p className="text-caption text-gray">{t("by", { name: name(content.author.name) })}</p>
+        <p className="text-caption text-gray">{content.visible ? t("messageOnly") : t("hidden")}</p>
       </div>
     );
   }

@@ -745,3 +745,50 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** une file (`/admin/signalements`) groupée par contenu, du plus anciennement signalé au plus récent, avec masquer, supprimer, avertir et classer sans suite. Masquer un arbre le passe en `flagged` (hors publication, réversible) ; le supprimer réutilise la suppression de la modération, motif obligatoire, photos comprises. Un compte ne se suspend que depuis sa fiche. Chaque décision est journalisée ; les personnes qui ont signalé et l'auteur sont prévenus.
 - **Reporté au Prompt 24 :** historique, filtres, suspension depuis la file.
 - **Source :** Prompt 19.
+
+## D-098 — Messagerie : dans l'espace personnel, pas dans un groupe `(private)`
+
+- **Date :** 2026-12-23
+- **Contexte :** le Prompt 20 cite `src/app/[locale]/(private)/dashboard/messages/`.
+- **Décision :** les pages sont sous `(dashboard)/dashboard/messages/`. L'arborescence de `CLAUDE.md`, section 4, prévaut ; la garde d'accès est la même.
+- **Source :** Prompt 20.
+
+## D-099 — Messagerie : écriture par le serveur, lecture sous RLS
+
+- **Date :** 2026-12-23
+- **Décision :** comme D-092, aucune politique n'autorise le navigateur à écrire. Les fonctions `start_conversation`, `send_message`, `read_conversation`, `file_conversation` et `set_block` sont réservées à la clé Service Role, revérifient la personne et appliquent blocage et plafonds dans la même transaction. La lecture est tenue par la RLS ; la liste et l'en-tête d'une conversation passent par `conversation_list` et `conversation_view` (`SECURITY DEFINER`), pour ne jamais montrer quand l'autre a lu ou archivé.
+- **Source :** Prompt 20.
+
+## D-100 — Messagerie en temps réel : le signal vide du canal secret
+
+- **Date :** 2026-12-23
+- **Contexte :** le Prompt 20 demande un abonnement Realtime limité aux conversations de la personne, autorisé par RLS. Les cookies de session sont `HttpOnly` (D-036) : le navigateur n'a pas de jeton à donner à Realtime.
+- **Décision :** reprendre D-094. À chaque message, la base envoie un signal **sans contenu** sur le canal secret de chacun des deux participants ; la page relit alors par l'API, où la RLS s'applique. Aucune table n'est publiée. Sans temps réel, relecture toutes les 15 secondes ; en économie de données, pas de temps réel et relecture toutes les 60 secondes.
+- **Source :** Prompt 20.
+
+## D-101 — On écrit à une personne depuis son profil public
+
+- **Date :** 2026-12-23
+- **Décision :** le dialogue « Nouvelle conversation » s'ouvre depuis `/profil/[id]`. Il n'y a ni annuaire ni recherche de personnes.
+- **Justification :** un annuaire exposerait les comptes et servirait le démarchage. La table des conversations prévoit un contexte (produit, boutique) que la marketplace utilisera ; aucune route ne le renseigne encore.
+- **Source :** Prompt 20.
+
+## D-102 — Messagerie : anti-spam
+
+- **Date :** 2026-12-23
+- **Décision :** 1 000 caractères ; 10 messages par minute et 200 par jour ; 10 nouvelles conversations par 24 heures ; un même texte d'au moins 20 lettres ou chiffres refusé à la quatrième fois dans l'heure, où qu'il soit envoyé ; les routes ont en plus leur limite d'appel. Trois personnes différentes avec un signalement ouvert contre un compte ou ses messages le mettent en sourdine jusqu'à la décision de la modération. Le texte est affiché tel quel, sans lien cliquable, avec un avertissement quand il contient une adresse.
+- **Justification :** les plafonds sont tenus par la base, donc valables quel que soit le code qui appelle. Pas d'anti-robot dans la messagerie : il pèserait à chaque envoi sur une connexion faible.
+- **Source :** Prompt 20.
+
+## D-103 — Compte supprimé : ses conversations disparaissent pour les deux
+
+- **Date :** 2026-12-23
+- **Décision :** supprimer un compte efface ses conversations et leurs messages, y compris chez la personne avec qui il écrivait, et les annonces correspondantes.
+- **Justification :** les messages d'une personne qui part sont ses données ; une conversation à une seule voix n'a plus d'usage.
+- **Source :** Prompt 20.
+
+## D-104 — Messagerie : la modération ne voit que le message signalé
+
+- **Date :** 2026-12-23
+- **Décision :** la file des signalements montre le message signalé, sans le reste de la conversation, et chaque affichage est noté au journal d'audit (`report.message_viewed`). La modération n'a aucun droit de lecture sur les tables de la messagerie.
+- **Source :** Prompt 20.

@@ -5,7 +5,13 @@ import type { ErrorCode } from "@/lib/security/errors";
 
 export type SocialErrorCode = ErrorCode | "network" | "banned";
 
-export type SocialFailure = { ok: false; code: SocialErrorCode; retryAfterSeconds?: number | undefined };
+export type SocialFailure = {
+  ok: false;
+  code: SocialErrorCode;
+  retryAfterSeconds?: number | undefined;
+  /** Ce que le serveur précise : quel champ, ou quelle raison de refus. */
+  fields?: string[] | undefined;
+};
 
 export type SocialResult<T> = { ok: true; data: T } | SocialFailure;
 
@@ -16,11 +22,11 @@ type Body = {
 
 export async function socialRequest<T>(
   path: string,
-  options: { method?: "GET" | "POST" | "DELETE"; body?: object; signal?: AbortSignal } = {},
+  options: { method?: "GET" | "POST" | "DELETE"; body?: object; signal?: AbortSignal; fetcher?: typeof fetch } = {},
 ): Promise<SocialResult<T>> {
-  const { method = "GET", body, signal } = options;
+  const { method = "GET", body, signal, fetcher = fetch } = options;
   try {
-    const response = await fetch(path, {
+    const response = await fetcher(path, {
       method,
       credentials: "same-origin",
       cache: "no-store",
@@ -36,6 +42,7 @@ export async function socialRequest<T>(
       ok: false,
       code: banned ? "banned" : (error?.code ?? "INTERNAL"),
       retryAfterSeconds: error?.retryAfterSeconds,
+      fields: error?.fields,
     };
   } catch {
     // Coupure, délai dépassé, ou portail Wi-Fi qui répond autre chose que du JSON.

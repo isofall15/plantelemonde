@@ -18,11 +18,12 @@ export type RealtimeLike = {
 export function watchChannel(
   client: RealtimeLike,
   name: string,
-  handlers: { onSignal: () => void; onStatus: (connected: boolean) => void },
+  handlers: { onSignal: () => void; onStatus: (connected: boolean) => void; onMessage?: () => void },
 ): () => void {
   const channel = client.channel(name) as Channel;
-  channel
-    .on("broadcast", { event: "notification" }, handlers.onSignal)
-    .subscribe((status) => handlers.onStatus(status === "SUBSCRIBED"));
+  // La messagerie passe par le même canal : un signal de plus, sans contenu lui non plus.
+  if (handlers.onMessage) channel.on("broadcast", { event: "message" }, handlers.onMessage);
+  channel.on("broadcast", { event: "notification" }, handlers.onSignal);
+  channel.subscribe((status) => handlers.onStatus(status === "SUBSCRIBED"));
   return () => void client.removeChannel(channel as never);
 }

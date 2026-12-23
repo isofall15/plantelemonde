@@ -199,7 +199,7 @@
       "dashboard": "My space",
       "logOut": "Log me out",
       "logOutFailed": "No connection: you are still logged in. Try again.",
-      "unsent": "Some trees have not been sent yet. They will be lost if you log out.",
+      "unsent": "Some trees or messages have not been sent yet. They will be lost if you sign out.",
       "leave": "Log out anyway",
       "stay": "Stay logged in"
     }
@@ -757,7 +757,8 @@
       "label": "My space",
       "overview": "Home",
       "trees": "My trees",
-      "settings": "Settings"
+      "settings": "Settings",
+      "messages": "Messages"
     },
     "listen": "Listen",
     "stopListening": "Stop listening",
@@ -808,7 +809,9 @@
       "older": "See older news",
       "newest": "Back to the latest",
       "pageTitle": "My news",
-      "description": "Everything that happened to your trees and your reports."
+      "description": "Everything that happened to your trees, your messages and your reports.",
+      "message": "You have received a message.",
+      "reply": "Read and reply"
     },
     "trees": {
       "title": "My trees",
@@ -913,7 +916,7 @@
     "security": {
       "title": "Security"
     },
-    "unsent": "Some trees have not been sent from this phone yet. They will be lost.",
+    "unsent": "Some trees or messages have not been sent by this phone yet. They will be lost.",
     "outdated": "The site has just been updated. Reload the page, then start again.",
     "reload": "Reload the page"
   },
@@ -1173,7 +1176,8 @@
       "types": {
         "comment": "Comment",
         "plantation": "Tree",
-        "profile": "Profile"
+        "profile": "Profile",
+        "message": "Private message"
       },
       "by": "Written by {name}",
       "owner": "Planted by {name}",
@@ -1193,7 +1197,8 @@
       "reason": "Reason sent to the planter",
       "confirmRemove": "I confirm the permanent deletion",
       "older": "See the next reports",
-      "first": "Back to the start"
+      "first": "Back to the start",
+      "messageOnly": "Only this message is visible: the rest of the conversation stays private."
     }
   },
   "marketplace": {},
@@ -1223,14 +1228,14 @@
       "collect": {
         "account": "Your account: first name, last name, email address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
         "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
-        "social": "Your exchanges: your comments, your reactions, your reports and the news addressed to you.",
+        "social": "Your exchanges: your comments, your reactions, your private messages, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
       },
       "publicTitle": "What is public",
-      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. The exact position, email address and password are never published.",
+      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. On the site, a private message is read only by the two people in the conversation; moderators only see a message that is reported to them, and that access is logged. The exact position, email address and password are never published.",
       "cookiesTitle": "Cookies and phone memory",
-      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, kept on your phone. There is no advertising and no audience tracking.",
+      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts and messages waiting to be sent, kept on your phone. There is no advertising and no audience tracking.",
       "servicesTitle": "The services that help us",
       "services": {
         "vercel": "Vercel: hosting of the site.",
@@ -1242,7 +1247,7 @@
       "durationTitle": "For how long",
       "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security.",
       "rightsTitle": "Your rights",
-      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
+      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased, as are your private conversations, for both people. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
     }
   },
   "offline": {
@@ -1265,7 +1270,8 @@
       "needsLogin": "Log in again to send your trees",
       "problem": "A tree could not be sent",
       "see": "See",
-      "logIn": "Log in"
+      "logIn": "Log in",
+      "messages": "{count, plural, one {# message to send} other {# messages to send}}"
     },
     "list": {
       "title": "Kept on this phone",
@@ -1376,6 +1382,80 @@
     "bell": {
       "title": "Notifications",
       "unread": "Unread:"
+    }
+  },
+  "messaging": {
+    "title": "My messages",
+    "description": "Your private conversations with other planters.",
+    "archivedTitle": "Archived messages",
+    "empty": "No messages yet.",
+    "emptyHint": "To write to someone: open the gallery, tap their name, then “Send a message”.",
+    "gallery": "See the gallery",
+    "archivedEmpty": "No archived conversations.",
+    "archived": "Archived",
+    "inbox": "Back to messages",
+    "more": "Show more",
+    "unread": "{count, plural, one {# unread} other {# unread}}",
+    "you": "You: {content}",
+    "removed": "Message removed",
+    "anonymous": "A PlanteleMonde planter",
+    "thread": {
+      "title": "Conversation with {name}",
+      "older": "Show earlier messages",
+      "log": "Messages",
+      "mine": "You",
+      "empty": "Write your first message.",
+      "announce": "New message from {name}: {content}",
+      "queued": "Waiting to be sent",
+      "refused": "Not sent",
+      "discard": "Discard",
+      "link": "This message contains an address. Only open it if you know the person.",
+      "report": "Report this message",
+      "options": "Options",
+      "archive": "Archive",
+      "unarchive": "Move out of archive",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this conversation on your side? The other person keeps it.",
+      "confirmDelete": "Yes, delete",
+      "cancel": "Cancel",
+      "block": "Block",
+      "unblock": "Unblock",
+      "blockConfirm": "Block this person? You will no longer be able to write to each other.",
+      "confirmBlock": "Yes, block",
+      "reportPerson": "Report this person",
+      "close": "Close",
+      "blockedByMe": "You have blocked this person.",
+      "blockedMe": "You can no longer write to this person.",
+      "inactive": "This person can no longer be reached.",
+      "muted": "Your messaging is paused after several reports. Our team will take a look.",
+      "failed": "That did not work. Try again."
+    },
+    "input": {
+      "label": "Your message",
+      "placeholder": "Write here…",
+      "send": "Send",
+      "remaining": "{count, plural, one {# character left} other {# characters left}}"
+    },
+    "errors": {
+      "queued": "No network: the message will be sent later.",
+      "network": "No connection. Try again.",
+      "queueFull": "Too many messages are waiting. Get back online.",
+      "slow": "Too many messages. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "daily": "You have reached today’s limit. Try again tomorrow.",
+      "newLimit": "You have started many conversations today. Try again tomorrow.",
+      "login": "Sign in again, then retry.",
+      "muted": "Your messaging is paused after several reports.",
+      "blocked": "You cannot write to this person.",
+      "repeated": "You have already sent this text several times. Change it.",
+      "gone": "This person can no longer be reached.",
+      "other": "The message was not sent. Try again."
+    },
+    "new": {
+      "button": "Send a message",
+      "title": "Write to {name}",
+      "close": "Close",
+      "loginPrompt": "Sign in to write.",
+      "login": "Sign in"
     }
   }
 }

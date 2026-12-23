@@ -83,6 +83,16 @@ export const apiRoutes = {
   "POST /api/reports": { auth: "user", rateLimit: { max: 20, windowSeconds: 3600 } },
   // La cloche : une lecture à l'arrivée, puis à chaque signal ou, à défaut, toutes les deux minutes.
   "GET /api/notifications/unread": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+
+  // Messagerie. Les plafonds par personne (10 messages par minute, 200 par jour, 10 nouvelles
+  // conversations par jour) sont en base (send_message, start_conversation). Une conversation ouverte
+  // se relit toutes les 15 secondes sans temps réel.
+  "GET /api/conversations": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  "POST /api/conversations": { auth: "user", rateLimit: { max: 40, windowSeconds: 3600 } },
+  "GET /api/conversations/[id]": { auth: "user", rateLimit: { max: 600, windowSeconds: 600 } },
+  "POST /api/conversations/[id]": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  "POST /api/conversations/[id]/messages": { auth: "user", rateLimit: { max: 150, windowSeconds: 600 } },
+  "POST /api/blocks": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

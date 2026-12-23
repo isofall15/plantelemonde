@@ -1,6 +1,7 @@
 // Les nouvelles que l'application sait écrire : le type enregistré en base, et sa forme à l'écran.
 // Les décisions de modération viennent de src/services/plantations/moderation.ts et
-// src/services/admin/remove.ts ; le reste, des déclencheurs et fonctions du réseau social.
+// src/services/admin/remove.ts ; le reste, des déclencheurs et fonctions du réseau social et de la
+// messagerie.
 
 export const notificationKinds = {
   "plantation.approved": "approved",
@@ -11,6 +12,7 @@ export const notificationKinds = {
   "reaction.received": "reaction",
   "report.handled": "reportHandled",
   "moderation.warning": "warning",
+  "message.received": "message",
 } as const;
 
 export type NotificationType = keyof typeof notificationKinds;

@@ -159,6 +159,8 @@ describe("privilèges accordés", () => {
     // position (gallery.test.ts). Les deux lectures de l'accueil ne montrent que ce que la galerie et
     // les profils publics montrent déjà (public-pages.test.ts). Les deux lectures du réseau social
     // ne portent que sur des arbres publiés : commentaires visibles et compteurs (social.test.ts).
+    // Les deux lectures de la messagerie sont fermées aux visiteurs : elles ne rendent à une personne
+    // que ses propres conversations, à partir de `auth.uid()` (messaging.test.ts).
     const reading = [
       "featured_planters",
       "gallery_page",
@@ -171,11 +173,10 @@ describe("privilèges accordés", () => {
       "statistics_overview",
       "statistics_summary",
     ];
+    const signedIn = [...reading, "conversation_list", "conversation_view", "rebuild_stats"].sort();
     expect(rows).toEqual([
       ...reading.map((name) => ({ role: "anon", name })),
-      ...["featured_planters", "gallery_page", "latest_plantations", "map_cities", "plantation_comments", "plantations_in_bbox", "rebuild_stats", ...reading.slice(6)].map(
-        (name) => ({ role: "authenticated", name }),
-      ),
+      ...signedIn.map((name) => ({ role: "authenticated", name })),
     ]);
   });
 });

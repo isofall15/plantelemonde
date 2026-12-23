@@ -11,8 +11,8 @@ export type ReactionType = (typeof reactionTypes)[number];
 export const reportReasons = ["spam", "insult", "fake", "shocking", "other"] as const;
 export type ReportReason = (typeof reportReasons)[number];
 
-/** Ce qui peut être signalé aujourd'hui. Produits et messages viendront avec leurs prompts. */
-export const reportTargets = ["plantation", "comment", "profile"] as const;
+/** Ce qui peut être signalé aujourd'hui. Les produits viendront avec leur prompt. */
+export const reportTargets = ["plantation", "comment", "profile", "message"] as const;
 export type ReportTarget = (typeof reportTargets)[number];
 
 /** Décisions de la modération sur un contenu signalé. */

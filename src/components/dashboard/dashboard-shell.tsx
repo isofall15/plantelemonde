@@ -1,16 +1,18 @@
-import { LayoutDashboard, Settings, TreeDeciduous } from "lucide-react";
+import { LayoutDashboard, Mail, Settings, TreeDeciduous } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { features } from "@/constants/features";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
-export type DashboardSection = "overview" | "trees" | "settings";
+export type DashboardSection = "overview" | "trees" | "messages" | "settings";
 
 const sections = [
   { id: "overview", href: "/dashboard", icon: LayoutDashboard },
   { id: "trees", href: "/dashboard/plantations", icon: TreeDeciduous },
+  ...(features.messaging ? ([{ id: "messages", href: "/dashboard/messages", icon: Mail }] as const) : []),
   { id: "settings", href: "/dashboard/parametres", icon: Settings },
 ] as const;
 
@@ -19,7 +21,7 @@ function DashboardNav({ current }: { current: DashboardSection | undefined }) {
 
   return (
     <nav aria-label={t("label")}>
-      <ul className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
+      <ul className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
         {sections.map(({ id, href, icon: Icon }) => (
           <li key={id} className="flex">
             {/* Sans préchargement : ces pages sont rendues à chaque requête. */}
@@ -46,12 +48,12 @@ type DashboardShellProps = {
   title: string;
   /** Une ligne sous le titre. */
   lead?: ReactNode;
-  /** Aucune entrée surlignée sur une page qui n'est aucune des trois (les nouvelles). */
+  /** Aucune entrée surlignée sur une page qui n'en est pas une (les nouvelles). */
   current?: DashboardSection;
   children: ReactNode;
 };
 
-/** Gabarit des pages de l'espace personnel : le titre, les trois entrées, puis le contenu. */
+/** Gabarit des pages de l'espace personnel : le titre, les entrées, puis le contenu. */
 export function DashboardShell({ title, lead, current, children }: DashboardShellProps) {
   return (
     <div className="page-ambiance flex flex-1 flex-col">

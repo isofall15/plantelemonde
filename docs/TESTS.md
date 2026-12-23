@@ -61,7 +61,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Sauvegarde et restauration | 18 | — | ✅ `tests/integration/backup/restore.test.ts` | — | Phrase secrète courte ou fausse, restauration sans confirmation, fichier incomplet |
 | Publication | 18 | — | — | ✅ `tests/smoke/` (adresse en ligne) | Jamais de compte d'essai en production |
 | Réseau social | 19 | ⬜ | ⬜ | ⬜ | XSS, anti-spam, signalements |
-| Messagerie | 20 | ⬜ | ⬜ | ⬜ | Lecture de la conversation d'un tiers |
+| Messagerie | 20 | ✅ `tests/unit/messaging/` | ✅ `tests/integration/db/messaging.test.ts`, `tests/integration/messaging/api.test.ts` | ✅ `tests/e2e/messaging.spec.ts`, `messaging.visual.spec.ts` (Linux) | Lecture de la conversation d'un tiers, écoute temps réel d'un tiers, blocage, message renvoyé deux fois, plafonds, envoi hors ligne, deux comptes supprimés au même moment |
 | Dons | 21 | ⬜ | ⬜ | ⬜ | Webhook non signé, rejoué, montant divergent |
 | Boutiques et abonnements | 22 | ⬜ | ⬜ | ⬜ | Sixième boutique, expiration, éligibilité |
 | Produits | 23 | ⬜ | ⬜ | ⬜ | Seizième produit, troisième photo, boutique suspendue |

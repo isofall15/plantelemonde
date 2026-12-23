@@ -1,9 +1,9 @@
-// La base IndexedDB de l'appareil : la file des arbres à envoyer et la personne connue. Elle est
-// lue par les pages et par le Service Worker. Elle ne contient aucun jeton.
+// La base IndexedDB de l'appareil : les files des arbres et des messages à envoyer, et la personne
+// connue. Elle est lue par les pages et par le Service Worker. Elle ne contient aucun jeton.
 
 export const DATABASE_NAME = "ptm-offline";
 
-export type StoreName = "outbox" | "identity";
+export type StoreName = "outbox" | "identity" | "messages";
 
 /**
  * Une migration par version : la n-ième fait passer de n à n + 1. Ne jamais modifier une migration
@@ -16,6 +16,7 @@ export const migrations: readonly Migration[] = [
     database.createObjectStore("outbox", { keyPath: "clientId" });
     database.createObjectStore("identity");
   },
+  (database) => void database.createObjectStore("messages", { keyPath: "clientId" }),
 ];
 
 export type DatabaseOptions = {

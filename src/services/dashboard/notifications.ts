@@ -16,6 +16,7 @@ import { fromDatabase } from "@/services/plantations/errors";
 
 const payloadSchema = z.object({ plantation_id: z.uuid() });
 const removalSchema = z.object({ reason: z.string().min(1) });
+const conversationSchema = z.object({ conversation_id: z.uuid() });
 
 /** Ces nouvelles mènent à la fiche publique, où se lisent commentaires et réactions. */
 const social = new Set<NotificationKind>(["comment", "reaction"]);
@@ -31,6 +32,8 @@ export type NotificationItem = {
   public?: true;
   /** Pourquoi l'arbre a été retiré. Les autres motifs se lisent sur la fiche de l'arbre. */
   reason?: string;
+  /** La conversation à ouvrir, pour un message reçu. */
+  conversationId?: string;
 };
 
 export type NotificationSummary = {
@@ -85,7 +88,9 @@ async function read(userId: string, limit: number, after: Cursor | null): Promis
     const target = targets.get(row.id);
     const kind = notificationKinds[row.type as NotificationType];
     const removal = kind === "removed" ? removalSchema.safeParse(row.payload) : null;
+    const thread = kind === "message" ? conversationSchema.safeParse(row.payload) : null;
     return {
+      ...(thread?.success ? { conversationId: thread.data.conversation_id } : {}),
       ...(removal?.success ? { reason: removal.data.reason } : {}),
       ...(social.has(kind) ? { public: true as const } : {}),
       id: row.id,

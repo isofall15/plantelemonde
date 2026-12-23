@@ -8,11 +8,11 @@ describe("visibleEntries", () => {
   const entries = [{ key: "plant" }, { key: "marketplace", feature: "marketplace" }] as const;
 
   it("garde une entrée sans fonctionnalité associée", () => {
-    expect(visibleEntries(entries, { marketplace: false, social: false }).map(({ key }) => key)).toEqual(["plant"]);
+    expect(visibleEntries(entries, { marketplace: false, social: false, messaging: false }).map(({ key }) => key)).toEqual(["plant"]);
   });
 
   it("garde une entrée dont la fonctionnalité est allumée", () => {
-    expect(visibleEntries(entries, { marketplace: true, social: false }).map(({ key }) => key)).toEqual(["plant", "marketplace"]);
+    expect(visibleEntries(entries, { marketplace: true, social: false, messaging: false }).map(({ key }) => key)).toEqual(["plant", "marketplace"]);
   });
 
   it("lit par défaut les indicateurs du projet, où la Marketplace est éteinte", () => {
@@ -24,7 +24,7 @@ describe("visibleEntries", () => {
 
   it("la Marketplace est déjà déclarée dans les deux menus, prête à apparaître", () => {
     for (const list of [mainNavigation, secondaryNavigation]) {
-      expect(visibleEntries(list, { marketplace: true, social: false }).map(({ key }) => key)).toContain("marketplace");
+      expect(visibleEntries(list, { marketplace: true, social: false, messaging: false }).map(({ key }) => key)).toContain("marketplace");
     }
   });
 });

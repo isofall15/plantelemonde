@@ -26,7 +26,9 @@ type Person = { id: string; name: string };
 export type ReportedContent =
   | { type: "comment"; text: string; author: Person; plantationId: string; visible: boolean }
   | { type: "plantation"; title: string; message: string | null; photo: string | null; owner: Person | null; published: boolean }
-  | { type: "profile"; person: Person; bio: string | null; active: boolean };
+  | { type: "profile"; person: Person; bio: string | null; active: boolean }
+  // Le seul message signalé : le reste de la conversation reste fermé à la modération.
+  | { type: "message"; text: string; author: Person; visible: boolean };
 
 export type ReportGroup = {
   targetType: ReportTarget;
@@ -48,7 +50,7 @@ const isShown = (type: string): type is ReportTarget => (reportTargets as readon
 async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<string, ReportedContent>> {
   const admin = createAdminSupabase();
   const idsOf = (type: ReportTarget) => rows.filter((row) => row.target_type === type).map((row) => row.target_id);
-  const [comments, trees, published] = await Promise.all([
+  const [comments, trees, published, messages] = await Promise.all([
     admin.from("comments").select("id, content, status, plantation_id, user_id").in("id", idsOf("comment")).limit(50),
     admin
       .from("plantations")
@@ -56,14 +58,16 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       .in("id", idsOf("plantation"))
       .limit(50),
     admin.from("public_plantations").select("id, photo_thumbnail_path").in("id", idsOf("plantation")).limit(50),
+    admin.from("messages").select("id, content, status, author_id").in("id", idsOf("message")).limit(50),
   ]);
-  for (const result of [comments, trees, published]) {
+  for (const result of [comments, trees, published, messages]) {
     if (result.error) throw fromSocialDatabase(result.error);
   }
 
   const people = [
     ...(comments.data ?? []).map((row) => row.user_id),
     ...(trees.data ?? []).flatMap((row) => (row.user_id ? [row.user_id] : [])),
+    ...(messages.data ?? []).map((row) => row.author_id),
     ...idsOf("profile"),
   ];
   const [profiles, types] = await Promise.all([
@@ -100,6 +104,14 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       visible: row.status === "visible",
     });
   }
+  for (const row of messages.data ?? []) {
+    found.set(row.id, {
+      type: "message",
+      text: row.content,
+      author: personOf(row.author_id),
+      visible: row.status === "visible",
+    });
+  }
   for (const row of trees.data ?? []) {
     const path = photoOf.get(row.id);
     found.set(row.id, {
@@ -118,8 +130,16 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
   return found;
 }
 
-/** Les signalements ouverts, un par contenu, les plus anciens d'abord. */
-export async function listReportQueue(actor: CurrentUser, locale: Locale, cursor?: string): Promise<ReportQueue> {
+/**
+ * Les signalements ouverts, un par contenu, les plus anciens d'abord. Chaque message privé montré à
+ * la modération est inscrit au journal d'audit.
+ */
+export async function listReportQueue(
+  actor: CurrentUser,
+  locale: Locale,
+  cursor?: string,
+  headers: Headers = new Headers(),
+): Promise<ReportQueue> {
   assertStaff(actor);
   // Un curseur illisible ramène au début.
   const after = cursor ? decodeSocialCursor(cursor) : null;
@@ -134,6 +154,16 @@ export async function listReportQueue(actor: CurrentUser, locale: Locale, cursor
   const last = page.at(-1);
   const rows = page.filter((row): row is QueueRow => isShown(row.target_type));
   const contents = await readContents(rows, locale);
+  for (const row of rows) {
+    if (contents.get(row.target_id)?.type !== "message") continue;
+    await recordAudit({
+      action: "report.message_viewed",
+      entity: "message",
+      entityId: row.target_id,
+      actorId: actor.id,
+      headers,
+    });
+  }
 
   return {
     items: rows.map((row) => ({

@@ -329,7 +329,7 @@ describe("les notifications de modération", () => {
     approvedNote = await notify(owner, "plantation.approved", kept, 30);
     rejectedNote = await notify(owner, "plantation.rejected", kept, 20);
     orphanNote = await notify(owner, "plantation.correction_requested", randomUUID(), 10);
-    await notify(owner, "message.received", kept, 5);
+    await notify(owner, "order.received", kept, 5);
     theirNote = await notify(neighbour, "plantation.approved", await tree(neighbour, "approved", 60), 15);
     await as(owner);
   });

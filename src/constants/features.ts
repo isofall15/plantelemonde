@@ -1,6 +1,6 @@
 // Indicateurs de fonctionnalité, lus au build. Un module qui n'existe pas encore reste à `false` :
 // ses liens sont masqués et ses pages répondent 404.
-export type Feature = "marketplace" | "social";
+export type Feature = "marketplace" | "social" | "messaging";
 
 export const features: Readonly<Record<Feature, boolean>> = {
   // Boutiques et produits : Prompts 22 et 23.
@@ -8,4 +8,7 @@ export const features: Readonly<Record<Feature, boolean>> = {
   // Commentaires, réactions, signalements et notifications (Prompt 19). Repasser à `false` puis
   // redéployer les retire du site, routes d'API comprises ; les données restent en base.
   social: true,
+  // Messagerie privée (Prompt 20). Elle s'appuie sur la cloche et les signalements du réseau social :
+  // ne pas l'activer sans lui.
+  messaging: true,
 };

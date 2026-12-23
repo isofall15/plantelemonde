@@ -477,3 +477,41 @@ Le message diffusé est vide et le nom du canal est un identifiant au hasard que
 
 - La liste de mots interdits est courte et en français et anglais : la modération reste le filet principal.
 - Un compte créé exprès peut signaler à répétition : un seul signalement ouvert par personne et par contenu, 10 par heure, et aucune action automatique.
+
+## 20. Messagerie privée (Prompt 20)
+
+### 20.1. Qui peut quoi
+
+| Geste | Visiteur | Participant actif | Autre compte | Suspendu | Modération |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Lire une conversation et ses messages | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Écrire | ❌ | ✅ sauf blocage ou sourdine | ❌ | ❌ | ❌ |
+| Archiver ou supprimer de son côté, bloquer | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Signaler un message reçu | ❌ | ✅ | ❌ | ❌ | — |
+| Voir un message signalé, le masquer ou le supprimer | ❌ | ❌ | ❌ | ❌ | ✅ journalisé |
+
+La fonctionnalité se coupe par `features.messaging` (elle dépend de `features.social`).
+
+Pour un compte suspendu, les ❌ valent sur le site, qui lui ferme pages et routes. Avec son propre jeton, la base le laisse encore relire ses conversations, comme ses notifications ; elle lui refuse toute écriture.
+
+### 20.2. Ce que la base refuse, quel que soit le code qui appelle
+
+- Toute écriture avec le jeton d'une personne sur `conversations`, `conversation_participants`, `messages` et `user_blocks` (D-099).
+- Lire la conversation, les messages ou la ligne de participation d'autrui, même par jointure et même avec l'identifiant exact.
+- Écrire sans être participant, quand l'un des deux a bloqué l'autre, en sourdine, ou au-delà des plafonds (D-102).
+- Enregistrer deux fois le même message : l'identifiant choisi par l'appareil est unique par auteur.
+- Lire qui vous a bloqué : `user_blocks` ne se lit que par la personne qui bloque. La personne bloquée voit seulement que cette conversation lui est fermée.
+
+### 20.3. Contenu, temps réel et téléphone
+
+- Le texte est rendu par React, qui l'échappe ; aucun lien n'est cliquable. Les journaux ne contiennent pas le texte.
+- Le temps réel ne transporte aucun contenu (D-100).
+- Un message écrit sans réseau est gardé dans la base locale du navigateur jusqu'à son envoi, sous le compte qui l'a écrit : il ne part jamais au nom d'un autre, et la déconnexion l'efface après avertissement.
+
+### 20.4. Ce qui reste hors de portée
+
+- Les messages ne sont **pas chiffrés de bout en bout** : la personne qui administre la base de données peut techniquement les lire.
+- Trois comptes créés exprès peuvent mettre quelqu'un en sourdine jusqu'au passage de la modération, qui la lève en classant les signalements.
+- Les messages en attente sur un téléphone partagé sont lisibles par qui a accès à ce navigateur, tant qu'ils ne sont pas partis.
+- La détection des adresses est un avertissement, pas un filtrage : une adresse écrite de façon détournée passe sans mise en garde.
+

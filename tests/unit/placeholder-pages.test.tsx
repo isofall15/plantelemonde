@@ -130,6 +130,8 @@ describe("pages provisoires", () => {
       "/dashboard/plantations/[id]/corriger",
       "/dashboard/parametres",
       "/dashboard/notifications",
+      "/dashboard/messages",
+      "/dashboard/messages/[id]",
       // L'administration (testée plus bas, avec les zones privées, et dans admin/).
       "/admin",
       "/admin/plantations",

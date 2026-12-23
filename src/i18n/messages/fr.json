@@ -199,7 +199,7 @@
       "dashboard": "Mon espace",
       "logOut": "Me déconnecter",
       "logOutFailed": "Pas de connexion : vous êtes encore connecté. Réessayez.",
-      "unsent": "Des arbres ne sont pas encore envoyés. Ils seront perdus si vous vous déconnectez.",
+      "unsent": "Des arbres ou des messages ne sont pas encore envoyés. Ils seront perdus si vous vous déconnectez.",
       "leave": "Se déconnecter quand même",
       "stay": "Rester connecté"
     }
@@ -757,7 +757,8 @@
       "label": "Mon espace",
       "overview": "Accueil",
       "trees": "Mes arbres",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "messages": "Messages"
     },
     "listen": "Écouter",
     "stopListening": "Arrêter l’écoute",
@@ -808,7 +809,9 @@
       "older": "Voir les plus anciennes",
       "newest": "Revenir aux plus récentes",
       "pageTitle": "Mes nouvelles",
-      "description": "Tout ce qui est arrivé à vos arbres et à vos signalements."
+      "description": "Tout ce qui est arrivé à vos arbres, à vos messages et à vos signalements.",
+      "message": "Vous avez reçu un message.",
+      "reply": "Lire et répondre"
     },
     "trees": {
       "title": "Mes arbres",
@@ -913,7 +916,7 @@
     "security": {
       "title": "Sécurité"
     },
-    "unsent": "Des arbres ne sont pas encore envoyés par ce téléphone. Ils seront perdus.",
+    "unsent": "Des arbres ou des messages ne sont pas encore envoyés par ce téléphone. Ils seront perdus.",
     "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez.",
     "reload": "Recharger la page"
   },
@@ -1173,7 +1176,8 @@
       "types": {
         "comment": "Commentaire",
         "plantation": "Arbre",
-        "profile": "Profil"
+        "profile": "Profil",
+        "message": "Message privé"
       },
       "by": "Écrit par {name}",
       "owner": "Planté par {name}",
@@ -1193,7 +1197,8 @@
       "reason": "Motif envoyé au planteur",
       "confirmRemove": "Je confirme la suppression définitive",
       "older": "Voir les signalements suivants",
-      "first": "Revenir au début"
+      "first": "Revenir au début",
+      "messageOnly": "Seul ce message est visible : le reste de la conversation reste privé."
     }
   },
   "marketplace": {},
@@ -1223,14 +1228,14 @@
       "collect": {
         "account": "Votre compte : prénom, nom, adresse e-mail et mot de passe (gardé sous une forme que personne ne peut relire) ; si vous les ajoutez, pays, ville, présentation et photo.",
         "trees": "Vos arbres : espèce, date, photos, message, lieu et position GPS. Les informations cachées dans vos photos sont effacées.",
-        "social": "Vos échanges : vos commentaires, vos réactions, vos signalements et les nouvelles qui vous sont adressées.",
+        "social": "Vos échanges : vos commentaires, vos réactions, vos messages privés, vos signalements et les nouvelles qui vous sont adressées.",
         "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
         "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus."
       },
       "publicTitle": "Ce qui est public",
-      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
+      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. Sur le site, un message privé n’est lu que par les deux personnes de la conversation ; la modération ne voit que le message qui lui est signalé, et cette consultation est notée. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
       "cookiesTitle": "Cookies et mémoire du téléphone",
-      "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
+      "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons et messages en attente d’envoi, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
       "servicesTitle": "Les services qui nous aident",
       "services": {
         "vercel": "Vercel : hébergement du site.",
@@ -1242,7 +1247,7 @@
       "durationTitle": "Combien de temps",
       "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité.",
       "rightsTitle": "Vos droits",
-      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
+      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés, ainsi que vos conversations privées, pour les deux personnes. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
     }
   },
   "offline": {
@@ -1265,7 +1270,8 @@
       "needsLogin": "Reconnectez-vous pour envoyer vos arbres",
       "problem": "Un arbre n’a pas pu partir",
       "see": "Voir",
-      "logIn": "Se connecter"
+      "logIn": "Se connecter",
+      "messages": "{count, plural, one {# message à envoyer} other {# messages à envoyer}}"
     },
     "list": {
       "title": "Gardés sur ce téléphone",
@@ -1376,6 +1382,80 @@
     "bell": {
       "title": "Notifications",
       "unread": "Non lues :"
+    }
+  },
+  "messaging": {
+    "title": "Mes messages",
+    "description": "Vos conversations privées avec les autres planteurs.",
+    "archivedTitle": "Messages archivés",
+    "empty": "Aucun message pour le moment.",
+    "emptyHint": "Pour écrire à quelqu’un : ouvrez la galerie, touchez son nom, puis « Envoyer un message ».",
+    "gallery": "Voir la galerie",
+    "archivedEmpty": "Aucune conversation archivée.",
+    "archived": "Archivées",
+    "inbox": "Retour aux messages",
+    "more": "Voir plus",
+    "unread": "{count, plural, one {# non lu} other {# non lus}}",
+    "you": "Vous : {content}",
+    "removed": "Message retiré",
+    "anonymous": "Un planteur de PlanteleMonde",
+    "thread": {
+      "title": "Conversation avec {name}",
+      "older": "Voir les messages précédents",
+      "log": "Messages",
+      "mine": "Vous",
+      "empty": "Écrivez votre premier message.",
+      "announce": "Nouveau message de {name} : {content}",
+      "queued": "En attente d’envoi",
+      "refused": "Pas envoyé",
+      "discard": "Effacer",
+      "link": "Ce message contient une adresse. Ne l’ouvrez que si vous connaissez la personne.",
+      "report": "Signaler ce message",
+      "options": "Options",
+      "archive": "Archiver",
+      "unarchive": "Sortir des archives",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer cette conversation de votre côté ? L’autre personne la garde.",
+      "confirmDelete": "Oui, supprimer",
+      "cancel": "Annuler",
+      "block": "Bloquer",
+      "unblock": "Débloquer",
+      "blockConfirm": "Bloquer cette personne ? Vous ne pourrez plus vous écrire.",
+      "confirmBlock": "Oui, bloquer",
+      "reportPerson": "Signaler la personne",
+      "close": "Fermer",
+      "blockedByMe": "Vous avez bloqué cette personne.",
+      "blockedMe": "Vous ne pouvez plus écrire à cette personne.",
+      "inactive": "Cette personne n’est plus joignable.",
+      "muted": "Votre messagerie est en pause après plusieurs signalements. Notre équipe va regarder.",
+      "failed": "L’action n’a pas marché. Réessayez."
+    },
+    "input": {
+      "label": "Votre message",
+      "placeholder": "Écrivez ici…",
+      "send": "Envoyer",
+      "remaining": "{count, plural, one {# caractère restant} other {# caractères restants}}"
+    },
+    "errors": {
+      "queued": "Pas de réseau : le message partira plus tard.",
+      "network": "Pas de connexion. Réessayez.",
+      "queueFull": "Trop de messages attendent. Retrouvez du réseau.",
+      "slow": "Trop de messages. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "daily": "Vous avez atteint la limite du jour. Réessayez demain.",
+      "newLimit": "Vous avez ouvert beaucoup de conversations aujourd’hui. Réessayez demain.",
+      "login": "Reconnectez-vous, puis réessayez.",
+      "muted": "Votre messagerie est en pause après plusieurs signalements.",
+      "blocked": "Vous ne pouvez pas écrire à cette personne.",
+      "repeated": "Vous avez déjà envoyé ce texte plusieurs fois. Changez-le.",
+      "gone": "Cette personne n’est plus joignable.",
+      "other": "L’envoi n’a pas marché. Réessayez."
+    },
+    "new": {
+      "button": "Envoyer un message",
+      "title": "Écrire à {name}",
+      "close": "Fermer",
+      "loginPrompt": "Connectez-vous pour écrire.",
+      "login": "Se connecter"
     }
   }
 }
