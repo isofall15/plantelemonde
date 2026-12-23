@@ -441,7 +441,7 @@
     },
     "search": {
       "label": "Search for a tree, a country or a city",
-      "placeholder": "Baobab, Senegal, Kafountine…",
+      "placeholder": "Baobab, Senegal, Diannah…",
       "submit": "Search"
     },
     "filters": {
