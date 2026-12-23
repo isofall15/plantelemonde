@@ -85,6 +85,31 @@ test.describe("espace personnel", () => {
       await discard(account);
     });
 
+    // Cinq entrées doivent tenir jusque sur les plus petits téléphones, dans les deux langues :
+    // un libellé qui sort de sa case serre ses voisins sans faire défiler la page.
+    for (const width of [320, 375]) {
+      test(`le menu de l'espace tient dans ses cases sur un écran de ${width} px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 812 });
+
+        for (const [locale, path] of [["fr", HOME], ["en", "/en/dashboard"]] as const) {
+          await open(page, path);
+          const entries = page.getByRole("navigation", { name: messages[locale].dashboard.nav.label }).locator("li");
+          await expect(entries).toHaveCount(5);
+
+          const overflowing = await entries.evaluateAll((items) =>
+            items
+              .filter((item) => {
+                const entry = item.firstElementChild as HTMLElement;
+                const tooWide = entry.getBoundingClientRect().width > item.getBoundingClientRect().width + 0.5;
+                return tooWide || entry.scrollWidth > entry.clientWidth;
+              })
+              .map((item) => item.textContent),
+          );
+          expect(overflowing, `${path} à ${width} px`).toEqual([]);
+        }
+      });
+    }
+
     test("l'accueil salue la personne et lui propose de planter son premier arbre", async ({ page }) => {
       await open(page, HOME);
 

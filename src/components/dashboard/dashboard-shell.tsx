@@ -24,9 +24,10 @@ function DashboardNav({ current }: { current: DashboardSection | undefined }) {
 
   return (
     <nav aria-label={t("label")}>
-      <ul className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
+      {/* Sur téléphone, cinq libellés ne tiennent pas de front : trois par rangée, puis le reste. */}
+      <ul className="flex flex-wrap gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
         {sections.map(({ id, href, icon: Icon }) => (
-          <li key={id} className="flex">
+          <li key={id} className="flex grow basis-1/4 sm:basis-0">
             {/* Sans préchargement : ces pages sont rendues à chaque requête. */}
             <Link
               href={href}
