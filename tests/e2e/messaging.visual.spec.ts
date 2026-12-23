@@ -1,10 +1,9 @@
 // Références visuelles de la messagerie : la liste et une conversation, avec des comptes, des dates
 // et des textes fixes.
-import { randomUUID } from "node:crypto";
-
 import { expect, test, type Page } from "@playwright/test";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { giveKey, installKey, sealFor, type TestKey } from "./helpers/keys";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, type Account } from "./helpers/trees";
 
@@ -17,6 +16,7 @@ let awa: Account;
 let ousmane: Account;
 let fatou: Account;
 let thread: string;
+const keys = new Map<string, TestKey>();
 
 /** Une conversation et ses messages, posés directement : aucune annonce, des dates choisies. */
 async function exchange(first: Account, other: Account, lines: [Account, string, number][]): Promise<string> {
@@ -24,28 +24,39 @@ async function exchange(first: Account, other: Account, lines: [Account, string,
   const opened = await db.rpc("start_conversation", { p_actor_id: first.id, p_other_id: other.id });
   if (opened.error) throw new Error(`Conversation de test impossible : ${opened.error.message}`);
   const id = opened.data as string;
-  const inserted = await db.from("messages").insert(
-    lines.map(([author, content, minute]) => ({
-      conversation_id: id,
-      author_id: author.id,
-      client_id: randomUUID(),
-      content,
-      created_at: at(minute),
-    })),
+  const rows = await Promise.all(
+    lines.map(async ([author, text, minute]) => {
+      const recipient = author.id === first.id ? other : first;
+      const { clientId, content, sealed } = await sealFor(keys.get(author.id)!, keys.get(recipient.id)!, id, text);
+      return {
+        conversation_id: id,
+        author_id: author.id,
+        client_id: clientId,
+        content,
+        cipher_version: sealed.version,
+        salt: sealed.salt,
+        iv: sealed.iv,
+        sender_key: sealed.senderKey,
+        recipient_key: sealed.recipientKey,
+        created_at: at(minute),
+      };
+    }),
   );
+  const inserted = await db.from("messages").insert(rows);
   if (inserted.error) throw new Error(`Messages de test impossibles : ${inserted.error.message}`);
   const dated = await db.from("conversations").update({ last_message_at: at(lines.at(-1)![2]) }).eq("id", id);
   if (dated.error) throw new Error(`Date de conversation impossible : ${dated.error.message}`);
   return id;
 }
 
-test.beforeEach(async ({ context, baseURL }) => {
+test.beforeEach(async ({ context, page, baseURL }) => {
   test.skip(!localSupabase(), "Supabase local requis : npm run db:start");
   [awa, ousmane, fatou] = await Promise.all([
     temporaryAccount(baseURL!),
     temporaryAccount(baseURL!),
     temporaryAccount(baseURL!),
   ]);
+  for (const account of [awa, ousmane, fatou]) keys.set(account.id, await giveKey(account.id));
   for (const [account, firstName, lastName] of [
     [ousmane, "Ousmane", "Sow"],
     [fatou, "Fatou", "Ndiaye"],
@@ -71,6 +82,7 @@ test.beforeEach(async ({ context, baseURL }) => {
     [ousmane, "Pense à l’arroser ce soir.", 16],
   ]);
   await context.addCookies([...awa.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
+  await installKey(page, keys.get(awa.id)!);
 });
 
 test.afterEach(async () => {
@@ -95,6 +107,9 @@ test("la liste des conversations correspond à sa référence visuelle", { tag: 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/fr/dashboard/messages", { waitUntil: "networkidle" });
   await expect(page.locator("[data-conversation]")).toHaveCount(2);
+  // Les aperçus sont déchiffrés après l'affichage.
+  await expect(page.locator("[data-conversation]").filter({ hasText: "Pense à l’arroser ce soir." })).toBeVisible();
+  await expect(page.locator("[data-conversation]").filter({ hasText: "samedi" })).toBeVisible();
   // La cloche n'apparaît qu'une fois la page prête : sans elle, la capture varierait.
   await expect(page.locator("[data-bell]")).toBeVisible();
   await settle(page);
@@ -104,7 +119,7 @@ test("la liste des conversations correspond à sa référence visuelle", { tag: 
 test("une conversation correspond à sa référence visuelle", { tag: "@visual" }, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/fr/dashboard/messages/${thread}`, { waitUntil: "networkidle" });
-  await expect(page.locator("[data-message]")).toHaveCount(4);
+  await expect(page.locator('[data-message][data-text="open"]')).toHaveCount(4);
   await expect(page.locator("[data-bell]")).toBeVisible();
   await settle(page);
   await expect(page).toHaveScreenshot("conversation.png", options);

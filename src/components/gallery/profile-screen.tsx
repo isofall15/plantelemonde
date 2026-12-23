@@ -42,7 +42,15 @@ export async function ProfileScreen({ profile, page, structuredData }: ProfileSc
 
         {/* Page publique : seulement les textes du bouton et de son dialogue. */}
         {features.messaging && (
-          <ClientMessages namespaces={["messaging.anonymous", "messaging.new", "messaging.input", "messaging.errors"]}>
+          <ClientMessages
+            namespaces={[
+              "messaging.anonymous",
+              "messaging.new",
+              "messaging.input",
+              "messaging.errors",
+              "messaging.encryption",
+            ]}
+          >
             <WriteButton recipient={{ id: profile.id, name: profile.name, avatar: profile.avatar }} />
           </ClientMessages>
         )}

@@ -2,13 +2,15 @@
 
 import { MessagesSquare } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
+import { useMessageKey } from "@/hooks/use-message-key";
+import { useOpenedMessages } from "@/hooks/use-opened-messages";
 import { useTimeZone } from "@/hooks/use-local-time";
 import { Link } from "@/i18n/navigation";
 import { mergeConversations } from "@/lib/messaging/merge";
@@ -17,12 +19,16 @@ import { socialRequest } from "@/lib/social/client";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format";
 
+import { EncryptionNotice } from "./encryption-notice";
+import { KeyPrompt } from "./key-prompt";
+
 type ConversationListProps = {
   initial: ConversationPage;
   archived: boolean;
+  userId: string;
 };
 
-export function ConversationList({ initial, archived }: ConversationListProps) {
+export function ConversationList({ initial, archived, userId }: ConversationListProps) {
   const t = useTranslations("messaging");
   const locale = useLocale();
   const timeZone = useTimeZone();
@@ -39,6 +45,27 @@ export function ConversationList({ initial, archived }: ConversationListProps) {
   }, [address]);
   useLiveRefresh(refresh);
 
+  // Les aperçus sont chiffrés : ils s'ouvrent ici, avec la clé de l'appareil.
+  const { key, refresh: readKey } = useMessageKey(userId);
+  const last = useMemo(
+    () =>
+      items.flatMap((item) =>
+        item.lastMessage
+          ? [
+              {
+                ...item.lastMessage,
+                id: `${item.id}:${item.lastMessage.clientId}`,
+                conversationId: item.id,
+                userId,
+                otherId: item.other.id,
+              },
+            ]
+          : [],
+      ),
+    [items, userId],
+  );
+  const opened = useOpenedMessages(last, key?.status === "ready" ? key.keyId : "");
+
   async function more() {
     setLoading(true);
     setFailed(false);
@@ -49,8 +76,16 @@ export function ConversationList({ initial, archived }: ConversationListProps) {
     setCursor(result.data.nextCursor);
   }
 
+  // L'alerte du chiffrement et la clé, que la liste soit vide ou non.
+  const encryption = (
+    <>
+      <KeyPrompt userId={userId} state={key} onUnlocked={readKey} />
+      <EncryptionNotice />
+    </>
+  );
+
   if (items.length === 0) {
-    return archived ? (
+    const nothing = archived ? (
       <EmptyState icon={MessagesSquare} title={t("archivedEmpty")} />
     ) : (
       <EmptyState
@@ -64,18 +99,29 @@ export function ConversationList({ initial, archived }: ConversationListProps) {
         }
       />
     );
+    return (
+      <div className="flex flex-col gap-3">
+        {encryption}
+        {nothing}
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col gap-3">
+      {encryption}
       <ul className="flex flex-col gap-3">
         {items.map((item) => {
           const name = item.other.name || t("anonymous");
-          const preview = !item.lastMessage
+          const message = item.lastMessage;
+          const text = message && (message.sealed ? opened.get(`${item.id}:${message.clientId}`)?.text : message.content);
+          const preview = !message
             ? t("removed")
-            : item.lastMessage.mine
-              ? t("you", { content: item.lastMessage.content })
-              : item.lastMessage.content;
+            : !text
+              ? t("encryption.preview")
+              : message.mine
+                ? t("you", { content: text })
+                : text;
 
           return (
             <li key={item.id}>

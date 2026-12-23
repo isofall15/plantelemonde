@@ -10,7 +10,7 @@ import { announceMessages, MESSAGES_SIGNAL, realtimeStatus } from "@/lib/messagi
 import type { ConversationSummary, Message } from "@/lib/messaging/types";
 import { announceMessageQueue, announceOutbox, subscribeOutbox, unsentCount, unsentMessageCount } from "@/lib/offline/events";
 import { watchChannel } from "@/lib/social/realtime";
-import { conversationActionSchema, messagingPageSchema, sendMessageSchema } from "@/lib/validations/messaging";
+import { conversationActionSchema, messageText, messagingPageSchema, sendMessageSchema } from "@/lib/validations/messaging";
 import { withCount } from "@/hooks/use-title-count";
 
 afterEach(() => {
@@ -22,7 +22,15 @@ const answer = (status: number, body: object) =>
   vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
 const failure = (code: string, extra: object = {}) => ({ error: { code, ...extra } });
 
-const post = () => postMessage("c1", { client_id: "x", content: "Bonjour" });
+const envelope = {
+  client_id: "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a01",
+  content: "Q2hpZmZyw6lDaGlmZnLDqUNoaWZmcsOp",
+  salt: "c2VsLWRlLXNlaXplLW9jdA==",
+  iv: "dmVjdGV1ci1kZS1k",
+  sender_key: "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a02",
+  recipient_key: "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a03",
+};
+const post = () => postMessage("c1", envelope);
 
 describe("ce que devient un envoi", () => {
   it("rend le message enregistré", async () => {
@@ -61,12 +69,17 @@ describe("ce que devient un envoi", () => {
   it.each([
     [403, "FORBIDDEN", ["messaging.blocked"], "blocked"],
     [403, "FORBIDDEN", ["messaging.muted"], "muted"],
-    [400, "VALIDATION_FAILED", ["body.content.repeated"], "repeated"],
+    [409, "CONFLICT", [], "other"],
     [404, "NOT_FOUND", [], "gone"],
     [403, "ACCOUNT_SUSPENDED", [], "other"],
   ])("dit pourquoi un envoi est refusé (%i %s %j)", async (status, code, fields, reason) => {
     answer(status, failure(code, { fields }));
     expect(await post()).toEqual({ status: "refused", reason });
+  });
+
+  it("demande de relire les clés quand l'une a changé", async () => {
+    answer(409, failure("CONFLICT", { fields: ["messaging.keys"] }));
+    expect(await post()).toEqual({ status: "stale" });
   });
 });
 
@@ -90,6 +103,7 @@ const at = (n: number, extra: Partial<Message> = {}): Message => ({
   mine: false,
   content: String(n),
   createdAt: `2026-12-23T10:${String(n).padStart(2, "0")}:00Z`,
+  sealed: null,
   ...extra,
 });
 
@@ -192,8 +206,7 @@ describe("signaux et compteurs", () => {
 });
 
 describe("saisies", () => {
-  const clientId = "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a01";
-  const issue = (content: unknown) => sendMessageSchema.safeParse({ client_id: clientId, content }).error?.issues[0]?.message;
+  const issue = (content: unknown) => messageText.safeParse(content).error?.issues[0]?.message;
 
   it("refuse un message vide ou trop long, en comptant un emoji pour un caractère", () => {
     expect(issue("  \n ")).toBe("required");
@@ -202,8 +215,15 @@ describe("saisies", () => {
     expect(issue("🌍".repeat(messagingLimits.messageMax))).toBeUndefined();
   });
 
-  it("refuse un champ de trop et une action inconnue, et ignore une page illisible", () => {
-    expect(sendMessageSchema.safeParse({ client_id: clientId, content: "x", author_id: clientId }).success).toBe(false);
+  it("ne laisse partir que du chiffré : ni texte en clair, ni champ de trop", () => {
+    expect(sendMessageSchema.safeParse(envelope).success).toBe(true);
+    const plain = { client_id: envelope.client_id, content: "Bonjour, rendez-vous mardi matin" };
+    expect(sendMessageSchema.safeParse(plain).success).toBe(false);
+    expect(sendMessageSchema.safeParse({ ...envelope, content: plain.content }).success).toBe(false);
+    expect(sendMessageSchema.safeParse({ ...envelope, author_id: envelope.sender_key }).success).toBe(false);
+  });
+
+  it("refuse une action inconnue, et ignore une page illisible", () => {
     expect(conversationActionSchema.safeParse({ action: "purge" }).success).toBe(false);
     expect(messagingPageSchema.parse({ archives: "oui", suite: ["a"] })).toEqual({ archives: undefined, suite: undefined });
   });

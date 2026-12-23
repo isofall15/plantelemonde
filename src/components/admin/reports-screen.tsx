@@ -50,7 +50,7 @@ function Content({ group, admin }: { group: ReportGroup; admin: boolean }) {
     return (
       <div className="flex flex-col gap-2">
         <blockquote className="border-s-4 border-border ps-3 text-body break-words whitespace-pre-line">
-          {content.text}
+          {content.text ?? t("unreadable")}
         </blockquote>
         <p className="text-caption text-gray">{t("by", { name: name(content.author.name) })}</p>
         <p className="text-caption text-gray">{content.visible ? t("messageOnly") : t("hidden")}</p>

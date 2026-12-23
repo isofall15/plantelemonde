@@ -233,14 +233,14 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "author_id": string,"client_id": string,"content": string,"conversation_id": string,"created_at": string,"id": string,"status": Database["public"]['Enums']["message_status"]
+                    "author_id": string,"cipher_version": number | null,"client_id": string,"content": string,"conversation_id": string,"created_at": string,"id": string,"iv": string | null,"recipient_key": string | null,"salt": string | null,"sender_key": string | null,"status": Database["public"]['Enums']["message_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"client_id": string,"content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"status"?: Database["public"]['Enums']["message_status"]
+                    "author_id": string,"cipher_version"?: number | null,"client_id": string,"content": string,"conversation_id": string,"created_at"?: string,"id"?: string,"iv"?: string | null,"recipient_key"?: string | null,"salt"?: string | null,"sender_key"?: string | null,"status"?: Database["public"]['Enums']["message_status"]
                   }
                   Update: {
-                    "author_id"?: string,"client_id"?: string,"content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"status"?: Database["public"]['Enums']["message_status"]
+                    "author_id"?: string,"cipher_version"?: number | null,"client_id"?: string,"content"?: string,"conversation_id"?: string,"created_at"?: string,"id"?: string,"iv"?: string | null,"recipient_key"?: string | null,"salt"?: string | null,"sender_key"?: string | null,"status"?: Database["public"]['Enums']["message_status"]
                   }
                   Relationships: [
                     {
@@ -266,6 +266,88 @@ isOneToOne: false
       columns: ["conversation_id"]
 isOneToOne: false
       referencedRelation: "conversations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_recipient_key_fkey"
+      columns: ["recipient_key"]
+isOneToOne: false
+      referencedRelation: "messaging_keys"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_key_fkey"
+      columns: ["sender_key"]
+isOneToOne: false
+      referencedRelation: "messaging_keys"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"messaging_keys": {
+                  Row: {
+                    "created_at": string,"id": string,"public_key": string,"retired_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id": string,"public_key": string,"retired_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"public_key"?: string,"retired_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messaging_keys_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messaging_keys_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "messaging_keys_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"messaging_vaults": {
+                  Row: {
+                    "confirmed_at": string | null,"iterations": number,"iv": string,"key_id": string,"salt": string,"user_id": string,"wrapped_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "confirmed_at"?: string | null,"iterations": number,"iv": string,"key_id": string,"salt": string,"user_id": string,"wrapped_key": string
+                  }
+                  Update: {
+                    "confirmed_at"?: string | null,"iterations"?: number,"iv"?: string,"key_id"?: string,"salt"?: string,"user_id"?: string,"wrapped_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messaging_vaults_key_id_fkey"
+      columns: ["key_id"]
+isOneToOne: false
+      referencedRelation: "messaging_keys"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messaging_vaults_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messaging_vaults_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "messaging_vaults_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "public_profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -580,6 +662,26 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reported_message_keys": {
+                  Row: {
+                    "created_at": string,"message_id": string,"message_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"message_id": string,"message_key": string
+                  }
+                  Update: {
+                    "created_at"?: string,"message_id"?: string,"message_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reported_message_keys_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: true
+      referencedRelation: "messages"
       referencedColumns: ["id"]
     }
                   ]
@@ -918,9 +1020,12 @@ isOneToOne: false
 "close_user_sessions":
 { Args: { "p_user_id": string }; Returns: undefined
                            },
+"confirm_messaging_key":
+{ Args: { "p_actor_id": string,"p_key_id": string }; Returns: boolean
+                           },
 "conversation_list":
 { Args: { "p_after_at"?: string,"p_after_id"?: string,"p_archived"?: boolean,"p_limit"?: number }; Returns: {
-              "avatar_path": string,"first_name": string,"id": string,"last_at": string,"last_author_id": string,"last_content": string,"last_name": string,"other_id": string,"unread": number
+              "avatar_path": string,"first_name": string,"id": string,"last_at": string,"last_author_id": string,"last_client_id": string,"last_content": string,"last_name": string,"last_peer_key": string,"last_sealed": Json,"other_id": string,"unread": number
             }[]
                            },
 "conversation_view":
@@ -944,7 +1049,7 @@ isOneToOne: false
 { Args: { "p_action": string,"p_actor_id": string,"p_conversation_id": string }; Returns: boolean
                            },
 "file_report":
-{ Args: { "p_actor_id": string,"p_reason": Database["public"]['Enums']["report_reason"],"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
+{ Args: { "p_actor_id": string,"p_message_key"?: string,"p_reason": Database["public"]['Enums']["report_reason"],"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
                            },
 "gallery_page":
 { Args: { "after_date"?: string,"after_id"?: string,"filters"?: Json,"page_size"?: number,"skip"?: number }; Returns: Json
@@ -994,7 +1099,7 @@ isOneToOne: false
 { Args: { "p_actor_id": string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: boolean
                            },
 "send_message":
-{ Args: { "p_actor_id": string,"p_client_id": string,"p_content": string,"p_conversation_id": string }; Returns: {
+{ Args: { "p_actor_id": string,"p_client_id": string,"p_content": string,"p_conversation_id": string,"p_iv": string,"p_recipient_key": string,"p_salt": string,"p_sender_key": string }; Returns: {
               "created_at": string,"id": string
             }[]
                            },
@@ -1003,6 +1108,9 @@ isOneToOne: false
                            },
 "set_block":
 { Args: { "p_actor_id": string,"p_blocked": boolean,"p_other_id": string }; Returns: undefined
+                           },
+"set_messaging_key":
+{ Args: { "p_actor_id": string,"p_iterations": number,"p_iv": string,"p_key_id": string,"p_public_key": string,"p_replace"?: boolean,"p_salt": string,"p_wrapped_key": string }; Returns: undefined
                            },
 "social_counts":
 { Args: { "p_ids": (string)[] }; Returns: {

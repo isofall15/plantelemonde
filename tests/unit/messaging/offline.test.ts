@@ -5,6 +5,8 @@ import { IDBFactory } from "fake-indexeddb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { messagingLimits } from "@/constants/messaging";
+import { createKeyPair, importPrivateKey, deriveMessageKey, openWithMessageKey } from "@/lib/messaging/crypto";
+import { createKeyStore } from "@/lib/messaging/key-store";
 import { OWNER_HEADER } from "@/constants/offline";
 import type { SendOutcome } from "@/lib/messaging/send";
 import { openDatabase, migrations, withStore } from "@/lib/offline/db";
@@ -32,7 +34,7 @@ const queueWith = async (...ids: string[]) => {
 
 const sent: SendOutcome = {
   status: "sent",
-  message: { id: "m", clientId: "c", mine: true, content: "x", createdAt: "2026-12-23T10:00:00Z" },
+  message: { id: "m", clientId: "c", mine: true, content: "x", createdAt: "2026-12-23T10:00:00Z", sealed: null },
 };
 const account = async () => ({ id: "awa" });
 const now = () => 100_000;
@@ -155,25 +157,62 @@ describe("envoi de la file", () => {
 });
 
 describe("envoi de l'appareil", () => {
-  it("envoie au nom de la personne qui a écrit le message", async () => {
+  const mine = "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a02";
+  const theirs = "0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a03";
+  type Pair = Awaited<ReturnType<typeof createKeyPair>>;
+  type People = { awa: Pair; ousmane: Pair };
+
+  async function withServer(run: (sent: () => Record<string, string> | undefined, people: People) => Promise<void>) {
     vi.stubGlobal("indexedDB", factory);
+    const awa = await createKeyPair();
+    const ousmane = await createKeyPair();
     const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-      void input;
-      void init;
-      return new Response(JSON.stringify({ data: { id: "m" } }), { status: 201 });
+      const data = String(input).endsWith("/keys")
+        ? { mine, other: { id: theirs, publicKey: ousmane.publicKey } }
+        : { id: "m" };
+      return new Response(JSON.stringify({ data }), { status: init?.method === "POST" ? 201 : 200 });
     });
     vi.stubGlobal("fetch", fetcher);
     try {
+      const posted = () => {
+        const call = fetcher.mock.calls.find(([, init]) => init?.method === "POST");
+        if (!call) return undefined;
+        expect(call[0]).toBe("/api/conversations/c1/messages");
+        expect(new Headers(call[1]!.headers).get(OWNER_HEADER)).toBe("awa");
+        return JSON.parse(call[1]!.body as string) as Record<string, string>;
+      };
+      await run(posted, { awa, ousmane });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  }
+
+  it("chiffre au moment de partir, au nom de la personne qui a écrit le message", async () => {
+    await withServer(async (posted, { awa, ousmane }) => {
+      const privateKey = await importPrivateKey(awa.privateKey);
+      await createKeyStore().save({ keyId: mine, userId: "awa", publicKey: awa.publicKey, privateKey, pendingCode: null });
       const { syncMessageQueue } = await import("@/lib/offline/message-sync");
       await createMessageQueue().add(message("a"));
       expect(await syncMessageQueue(account)).toEqual({ sent: 1, retryAt: null });
 
-      const [path, init] = fetcher.mock.calls[0]!;
-      expect(path).toBe("/api/conversations/c1/messages");
-      expect(new Headers(init!.headers).get(OWNER_HEADER)).toBe("awa");
-      expect(JSON.parse(init!.body as string)).toEqual({ client_id: "a", content: "texte a" });
-    } finally {
-      vi.unstubAllGlobals();
-    }
+      const body = posted()!;
+      expect(body).toMatchObject({ client_id: "a", sender_key: mine, recipient_key: theirs });
+      expect(JSON.stringify(body)).not.toContain("texte a");
+      // La personne d'en face, et elle seule avec l'auteur, l'ouvre.
+      const context = { conversationId: "c1", authorId: "awa", clientId: "a" };
+      const sealed = { version: 1, salt: body.salt!, iv: body.iv!, senderKey: mine, recipientKey: theirs };
+      const key = await deriveMessageKey(await importPrivateKey(ousmane.privateKey), awa.publicKey, body.salt!, context);
+      expect(await openWithMessageKey(body.content!, sealed, context, key)).toBe("texte a");
+    });
+  });
+
+  it("garde le message tant que l'appareil n'a pas la clé, sans rien envoyer", async () => {
+    await withServer(async (posted) => {
+      const { syncMessageQueue } = await import("@/lib/offline/message-sync");
+      await createMessageQueue().add(message("a"));
+      expect(await syncMessageQueue(account)).toEqual({ sent: 0, retryAt: null });
+      expect(posted()).toBeUndefined();
+      expect(await createMessageQueue().all()).toHaveLength(1);
+    });
   });
 });

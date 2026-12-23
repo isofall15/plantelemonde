@@ -2,6 +2,7 @@ import "server-only";
 
 import { messagingLimits } from "@/constants/messaging";
 import type { CurrentUser } from "@/lib/auth/current-user";
+import { CIPHER_VERSION } from "@/lib/messaging/crypto";
 import type { Message, MessagePage, Thread } from "@/lib/messaging/types";
 import { AppError } from "@/lib/security/errors";
 import { decodeSocialCursor, encodeSocialCursor } from "@/lib/social/cursor";
@@ -12,6 +13,7 @@ import { afterCursor } from "@/services/plantations/cursor";
 
 import { viewConversation } from "./conversations";
 import { assertMessagingEnabled, fromMessagingDatabase } from "./errors";
+import { SEALED_COLUMNS, sealedOf } from "./sealed";
 
 /**
  * Une page de messages, lue avec la session de la personne : la base ne lui ouvre que les siennes,
@@ -25,7 +27,7 @@ async function readMessages(user: CurrentUser, conversationId: string, before?: 
   const supabase = await createServerSupabase();
   let query = supabase
     .from("messages")
-    .select("id, client_id, author_id, content, created_at")
+    .select(`id, client_id, author_id, content, created_at, ${SEALED_COLUMNS}`)
     .eq("conversation_id", conversationId);
   if (cursor) query = query.or(afterCursor("created_at", cursor, false));
   const { data, error } = await query
@@ -44,6 +46,7 @@ async function readMessages(user: CurrentUser, conversationId: string, before?: 
       mine: row.author_id === user.id,
       content: row.content,
       createdAt: row.created_at,
+      sealed: sealedOf(row),
     })),
     olderCursor: data.length > size && oldest ? encodeSocialCursor([oldest.created_at, oldest.id]) : null,
   };
@@ -75,9 +78,26 @@ export async function sendMessage(user: CurrentUser, conversationId: string, bod
     p_conversation_id: conversationId,
     p_client_id: body.client_id,
     p_content: body.content,
+    p_salt: body.salt,
+    p_iv: body.iv,
+    p_sender_key: body.sender_key,
+    p_recipient_key: body.recipient_key,
   });
   if (error) throw fromMessagingDatabase(error);
   const sent = data[0];
   if (!sent) throw new AppError("INTERNAL", { message: "envoi sans réponse" });
-  return { id: sent.id, clientId: body.client_id, mine: true, content: body.content, createdAt: sent.created_at };
+  return {
+    id: sent.id,
+    clientId: body.client_id,
+    mine: true,
+    content: body.content,
+    createdAt: sent.created_at,
+    sealed: {
+      version: CIPHER_VERSION,
+      salt: body.salt,
+      iv: body.iv,
+      senderKey: body.sender_key,
+      recipientKey: body.recipient_key,
+    },
+  };
 }

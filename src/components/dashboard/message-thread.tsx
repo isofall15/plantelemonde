@@ -2,16 +2,18 @@
 
 import { ArrowLeft, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useLiveRefresh } from "@/hooks/use-live-refresh";
+import { useMessageKey } from "@/hooks/use-message-key";
+import { useOpenedMessages } from "@/hooks/use-opened-messages";
 import { useQueuedMessages } from "@/hooks/use-queued-messages";
 import { Link } from "@/i18n/navigation";
 import { mergeMessages } from "@/lib/messaging/merge";
-import { postMessage } from "@/lib/messaging/send";
+import type { Sealable } from "@/lib/messaging/open";
 import type { Message, MessagingRefusal, Thread } from "@/lib/messaging/types";
 import { newClientId } from "@/lib/offline/client-id";
 import { createMessageQueue } from "@/lib/offline/message-queue";
@@ -20,6 +22,8 @@ import { ownerFetch } from "@/lib/offline/owner-fetch";
 import { socialRequest } from "@/lib/social/client";
 import { NOTIFICATIONS_CHANGED } from "@/lib/social/notification-kinds";
 
+import { EncryptionNotice } from "./encryption-notice";
+import { KeyPrompt } from "./key-prompt";
 import { MessageInput } from "./message-input";
 import { MessageList } from "./message-list";
 import { ThreadActions, type ThreadAction } from "./thread-actions";
@@ -28,7 +32,10 @@ const ReportDialog = lazy(() =>
   import("@/components/plantations/report-dialog").then((module) => ({ default: module.ReportDialog })),
 );
 
-type Failure = { reason: MessagingRefusal | "network" | "queueFull" | "daily" | "login" | "slow"; minutes?: number };
+type Failure = {
+  reason: MessagingRefusal | "network" | "queueFull" | "daily" | "login" | "slow" | "locked";
+  minutes?: number;
+};
 
 /** Distance au bas de la page sous laquelle un nouveau message fait défiler jusqu'à lui. */
 const FOLLOW_UNDER = 320;
@@ -52,7 +59,8 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
   const [notice, setNotice] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [loadingOlder, setLoadingOlder] = useState(false);
-  const [reported, setReported] = useState<string | null>(null);
+  const [reported, setReported] = useState<{ id: string; key: string | null } | null>(null);
+  const [keyChanged, setKeyChanged] = useState(false);
 
   const name = conversation.other.name || t("anonymous");
   const end = useRef<HTMLDivElement>(null);
@@ -60,6 +68,26 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
   // Un message arrivé pendant que la page était cachée reste non lu jusqu'à son retour.
   const unseen = useRef(false);
   const keepPlace = useRef<number | null>(null);
+
+  // La clé de l'appareil, et les textes ouverts avec elle.
+  const { key, refresh: readKey } = useMessageKey(userId);
+  const keyId = key?.status === "ready" ? key.keyId : "";
+  const otherId = conversation.other.id;
+  const sealable = useCallback(
+    (message: Message, publicKeys: Record<string, string>): Sealable => ({
+      ...message,
+      conversationId: id,
+      userId,
+      otherId,
+      peerKey: message.sealed && publicKeys[message.mine ? message.sealed.recipientKey : message.sealed.senderKey],
+    }),
+    [id, userId, otherId],
+  );
+  const toOpen = useMemo(
+    () => messages.map((message) => sealable(message, conversation.publicKeys)),
+    [messages, conversation.publicKeys, sealable],
+  );
+  const texts = useOpenedMessages(toOpen, keyId);
 
   const markRead = useCallback(async () => {
     unseen.current = false;
@@ -85,12 +113,17 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
 
       const last = arrived.at(-1);
       if (last) {
-        setAnnouncement(t("thread.announce", { name, content: last.content }));
+        // Le lecteur d'écran dit le texte ouvert, jamais le texte chiffré.
+        void import("@/lib/messaging/open")
+          .then(({ openForViewer }) => openForViewer(sealable(last, result.data.conversation.publicKeys)))
+          .then(({ text }) => {
+            if (text) setAnnouncement(t("thread.announce", { name, content: text }));
+          });
         unseen.current = true;
       }
       if (unseen.current && document.visibilityState === "visible") void markRead();
     });
-  }, [address, markRead, name, show, t]);
+  }, [address, markRead, name, sealable, show, t]);
   useLiveRefresh(refresh);
   // Plus rien n'attend : la mention « gardé sur le téléphone » s'efface.
   const delivered = useCallback(() => setNotice(false), []);
@@ -99,6 +132,21 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
   useEffect(() => {
     void markRead();
   }, [markRead]);
+
+  // La clé vient d'être créée ou retrouvée : la conversation est relue avec elle.
+  useEffect(() => {
+    if (keyId) refresh();
+  }, [keyId, refresh]);
+
+  // La clé d'en face n'est plus la même : on le dit, au cas où quelqu'un se serait glissé entre deux.
+  const otherKey = conversation.keys.other?.id;
+  useEffect(() => {
+    if (!otherKey) return;
+    void import("@/lib/messaging/key-store")
+      .then(({ createKeyStore }) => createKeyStore().peerKeyChanged(userId, otherId, otherKey))
+      .then((changed) => changed && setKeyChanged(true))
+      .catch(() => {});
+  }, [userId, otherId, otherKey]);
 
   // En remontant, la personne garde sous les yeux le message qu'elle lisait.
   useLayoutEffect(() => {
@@ -152,7 +200,9 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
     // Des messages attendent déjà : celui-ci prend son tour derrière eux.
     const direct = navigator.onLine && queued.every((item) => item.refused);
     const outcome = direct
-      ? await postMessage(id, { client_id: clientId, content }, ownerFetch(userId))
+      ? await import("@/lib/messaging/sealed-send").then(({ sendSealed }) =>
+          sendSealed({ userId, conversationId: id, clientId, content, fetcher: ownerFetch(userId) }),
+        )
       : ({ status: "offline" } as const);
 
     switch (outcome.status) {
@@ -170,6 +220,14 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
         return false;
       case "login":
         setFailure({ reason: "login" });
+        return false;
+      case "locked":
+        setFailure({ reason: "locked" });
+        readKey();
+        return false;
+      case "stale":
+        setFailure({ reason: "other" });
+        refresh();
         return false;
       case "refused":
         setFailure({ reason: outcome.reason });
@@ -207,7 +265,11 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
         ? t("thread.blockedMe")
         : conversation.muted
           ? t("thread.muted")
-          : null;
+          : !conversation.keys.other
+            ? t("thread.noKey")
+            : key?.status === "locked"
+              ? t("errors.locked")
+              : null;
 
   return (
     <div className="flex flex-1 flex-col gap-4">
@@ -231,6 +293,15 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
         <ThreadActions conversation={conversation} onAction={act} />
       </div>
 
+      <KeyPrompt userId={userId} state={key} onUnlocked={readKey} />
+      <EncryptionNotice />
+      {keyChanged && <Alert variant="warning" title={t("encryption.keyChanged", { name })} />}
+      {messages.some((message) => !message.sealed) && (
+        <p className="text-caption text-gray" data-legacy-notice>
+          {t("encryption.legacy")}
+        </p>
+      )}
+
       {olderCursor && (
         <Button variant="ghost" loading={loadingOlder} onClick={() => void older()} className="self-center" data-older>
           {t("thread.older")}
@@ -241,7 +312,13 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
         <p className="m-auto max-w-none py-8 text-center text-body text-gray">{t("thread.empty")}</p>
       )}
 
-      <MessageList name={name} messages={messages} queued={queued} onReport={setReported} />
+      <MessageList
+        name={name}
+        messages={messages}
+        opened={texts}
+        queued={queued}
+        onReport={(messageId) => setReported({ id: messageId, key: texts.get(messageId)?.key ?? null })}
+      />
 
       {/* Les messages qui arrivent sont dits à voix haute par les lecteurs d'écran. */}
       <p aria-live="polite" className="sr-only" data-announcement>
@@ -279,7 +356,12 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
 
       {reported && (
         <Suspense fallback={null}>
-          <ReportDialog target="message" targetId={reported} onClose={() => setReported(null)} />
+          <ReportDialog
+            target="message"
+            targetId={reported.id}
+            {...(reported.key ? { messageKey: reported.key, note: t("thread.reportNote") } : {})}
+            onClose={() => setReported(null)}
+          />
         </Suspense>
       )}
     </div>

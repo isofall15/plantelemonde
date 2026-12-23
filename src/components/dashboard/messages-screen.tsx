@@ -12,17 +12,18 @@ import { DashboardShell } from "./dashboard-shell";
 type MessagesScreenProps = {
   page: ConversationPage;
   archived: boolean;
+  userId: string;
 };
 
 /** Les conversations de la personne, puis le chemin vers ses archives. */
-export function MessagesScreen({ page, archived }: MessagesScreenProps) {
+export function MessagesScreen({ page, archived, userId }: MessagesScreenProps) {
   const t = useTranslations("messaging");
 
   return (
     <DashboardShell title={archived ? t("archivedTitle") : t("title")} current="messages">
       <ClientMessages namespaces={["messaging"]}>
         {/* Une autre liste repart d'un état neuf. */}
-        <ConversationList key={archived ? "archives" : "inbox"} initial={page} archived={archived} />
+        <ConversationList key={archived ? "archives" : "inbox"} initial={page} archived={archived} userId={userId} />
       </ClientMessages>
       <Link
         href={archived ? "/dashboard/messages" : { pathname: "/dashboard/messages", query: { archives: "1" } }}

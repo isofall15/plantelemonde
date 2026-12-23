@@ -3,7 +3,8 @@
 
 export const DATABASE_NAME = "ptm-offline";
 
-export type StoreName = "outbox" | "identity" | "messages";
+/** Les trois premiers sont de cette base, les deux derniers de celle des clés de messagerie. */
+export type StoreName = "outbox" | "identity" | "messages" | "identities" | "peers";
 
 /**
  * Une migration par version : la n-ième fait passer de n à n + 1. Ne jamais modifier une migration

@@ -1,8 +1,8 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { Lock, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,21 +10,28 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
 import { messagingLimits } from "@/constants/messaging";
-import { useRouter } from "@/i18n/navigation";
-import { postMessage, refusalOf } from "@/lib/messaging/send";
+import { refreshKeyState } from "@/hooks/use-message-key";
+import { Link, useRouter } from "@/i18n/navigation";
+import { sendSealed } from "@/lib/messaging/sealed-send";
+import { refusalOf } from "@/lib/messaging/send";
 import type { Correspondent, MessagingRefusal } from "@/lib/messaging/types";
 import { newClientId } from "@/lib/offline/client-id";
 import { socialRequest } from "@/lib/social/client";
 
-type Failure = { reason: MessagingRefusal | "network" | "newLimit" | "daily" | "login" | "slow"; minutes?: number };
+type Failure = {
+  reason: MessagingRefusal | "network" | "newLimit" | "daily" | "login" | "slow" | "locked";
+  minutes?: number;
+};
 
 export type NewConversationDialogProps = {
   recipient: Correspondent;
+  /** La personne connectée ; `null` tant que la page ne le sait pas. */
+  userId: string | null;
   onClose: () => void;
 };
 
 /** Écrire à quelqu'un pour la première fois : la conversation s'ouvre avec ce premier message. */
-export function NewConversationDialog({ recipient, onClose }: NewConversationDialogProps) {
+export function NewConversationDialog({ recipient, userId, onClose }: NewConversationDialogProps) {
   const t = useTranslations("messaging");
   const router = useRouter();
   const field = useId();
@@ -34,9 +41,15 @@ export function NewConversationDialog({ recipient, onClose }: NewConversationDia
   // Le même texte renvoyé après une coupure garde son identifiant : il ne part pas deux fois.
   const attempt = useRef<{ content: string; clientId: string } | null>(null);
 
+  // Sa propre clé est créée si besoin, pendant que la personne écrit.
+  useEffect(() => {
+    if (userId) void refreshKeyState(userId);
+  }, [userId]);
+
   const slow = (seconds: number): Failure => ({ reason: "slow", minutes: Math.max(1, Math.ceil(seconds / 60)) });
 
-  async function deliver(): Promise<Failure | string> {
+  async function deliver(sender: string): Promise<Failure | string> {
+    await refreshKeyState(sender);
     const opened = await socialRequest<{ id: string }>("/api/conversations", {
       method: "POST",
       body: { recipient_id: recipient.id },
@@ -51,14 +64,22 @@ export function NewConversationDialog({ recipient, onClose }: NewConversationDia
     }
 
     if (attempt.current?.content !== content) attempt.current = { content, clientId: newClientId() };
-    const outcome = await postMessage(opened.data.id, { client_id: attempt.current.clientId, content });
+    const outcome = await sendSealed({
+      userId: sender,
+      conversationId: opened.data.id,
+      clientId: attempt.current.clientId,
+      content,
+    });
     switch (outcome.status) {
       case "sent":
         return opened.data.id;
       case "offline":
+      case "stale":
         return { reason: "network" };
       case "login":
         return { reason: "login" };
+      case "locked":
+        return { reason: "locked" };
       case "slow":
         return outcome.daily ? { reason: "daily" } : slow(outcome.retryAfterSeconds);
       case "refused":
@@ -68,10 +89,10 @@ export function NewConversationDialog({ recipient, onClose }: NewConversationDia
 
   async function send(event: FormEvent) {
     event.preventDefault();
-    if (sending || content.trim() === "") return;
+    if (sending || !userId || content.trim() === "") return;
     setSending(true);
     setFailure(null);
-    const result = await deliver();
+    const result = await deliver(userId);
     if (typeof result === "string") {
       router.push({ pathname: "/dashboard/messages/[id]", params: { id: result } });
       return;
@@ -98,6 +119,10 @@ export function NewConversationDialog({ recipient, onClose }: NewConversationDia
           maxLength={messagingLimits.messageMax}
           placeholder={t("input.placeholder")}
         />
+        <p className="flex items-start gap-2 text-caption text-dark" data-encryption-notice>
+          <Lock aria-hidden className="size-5 shrink-0 text-primary" />
+          {t("encryption.short", { name })}
+        </p>
         {failure && (
           <Alert
             variant="error"
@@ -108,7 +133,18 @@ export function NewConversationDialog({ recipient, onClose }: NewConversationDia
             }
           />
         )}
-        <Button type="submit" icon={Send} loading={sending} disabled={content.trim() === ""} className="self-end">
+        {failure?.reason === "locked" && (
+          <Link href="/dashboard/messages" prefetch={false} className="self-start text-button">
+            {t("new.setup")}
+          </Link>
+        )}
+        <Button
+          type="submit"
+          icon={Send}
+          loading={sending}
+          disabled={!userId || content.trim() === ""}
+          className="self-end"
+        >
           {t("input.send")}
         </Button>
       </form>

@@ -16,6 +16,7 @@ import { AppError } from "@/lib/security/errors";
 import { decodeSocialCursor, encodeSocialCursor } from "@/lib/social/cursor";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { ResolveReportInput } from "@/lib/validations/social";
+import { readReportedMessages } from "@/services/messaging/reported";
 import { fromSocialDatabase } from "@/services/social/errors";
 
 import { assertStaff } from "./access";
@@ -27,8 +28,9 @@ export type ReportedContent =
   | { type: "comment"; text: string; author: Person; plantationId: string; visible: boolean }
   | { type: "plantation"; title: string; message: string | null; photo: string | null; owner: Person | null; published: boolean }
   | { type: "profile"; person: Person; bio: string | null; active: boolean }
-  // Le seul message signalé : le reste de la conversation reste fermé à la modération.
-  | { type: "message"; text: string; author: Person; visible: boolean };
+  // Le seul message signalé : le reste de la conversation reste fermé à la modération. `null` : la
+  // clé remise avec le signalement ne l'ouvre pas.
+  | { type: "message"; text: string | null; author: Person; visible: boolean };
 
 export type ReportGroup = {
   targetType: ReportTarget;
@@ -58,16 +60,16 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       .in("id", idsOf("plantation"))
       .limit(50),
     admin.from("public_plantations").select("id, photo_thumbnail_path").in("id", idsOf("plantation")).limit(50),
-    admin.from("messages").select("id, content, status, author_id").in("id", idsOf("message")).limit(50),
+    readReportedMessages(idsOf("message")),
   ]);
-  for (const result of [comments, trees, published, messages]) {
+  for (const result of [comments, trees, published]) {
     if (result.error) throw fromSocialDatabase(result.error);
   }
 
   const people = [
     ...(comments.data ?? []).map((row) => row.user_id),
     ...(trees.data ?? []).flatMap((row) => (row.user_id ? [row.user_id] : [])),
-    ...(messages.data ?? []).map((row) => row.author_id),
+    ...messages.map((row) => row.authorId),
     ...idsOf("profile"),
   ];
   const [profiles, types] = await Promise.all([
@@ -104,13 +106,8 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       visible: row.status === "visible",
     });
   }
-  for (const row of messages.data ?? []) {
-    found.set(row.id, {
-      type: "message",
-      text: row.content,
-      author: personOf(row.author_id),
-      visible: row.status === "visible",
-    });
+  for (const row of messages) {
+    found.set(row.id, { type: "message", text: row.text, author: personOf(row.authorId), visible: row.visible });
   }
   for (const row of trees.data ?? []) {
     const path = photoOf.get(row.id);

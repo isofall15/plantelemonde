@@ -44,7 +44,11 @@ export function WriteButton({ recipient }: { recipient: Correspondent }) {
       )}
       {asked && signedIn && (
         <Suspense fallback={null}>
-          <NewConversationDialog recipient={recipient} onClose={() => setAsked(false)} />
+          <NewConversationDialog
+            recipient={recipient}
+            userId={account?.id ?? null}
+            onClose={() => setAsked(false)}
+          />
         </Suspense>
       )}
     </div>

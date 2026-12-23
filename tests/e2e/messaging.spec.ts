@@ -1,11 +1,13 @@
 // La messagerie sur le build de production, avec la base locale et deux personnes, chacune dans son
 // navigateur : envoi et réception en direct, lecture, blocage, signalement, repli sans temps réel,
-// envoi hors ligne. Chaque test a ses propres comptes.
+// envoi hors ligne, chiffrement de bout en bout et code de secours. Chaque test a ses propres comptes.
 import { randomUUID } from "node:crypto";
 
 import { expect as baseExpect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { formatRecoveryCode } from "../../src/lib/messaging/recovery";
+import { giveKey, installKey, sealFor, type TestKey } from "./helpers/keys";
 import { messages } from "./helpers/pages";
 import { expectSoundScreen } from "./helpers/screens";
 import { localSupabase, sessionCookies, temporaryAccount, trustedClient } from "./helpers/session";
@@ -49,6 +51,9 @@ async function contextFor(browser: Browser, cookies: Awaited<ReturnType<typeof s
   return context;
 }
 
+/** Les clés des comptes du test en cours. */
+const keys = new Map<string, TestKey>();
+
 async function send(page: Page, content: string) {
   await field(page).fill(content);
   await page.locator("[data-message-form]").getByRole("button", { name: t.input.send }).click();
@@ -61,11 +66,29 @@ async function openConversation(from: Account, to: Account): Promise<string> {
 }
 
 async function say(author: Account, conversationId: string, content: string): Promise<void> {
-  const { error } = await trustedClient().rpc("send_message", {
+  const db = trustedClient();
+  const other = await db
+    .from("conversation_participants")
+    .select("user_id")
+    .eq("conversation_id", conversationId)
+    .neq("user_id", author.id)
+    .single();
+  if (other.error) throw new Error(`Conversation de test illisible : ${other.error.message}`);
+  const { clientId, content: ciphertext, sealed } = await sealFor(
+    keys.get(author.id)!,
+    keys.get(other.data.user_id)!,
+    conversationId,
+    content,
+  );
+  const { error } = await db.rpc("send_message", {
     p_actor_id: author.id,
     p_conversation_id: conversationId,
-    p_client_id: randomUUID(),
-    p_content: content,
+    p_client_id: clientId,
+    p_content: ciphertext,
+    p_salt: sealed.salt,
+    p_iv: sealed.iv,
+    p_sender_key: sealed.senderKey,
+    p_recipient_key: sealed.recipientKey,
   });
   if (error) throw new Error(`Message de test impossible : ${error.message}`);
 }
@@ -79,9 +102,16 @@ test.describe("messagerie", () => {
 
   test.beforeEach(async ({ context, page, baseURL }) => {
     [awa, ousmane] = await Promise.all([temporaryAccount(baseURL!), temporaryAccount(baseURL!)]);
+    for (const account of [awa, ousmane]) keys.set(account.id, await giveKey(account.id));
     await ownAddress(context);
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
+
+  /** Le navigateur de cette personne : sa session et la clé de son appareil. */
+  async function arrive(context: BrowserContext, page: Page, account: Account, baseURL: string) {
+    await signIn(context, account.cookies, baseURL);
+    await installKey(page, keys.get(account.id)!);
+  }
 
   test.afterEach(async () => {
     await trustedClient().from("reports").delete().in("reporter_id", [awa.id, ousmane.id]);
@@ -104,10 +134,12 @@ test.describe("messagerie", () => {
 
   test("écrire depuis un profil, puis échanger à deux navigateurs et lire", async ({ browser, context, page, baseURL }) => {
     await plantFor(ousmane.id, { status: "approved", photo: "public" });
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     const other = await contextFor(browser, ousmane.cookies, baseURL!);
     const friend = await other.newPage();
+    await installKey(friend, keys.get(ousmane.id)!);
     await friend.goto("/fr/dashboard/messages");
+    await expect(friend.locator("[data-encryption-notice]")).toHaveText(t.encryption.notice);
     await expect(friend.getByText(t.empty)).toBeVisible();
     await expectSoundScreen(friend);
 
@@ -116,10 +148,17 @@ test.describe("messagerie", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expectSoundScreen(page);
+    await expect(dialog.locator("[data-encryption-notice]")).toContainText("Chiffré de bout en bout");
     await dialog.getByLabel(t.input.label).fill("Bonjour, tes manguiers sont beaux !");
     await dialog.getByRole("button", { name: t.input.send }).click();
     await expect(page).toHaveURL(/\/fr\/dashboard\/messages\/[0-9a-f-]{36}$/);
     await expect(bubbles(page)).toContainText(["Bonjour, tes manguiers sont beaux !"]);
+    await expect(page.locator("[data-encryption-notice]")).toHaveText(t.encryption.notice);
+    // La base n'a que du texte chiffré.
+    const id = page.url().split("/").at(-1)!;
+    const kept = await trustedClient().from("messages").select("content, cipher_version").eq("conversation_id", id);
+    expect(kept.data).toEqual([expect.objectContaining({ cipher_version: 1 })]);
+    expect(JSON.stringify(kept.data)).not.toContain("manguiers");
 
     // De l'autre côté, la conversation apparaît sans recharger, avec la cloche et le titre.
     const row = friend.locator("[data-conversation]");
@@ -148,7 +187,7 @@ test.describe("messagerie", () => {
   test("un message arrive en direct par le canal de la personne", async ({ context, page, baseURL }) => {
     const id = await openConversation(awa, ousmane);
     await say(awa, id, "Premier mot");
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     let signals = 0;
     page.on("websocket", (socket) => {
       socket.on("framereceived", ({ payload }) => {
@@ -170,7 +209,7 @@ test.describe("messagerie", () => {
   test("sans temps réel, la conversation se relit à intervalles", async ({ context, page, baseURL }) => {
     const id = await openConversation(awa, ousmane);
     await say(awa, id, "Premier mot");
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     await page.routeWebSocket(/\/realtime\//, (socket) => void socket.close());
     await page.goto(threadPage(id));
     await expect(bubbles(page)).toHaveCount(1);
@@ -182,7 +221,7 @@ test.describe("messagerie", () => {
   test("un message écrit hors ligne part au retour du réseau, une seule fois", async ({ context, page, baseURL }) => {
     const id = await openConversation(awa, ousmane);
     await say(ousmane, id, "Tu viens demain ?");
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     await page.goto(threadPage(id));
     await expect(bellCount(page)).toHaveCount(0);
     await expect(bubbles(page)).toHaveCount(1);
@@ -204,12 +243,13 @@ test.describe("messagerie", () => {
   test("bloquer coupe l'échange des deux côtés, débloquer le rétablit", async ({ browser, context, page, baseURL }) => {
     const id = await openConversation(awa, ousmane);
     await say(awa, id, "Bonjour");
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     await page.goto(threadPage(id));
     await expect(field(page)).toBeVisible();
 
     const other = await contextFor(browser, ousmane.cookies, baseURL!);
     const friend = await other.newPage();
+    await installKey(friend, keys.get(ousmane.id)!);
     await friend.goto(threadPage(id));
     await friend.locator("[data-thread-options]").click();
     await expectSoundScreen(friend);
@@ -236,11 +276,12 @@ test.describe("messagerie", () => {
     const insult = `Propos à modérer ${randomUUID().slice(0, 8)}`;
     await say(awa, id, secret);
     await say(awa, id, insult);
-    await signIn(context, ousmane.cookies, baseURL!);
+    await arrive(context, page, ousmane, baseURL!);
     await page.goto(threadPage(id));
 
     await bubbles(page).filter({ hasText: insult }).getByRole("button", { name: t.thread.report }).click();
     const dialog = page.getByRole("dialog", { name: report.title });
+    await expect(dialog).toContainText(t.thread.reportNote);
     await dialog.getByRole("button", { name: report.insult }).click();
     await expect(dialog.getByText(report.sent)).toBeVisible();
 
@@ -281,7 +322,7 @@ test.describe("messagerie", () => {
     if (renamed.error || renamed.data.length !== 1) throw new Error("Nom de test impossible à poser");
     const id = await openConversation(awa, ousmane);
     await say(awa, id, "Bonjour");
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     await page.goto(threadPage(id));
 
     const title = page.getByRole("heading", { level: 1 });
@@ -290,6 +331,97 @@ test.describe("messagerie", () => {
     const lines = await title.evaluate((node) => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight));
     expect(Math.round(lines)).toBeLessThanOrEqual(2);
     await expectSoundScreen(page);
+  });
+
+  test("à la première ouverture, le code de secours est montré jusqu'à ce qu'il soit gardé", async ({
+    context,
+    page,
+    baseURL,
+  }) => {
+    const newcomer = await temporaryAccount(baseURL!);
+    try {
+      await signIn(context, newcomer.cookies, baseURL!);
+      await page.goto("/fr/dashboard/messages");
+      const dialog = page.getByRole("dialog", { name: t.code.title });
+      await expect(dialog).toContainText(t.code.lead);
+      const code = (await dialog.locator("[data-recovery-code]").getAttribute("data-recovery-code"))!;
+      expect(code).toMatch(/^\d{24}$/);
+      await expectSoundScreen(page);
+
+      // Fermée sans confirmer, l'alerte revient avec le même code.
+      await dialog.getByRole("button", { name: t.code.close }).click();
+      await page.reload();
+      await expect(dialog.locator(`[data-recovery-code="${code}"]`)).toBeVisible();
+      await dialog.locator("[data-code-kept]").click();
+      await expect(dialog).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator("[data-encryption-notice]")).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+
+      // Le serveur n'a gardé ni le code ni la clé en clair.
+      const vault = await trustedClient().from("messaging_vaults").select("*").eq("user_id", newcomer.id).single();
+      expect(JSON.stringify(vault.data)).not.toContain(code);
+      expect(vault.data?.confirmed_at).not.toBeNull();
+    } finally {
+      await discard(newcomer);
+    }
+  });
+
+  test("sur un autre appareil, le code rouvre les messages ; perdu, un nouveau repart de zéro", async ({
+    browser,
+    context,
+    page,
+    baseURL,
+  }) => {
+    const id = await openConversation(awa, ousmane);
+    await say(ousmane, id, "Rendez-vous à la pépinière");
+    // Un appareil neuf : la session, sans la clé.
+    await signIn(context, awa.cookies, baseURL!);
+    await page.goto(threadPage(id));
+
+    const panel = page.locator("[data-unlock-panel]");
+    await expect(panel).toBeVisible();
+    await expect(bubbles(page)).toContainText([t.encryption.unreadable]);
+    await expect(field(page)).toHaveCount(0);
+    await expectSoundScreen(page);
+
+    const code = panel.locator("[data-code-field]");
+    await code.fill("1111 1111 1111 1111 1111 1111");
+    await panel.getByRole("button", { name: t.unlock.submit }).click();
+    await expect(panel).toContainText(t.unlock.wrong);
+    await code.fill(formatRecoveryCode(keys.get(awa.id)!.code));
+    await panel.getByRole("button", { name: t.unlock.submit }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(bubbles(page)).toContainText(["Rendez-vous à la pépinière"]);
+    await send(page, "D'accord.");
+    await expect(bubbles(page)).toHaveCount(2);
+
+    // Un autre appareil encore, et le code est perdu.
+    const other = await contextFor(browser, awa.cookies, baseURL!);
+    const second = await other.newPage();
+    await second.goto(threadPage(id));
+    await second.locator("[data-lost-code]").click();
+    await expect(second.locator("[data-unlock-panel]")).toContainText(t.unlock.lostExplain);
+    await second.locator("[data-new-code]").click();
+    const dialog = second.getByRole("dialog", { name: t.code.title });
+    await dialog.locator("[data-code-kept]").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(bubbles(second)).toContainText([t.encryption.unreadable, t.encryption.unreadable]);
+    await expect(field(second)).toBeVisible();
+    await other.close();
+  });
+
+  test("on ne peut pas écrire à quelqu'un qui n'a pas encore sa clé", async ({ context, page, baseURL }) => {
+    const sleeping = await temporaryAccount(baseURL!);
+    try {
+      const id = await openConversation(awa, sleeping);
+      await arrive(context, page, awa, baseURL!);
+      await page.goto(threadPage(id));
+      await expect(page.locator("[data-closed]")).toHaveText(t.thread.noKey);
+      await expect(field(page)).toHaveCount(0);
+    } finally {
+      await discard(sleeping);
+    }
   });
 
   test("l'historique remonte, et la saisie reste au-dessus de la barre du bas", async ({ context, page, baseURL }, testInfo) => {
@@ -305,7 +437,7 @@ test.describe("messagerie", () => {
     const inserted = await db.from("messages").insert(rows);
     if (inserted.error) throw new Error(`Messages de test impossibles : ${inserted.error.message}`);
     await db.from("conversations").update({ last_message_at: rows.at(-1)!.created_at }).eq("id", id);
-    await signIn(context, awa.cookies, baseURL!);
+    await arrive(context, page, awa, baseURL!);
     await page.goto(threadPage(id));
 
     await expect(bubbles(page)).toHaveCount(30);
@@ -338,6 +470,8 @@ test.describe("messagerie", () => {
     await page.locator("[data-older]").click();
     await expect(bubbles(page)).toHaveCount(45);
     await expect(page.locator("[data-older]")).toHaveCount(0);
+    // En haut de page, aucun bouton n'est à cheval sous les en-têtes collants : axe le compterait trop petit.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expectSoundScreen(page);
   });
 });

@@ -1,7 +1,8 @@
 // Envoi des messages en attente, dans l'ordre où ils ont été écrits, au nom de la personne qui les a
 // écrits et d'elle seule.
 
-import { postMessage, type SendOutcome } from "@/lib/messaging/send";
+import { sendSealed } from "@/lib/messaging/sealed-send";
+import type { SendOutcome } from "@/lib/messaging/send";
 
 import { backoffDelay } from "./backoff";
 import { createMessageQueue, type MessageQueue, type QueuedMessage } from "./message-queue";
@@ -64,8 +65,12 @@ export async function runMessageSync({
         await queue.put({ ...message, attempts, nextAttemptAt });
         return { sent, retryAt: nextAttemptAt };
       }
+      // Il faut la personne : se reconnecter, ou donner son code de secours. Les messages attendent.
       case "login":
+      case "locked":
         return { sent, retryAt: null };
+      case "stale":
+        return { sent, retryAt: now() + backoffDelay(1, random) };
     }
   }
   return { sent, retryAt: null };
@@ -77,12 +82,9 @@ export async function syncMessageQueue(account: () => Promise<{ id: string } | n
   const report = await runMessageSync({
     queue,
     account,
-    send: (message) =>
-      postMessage(
-        message.conversationId,
-        { client_id: message.clientId, content: message.content },
-        ownerFetch(message.userId),
-      ),
+    // Chiffré au moment de partir, avec les clés du moment.
+    send: ({ userId, conversationId, clientId, content }) =>
+      sendSealed({ userId, conversationId, clientId, content, fetcher: ownerFetch(userId) }),
   });
   // Le Service Worker a pu vider la file sans qu'aucune page ne l'apprenne : on redit le compte.
   await queue.announce();

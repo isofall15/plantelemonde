@@ -489,6 +489,7 @@ Le message diffusé est vide et le nom du canal est un identifiant au hasard que
 | Archiver ou supprimer de son côté, bloquer | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Signaler un message reçu | ❌ | ✅ | ❌ | ❌ | — |
 | Voir un message signalé, le masquer ou le supprimer | ❌ | ❌ | ❌ | ❌ | ✅ journalisé |
+| Lire le texte d'un message non signalé | ❌ | ✅ sur son appareil | ❌ | ❌ | ❌ |
 
 La fonctionnalité se coupe par `features.messaging` (elle dépend de `features.social`).
 
@@ -499,18 +500,41 @@ Pour un compte suspendu, les ❌ valent sur le site, qui lui ferme pages et rout
 - Toute écriture avec le jeton d'une personne sur `conversations`, `conversation_participants`, `messages` et `user_blocks` (D-099).
 - Lire la conversation, les messages ou la ligne de participation d'autrui, même par jointure et même avec l'identifiant exact.
 - Écrire sans être participant, quand l'un des deux a bloqué l'autre, en sourdine, ou au-delà des plafonds (D-102).
+- Enregistrer un message en clair, ou chiffré avec une clé qui n'est pas celle du moment (D-105).
+- Lire la clé publique ou le coffre d'autrui avec son propre jeton ; lire la table des clés de messages signalés, pour tout le monde.
 - Enregistrer deux fois le même message : l'identifiant choisi par l'appareil est unique par auteur.
 - Lire qui vous a bloqué : `user_blocks` ne se lit que par la personne qui bloque. La personne bloquée voit seulement que cette conversation lui est fermée.
 
 ### 20.3. Contenu, temps réel et téléphone
 
-- Le texte est rendu par React, qui l'échappe ; aucun lien n'est cliquable. Les journaux ne contiennent pas le texte.
+- Le texte est rendu par React, qui l'échappe ; aucun lien n'est cliquable. Le serveur ne reçoit pas le texte : l'appareil le nettoie avant de le chiffrer, et de nouveau après l'avoir déchiffré.
 - Le temps réel ne transporte aucun contenu (D-100).
 - Un message écrit sans réseau est gardé dans la base locale du navigateur jusqu'à son envoi, sous le compte qui l'a écrit : il ne part jamais au nom d'un autre, et la déconnexion l'efface après avertissement.
 
-### 20.4. Ce qui reste hors de portée
+### 20.4. Chiffrement de bout en bout (D-105 à D-107)
 
-- Les messages ne sont **pas chiffrés de bout en bout** : la personne qui administre la base de données peut techniquement les lire.
+| Élément | Où il est | Qui peut le lire |
+|---|---|---|
+| Clé privée | Sur les appareils de la personne (IndexedDB `ptm-keys`, non exportable) | Le site ouvert avec sa session |
+| Clé privée chiffrée par le code de secours | `messaging_vaults` | Personne sans le code : PBKDF2-SHA-256 à 600 000 tours, code de 24 chiffres |
+| Clés publiques, anciennes comprises | `messaging_keys` | Les deux personnes d'une conversation |
+| Message | `messages`, chiffré en AES-256-GCM avec une clé propre à lui (ECDH P-256 puis HKDF) | Les deux personnes |
+| Clé d'un message signalé | `reported_message_keys`, effacée quand le signalement est traité | Le serveur, pour la modération |
+
+- Le contexte (conversation, auteur, identifiant d'envoi, clés) est authentifié avec le texte : déplacé ou modifié, un message ne s'ouvre plus.
+- Un signalement n'est accepté que si la clé remise ouvre le message : la modération lit ce que la personne a reçu, et rien d'autre.
+- La clé d'en face qui change est signalée à l'écran (changement de téléphone sans code, ou substitution).
+- La déconnexion n'efface pas la clé de l'appareil : sans la session du compte, elle n'ouvre rien, puisque les messages ne sont pas servis. Les messages en attente, eux, sont effacés.
+
+### 20.5. Ce qui reste hors de portée
+
+- Le chiffrement d'un site web repose sur le code que le site sert : quelqu'un qui prendrait le contrôle du serveur ou du déploiement pourrait servir un code qui lit les messages. Il protège contre la lecture de la base, des sauvegardes et des journaux.
+- Restent visibles : qui écrit à qui, quand, combien et de quelle taille.
+- Pas de confidentialité persistante : la clé privée et le code de secours ouvrent tous les messages reçus avec elle. C'est le prix de pouvoir les relire sur un nouveau téléphone.
+- Code de secours et appareils perdus : les messages sont illisibles pour toujours.
+- Une personne qui n'a pas encore ouvert son espace personnel depuis le chiffrement n'a pas de clé : on ne peut pas lui écrire.
+- Les messages écrits avant le chiffrement restent en clair dans la base et les sauvegardes.
+- Le serveur ne lit plus les textes : la détection du même texte envoyé en série a disparu. Restent les plafonds, le blocage, le signalement et la mise en sourdine.
 - Trois comptes créés exprès peuvent mettre quelqu'un en sourdine jusqu'au passage de la modération, qui la lève en classant les signalements.
 - Les messages en attente sur un téléphone partagé sont lisibles par qui a accès à ce navigateur, tant qu'ils ne sont pas partis.
 - La détection des adresses est un avertissement, pas un filtrage : une adresse écrite de façon détournée passe sans mise en garde.

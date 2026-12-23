@@ -62,8 +62,21 @@ const row = (n: number, extra: object = {}) => ({
   last_author_id: id(20),
   last_at: WHEN,
   unread: 1,
+  last_client_id: id(50),
+  last_sealed: null,
+  last_peer_key: null,
   ...extra,
 });
+
+const sealed = { version: 1, salt: "sel", iv: "vecteur", senderKey: id(61), recipientKey: id(62) };
+const envelope = {
+  client_id: id(2),
+  content: "Y2hpZmZyw6k=",
+  salt: "sel",
+  iv: "vecteur",
+  sender_key: id(61),
+  recipient_key: id(62),
+};
 
 const view = {
   id: id(1),
@@ -76,6 +89,9 @@ const view = {
   blocked_by_me: false,
   blocked_me: false,
   muted: false,
+  my_key: id(61),
+  other_key: id(62),
+  keys: { [id(61)]: "publique-a", [id(62)]: "publique-b" },
 };
 
 beforeEach(() => {
@@ -95,7 +111,7 @@ describe("fonctionnalité coupée", () => {
       () => actOnConversation(user, id(1), "read"),
       () => setBlock(user, { user_id: id(20), blocked: true }),
       () => readThread(user, id(1)),
-      () => sendMessage(user, id(1), { client_id: id(2), content: "x" }),
+      () => sendMessage(user, id(1), envelope),
     ];
     for (const call of calls) await expect(call()).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect(db.rpc).not.toHaveBeenCalled();
@@ -111,12 +127,18 @@ describe("liste des conversations", () => {
     expect(page.items[0]).toEqual({
       id: id(1),
       other: { id: id(20), name: "Ousmane Sow", avatar: "https://fichiers.test/avatars/avatars/1.webp" },
-      lastMessage: { content: "Salut", mine: false },
+      lastMessage: { content: "Salut", mine: false, clientId: id(50), sealed: null, peerKey: null },
       lastAt: WHEN,
       unread: 1,
     });
     expect(page.items[1]).toMatchObject({ lastMessage: null, other: { avatar: null } });
-    expect(page.items[2]!.lastMessage).toEqual({ content: "Salut", mine: true });
+    expect(page.items[2]!.lastMessage).toEqual({
+      content: "Salut",
+      mine: true,
+      clientId: id(50),
+      sealed: null,
+      peerKey: null,
+    });
     expect(db.rpc).toHaveBeenCalledWith("conversation_list", {
       p_archived: false,
       p_limit: messagingLimits.conversationsPageSize + 1,
@@ -140,6 +162,11 @@ describe("liste des conversations", () => {
     });
   });
 
+  it("rend de quoi ouvrir un dernier message chiffré", async () => {
+    db.rpc.mockReturnValue(ok([row(1, { last_content: "Y2hpZmZyw6k=", last_sealed: sealed, last_peer_key: "publique-b" })]));
+    expect((await listConversations()).items[0]!.lastMessage).toMatchObject({ sealed, peerKey: "publique-b" });
+  });
+
   it("laisse passer une panne en erreur de service", async () => {
     db.rpc.mockReturnValue(refused("XX000"));
     await expect(listConversations()).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
@@ -156,7 +183,14 @@ describe("une conversation", () => {
       blockedByMe: false,
       blockedMe: false,
       muted: false,
+      keys: { mine: id(61), other: { id: id(62), publicKey: "publique-b" } },
+      publicKeys: { [id(61)]: "publique-a", [id(62)]: "publique-b" },
     });
+  });
+
+  it("ne propose aucune clé à qui écrire tant que l'autre n'en a pas", async () => {
+    db.rpc.mockReturnValue(ok({ ...view, my_key: null, other_key: null, keys: {} }));
+    expect((await viewConversation(id(1))).keys).toEqual({ mine: null, other: null });
   });
 
   it("répond « introuvable » quand la base ne rend rien", async () => {
@@ -177,6 +211,11 @@ describe("une conversation", () => {
       author_id: index % 2 === 0 ? user.id : id(20),
       content: `n° ${size - index}`,
       created_at: WHEN,
+      cipher_version: null,
+      salt: null,
+      iv: null,
+      sender_key: null,
+      recipient_key: null,
     }));
     db.answers.set("messages", ok(rows));
     const thread = await readThread(user, id(1));
@@ -224,17 +263,28 @@ describe("écritures", () => {
     await expect(actOnConversation(user, id(1), "delete")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  it("rendent le message envoyé", async () => {
+  it("rendent le message envoyé, tel qu'il est gardé : chiffré", async () => {
     db.rpc.mockReturnValue(ok([{ id: id(30), created_at: WHEN }]));
-    expect(await sendMessage(user, id(1), { client_id: id(2), content: "Bonjour" })).toEqual({
+    expect(await sendMessage(user, id(1), envelope)).toEqual({
       id: id(30),
       clientId: id(2),
       mine: true,
-      content: "Bonjour",
+      content: envelope.content,
       createdAt: WHEN,
+      sealed,
+    });
+    expect(db.rpc).toHaveBeenLastCalledWith("send_message", {
+      p_actor_id: user.id,
+      p_conversation_id: id(1),
+      p_client_id: id(2),
+      p_content: envelope.content,
+      p_salt: "sel",
+      p_iv: "vecteur",
+      p_sender_key: id(61),
+      p_recipient_key: id(62),
     });
     db.rpc.mockReturnValue(ok([]));
-    await expect(sendMessage(user, id(1), { client_id: id(2), content: "x" })).rejects.toMatchObject({ code: "INTERNAL" });
+    await expect(sendMessage(user, id(1), envelope)).rejects.toMatchObject({ code: "INTERNAL" });
   });
 
   it("font passer chaque refus de la base", async () => {
@@ -243,7 +293,7 @@ describe("écritures", () => {
       () => startConversation(user, id(20)),
       () => actOnConversation(user, id(1), "read"),
       () => setBlock(user, { user_id: id(20), blocked: true }),
-      () => sendMessage(user, id(1), { client_id: id(2), content: "x" }),
+      () => sendMessage(user, id(1), envelope),
     ]) {
       await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN", fields: ["messaging.blocked"] });
     }
@@ -253,7 +303,7 @@ describe("écritures", () => {
 describe("refus de la base", () => {
   it.each([
     ["PL423", "FORBIDDEN", ["messaging.muted"]],
-    ["PL425", "VALIDATION_FAILED", ["body.content.repeated"]],
+    ["PL412", "CONFLICT", ["messaging.keys"]],
     ["PL451", "FORBIDDEN", ["messaging.blocked"]],
     ["PL429", "RATE_LIMITED", ["messaging.daily"]],
   ])("%s devient %s avec de quoi l'expliquer", (code, expected, fields) => {
