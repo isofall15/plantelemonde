@@ -259,6 +259,12 @@ describe("GallerySearch", () => {
     expect(screen.getByRole("searchbox")).toHaveValue("");
   });
 
+  it("propose en exemple le village de la plateforme, Diannah", () => {
+    setup();
+
+    expect(screen.getByRole("searchbox")).toHaveAttribute("placeholder", "Baobab, Sénégal, Diannah…");
+  });
+
   it("limite la saisie à la longueur permise", () => {
     setup();
 
