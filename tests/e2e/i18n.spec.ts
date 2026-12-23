@@ -163,6 +163,28 @@ test.describe("changement de langue", () => {
     await expect(page.getByRole("link", { name: "Français" })).toHaveAttribute("href", `/fr/a-propos${search}`);
   });
 
+  test("un toucher commencé pendant le chargement n'est pas perdu", async ({ page }) => {
+    // Les scripts attendent : le doigt se pose sur le lien tel que le HTML le donne, comme sur une
+    // connexion lente, et se relève une fois l'application démarrée.
+    const scripts = { release: () => {} };
+    const released = new Promise<void>((resolve) => (scripts.release = resolve));
+    await page.route("**/_next/static/**/*.js", async (route) => {
+      await released;
+      await route.continue();
+    });
+    await page.goto("/fr/a-propos?source=test", { waitUntil: "commit" });
+
+    const english = page.getByRole("link", { name: "English" });
+    await english.hover();
+    await page.mouse.down();
+    scripts.release();
+    // Les paramètres ajoutés au lien disent que l'application a démarré.
+    await expect(english).toHaveAttribute("href", "/en/about?source=test");
+    await page.mouse.up();
+
+    await expect(page).toHaveURL(/\/en\/about\?source=test$/);
+  });
+
   test("pose le cookie NEXT_LOCALE : SameSite=Lax, Secure, gardé un an", async ({ page, context }) => {
     await openHydrated(page, "/fr");
     // La langue affichée est celle du navigateur : il n'y a encore rien à mémoriser.

@@ -3,7 +3,7 @@
 import { Check } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useParams, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/locales";
@@ -19,25 +19,35 @@ type LanguageSwitcherProps = {
 };
 
 export function LanguageSwitcher(props: LanguageSwitcherProps) {
-  // Dans une page statique, les paramètres de recherche ne sont connus que du navigateur.
-  // Le repli, présent dans le HTML, mène déjà à la même page dans l'autre langue.
+  // Les liens du HTML ne sont jamais remplacés : un lien refait au chargement perd l'appui en
+  // cours, et rien ne se passe. Or dans une page statique, les paramètres de recherche ne sont
+  // connus que du navigateur, et ce qui les lit n'est rendu que par lui. Un composant à part, sans
+  // rien à l'écran, les lit donc, et les adresses des liens sont complétées ensuite.
+  const [search, setSearch] = useState("");
+
   return (
-    <Suspense fallback={<LanguageLinks {...props} />}>
-      <LanguageLinksWithQuery {...props} />
-    </Suspense>
+    <>
+      <LanguageLinks {...props} query={searchParamsToQuery(new URLSearchParams(search))} />
+      <Suspense fallback={null}>
+        <SearchReader onChange={setSearch} />
+      </Suspense>
+    </>
   );
 }
 
-function LanguageLinksWithQuery(props: LanguageSwitcherProps) {
-  const searchParams = useSearchParams();
-  return <LanguageLinks {...props} query={searchParamsToQuery(searchParams)} />;
+function SearchReader({ onChange }: { onChange: (search: string) => void }) {
+  const search = useSearchParams().toString();
+  useEffect(() => {
+    onChange(search);
+  }, [search, onChange]);
+  return null;
 }
 
 function LanguageLinks({
   label,
   languages,
   query,
-}: LanguageSwitcherProps & { query?: Record<string, string | string[]> }) {
+}: LanguageSwitcherProps & { query: Record<string, string | string[]> }) {
   const current = useLocale();
   // Chemin interne (« /a-propos ») quelle que soit la langue : Link le traduit dans la langue visée.
   const pathname = usePathname();
