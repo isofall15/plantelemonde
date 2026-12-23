@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { socialLimits } from "@/constants/social";
+import { announceMessages, realtimeStatus } from "@/lib/messaging/signals";
 import { socialRequest } from "@/lib/social/client";
 import { NOTIFICATIONS_CHANGED } from "@/lib/social/notification-kinds";
 import { watchChannel, type RealtimeLike } from "@/lib/social/realtime";
@@ -56,7 +57,12 @@ export function useNotificationFeed(connect: () => Promise<RealtimeLike> = realt
         if (cancelled) return;
         stop = watchChannel(client, channel, {
           onSignal: load,
-          onStatus: (connected) => !cancelled && setLive(connected),
+          onMessage: announceMessages,
+          onStatus: (connected) => {
+            if (cancelled) return;
+            setLive(connected);
+            realtimeStatus.set(connected);
+          },
         });
       })
       // Module ou connexion indisponibles : la relecture espacée prend le relais.
@@ -65,6 +71,7 @@ export function useNotificationFeed(connect: () => Promise<RealtimeLike> = realt
       cancelled = true;
       stop?.();
       setLive(false);
+      realtimeStatus.set(false);
     };
   }, [channel, saver, load]);
 

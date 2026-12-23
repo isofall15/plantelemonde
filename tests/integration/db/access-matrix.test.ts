@@ -525,6 +525,124 @@ function socialCases(): Case[] {
   ];
 }
 
+/**
+ * La messagerie : la conversation est entre A et une personne hors matrice. Seule A la lit ; ni B,
+ * ni la modération, ni l'administration. Rien ne s'écrit depuis le navigateur.
+ */
+function messagingCases(): Case[] {
+  let penpal = "";
+  let conversationId = "";
+
+  const reset = async () => {
+    penpal ||= (await createUser()).id;
+    await sql("delete from public.conversations where user_low = $1 or user_high = $1", [owner.id]);
+    await sql("delete from public.user_blocks where blocker_id = $1", [owner.id]);
+    const [row] = await sql<{ id: string }>(
+      `insert into public.conversations (user_low, user_high, created_by, last_message_at)
+       values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid), $1, now()) returning id`,
+      [owner.id, penpal],
+    );
+    conversationId = row!.id;
+    await sql("insert into public.conversation_participants (conversation_id, user_id) values ($1, $2), ($1, $3)", [
+      conversationId,
+      owner.id,
+      penpal,
+    ]);
+    await sql(
+      "insert into public.messages (conversation_id, author_id, client_id, content) values ($1, $2, gen_random_uuid(), 'secret')",
+      [conversationId, penpal],
+    );
+    await sql("insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)", [owner.id, penpal]);
+  };
+
+  type Table = "conversations" | "conversation_participants" | "messages" | "user_blocks";
+
+  function tableCases(
+    table: Table,
+    column: string,
+    value: () => string,
+    row: () => Record<string, unknown>,
+    change: Record<string, unknown>,
+  ): Case[] {
+    const snapshot = async () =>
+      JSON.stringify(await sql(`select * from public.${table} where ${column} = $1 order by 1, 2`, [value()]));
+    let before = "";
+    const fresh = async () => {
+      await reset();
+      before = await snapshot();
+    };
+    const changed = async () => (await snapshot()) !== before;
+    return [
+      {
+        table,
+        operation: "select",
+        allowed: ["A"],
+        reset: fresh,
+        attempt: async (client) =>
+          ((await client.from(table).select("*").eq(column as never, value() as never)).data?.length ?? 0) > 0,
+      },
+      {
+        table,
+        operation: "insert",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => (await client.from(table).insert(row() as never)).error === null || changed(),
+      },
+      {
+        table,
+        operation: "update",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).update(change as never).eq(column as never, value() as never);
+          return changed();
+        },
+      },
+      {
+        table,
+        operation: "delete",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).delete().eq(column as never, value() as never);
+          return changed();
+        },
+      },
+    ];
+  }
+
+  return [
+    ...tableCases(
+      "conversations",
+      "id",
+      () => conversationId,
+      () => ({ user_low: owner.id, user_high: owner.id, created_by: owner.id }),
+      { last_message_at: "2000-01-01T00:00:00Z" },
+    ),
+    ...tableCases(
+      "conversation_participants",
+      "conversation_id",
+      () => conversationId,
+      () => ({ conversation_id: conversationId, user_id: ids.B }),
+      { last_read_at: "2000-01-01T00:00:00Z" },
+    ),
+    ...tableCases(
+      "messages",
+      "conversation_id",
+      () => conversationId,
+      () => ({ conversation_id: conversationId, author_id: owner.id, client_id: conversationId, content: "intrus" }),
+      { content: "changé" },
+    ),
+    ...tableCases(
+      "user_blocks",
+      "blocker_id",
+      () => owner.id,
+      () => ({ blocker_id: owner.id, blocked_id: ids.B }),
+      { created_at: "2000-01-01T00:00:00Z" },
+    ),
+  ];
+}
+
 const cases: Case[] = [
   ...referenceCases(
     "continents",
@@ -1010,6 +1128,7 @@ const cases: Case[] = [
   ...partnerCases(),
   ...contactCases(),
   ...socialCases(),
+  ...messagingCases(),
 ];
 
 beforeAll(async () => {

@@ -54,6 +54,8 @@ export const routing = defineRouting({
     "/dashboard/plantations/[id]/corriger": { fr: "/dashboard/plantations/[id]/corriger", en: "/dashboard/trees/[id]/edit" },
     "/dashboard/parametres": { fr: "/dashboard/parametres", en: "/dashboard/settings" },
     "/dashboard/notifications": "/dashboard/notifications",
+    "/dashboard/messages": "/dashboard/messages",
+    "/dashboard/messages/[id]": "/dashboard/messages/[id]",
     "/admin": "/admin",
     "/admin/plantations": { fr: "/admin/plantations", en: "/admin/trees" },
     "/admin/plantations/[id]": { fr: "/admin/plantations/[id]", en: "/admin/trees/[id]" },

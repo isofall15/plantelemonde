@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { ReportsScreen } from "@/components/admin/reports-screen";
@@ -31,7 +32,7 @@ export default async function ReportsPage({ params, searchParams }: Props) {
 
   return (
     <ReportsScreen
-      queue={await listReportQueue(user, locale, suite)}
+      queue={await listReportQueue(user, locale, suite, await headers())}
       later={suite !== undefined}
       admin={isAdmin(user)}
     />

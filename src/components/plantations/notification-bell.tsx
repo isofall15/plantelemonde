@@ -3,6 +3,7 @@
 import { Bell } from "lucide-react";
 
 import { useNotificationFeed } from "@/hooks/use-notification-feed";
+import { useTitleCount } from "@/hooks/use-title-count";
 import { Link } from "@/i18n/navigation";
 
 export type BellLabels = {
@@ -14,6 +15,7 @@ export type BellLabels = {
 /** La cloche de l'en-tête, avec le nombre de nouvelles non lues. */
 export function NotificationBell({ labels }: { labels: BellLabels }) {
   const unread = useNotificationFeed();
+  useTitleCount(unread);
 
   return (
     <Link

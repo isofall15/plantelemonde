@@ -1,19 +1,16 @@
 // Envoi de la file, depuis une page ou depuis le Service Worker. Un arbre à la fois, dans l'ordre
 // de déclaration, avec une attente qui double entre deux essais : jamais de boucle serrée.
 
-import { MAX_SEND_ATTEMPTS, RETRY_BASE_MS, RETRY_MAX_MS } from "@/constants/offline";
+import { MAX_SEND_ATTEMPTS } from "@/constants/offline";
 
+import { backoffDelay } from "./backoff";
 import { announceOutbox } from "./events";
+import { syncMessageQueue } from "./message-sync";
 import { createOutbox, type Outbox, type OutboxItem } from "./outbox";
 import { ownerFetch } from "./owner-fetch";
 import { createApiSubmitter, type SubmitResult } from "./submitter";
 
-/** Attente avant le prochain essai : elle double à chaque échec, avec une part de hasard. */
-export function backoffDelay(attempts: number, random: () => number = Math.random): number {
-  const ceiling = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** Math.max(0, attempts - 1));
-  // Le hasard évite que tous les téléphones d'un village repartent à la même seconde.
-  return Math.round(ceiling / 2 + random() * (ceiling / 2));
-}
+export { backoffDelay };
 
 export type Transition = {
   /** L'arbre tel qu'il reste dans la file, ou `null` : envoyé, il en sort. */
@@ -149,13 +146,18 @@ function exclusively(run: () => Promise<SyncReport>): Promise<SyncReport> {
   return running;
 }
 
-/** L'envoi de la file de cet appareil. */
+const soonest = (first: number | null, second: number | null) =>
+  first === null ? second : second === null ? first : Math.min(first, second);
+
+/** L'envoi des files de cet appareil : les arbres, puis les messages. */
 export function syncOutbox(): Promise<SyncReport> {
   return exclusively(async () => {
     const outbox = createOutbox();
-    const report = await runSync({ outbox, account: () => readSessionAccount(), send: createOutboxSender() });
+    const account = () => readSessionAccount();
+    const trees = await runSync({ outbox, account, send: createOutboxSender() });
     // Le Service Worker a pu vider la file sans qu'aucune page ne l'apprenne : on redit le compte.
     announceOutbox((await outbox.all()).length);
-    return report;
+    const messages = await syncMessageQueue(account);
+    return { sent: trees.sent + messages.sent, retryAt: soonest(trees.retryAt, messages.retryAt) };
   });
 }

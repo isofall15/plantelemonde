@@ -1,9 +1,11 @@
 import { ArrowLeft, ImageOff } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { WriteButton } from "@/components/dashboard/write-button";
 import { ClientMessages } from "@/components/layout/client-messages";
 import { Alert } from "@/components/ui/alert";
 import { EmptyState } from "@/components/ui/empty-state";
+import { features } from "@/constants/features";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import type { GalleryPage, PublicProfile } from "@/lib/gallery/types";
@@ -37,6 +39,13 @@ export async function ProfileScreen({ profile, page, structuredData }: ProfileSc
         </Link>
 
         <ProfileHeader profile={profile} />
+
+        {/* Page publique : seulement les textes du bouton et de son dialogue. */}
+        {features.messaging && (
+          <ClientMessages namespaces={["messaging.anonymous", "messaging.new", "messaging.input", "messaging.errors"]}>
+            <WriteButton recipient={{ id: profile.id, name: profile.name, avatar: profile.avatar }} />
+          </ClientMessages>
+        )}
 
         <section aria-labelledby="profile-trees" className="flex flex-col gap-6">
           <h2 id="profile-trees" className="text-h3">

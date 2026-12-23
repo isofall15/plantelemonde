@@ -282,7 +282,7 @@ describe("la page des nouvelles", () => {
         [planter.id, { plantation_id: tree }, index],
       );
     }
-    await sql("insert into public.notifications (user_id, type) values ($1, 'message.received')", [planter.id]);
+    await sql("insert into public.notifications (user_id, type) values ($1, 'order.received')", [planter.id]);
     request.cookies = planter.cookies;
 
     const first = await listNotificationsPage(planter.id);

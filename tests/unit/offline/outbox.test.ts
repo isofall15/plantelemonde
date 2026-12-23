@@ -28,10 +28,10 @@ const draft = (clientId: string, pixels = "pixels"): PlantationSubmission => ({
 });
 
 describe("base locale", () => {
-  it("crée la file et la personne connue, sans rien d'autre", async () => {
+  it("crée les files et la personne connue, sans rien d'autre", async () => {
     const database = await openDatabase({ factory });
 
-    expect([...database.objectStoreNames]).toEqual(["identity", "outbox"]);
+    expect([...database.objectStoreNames]).toEqual(["identity", "messages", "outbox"]);
     expect(database.version).toBe(migrations.length);
     database.close();
   });
@@ -42,7 +42,7 @@ describe("base locale", () => {
 
     const database = await openDatabase({ factory, steps: [...migrations, next] });
 
-    expect([...database.objectStoreNames]).toEqual(["identity", "outbox", "plus"]);
+    expect([...database.objectStoreNames]).toEqual(["identity", "messages", "outbox", "plus"]);
     database.close();
     const kept = await withStore("outbox", "readonly", (store) => store.count(), {
       factory,

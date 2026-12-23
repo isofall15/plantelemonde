@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CheckCheck, Flag, Heart, MessageCircle, ShieldAlert, Trash2 } from "lucide-react";
+import { ArrowRight, Check, CheckCheck, Flag, Heart, Mail, MessageCircle, ShieldAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { unstable_isUnrecognizedActionError as isUnknownAction } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +26,7 @@ const looks = {
   reaction: { variant: "info", icon: Heart, circle: "bg-primary-soft text-primary" },
   reportHandled: { variant: "success", icon: Flag, circle: "bg-success-soft text-success-text" },
   warning: { variant: "warning", icon: ShieldAlert, circle: "bg-accent-soft text-dark" },
+  message: { variant: "info", icon: Mail, circle: "bg-primary-soft text-primary" },
 } as const;
 
 export type NotificationRow = Omit<NotificationItem, "createdAt"> & {
@@ -115,8 +116,18 @@ export function NotificationList({ items, unread }: NotificationListProps) {
                   <p className="text-caption text-gray">{item.date}</p>
                 </div>
               </div>
-              {(item.plantationId || !read) && (
+              {(item.plantationId || item.conversationId || !read) && (
                 <div className="flex flex-wrap gap-2">
+                  {item.conversationId && (
+                    <Link
+                      href={{ pathname: "/dashboard/messages/[id]", params: { id: item.conversationId } }}
+                      prefetch={false}
+                      className={cn(buttonVariants({ variant: "secondary" }), "px-4")}
+                    >
+                      {t("reply")}
+                      <ArrowRight aria-hidden className="size-5 shrink-0 rtl:rotate-180" />
+                    </Link>
+                  )}
                   {item.plantationId && (
                     <Link
                       href={{
