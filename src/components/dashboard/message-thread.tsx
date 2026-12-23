@@ -224,7 +224,7 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
         <span aria-hidden className="shrink-0">
           <Avatar name={name} {...(conversation.other.avatar ? { src: conversation.other.avatar } : {})} size={48} />
         </span>
-        <h1 className="min-w-0 flex-1 truncate text-h3">
+        <h1 className="line-clamp-2 min-w-0 flex-1 text-h3 break-words">
           <span className="sr-only">{t("thread.title", { name })}</span>
           <span aria-hidden>{name}</span>
         </h1>

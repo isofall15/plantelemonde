@@ -270,6 +270,28 @@ test.describe("messagerie", () => {
     await expect(page.getByText("Personnel")).toHaveCount(0);
   });
 
+  test("un nom très long ne prend pas plus de deux lignes en haut de la conversation", async ({ context, page, baseURL }) => {
+    // Cent caractères au plus par champ, dont un mot sans espace.
+    const lastName = "Ndiayekhouledialloba".repeat(4);
+    const renamed = await trustedClient()
+      .from("profiles")
+      .update({ first_name: "Mamadou Abdoulaye Cheikh Ibrahima Seydina Ousmane", last_name: lastName })
+      .eq("id", ousmane.id)
+      .select("id");
+    if (renamed.error || renamed.data.length !== 1) throw new Error("Nom de test impossible à poser");
+    const id = await openConversation(awa, ousmane);
+    await say(awa, id, "Bonjour");
+    await signIn(context, awa.cookies, baseURL!);
+    await page.goto(threadPage(id));
+
+    const title = page.getByRole("heading", { level: 1 });
+    // Le nom entier reste lu par les lecteurs d'écran.
+    await expect(title).toContainText(lastName);
+    const lines = await title.evaluate((node) => node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight));
+    expect(Math.round(lines)).toBeLessThanOrEqual(2);
+    await expectSoundScreen(page);
+  });
+
   test("l'historique remonte, et la saisie reste au-dessus de la barre du bas", async ({ context, page, baseURL }, testInfo) => {
     const id = await openConversation(awa, ousmane);
     const db = trustedClient();
