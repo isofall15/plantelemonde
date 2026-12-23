@@ -527,11 +527,23 @@ function socialCases(): Case[] {
 
 /**
  * La messagerie : la conversation est entre A et une personne hors matrice. Seule A la lit ; ni B,
- * ni la modération, ni l'administration. Rien ne s'écrit depuis le navigateur.
+ * ni la modération, ni l'administration. A ne lit que sa clé et son coffre, et personne ne lit la clé
+ * d'un message signalé. Rien ne s'écrit depuis le navigateur.
  */
 function messagingCases(): Case[] {
   let penpal = "";
   let conversationId = "";
+  let keyId = "";
+  let reportedId = "";
+  let otherMessageId = "";
+
+  const message = async () =>
+    (
+      await sql<{ id: string }>(
+        "insert into public.messages (conversation_id, author_id, client_id, content) values ($1, $2, gen_random_uuid(), 'secret') returning id",
+        [conversationId, penpal],
+      )
+    )[0]!.id;
 
   const reset = async () => {
     penpal ||= (await createUser()).id;
@@ -548,14 +560,33 @@ function messagingCases(): Case[] {
       owner.id,
       penpal,
     ]);
+    reportedId = await message();
+    otherMessageId = await message();
+    await sql("insert into public.reported_message_keys (message_id, message_key) values ($1, repeat('k', 44))", [
+      reportedId,
+    ]);
+    await sql("delete from public.messaging_keys where user_id = $1", [owner.id]);
+    const [key] = await sql<{ id: string }>(
+      "insert into public.messaging_keys (id, user_id, public_key) values (gen_random_uuid(), $1, repeat('p', 88)) returning id",
+      [owner.id],
+    );
+    keyId = key!.id;
     await sql(
-      "insert into public.messages (conversation_id, author_id, client_id, content) values ($1, $2, gen_random_uuid(), 'secret')",
-      [conversationId, penpal],
+      `insert into public.messaging_vaults (user_id, key_id, wrapped_key, salt, iv, iterations)
+       values ($1, $2, repeat('w', 100), repeat('s', 24), repeat('i', 16), 600000)`,
+      [owner.id, keyId],
     );
     await sql("insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)", [owner.id, penpal]);
   };
 
-  type Table = "conversations" | "conversation_participants" | "messages" | "user_blocks";
+  type Table =
+    | "conversations"
+    | "conversation_participants"
+    | "messages"
+    | "user_blocks"
+    | "messaging_keys"
+    | "messaging_vaults"
+    | "reported_message_keys";
 
   function tableCases(
     table: Table,
@@ -563,6 +594,7 @@ function messagingCases(): Case[] {
     value: () => string,
     row: () => Record<string, unknown>,
     change: Record<string, unknown>,
+    readers: ActorName[] = ["A"],
   ): Case[] {
     const snapshot = async () =>
       JSON.stringify(await sql(`select * from public.${table} where ${column} = $1 order by 1, 2`, [value()]));
@@ -576,7 +608,7 @@ function messagingCases(): Case[] {
       {
         table,
         operation: "select",
-        allowed: ["A"],
+        allowed: readers,
         reset: fresh,
         attempt: async (client) =>
           ((await client.from(table).select("*").eq(column as never, value() as never)).data?.length ?? 0) > 0,
@@ -639,6 +671,36 @@ function messagingCases(): Case[] {
       () => owner.id,
       () => ({ blocker_id: owner.id, blocked_id: ids.B }),
       { created_at: "2000-01-01T00:00:00Z" },
+    ),
+    // Chaque ligne proposée à l'écriture serait acceptable : seul un droit manquant la refuse.
+    ...tableCases(
+      "messaging_keys",
+      "user_id",
+      () => owner.id,
+      () => ({ id: crypto.randomUUID(), user_id: owner.id, public_key: "q".repeat(88), retired_at: new Date().toISOString() }),
+      { retired_at: "2000-01-01T00:00:00Z" },
+    ),
+    ...tableCases(
+      "messaging_vaults",
+      "user_id",
+      () => owner.id,
+      () => ({
+        user_id: ids.B,
+        key_id: keyId,
+        wrapped_key: "w".repeat(100),
+        salt: "s".repeat(24),
+        iv: "i".repeat(16),
+        iterations: 600_000,
+      }),
+      { iterations: 700_000 },
+    ),
+    ...tableCases(
+      "reported_message_keys",
+      "message_id",
+      () => reportedId,
+      () => ({ message_id: otherMessageId, message_key: "z".repeat(44) }),
+      { message_key: "z".repeat(44) },
+      nobody,
     ),
   ];
 }
