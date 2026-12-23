@@ -19,6 +19,64 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"banned_words": {
+                  Row: {
+                    "word": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "word": string
+                  }
+                  Update: {
+                    "word"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"comments": {
+                  Row: {
+                    "content": string,"created_at": string,"id": string,"plantation_id": string,"status": Database["public"]['Enums']["comment_status"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": string,"created_at"?: string,"id"?: string,"plantation_id": string,"status"?: Database["public"]['Enums']["comment_status"],"user_id": string
+                  }
+                  Update: {
+                    "content"?: string,"created_at"?: string,"id"?: string,"plantation_id"?: string,"status"?: Database["public"]['Enums']["comment_status"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "comments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contact_messages": {
                   Row: {
                     "created_at": string,"email": string,"full_name": string,"id": string,"ip_hash": string,"message": string,"status": Database["public"]['Enums']["contact_status"],"subject": string
@@ -67,16 +125,48 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
-                },"notifications": {
+                },"notification_channels": {
                   Row: {
-                    "created_at": string,"id": string,"is_read": boolean,"payload": NonNullable<Json>,"type": string,"user_id": string
+                    "topic": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type": string,"user_id": string
+                    "topic"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type"?: string,"user_id"?: string
+                    "topic"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_channels_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notification_channels_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "notification_channels_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"dedupe_key": string | null,"id": string,"is_read": boolean,"payload": NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dedupe_key"?: string | null,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"dedupe_key"?: string | null,"id"?: string,"is_read"?: boolean,"payload"?: NonNullable<Json>,"type"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -161,6 +251,32 @@ isOneToOne: false
       foreignKeyName: "plantation_photos_plantation_id_fkey"
       columns: ["plantation_id"]
 isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"plantation_social_counts": {
+                  Row: {
+                    "bravo_count": number,"comments_count": number,"encouragement_count": number,"heart_count": number,"plantation_id": string,"seedling_count": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bravo_count"?: number,"comments_count"?: number,"encouragement_count"?: number,"heart_count"?: number,"plantation_id": string,"seedling_count"?: number
+                  }
+                  Update: {
+                    "bravo_count"?: number,"comments_count"?: number,"encouragement_count"?: number,"heart_count"?: number,"plantation_id"?: string,"seedling_count"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plantation_social_counts_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: true
+      referencedRelation: "plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plantation_social_counts_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: true
       referencedRelation: "public_plantations"
       referencedColumns: ["id"]
     }
@@ -278,6 +394,100 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reactions": {
+                  Row: {
+                    "created_at": string,"plantation_id": string,"type": Database["public"]['Enums']["reaction_type"],"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"plantation_id": string,"type": Database["public"]['Enums']["reaction_type"],"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"plantation_id"?: string,"type"?: Database["public"]['Enums']["reaction_type"],"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reactions_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_plantation_id_fkey"
+      columns: ["plantation_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"handled_at": string | null,"handled_by": string | null,"id": string,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string | null,"resolution": string | null,"status": Database["public"]['Enums']["report_status"],"target_id": string,"target_type": Database["public"]['Enums']["report_target"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"reason": Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"resolution"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id": string,"target_type": Database["public"]['Enums']["report_target"]
+                  }
+                  Update: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string | null,"resolution"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id"?: string,"target_type"?: Database["public"]['Enums']["report_target"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "reports_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"stats_by_continent": {
                   Row: {
@@ -503,7 +713,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "check_rate_limit":
+            "add_comment":
+{ Args: { "p_actor_id": string,"p_content": string,"p_plantation_id": string }; Returns: string
+                           },
+"check_rate_limit":
 { Args: { "block_seconds": number,"key": string,"max": number,"window_seconds": number }; Returns: {
               "allowed": boolean,"remaining": number,"retry_after_seconds": number
             }[]
@@ -519,8 +732,14 @@ isOneToOne: false
 "delete_account":
 { Args: { "p_photos": Json,"p_user_id": string }; Returns: undefined
                            },
+"delete_comment":
+{ Args: { "p_actor_id": string,"p_comment_id": string }; Returns: boolean
+                           },
 "featured_planters":
 { Args: { "how_many"?: number }; Returns: Json
+                           },
+"file_report":
+{ Args: { "p_actor_id": string,"p_reason": Database["public"]['Enums']["report_reason"],"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
                            },
 "gallery_page":
 { Args: { "after_date"?: string,"after_id"?: string,"filters"?: Json,"page_size"?: number,"skip"?: number }; Returns: Json
@@ -540,6 +759,9 @@ isOneToOne: false
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
                            },
+"plantation_comments":
+{ Args: { "before_at"?: string,"before_id"?: string,"p_plantation_id": string,"page_size"?: number }; Returns: Json
+                           },
 "plantations_in_bbox":
 { Args: { "filters"?: Json,"max_lat": number,"max_lon": number,"max_results"?: number,"min_lat": number,"min_lon": number,"zoom": number }; Returns: Json
                            },
@@ -549,6 +771,14 @@ isOneToOne: false
 "remove_plantation":
 { Args: { "p_actor_id": string,"p_id": string,"p_seen_at": string }; Returns: boolean
                            },
+"report_queue":
+{ Args: { "p_after_at"?: string,"p_after_id"?: string,"p_limit"?: number }; Returns: {
+              "first_at": string,"reasons": (Database["public"]['Enums']["report_reason"])[],"reports": number,"target_id": string,"target_type": Database["public"]['Enums']["report_target"]
+            }[]
+                           },
+"resolve_reports":
+{ Args: { "p_action": string,"p_actor_id": string,"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: number
+                           },
 "revise_plantation":
 { Args: { "p_content"?: Json,"p_expected_updated_at"?: string,"p_id": string,"p_photo"?: Json,"p_resubmit": boolean,"p_review_reasons"?: (string)[],"p_user_id": string }; Returns: undefined
                            },
@@ -557,6 +787,11 @@ isOneToOne: false
                            },
 "set_account_status":
 { Args: { "p_actor_id": string,"p_from": Database["public"]['Enums']["profile_status"],"p_id": string,"p_to": Database["public"]['Enums']["profile_status"] }; Returns: boolean
+                           },
+"social_counts":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "bravo": number,"comments": number,"encouragement": number,"heart": number,"plantation_id": string,"seedling": number
+            }[]
                            },
 "stale_pending_files":
 { Args: { "p_limit": number,"p_user_id": string }; Returns: string[]
@@ -570,12 +805,15 @@ isOneToOne: false
 "statistics_summary":
 { Args: { "p_today"?: string }; Returns: Json
                            },
+"toggle_reaction":
+{ Args: { "p_actor_id": string,"p_plantation_id": string,"p_type": Database["public"]['Enums']["reaction_type"] }; Returns: boolean
+                           },
 "user_id_by_email":
 { Args: { "p_email": string }; Returns: string
                            }
           }
           Enums: {
-            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","contact_status": "new"|"read"|"archived","location_source": "gps"|"manual","partner_category": "ngo"|"organisation"|"school","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended"
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","location_source": "gps"|"manual","partner_category": "ngo"|"organisation"|"school","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -691,7 +929,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"contact_status": ["new", "read", "archived"],"location_source": ["gps", "manual"],"partner_category": ["ngo", "organisation", "school"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"]
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"location_source": ["gps", "manual"],"partner_category": ["ngo", "organisation", "school"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"]
           }
         }
 } as const

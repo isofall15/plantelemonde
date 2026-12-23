@@ -19,10 +19,15 @@ const moderationActions = [
 
 const accountActions = ["account.suspend", "account.reactivate", "role.grant", "role.revoke"] as const;
 
+// Décisions sur les signalements : la modération les voit toutes.
+const reportDecisions = ["report.hidden", "report.removed", "report.warned", "report.dismissed"] as const;
+
 type Replace<T extends string> = T extends `${infer Head}.${infer Tail}` ? `${Head}_${Tail}` : T;
 
 /** Une action du journal, nommée comme dans les messages de l'interface : `plantation_approve`. */
-export type ActionKind = Replace<(typeof moderationActions)[number] | (typeof accountActions)[number]>;
+export type ActionKind = Replace<
+  (typeof moderationActions)[number] | (typeof accountActions)[number] | (typeof reportDecisions)[number]
+>;
 
 export type LatestAction = {
   id: number;
@@ -42,7 +47,8 @@ export type AdminOverview = {
 async function latestActions(viewer: CurrentUser): Promise<LatestAction[]> {
   // Le journal n'est lisible que des administrateurs : la clé Service Role en donne les dernières
   // lignes, et seulement les actions que le rôle de la personne l'autorise à connaître.
-  const visible = isAdmin(viewer) ? [...moderationActions, ...accountActions] : [...moderationActions];
+  const staffActions = [...moderationActions, ...reportDecisions];
+  const visible = isAdmin(viewer) ? [...staffActions, ...accountActions] : staffActions;
   const { data, error } = await createAdminSupabase()
     .from("audit_logs")
     .select("id, actor_id, action, created_at")

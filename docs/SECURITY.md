@@ -439,3 +439,41 @@ Le test d’intrusion parcourt le registre des routes, si bien qu’une nouvelle
 | Une adresse de photo notée avant une suspension reste ouverte | Le bucket public se lit par adresse | Supprimer la publication retire le fichier |
 | Le dépôt GitHub est public | Choix temporaire, pour les tâches de CI | Aucun secret dans l’historique ; aucune sauvegarde jointe tant qu’il est public |
 | Deux vues publiques lisent avec les droits de leur propriétaire | Voulu : la table, elle, est fermée | Le conseiller de Supabase les signalera ; colonnes gardées par un test |
+
+## 19. Réseau social (Prompt 19)
+
+### 19.1. Qui peut quoi
+
+| Geste | Visiteur | Connecté et actif | Suspendu | Modération |
+|---|:-:|:-:|:-:|:-:|
+| Lire les commentaires et les compteurs d'un arbre publié | ✅ | ✅ | ✅ | ✅ |
+| Commenter, réagir sur un arbre publié | ❌ | ✅ | ❌ | ✅ |
+| Retirer son commentaire | ❌ | ✅ | ❌ | ✅ |
+| Signaler le contenu d'autrui | ❌ | ✅ | ❌ | ✅ |
+| Lire un signalement | ❌ | les siens | les siens | ✅ tous |
+| Masquer, supprimer, avertir, classer | ❌ | ❌ | ❌ | ✅ |
+
+La fonctionnalité se coupe par `features.social` : les routes répondent 404, la cloche, les compteurs et la section des signalements disparaissent.
+
+### 19.2. Ce que la base refuse, quel que soit le code qui appelle
+
+- Toute écriture avec le jeton d'une personne : `comments`, `reactions`, `reports`, `plantation_social_counts`, `notification_channels` et `banned_words` n'ont aucune politique d'écriture (D-092).
+- Un commentaire ou une réaction sur un arbre non publié ; un compte suspendu.
+- Le même commentaire en 24 heures, un 21ᵉ commentaire ou un 11ᵉ signalement dans l'heure, un mot interdit (comparé sans accents ni majuscules).
+- Signaler son propre contenu, ou un contenu qui n'est pas public.
+- Traiter un signalement sans rôle de modération.
+
+Les lectures publiques passent par `plantation_comments` et `social_counts` (`SECURITY DEFINER`, `search_path` vide) : un arbre publié seulement, les commentaires visibles de comptes actifs seulement.
+
+### 19.3. Contenu écrit par les personnes
+
+Le texte d'un commentaire est rendu par React, qui l'échappe : une balise s'affiche telle quelle. Aucun lien n'est rendu cliquable. Les journaux ne contiennent pas le texte.
+
+### 19.4. Canal temps réel
+
+Le message diffusé est vide et le nom du canal est un identifiant au hasard que le serveur ne donne qu'à sa propriétaire (D-094). Aucune table n'est publiée par Realtime.
+
+### 19.5. Ce qui reste hors de portée
+
+- La liste de mots interdits est courte et en français et anglais : la modération reste le filet principal.
+- Un compte créé exprès peut signaler à répétition : un seul signalement ouvert par personne et par contenu, 10 par heure, et aucune action automatique.

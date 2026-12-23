@@ -51,7 +51,7 @@ npm run db:stop
 
 Les ports sont en `5732x`, et non ceux par défaut de Supabase (`5432x`) : ce projet peut ainsi tourner en même temps qu'un autre projet Supabase, et ses tests ne risquent pas d'écrire dans la base de l'autre. Les tests refusent par ailleurs toute base qui n'est pas sur la machine.
 
-Studio et Realtime sont coupés dans `supabase/config.toml` : le premier alourdit le démarrage, le second ne sert qu'à partir du Prompt 19.
+Studio est coupé dans `supabase/config.toml` : il alourdit le démarrage. Realtime est activé depuis le Prompt 19, pour la cloche. En local, il ne relaie les messages de la base que quelques secondes après la première connexion : les tests s'en assurent avant de publier.
 
 `npm run verify` inclut les tests d'intégration : Supabase doit être démarré avant de le lancer.
 
@@ -73,6 +73,7 @@ Pour chacun, sur [supabase.com/dashboard](https://supabase.com/dashboard) :
 3. Dans les réglages de la Data API, ne laisser exposé que le schéma `public`. Le schéma `private` ne doit **jamais** être exposé.
 4. Si l'option d'exposer automatiquement les nouvelles tables est proposée, la refuser. Les migrations retirent de toute façon les droits par défaut.
 5. Appliquer les migrations et les référentiels (section 4).
+6. Dans les réglages de Realtime, laisser « Allow public access » activé (valeur par défaut) : la cloche s'abonne à un canal public au nom secret (D-094). Sans lui, elle se contente de relire toutes les 2 minutes.
 
 ## 3. Variables d'environnement
 

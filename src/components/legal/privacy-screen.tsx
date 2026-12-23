@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
 
 import { ContactDetails } from "@/components/contact/contact-details";
+import { PRIVACY_UPDATED } from "@/constants/site";
 
 import { LegalPage, type LegalSection } from "./legal-page";
 
-const collected = ["account", "trees", "contact", "technical"] as const;
+const collected = ["account", "trees", "social", "contact", "technical"] as const;
 const services = ["vercel", "supabase", "cloudflare", "resend", "osm"] as const;
 
 function List({ items }: { items: readonly string[] }) {
@@ -40,5 +41,5 @@ export function PrivacyScreen() {
     { id: "droits", title: t("rightsTitle"), body: <p>{t("rightsText")}</p> },
   ];
 
-  return <LegalPage title={pages("privacy.title")} sections={sections} />;
+  return <LegalPage title={pages("privacy.title")} sections={sections} updated={PRIVACY_UPDATED} />;
 }

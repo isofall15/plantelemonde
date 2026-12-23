@@ -171,9 +171,12 @@ describe("GET /api/gallery", () => {
     for (const secret of [planter.email, "note interne", "12.987654", "16.123456", "moderation", "latitude", "longitude"]) {
       expect(raw).not.toContain(secret);
     }
-    expect(Object.keys(JSON.parse(raw).data.items[0]).sort()).toEqual(
-      ["city", "country", "id", "message", "photo", "plantedOn", "planter", "tree"].sort(),
+    const [card] = JSON.parse(raw).data.items;
+    expect(Object.keys(card).sort()).toEqual(
+      ["city", "country", "id", "message", "photo", "plantedOn", "planter", "social", "tree"].sort(),
     );
+    // Des nombres seulement : ni qui a réagi, ni ce qui a été écrit.
+    expect(card.social).toEqual({ comments: 0, encouragement: 0, bravo: 0, seedling: 0, heart: 0 });
   });
 
   it("garde le CDN une minute", async () => {

@@ -72,6 +72,17 @@ export const apiRoutes = {
 
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+
+  // Réseau social. Les limites valent aussi par adresse IP, partagée par les abonnés d'un même
+  // opérateur mobile. Les plafonds par personne et par heure sont en base (add_comment, file_report).
+  "GET /api/comments": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
+  "POST /api/comments": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+  "DELETE /api/comments/[id]": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "GET /api/reactions": { auth: "user", rateLimit: { max: 600, windowSeconds: 600 } },
+  "POST /api/reactions": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
+  "POST /api/reports": { auth: "user", rateLimit: { max: 20, windowSeconds: 3600 } },
+  // La cloche : une lecture à l'arrivée, puis à chaque signal ou, à défaut, toutes les deux minutes.
+  "GET /api/notifications/unread": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**
@@ -103,6 +114,7 @@ export const serverActions = {
   "notifications.markAllRead": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
 
   "admin.removePlantation": { auth: "user", roles: staffRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.resolveReport": { auth: "user", roles: staffRoles, rateLimit: { max: 300, windowSeconds: 600 } },
   "admin.suspendAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
   "admin.reactivateAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
   // Qui peut donner ou retirer `admin` et `superadmin` se décide dans le service, puis en base.

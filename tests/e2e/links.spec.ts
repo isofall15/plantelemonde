@@ -8,17 +8,25 @@ import { localSupabase, useSession } from "./helpers/session";
 const pages = [...publicPages, ...privatePages];
 
 /**
- * L’accueil et la galerie sont relus chaque minute : ils peuvent encore citer un compte qu’un autre test
- * vient d’effacer, dont le profil répond alors 404, comme prévu. Le profil d’un compte toujours visible,
- * lui, ne doit jamais manquer.
+ * L’accueil et la galerie sont relus chaque minute : ils peuvent encore citer un compte ou un arbre
+ * qu’un autre test vient d’effacer, dont la page répond alors 404, comme prévu. Le profil d’un compte
+ * toujours visible et la fiche d’un arbre toujours publié, eux, ne doivent jamais manquer.
  */
-async function isErasedProfile(url: string): Promise<boolean> {
-  const id = url.match(/\/(?:profil|profile)\/([0-9a-f-]{36})$/)?.[1];
+const erasable = [
+  { path: /\/(?:profil|profile)\/([0-9a-f-]{36})$/, view: "public_profiles" },
+  { path: /\/(?:galerie\/arbre|gallery\/tree)\/([0-9a-f-]{36})$/, view: "public_plantations" },
+] as const;
+
+async function isErased(url: string): Promise<boolean> {
   const supabase = localSupabase();
-  if (!id || !supabase) return false;
-  const visitor = createClient(supabase.url, supabase.anonKey);
-  const { data, error } = await visitor.from("public_profiles").select("id").eq("id", id).maybeSingle();
-  return !error && !data;
+  for (const { path, view } of erasable) {
+    const id = url.match(path)?.[1];
+    if (!id || !supabase) continue;
+    const visitor = createClient(supabase.url, supabase.anonKey);
+    const { data, error } = await visitor.from(view).select("id").eq("id", id).maybeSingle();
+    return !error && !data;
+  }
+  return false;
 }
 
 test.describe("aucun lien mort", () => {
@@ -40,7 +48,7 @@ test.describe("aucun lien mort", () => {
       const dead: string[] = [];
       for (const href of internal) {
         const response = await request.get(href);
-        if (response.status() < 400 || (response.status() === 404 && (await isErasedProfile(href)))) continue;
+        if (response.status() < 400 || (response.status() === 404 && (await isErased(href)))) continue;
         // Une page numérotée de la galerie peut être en retard d’une relecture (helpers/links.ts).
         if (response.status() === 404 && (await answersOnceReread({ page, request }, path, href))) continue;
         dead.push(`${response.status()} ${href}`);

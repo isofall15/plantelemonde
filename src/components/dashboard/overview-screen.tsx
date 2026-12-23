@@ -5,6 +5,7 @@ import { ClientMessages } from "@/components/layout/client-messages";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { features } from "@/constants/features";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber } from "@/lib/utils/format";
@@ -127,6 +128,12 @@ export function OverviewScreen({ overview, staff }: OverviewScreenProps) {
             items={notifications.items.map(({ createdAt, ...item }) => ({ ...item, date: formatDate(createdAt, locale) }))}
           />
         </ClientMessages>
+        {features.social && (
+          <Link href="/dashboard/notifications" prefetch={false} className="inline-flex min-h-12 items-center gap-2 self-start text-button">
+            {t("notifications.all")}
+            <ArrowRight aria-hidden className="size-5 shrink-0 rtl:rotate-180" />
+          </Link>
+        )}
       </section>
     </DashboardShell>
   );

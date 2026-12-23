@@ -115,7 +115,7 @@ Les noms de dossiers ci-dessus sont les noms internes. Les URL visibles sont loc
 
 ## 5. Base de données
 
-Schéma posé au Prompt 05 (`supabase/migrations/`), à compléter aux Prompts 15, 19 à 24. Liste de référence : section 12 du cahier des charges. Le code importe le type `Database` depuis `src/types/supabase.ts`, qui précise les types générés dans `src/types/database.ts`.
+Schéma posé au Prompt 05 (`supabase/migrations/`), complété aux Prompts 15 et 19, à compléter aux Prompts 20 à 24. Liste de référence : section 12 du cahier des charges. Le code importe le type `Database` depuis `src/types/supabase.ts`, qui précise les types générés dans `src/types/database.ts`.
 
 ### 5.1. Tables
 
@@ -132,6 +132,12 @@ Toutes ont la RLS activée. « Personne » veut dire : aucun accès depuis le na
 | `notifications` | Événements adressés à une personne | La personne | La personne : « lue », rien d'autre |
 | `audit_logs` | Actions sensibles | Les administrateurs | Personne. Le serveur ajoute ; nul ne modifie ni ne supprime |
 | `rate_limits` | Limitation de débit, par `check_rate_limit()` | Personne | Personne |
+| `comments` | Commentaires d'un arbre : visible, masqué ou supprimé | L'auteur, la modération. Le public par `plantation_comments()` : visibles, arbre publié | Personne |
+| `reactions` | Une par arbre, par personne et par type | La personne, les siennes | Personne |
+| `plantation_social_counts` | Compteurs de commentaires et de réactions. Tenus par déclencheur | Le public par `social_counts()` : arbres publiés | Personne |
+| `reports` | Signalements | L'auteur, la modération | Personne |
+| `banned_words` | Mots refusés dans un commentaire | Les administrateurs | Personne |
+| `notification_channels` | Nom du canal temps réel de chaque personne | Personne | Personne |
 | `stats_global`, `stats_by_continent`, `stats_by_country`, `stats_by_tree_type`, `stats_daily` | Compteurs des arbres approuvés | Tout le monde | Personne. Tenus par déclencheur, recalculés par `rebuild_stats()` |
 
 Ce que la base fait d'elle-même, quel que soit le code qui écrit :

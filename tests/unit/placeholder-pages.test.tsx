@@ -129,10 +129,12 @@ describe("pages provisoires", () => {
       "/dashboard/plantations/[id]",
       "/dashboard/plantations/[id]/corriger",
       "/dashboard/parametres",
+      "/dashboard/notifications",
       // L'administration (testée plus bas, avec les zones privées, et dans admin/).
       "/admin",
       "/admin/plantations",
       "/admin/plantations/[id]",
+      "/admin/signalements",
       "/admin/utilisateurs",
       "/admin/utilisateurs/[id]",
       // La carte mondiale (testée dans map/).
@@ -143,6 +145,8 @@ describe("pages provisoires", () => {
       // La galerie, ses pages numérotées et les profils publics (testés dans gallery/).
       "/galerie",
       "/galerie/page/[page]",
+      // La fiche publique d'un arbre (testée dans social/).
+      "/galerie/arbre/[id]",
       "/profil",
       "/profil/[id]",
     ]);

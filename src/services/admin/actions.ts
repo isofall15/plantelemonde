@@ -2,9 +2,11 @@
 
 import { withAction } from "@/lib/security/action-handler";
 import { accountStatusSchema, removePlantationSchema, roleChangeSchema } from "@/lib/validations/admin";
+import { resolveReportSchema } from "@/lib/validations/social";
 
 import { grantRole, reactivateAccount, revokeRole, suspendAccount } from "./accounts";
 import { removePlantation } from "./remove";
+import { resolveReport } from "./reports";
 
 // Les quatre décisions de modération passent par POST /api/plantations/[id]/moderation. Ici : le reste.
 
@@ -12,6 +14,14 @@ export const removePlantationAction = withAction(
   { action: "admin.removePlantation", schema: removePlantationSchema },
   async ({ user, input, headers }) => {
     await removePlantation(user, input, headers);
+    return { data: null };
+  },
+);
+
+export const resolveReportAction = withAction(
+  { action: "admin.resolveReport", schema: resolveReportSchema },
+  async ({ user, input, headers }) => {
+    await resolveReport(user, input, headers);
     return { data: null };
   },
 );

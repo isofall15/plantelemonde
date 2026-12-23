@@ -434,7 +434,10 @@
     "pageTitle": "Galerie, page {page}",
     "card": {
       "photo": "Photo de l’arbre : {tree}, {place}",
-      "anonymous": "Un planteur de PlanteleMonde"
+      "anonymous": "Un planteur de PlanteleMonde",
+      "reactions": "{count, plural, one {# réaction} other {# réactions}}",
+      "comments": "{count, plural, one {# commentaire} other {# commentaires}}",
+      "open": "Voir l’arbre"
     },
     "search": {
       "label": "Chercher un arbre, un pays ou une ville",
@@ -473,6 +476,12 @@
         "title": "Aucun arbre ne correspond",
         "description": "Essayez d’autres mots, ou retirez un filtre."
       }
+    },
+    "tree": {
+      "back": "Retour à la galerie",
+      "title": "{tree}, {place}",
+      "description": "Un arbre planté à {place} le {date}, sur PlanteleMonde.",
+      "plantedBy": "Planté par"
     }
   },
   "publicProfile": {
@@ -790,7 +799,16 @@
       "new": "Nouveau",
       "see": "Voir l’arbre",
       "markRead": "Marquer comme lu",
-      "markAllRead": "Tout marquer comme lu"
+      "markAllRead": "Tout marquer comme lu",
+      "comment": "Quelqu’un a commenté votre arbre.",
+      "reaction": "Quelqu’un a réagi à votre arbre.",
+      "reportHandled": "Votre signalement a été traité. Merci.",
+      "warning": "La modération est intervenue sur un de vos contenus. Merci de respecter les autres.",
+      "all": "Toutes les nouvelles",
+      "older": "Voir les plus anciennes",
+      "newest": "Revenir aux plus récentes",
+      "pageTitle": "Mes nouvelles",
+      "description": "Tout ce qui est arrivé à vos arbres et à vos signalements."
     },
     "trees": {
       "title": "Mes arbres",
@@ -884,7 +902,7 @@
       "description": "Vous pouvez partir quand vous voulez, et faire effacer ce qui parle de vous.",
       "button": "Supprimer mon compte",
       "confirmTitle": "Supprimer votre compte ?",
-      "erased": "Seront effacés : votre nom, votre photo, votre adresse e-mail, et les arbres qui ne sont pas approuvés.",
+      "erased": "Seront effacés : votre nom, votre photo, votre adresse e-mail, vos commentaires, vos réactions, et les arbres qui ne sont pas approuvés.",
       "kept": "Vos arbres approuvés resteront comptés, avec leur photo, mais sans votre nom, sans votre message, sans votre ville et sans leur position exacte.",
       "final": "On ne pourra pas revenir en arrière.",
       "password": "Votre mot de passe, pour confirmer",
@@ -904,7 +922,8 @@
       "label": "Administration",
       "overview": "Tableau de bord",
       "trees": "Arbres",
-      "accounts": "Comptes"
+      "accounts": "Comptes",
+      "reports": "Signalements"
     },
     "close": "Fermer",
     "cancel": "Annuler",
@@ -937,7 +956,11 @@
         "account_suspend": "{name} a suspendu un compte",
         "account_reactivate": "{name} a réactivé un compte",
         "role_grant": "{name} a donné un rôle",
-        "role_revoke": "{name} a retiré un rôle"
+        "role_revoke": "{name} a retiré un rôle",
+        "report_hidden": "{name} a masqué un contenu signalé",
+        "report_removed": "{name} a supprimé un contenu signalé",
+        "report_warned": "{name} a averti l’auteur d’un contenu",
+        "report_dismissed": "{name} a classé un signalement"
       }
     },
     "queue": {
@@ -1140,6 +1163,37 @@
         "locked": "Vous ne pouvez changer aucun rôle de ce compte.",
         "lastSuperadmin": "Ce rôle n’a pas été retiré : il faut garder au moins un superadministrateur, ou le compte a changé entre-temps."
       }
+    },
+    "reports": {
+      "title": "Signalements",
+      "description": "Les contenus signalés, à traiter.",
+      "empty": "Aucun signalement à traiter.",
+      "count": "{count, plural, one {# signalement} other {# signalements}}",
+      "since": "Depuis le {date}",
+      "types": {
+        "comment": "Commentaire",
+        "plantation": "Arbre",
+        "profile": "Profil"
+      },
+      "by": "Écrit par {name}",
+      "owner": "Planté par {name}",
+      "nobody": "une personne sans nom",
+      "gone": "Ce contenu n’existe plus.",
+      "hidden": "Ce contenu n’est plus visible.",
+      "see": "Voir en contexte",
+      "open": "Ouvrir la fiche",
+      "hide": "Masquer",
+      "remove": "Supprimer",
+      "warn": "Avertir",
+      "dismiss": "Classer sans suite",
+      "hideHelp": "Le contenu n’est plus montré au public. Son auteur est averti.",
+      "removeHelp": "Le contenu est supprimé. Son auteur est averti. Cela ne se défait pas.",
+      "warnHelp": "Le contenu reste en ligne. Son auteur reçoit un avertissement.",
+      "dismissHelp": "Le signalement est fermé sans rien changer.",
+      "reason": "Motif envoyé au planteur",
+      "confirmRemove": "Je confirme la suppression définitive",
+      "older": "Voir les signalements suivants",
+      "first": "Revenir au début"
     }
   },
   "marketplace": {},
@@ -1169,11 +1223,12 @@
       "collect": {
         "account": "Votre compte : prénom, nom, adresse e-mail et mot de passe (gardé sous une forme que personne ne peut relire) ; si vous les ajoutez, pays, ville, présentation et photo.",
         "trees": "Vos arbres : espèce, date, photos, message, lieu et position GPS. Les informations cachées dans vos photos sont effacées.",
+        "social": "Vos échanges : vos commentaires, vos réactions, vos signalements et les nouvelles qui vous sont adressées.",
         "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
         "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus."
       },
       "publicTitle": "Ce qui est public",
-      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
+      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
       "cookiesTitle": "Cookies et mémoire du téléphone",
       "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
       "servicesTitle": "Les services qui nous aident",
@@ -1187,7 +1242,7 @@
       "durationTitle": "Combien de temps",
       "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité.",
       "rightsTitle": "Vos droits",
-      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
+      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
     }
   },
   "offline": {
@@ -1264,5 +1319,63 @@
     "galleryPageDescription": "Les photos des arbres plantés avec PlanteleMonde, page {page}.",
     "rankingPageTitle": "{title}, page {page}",
     "rankingPageDescription": "{description} Page {page}."
+  },
+  "social": {
+    "loginPrompt": "Connectez-vous pour réagir, commenter ou signaler.",
+    "login": "Se connecter",
+    "reactions": {
+      "title": "Réactions",
+      "encouragement": "Courage",
+      "bravo": "Bravo",
+      "seedling": "Graine",
+      "heart": "J’aime"
+    },
+    "comments": {
+      "title": "{count, plural, =0 {Commentaires} one {# commentaire} other {# commentaires}}",
+      "show": "Voir les commentaires",
+      "more": "Voir plus de commentaires",
+      "retry": "Réessayer",
+      "loading": "Chargement des commentaires",
+      "empty": "Soyez la première personne à écrire un mot.",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer ce commentaire ?",
+      "confirm": "Oui, supprimer",
+      "cancel": "Annuler",
+      "deleted": "Commentaire supprimé.",
+      "anonymous": "Un planteur de PlanteleMonde"
+    },
+    "form": {
+      "label": "Votre commentaire",
+      "placeholder": "Un mot d’encouragement…",
+      "submit": "Publier",
+      "remaining": "{count, plural, one {# caractère restant} other {# caractères restants}}",
+      "captcha": "Confirmez que vous n’êtes pas un robot, puis publiez."
+    },
+    "report": {
+      "tree": "Signaler cet arbre",
+      "comment": "Signaler",
+      "title": "Pourquoi signalez-vous ?",
+      "close": "Fermer",
+      "spam": "Publicité",
+      "insult": "Insulte",
+      "fake": "Faux",
+      "shocking": "Choquant",
+      "other": "Autre",
+      "sent": "Merci. Notre équipe va regarder."
+    },
+    "errors": {
+      "network": "Pas de connexion. Réessayez.",
+      "rateLimited": "Trop d’envois. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "banned": "Ce texte contient un mot interdit. Changez-le.",
+      "duplicate": "Vous avez déjà envoyé ce commentaire.",
+      "suspended": "Votre compte ne permet pas cette action.",
+      "session": "Reconnectez-vous, puis réessayez.",
+      "notFound": "Ce contenu n’est plus publié.",
+      "generic": "L’envoi n’a pas marché. Réessayez."
+    },
+    "bell": {
+      "title": "Notifications",
+      "unread": "Non lues :"
+    }
   }
 }
