@@ -121,7 +121,7 @@ export function NewConversationDialog({ recipient, userId, onClose }: NewConvers
         />
         <p className="flex items-start gap-2 text-caption text-dark" data-encryption-notice>
           <Lock aria-hidden className="size-5 shrink-0 text-primary" />
-          {t("encryption.short", { name })}
+          {t("new.encrypted", { name })}
         </p>
         {failure && (
           <Alert

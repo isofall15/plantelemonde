@@ -1460,11 +1460,11 @@
       "close": "Fermer",
       "loginPrompt": "Connectez-vous pour écrire.",
       "login": "Se connecter",
-      "setup": "Ouvrir mes messages"
+      "setup": "Ouvrir mes messages",
+      "encrypted": "Chiffré de bout en bout : personne d’autre que vous et {name} ne peut le lire."
     },
     "encryption": {
       "notice": "Messages chiffrés de bout en bout : seules les deux personnes de la conversation peuvent les lire. Un message signalé est transmis à la modération.",
-      "short": "Chiffré de bout en bout : personne d’autre que vous et {name} ne peut le lire.",
       "preview": "Message chiffré",
       "unreadable": "Message illisible sur cet appareil",
       "legacy": "Les messages envoyés avant l’activation du chiffrement ne sont pas chiffrés.",
