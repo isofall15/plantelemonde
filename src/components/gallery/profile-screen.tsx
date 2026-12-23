@@ -48,7 +48,6 @@ export async function ProfileScreen({ profile, page, structuredData }: ProfileSc
               "messaging.new",
               "messaging.input",
               "messaging.errors",
-              "messaging.encryption",
             ]}
           >
             <WriteButton recipient={{ id: profile.id, name: profile.name, avatar: profile.avatar }} />

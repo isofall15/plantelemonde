@@ -1460,11 +1460,11 @@
       "close": "Close",
       "loginPrompt": "Sign in to write.",
       "login": "Sign in",
-      "setup": "Open my messages"
+      "setup": "Open my messages",
+      "encrypted": "End-to-end encrypted: no one but you and {name} can read it."
     },
     "encryption": {
       "notice": "End-to-end encrypted messages: only the two people in the conversation can read them. A reported message is sent to the moderators.",
-      "short": "End-to-end encrypted: no one but you and {name} can read it.",
       "preview": "Encrypted message",
       "unreadable": "This message cannot be read on this device",
       "legacy": "Messages sent before encryption was turned on are not encrypted.",
