@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 
+import { answersOnceReread } from "./helpers/links";
 import { privatePages, publicPages } from "./helpers/pages";
 import { localSupabase, useSession } from "./helpers/session";
 
@@ -40,6 +41,8 @@ test.describe("aucun lien mort", () => {
       for (const href of internal) {
         const response = await request.get(href);
         if (response.status() < 400 || (response.status() === 404 && (await isErasedProfile(href)))) continue;
+        // Une page numérotée de la galerie peut être en retard d’une relecture (helpers/links.ts).
+        if (response.status() === 404 && (await answersOnceReread({ page, request }, path, href))) continue;
         dead.push(`${response.status()} ${href}`);
       }
       expect(dead).toEqual([]);

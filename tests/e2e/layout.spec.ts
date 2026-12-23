@@ -68,6 +68,9 @@ test.describe("lien d'évitement", () => {
   test("est le premier arrêt au clavier, apparaît, et conduit au contenu", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/fr/contact");
+    // La page arrive sous sa forme d'attente (loading.tsx), son contenu caché à côté : il y a deux
+    // `main#contenu` jusqu'à ce que React le montre, ce qui peut suivre la fin du chargement.
+    await expect(page.locator("[data-page-skeleton]")).toHaveCount(0);
 
     const skip = page.getByRole("link", { name: fr.a11y.skipToContent });
     await expect(skip).not.toBeInViewport();
