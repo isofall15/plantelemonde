@@ -32,7 +32,8 @@ describe("secrets dans les fichiers servis", () => {
     const { readFileSync } = await import("node:fs");
     const declared = [...readFileSync(".env.example", "utf8").matchAll(/^([A-Z_]+)=/gm)]
       .map((match) => match[1]!)
-      .filter((name) => !name.startsWith("NEXT_PUBLIC_") && !["EMAIL_FROM", "CONTACT_NOTIFICATION_TO"].includes(name));
+      // Réglages sans secret : expéditeur, destinataire des alertes, adresse publique de l'API SasPay.
+      .filter((name) => !name.startsWith("NEXT_PUBLIC_") && !["EMAIL_FROM", "CONTACT_NOTIFICATION_TO", "SASPAY_API_URL"].includes(name));
     expect([...secretNames].sort()).toEqual(declared.sort());
   });
 });

@@ -12,3 +12,15 @@ export const features: Readonly<Record<Feature, boolean>> = {
   // ne pas l'activer sans lui.
   messaging: true,
 };
+
+/**
+ * Moyens de paiement proposés. Un moyen que SasPay n'offre pas reste à `false` : il n'est ni affiché
+ * ni simulé. Voir docs/PAYMENTS.md.
+ */
+export const paymentMethods = {
+  mobileMoney: true,
+  // Visa et Mastercard, en dollars uniquement chez SasPay.
+  card: true,
+  // PayPal n'est pas proposé par SasPay.
+  paypal: false,
+} as const;

@@ -50,3 +50,28 @@ export const dashboardLimits = {
   latestPlantations: 3,
   notifications: 10,
 } as const;
+
+/**
+ * Dons. Les montants sont en unités entières de la devise. Les bornes sont vérifiées par le serveur,
+ * qui calcule seul le montant demandé à SasPay.
+ */
+export const donationLimits = {
+  currencies: {
+    XOF: { presets: [2000, 5000, 10000, 25000, 50000], suggested: 10000, min: 500, max: 2_000_000 },
+    USD: { presets: [5, 10, 25, 50, 100], suggested: 25, min: 2, max: 5000 },
+  },
+  nameMax: 120,
+  /** Dons ouverts par la même adresse e-mail. La limite par adresse IP est dans route-policy.ts. */
+  perEmail: { max: 10, windowSeconds: 3600 },
+  /** Durée de la page de paiement ouverte chez SasPay, en secondes. */
+  sessionSeconds: 2 * 3600,
+  /** Durée du lien signé vers un reçu, en secondes. */
+  receiptLinkSeconds: 30 * 24 * 3600,
+  /** Attente minimale entre deux interrogations de SasPay pour un même don, en secondes. */
+  recheckSeconds: 5,
+  /** Page de retour : interrogations du serveur, en millisecondes, puis arrêt. */
+  pollMs: 3000,
+  pollTries: 20,
+  /** Dons affichés par page dans « mes dons ». */
+  pageSize: 20,
+} as const;

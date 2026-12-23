@@ -27,7 +27,7 @@ jobs:
       IP_HASH_SALT: repere-sel-jamais-servi
       TURNSTILE_SECRET_KEY: repere-secret-turnstile-jamais-servi
       SASPAY_SECRET_KEY: repere-secret-saspay-jamais-servi
-      SASPAY_WEBHOOK_SECRET_HASH: repere-signature-saspay-jamais-servie
+      SASPAY_WEBHOOK_SECRET: repere-signature-saspay-jamais-servie
       EMAIL_API_KEY: repere-cle-email-jamais-servie
       CRON_SECRET: repere-secret-cron-jamais-servi
     steps:

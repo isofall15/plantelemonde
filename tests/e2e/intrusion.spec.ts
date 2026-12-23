@@ -31,7 +31,9 @@ const routes: Route[] = Object.entries(apiRoutes).map(([key, policy]) => {
   return { key, method, path: path.replace("[id]", randomUUID()), policy };
 });
 const privateRoutes = routes.filter((route) => route.policy.auth === "user");
-const writingRoutes = routes.filter((route) => !safe.has(route.method));
+// Un webhook vient d'un prestataire, sans origine ni session : il est jugé sur sa signature, à part.
+const webhookRoutes = routes.filter((route) => route.policy.auth === "webhook");
+const writingRoutes = routes.filter((route) => !safe.has(route.method) && route.policy.auth !== "webhook");
 
 /** Les pages privées, sous leur adresse de chaque langue. */
 const privatePaths = Object.entries(routing.pathnames)
@@ -92,6 +94,18 @@ test.describe("requêtes venues d'un autre site", () => {
 
         expect(response.status(), `${key} ${JSON.stringify(headers)}`).toBe(403);
         expect(await codeOf(response), key).toBe("INVALID_ORIGIN");
+      }
+    }
+  });
+
+  test("un webhook sans signature est refusé, d'où qu'il vienne et même avec une session", async ({ page, baseURL }) => {
+    expect(webhookRoutes.length).toBeGreaterThan(0);
+    for (const { key, method, path } of webhookRoutes) {
+      for (const headers of [{ origin: FOREIGN }, { origin: baseURL! }, {} as Record<string, string>]) {
+        const response = await page.request.fetch(path, { method, headers, data: { event: "transaction.success", data: {} } });
+
+        expect(response.status(), `${key} ${JSON.stringify(headers)}`).toBe(401);
+        expect(await codeOf(response), key).toBe("UNAUTHENTICATED");
       }
     }
   });

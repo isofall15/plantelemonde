@@ -231,6 +231,38 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"donations": {
+                  Row: {
+                    "amount_minor": number,"confirmed_at": string | null,"created_at": string,"currency": string,"donor_email": string,"donor_name": string,"id": string,"locale": string,"status": Database["public"]['Enums']["donation_status"],"tx_ref": string,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"donor_email": string,"donor_name": string,"id"?: string,"locale": string,"status"?: Database["public"]['Enums']["donation_status"],"tx_ref": string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "amount_minor"?: number,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"donor_email"?: string,"donor_name"?: string,"id"?: string,"locale"?: string,"status"?: Database["public"]['Enums']["donation_status"],"tx_ref"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "donations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "donations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "donations_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"messages": {
                   Row: {
                     "author_id": string,"cipher_version": number | null,"client_id": string,"content": string,"conversation_id": string,"created_at": string,"id": string,"iv": string | null,"recipient_key": string | null,"salt": string | null,"sender_key": string | null,"status": Database["public"]['Enums']["message_status"]
@@ -428,6 +460,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"payment_transactions": {
+                  Row: {
+                    "checked_at": string | null,"confirmed_amount_minor": number | null,"created_at": string,"currency": string,"donation_id": string | null,"expected_amount_minor": number,"id": string,"kind": Database["public"]['Enums']["payment_kind"],"method": string | null,"payload": NonNullable<Json>,"provider": string,"provider_session_id": string | null,"provider_transaction_id": string | null,"status": Database["public"]['Enums']["payment_status"],"tx_ref": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency": string,"donation_id"?: string | null,"expected_amount_minor": number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"tx_ref": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency"?: string,"donation_id"?: string | null,"expected_amount_minor"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"tx_ref"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payment_transactions_donation_id_fkey"
+      columns: ["donation_id"]
+isOneToOne: false
+      referencedRelation: "donations"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"plantation_history": {
                   Row: {
@@ -662,6 +714,26 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"receipts": {
+                  Row: {
+                    "amount_minor": number,"currency": string,"donation_id": string,"emailed_at": string | null,"id": string,"issued_at": string,"number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"currency": string,"donation_id": string,"emailed_at"?: string | null,"id"?: string,"issued_at"?: string,"number": number
+                  }
+                  Update: {
+                    "amount_minor"?: number,"currency"?: string,"donation_id"?: string,"emailed_at"?: string | null,"id"?: string,"issued_at"?: string,"number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receipts_donation_id_fkey"
+      columns: ["donation_id"]
+isOneToOne: true
+      referencedRelation: "donations"
       referencedColumns: ["id"]
     }
                   ]
@@ -1112,6 +1184,9 @@ isOneToOne: false
 "set_messaging_key":
 { Args: { "p_actor_id": string,"p_iterations": number,"p_iv": string,"p_key_id": string,"p_public_key": string,"p_replace"?: boolean,"p_salt": string,"p_wrapped_key": string }; Returns: undefined
                            },
+"settle_donation":
+{ Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_payload": Json,"p_status": string,"p_transaction_id": string,"p_tx_ref": string }; Returns: string
+                           },
 "social_counts":
 { Args: { "p_ids": (string)[] }; Returns: {
               "bravo": number,"comments": number,"encouragement": number,"heart": number,"plantation_id": string,"seedling": number
@@ -1140,7 +1215,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message"
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","donation_status": "pending"|"succeeded"|"failed"|"refunded"|"anomaly","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","payment_kind": "donation"|"subscription","payment_status": "pending"|"succeeded"|"failed"|"anomaly","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1256,7 +1331,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"]
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"donation_status": ["pending", "succeeded", "failed", "refunded", "anomaly"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"payment_kind": ["donation", "subscription"],"payment_status": ["pending", "succeeded", "failed", "anomaly"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"]
           }
         }
 } as const

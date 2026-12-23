@@ -38,7 +38,8 @@ test.describe("en-tête", () => {
     await page.locator("header").getByRole("link", { name: fr.nav.donate }).click();
 
     await expect(page).toHaveURL(/\/fr\/don$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.pages.donate.title);
+    // La page reprend le titre de l'ancien site, pas celui du bouton.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.donate.title);
   });
 
   test("la Marketplace n'apparaît nulle part", async ({ page }) => {

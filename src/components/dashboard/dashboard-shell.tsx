@@ -1,4 +1,4 @@
-import { LayoutDashboard, Mail, Settings, TreeDeciduous } from "lucide-react";
+import { HeartHandshake, LayoutDashboard, Mail, Settings, TreeDeciduous } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -9,12 +9,13 @@ import { cn } from "@/lib/utils/cn";
 
 import { KeySetup } from "./key-setup";
 
-export type DashboardSection = "overview" | "trees" | "messages" | "settings";
+export type DashboardSection = "overview" | "trees" | "messages" | "donations" | "settings";
 
 const sections = [
   { id: "overview", href: "/dashboard", icon: LayoutDashboard },
   { id: "trees", href: "/dashboard/plantations", icon: TreeDeciduous },
   ...(features.messaging ? ([{ id: "messages", href: "/dashboard/messages", icon: Mail }] as const) : []),
+  { id: "donations", href: "/dashboard/dons", icon: HeartHandshake },
   { id: "settings", href: "/dashboard/parametres", icon: Settings },
 ] as const;
 

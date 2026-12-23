@@ -26,7 +26,10 @@ export const serverEnvSchema = z.object({
   IP_HASH_SALT: z.preprocess(emptyAsUndefined, z.string().trim().min(16)),
   TURNSTILE_SECRET_KEY: optional,
   SASPAY_SECRET_KEY: optional,
-  SASPAY_WEBHOOK_SECRET_HASH: optional,
+  // Secret de signature des webhooks, affiché une seule fois par SasPay.
+  SASPAY_WEBHOOK_SECRET: optional,
+  // Adresse de l'API : elle seule décide entre essais et argent réel. Vide : les essais.
+  SASPAY_API_URL: optional,
   EMAIL_API_KEY: optional,
   EMAIL_FROM: optional,
   // Qui reçoit les messages du formulaire de contact. Vide : l'adresse affichée sur le site.

@@ -78,9 +78,36 @@ Si beaucoup de personnes sont bloquées en même temps, l'envoi est refusé côt
 
 ## 6. Un paiement bloqué
 
-**La version 1 n'encaisse aucun paiement** : ni don, ni achat. La page « Faire un don » annonce son arrivée. Toute demande d'argent faite au nom de PlanteleMonde par le site est donc fausse : la signaler au responsable du site.
+Tant que les clés SasPay ne sont pas posées, la page « Faire un don » dit que les dons ouvrent bientôt : toute demande d'argent faite par le site est alors fausse. Mise en service : `docs/PAYMENTS.md`, section 3.
 
-Quand les paiements saspay seront en service (Prompt 21), cette section décrira : retrouver la transaction, la comparer au tableau de bord saspay, rejouer la notification, rembourser.
+**Retrouver le don.** Demander la référence `DON-…` (elle est dans l'adresse de retour et sur le reçu), puis, dans l'éditeur SQL de Supabase :
+
+```sql
+select d.status, d.amount_minor / 100 as montant, d.currency, d.created_at,
+       t.status as transaction, t.provider_transaction_id, t.confirmed_amount_minor / 100 as recu, t.method
+from public.donations d join public.payment_transactions t on t.donation_id = d.id
+where d.tx_ref = 'DON-…';
+```
+
+Les événements sont aussi dans le journal d'audit (`donation.*`, `payment.unknown_transaction`).
+
+| État | Que faire |
+|---|---|
+| `pending` | Regarder le tableau de bord SasPay. Payé là-bas : vérifier les journaux Vercel (`POST /api/webhooks/saspay` : 401 = mauvais secret, 503 = SasPay, clés ou e-mail). SasPay représente un événement refusé pendant deux heures ; ensuite, demander au donateur de rouvrir la page où il est revenu après avoir payé (`…/don/retour?ref=…&t=…`), ce qui relance la vérification. |
+| `failed` | Aucun argent n'a été reçu. Le donateur peut recommencer. |
+| `anomaly` | Argent reçu d'un autre montant ou dans une autre devise. Comparer avec SasPay, contacter le donateur, rembourser chez SasPay ou enregistrer le don à la main après accord. |
+| `succeeded`, mais second paiement signalé | Rembourser le paiement en trop chez SasPay. |
+| Paiement chez SasPay sans don | `payment.unknown_transaction` dans le journal : le rapprocher par montant et heure. |
+
+**Rembourser** se fait chez SasPay (l'API ne le permet pas), puis noter le don :
+
+```sql
+update public.donations set status = 'refunded' where tx_ref = 'DON-…' and status = 'succeeded';
+```
+
+**Reçu resté sans e-mail** (`emailed_at` vide dans `receipts`) : au-delà de deux heures, il ne repart plus seul. Le donateur le lit dans « Mes dons » ou par son lien ; lui écrire depuis la boîte de l'équipe.
+
+**Changer une clé qui a fuité :** « Changer le secret » (webhook) ou nouvelle clé chez SasPay, puis Vercel et redéploiement.
 
 ## 7. Personne ne reçoit son code par e-mail
 

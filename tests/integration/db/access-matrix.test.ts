@@ -407,6 +407,114 @@ function contactCases(): Case[] {
  * Le réseau social : rien ne s'écrit depuis le navigateur. Chacun relit ses commentaires, ses
  * réactions et ses signalements ; l'équipe relit commentaires et signalements.
  */
+/** Les dons : la personne lit les siens et leurs reçus, les administrateurs tout ; personne n'écrit. */
+function donationCases(): Case[] {
+  const txRef = "DON-MATRICE000000000";
+  let donationId = "";
+
+  const remove = async () => {
+    for (const table of ["receipts", "payment_transactions"] as const) {
+      await sql(`delete from public.${table} where donation_id in (select id from public.donations where tx_ref = $1)`, [txRef]);
+    }
+    await sql("delete from public.donations where tx_ref = $1", [txRef]);
+  };
+  const reset = async () => {
+    await remove();
+    const [row] = await sql<{ id: string }>(
+      `insert into public.donations (user_id, donor_name, donor_email, locale, amount_minor, currency, tx_ref)
+       values ($1, 'Awa', 'matrice-don@plantelemonde.test', 'fr', 500000, 'XOF', $2) returning id`,
+      [owner.id, txRef],
+    );
+    donationId = row!.id;
+    await sql(
+      `insert into public.payment_transactions (donation_id, tx_ref, expected_amount_minor, currency)
+       values ($1, $2, 500000, 'XOF')`,
+      [donationId, txRef],
+    );
+    await sql("insert into public.receipts (donation_id, number, amount_minor, currency) values ($1, 900001, 500000, 'XOF')", [
+      donationId,
+    ]);
+  };
+
+  function tableCases(
+    table: "donations" | "payment_transactions" | "receipts",
+    column: "id" | "donation_id",
+    readers: ActorName[],
+    row: () => Record<string, unknown>,
+    change: Record<string, unknown>,
+  ): Case[] {
+    const snapshot = async () =>
+      JSON.stringify(await sql(`select * from public.${table} where ${column} = $1`, [donationId]));
+    let before = "";
+    const fresh = async () => {
+      await reset();
+      before = await snapshot();
+    };
+    const changed = async () => (await snapshot()) !== before;
+    return [
+      {
+        table,
+        operation: "select",
+        allowed: readers,
+        reset: fresh,
+        attempt: async (client) =>
+          ((await client.from(table).select("*").eq(column as never, donationId as never)).data?.length ?? 0) > 0,
+      },
+      {
+        table,
+        operation: "insert",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => (await client.from(table).insert(row() as never)).error === null || changed(),
+      },
+      {
+        table,
+        operation: "update",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).update(change as never).eq(column as never, donationId as never);
+          return changed();
+        },
+      },
+      {
+        table,
+        operation: "delete",
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).delete().eq(column as never, donationId as never);
+          return changed();
+        },
+      },
+    ];
+  }
+
+  return [
+    ...tableCases(
+      "donations",
+      "id",
+      ["A", ...admins],
+      () => ({ donor_name: "B", donor_email: "b@plantelemonde.test", locale: "fr", amount_minor: 1, currency: "XOF", tx_ref: "DON-MATRICE000000001" }),
+      { status: "succeeded" },
+    ),
+    ...tableCases(
+      "payment_transactions",
+      "donation_id",
+      admins,
+      () => ({ donation_id: donationId, tx_ref: txRef, expected_amount_minor: 1, currency: "XOF" }),
+      { status: "succeeded" },
+    ),
+    ...tableCases(
+      "receipts",
+      "donation_id",
+      ["A", ...admins],
+      () => ({ donation_id: donationId, number: 900002, amount_minor: 1, currency: "XOF" }),
+      { amount_minor: 1 },
+    ),
+  ];
+}
+
 function socialCases(): Case[] {
   const word = "motmatrice";
   let commentId = "";
@@ -1191,6 +1299,7 @@ const cases: Case[] = [
   ...contactCases(),
   ...socialCases(),
   ...messagingCases(),
+  ...donationCases(),
 ];
 
 beforeAll(async () => {
@@ -1227,6 +1336,10 @@ afterAll(async () => {
   await sql("delete from public.rate_limits where key like 'matrice:%'");
   await sql("delete from public.partners where name = 'matrice-partenaire'");
   await sql("delete from public.contact_messages where email = 'matrice-contact@plantelemonde.test'");
+  for (const table of ["receipts", "payment_transactions"]) {
+    await sql(`delete from public.${table} where donation_id in (select id from public.donations where tx_ref like 'DON-MATRICE%')`);
+  }
+  await sql("delete from public.donations where tx_ref like 'DON-MATRICE%'");
   await sql("delete from public.banned_words where word in ('motmatrice', 'intrus', 'change')");
   // Les lignes de compteurs posées à la main sont remises d'aplomb.
   await sql("select public.rebuild_stats()");

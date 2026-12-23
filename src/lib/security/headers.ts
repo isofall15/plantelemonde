@@ -8,7 +8,7 @@ import { DATA_SAVER_BOOT_HASH } from "../utils/data-saver";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 // Fonds de carte : leurs origines sont déclarées avec le fournisseur, dans src/constants/map.ts.
-// L'hôte de SasPay s'ajoutera au Prompt 21.
+// SasPay n'y figure pas : le navigateur est redirigé vers sa page, il ne l'appelle jamais.
 const MAP_TILES = tileProvider.origins;
 
 type CspOptions = {

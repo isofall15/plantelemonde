@@ -814,3 +814,45 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** l'appareil de la personne qui signale remet la clé du seul message visé. Le serveur vérifie qu'elle l'ouvre, la garde tant que le signalement est ouvert, puis la base l'efface. L'écran dit que le texte sera transmis à la modération.
 - **Justification :** la modération (D-104) lit exactement ce qui a été reçu ; une personne ne peut pas lui faire lire un autre texte, et les autres messages restent fermés.
 - **Source :** Prompt 20 et D-105.
+
+## D-108 — Dons : SasPay en paiement hébergé, sans SDK
+
+- **Date :** 2026-12-23
+- **Décision :** le serveur ouvre une page de paiement chez SasPay (`saspay.me`) et y redirige le navigateur. Trois appels seulement, avec `fetch` ; aucune bibliothèque, aucune origine ajoutée à la CSP.
+- **Justification :** aucune donnée de carte ni de téléphone de paiement ne transite par le site, et la page de don ne charge rien de plus.
+- **Source :** Prompt 21, documentation officielle (docs.saspay.me), qui répond à la question Q11.
+
+## D-109 — Signature des webhooks : HMAC avec horodatage, pas `verif-hash`
+
+- **Date :** 2026-12-23
+- **Décision :** le webhook vérifie `X-Webhook-Signature`, le HMAC-SHA256 de `horodatage.corps`, avec `X-Webhook-Timestamp` à cinq minutes près, comparé à temps constant.
+- **Justification :** `verif-hash`, demandé par le Prompt 21, est l'en-tête d'un autre prestataire (Flutterwave). SasPay signe ainsi ; un secret recopié tel quel dans un en-tête n'existe pas chez lui.
+- **Source :** docs.saspay.me, Webhooks.
+
+## D-110 — Un don n'est confirmé que par la lecture de la transaction
+
+- **Date :** 2026-12-23
+- **Décision :** le webhook ne sert qu'à savoir quoi aller vérifier. La fonction `settle_donation` compare montant et devise sous verrou, numérote le reçu sans trou et rend `anomaly` au moindre écart. Le rôle `service_role` seul l'exécute. Le même chemin sert à la page de retour quand le webhook tarde.
+- **Justification :** ni le navigateur, ni un appel forgé, ni un rejeu ne peuvent créer un don réussi ou un second reçu.
+- **Source :** Prompt 21, CLAUDE.md section 6.
+
+## D-111 — Rattacher un paiement à son don par les pages de paiement
+
+- **Date :** 2026-12-23
+- **Décision :** le webhook et la transaction ne portent pas notre référence. Le serveur interroge l'état des pages ouvertes depuis 48 heures (au plus 25, les plus probables d'abord : référence dans le libellé, même montant, don encore en attente) et ne retient que celle qui désigne la transaction.
+- **Justification :** seule réponse de SasPay qui relie les deux avec certitude. Un paiement introuvable est journalisé (`payment.unknown_transaction`) et ne confirme rien.
+- **Source :** docs.saspay.me.
+
+## D-112 — Francs CFA et dollars, ni euro ni PayPal
+
+- **Date :** 2026-12-23
+- **Décision :** Mobile Money en XOF, carte en USD ; PayPal masqué par `paymentMethods`. L'ordre et les textes de l'ancienne page sont repris (`docs/references/ancienne-page-don.md`), la carte étant choisie d'avance comme autrefois.
+- **Justification :** SasPay ne prend ni l'euro ni PayPal (`docs/PAYMENTS.md`). Un moyen indisponible n'est jamais simulé.
+- **Source :** Prompt 21, étapes 0 et 1.
+
+## D-113 — Suivre un don sans compte : un lien signé de trente jours
+
+- **Date :** 2026-12-23
+- **Décision :** les adresses de retour et de reçu portent la référence et un jeton `expiration.HMAC`, signé avec une clé dérivée de la clé de service. Une personne connectée lit aussi ses dons sans jeton.
+- **Justification :** aucune table de jetons, aucune lecture anonyme en base ; une référence seule n'ouvre rien.
+- **Source :** Prompt 21.

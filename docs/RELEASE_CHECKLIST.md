@@ -51,7 +51,9 @@ Dans *Project Settings > Environment Variables*, chaque valeur pour **un seul** 
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | `1x00000000000000000000AA` et `1x0000000000000000000000000000000AA` (clés de test publiées par Cloudflare) | le widget réel |
 | `EMAIL_API_KEY`, `EMAIL_FROM` | vide | Resend |
 | `CONTACT_NOTIFICATION_TO` | vide | facultatif |
-| `SASPAY_*`, `CRON_SECRET` | pas encore utilisées | pas encore utilisées |
+| `SASPAY_SECRET_KEY`, `SASPAY_WEBHOOK_SECRET` | compte Sandbox | compte Live (`docs/PAYMENTS.md`) |
+| `SASPAY_API_URL` | vide | `https://api.saspay.me/api/v1` |
+| `CRON_SECRET` | pas encore utilisée | pas encore utilisée |
 
 - [ ] Après tout changement : redéployer (les variables `NEXT_PUBLIC_` sont écrites au build).
 

@@ -62,7 +62,7 @@ Statuts : ⬜ à écrire · ✅ en place. Ajouter les chemins des fichiers de te
 | Publication | 18 | — | — | ✅ `tests/smoke/` (adresse en ligne) | Jamais de compte d'essai en production |
 | Réseau social | 19 | ⬜ | ⬜ | ⬜ | XSS, anti-spam, signalements |
 | Messagerie | 20 | ✅ `tests/unit/messaging/` | ✅ `tests/integration/db/messaging.test.ts`, `tests/integration/messaging/api.test.ts` | ✅ `tests/e2e/messaging.spec.ts`, `messaging.visual.spec.ts` (Linux) | Lecture de la conversation d'un tiers, écoute temps réel d'un tiers, blocage, message renvoyé deux fois, plafonds, envoi hors ligne, deux comptes supprimés au même moment ; chiffrement : texte jamais en base, message déplacé ou modifié, envoi en clair ou avec une clé périmée, clé fausse à un signalement, code de secours faux, nouvel appareil, code perdu |
-| Dons | 21 | ⬜ | ⬜ | ⬜ | Webhook non signé, rejoué, montant divergent |
+| Dons | 21 | ✅ `tests/unit/payments/` | ✅ `tests/integration/payments/donations.test.ts`, `tests/integration/db/access-matrix.test.ts` | ✅ `tests/e2e/donations.spec.ts`, `donations.visual.spec.ts` (Linux), avec un faux SasPay (`tests/helpers/fake-saspay.ts`) | Webhook non signé, trop vieux, rejoué dix fois ou simultané ; montant, devise ou statut divergents ; transaction inconnue ; écriture depuis le navigateur ; dons d'autrui ; adresse de retour manipulée ; clé absente des réponses |
 | Boutiques et abonnements | 22 | ⬜ | ⬜ | ⬜ | Sixième boutique, expiration, éligibilité |
 | Produits | 23 | ⬜ | ⬜ | ⬜ | Seizième produit, troisième photo, boutique suspendue |
 | Administration complète | 24 | ⬜ | ⬜ | ⬜ | Matrice rôle × action, dernier superadministrateur |
