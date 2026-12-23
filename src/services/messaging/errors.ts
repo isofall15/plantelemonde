@@ -12,8 +12,9 @@ export function assertMessagingEnabled(): void {
 // Les codes levés par les fonctions de la migration « messagerie ». Le champ dit au navigateur quelle
 // phrase afficher.
 const refusals: Record<string, () => AppError> = {
+  // La clé d'une des deux personnes a changé : l'appareil relit les clés et chiffre de nouveau.
+  PL412: () => new AppError("CONFLICT", { fields: ["messaging.keys"] }),
   PL423: () => new AppError("FORBIDDEN", { fields: ["messaging.muted"] }),
-  PL425: () => new AppError("VALIDATION_FAILED", { fields: ["body.content.repeated"] }),
   PL428: () => new AppError("RATE_LIMITED", { retryAfterSeconds: 60 }),
   PL429: () => new AppError("RATE_LIMITED", { retryAfterSeconds: 3600, fields: ["messaging.daily"] }),
   PL451: () => new AppError("FORBIDDEN", { fields: ["messaging.blocked"] }),

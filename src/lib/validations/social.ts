@@ -44,6 +44,12 @@ export const reportBodySchema = z.strictObject({
   target_type: z.enum(reportTargets),
   target_id: z.uuid(),
   reason: z.enum(reportReasons),
+  /** Message chiffré : la clé de ce seul message, pour que la modération puisse le lire. */
+  message_key: z
+    .string()
+    .length(44)
+    .regex(/^[A-Za-z0-9+/]{43}=$/)
+    .optional(),
 });
 
 export type ReportBody = z.output<typeof reportBodySchema>;

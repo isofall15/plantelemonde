@@ -29,9 +29,37 @@ export const startConversationSchema = z.strictObject({ recipient_id: z.uuid() }
 
 export const messagesQuerySchema = z.object({ before: z.string().min(1).max(300).optional() });
 
-export const sendMessageSchema = z.strictObject({ client_id: z.uuid(), content: messageText });
+const base64 = (min: number, max = min) =>
+  z.string().min(min).max(max).regex(/^[A-Za-z0-9+/]+={0,2}$/);
+
+/**
+ * Un message arrive chiffré : le serveur ne reçoit jamais son texte, et refuse un envoi en clair.
+ * La longueur en caractères est tenue par l'appareil (`messageText`), la taille chiffrée ici.
+ */
+export const sendMessageSchema = z.strictObject({
+  client_id: z.uuid(),
+  content: base64(24, 5400),
+  salt: base64(24),
+  iv: base64(16),
+  sender_key: z.uuid(),
+  recipient_key: z.uuid(),
+});
 
 export type SendMessageBody = z.output<typeof sendMessageSchema>;
+
+export const messagingKeySchema = z.strictObject({
+  key_id: z.uuid(),
+  public_key: base64(88),
+  wrapped_key: base64(100, 400),
+  salt: base64(24),
+  iv: base64(16),
+  iterations: z.number().int().min(600_000).max(2_000_000),
+  replace: z.boolean(),
+});
+
+export type MessagingKeyBody = z.output<typeof messagingKeySchema>;
+
+export const confirmKeySchema = z.strictObject({ key_id: z.uuid() });
 
 export const conversationActionSchema = z.strictObject({ action: z.enum(conversationActions) });
 

@@ -17,6 +17,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import type { BlockBody } from "@/lib/validations/messaging";
 
 import { assertMessagingEnabled, fromMessagingDatabase } from "./errors";
+import { sealedSchema } from "./sealed";
 
 const viewSchema = z.object({
   id: z.uuid(),
@@ -29,6 +30,9 @@ const viewSchema = z.object({
   blocked_by_me: z.boolean(),
   blocked_me: z.boolean(),
   muted: z.boolean(),
+  my_key: z.uuid().nullable(),
+  other_key: z.uuid().nullable(),
+  keys: z.record(z.string(), z.string()),
 });
 
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
@@ -60,7 +64,15 @@ export async function listConversations({
       id: row.id,
       other: { id: row.other_id, name: fullName(row.first_name, row.last_name), avatar: avatarUrl(supabase, row.avatar_path) },
       // La fonction rend des colonnes vides quand le dernier message a été retiré.
-      lastMessage: row.last_content ? { content: row.last_content, mine: row.last_author_id !== row.other_id } : null,
+      lastMessage: row.last_content
+        ? {
+            content: row.last_content,
+            mine: row.last_author_id !== row.other_id,
+            clientId: row.last_client_id,
+            sealed: sealedSchema.nullable().parse(row.last_sealed),
+            peerKey: row.last_peer_key,
+          }
+        : null,
       lastAt: row.last_at,
       unread: row.unread,
     })),
@@ -76,6 +88,7 @@ export async function viewConversation(id: string): Promise<ConversationView> {
   if (error) throw fromMessagingDatabase(error);
   if (!data) throw new AppError("NOT_FOUND");
   const row = viewSchema.parse(data);
+  const otherKey = row.other_key ? row.keys[row.other_key] : undefined;
   return {
     id: row.id,
     other: {
@@ -88,6 +101,11 @@ export async function viewConversation(id: string): Promise<ConversationView> {
     blockedByMe: row.blocked_by_me,
     blockedMe: row.blocked_me,
     muted: row.muted,
+    keys: {
+      mine: row.my_key,
+      other: row.other_key && otherKey ? { id: row.other_key, publicKey: otherKey } : null,
+    },
+    publicKeys: row.keys,
   };
 }
 

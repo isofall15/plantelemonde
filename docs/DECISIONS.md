@@ -776,7 +776,7 @@ Format : date, contexte, décision, justification, source.
 ## D-102 — Messagerie : anti-spam
 
 - **Date :** 2026-12-23
-- **Décision :** 1 000 caractères ; 10 messages par minute et 200 par jour ; 10 nouvelles conversations par 24 heures ; un même texte d'au moins 20 lettres ou chiffres refusé à la quatrième fois dans l'heure, où qu'il soit envoyé ; les routes ont en plus leur limite d'appel. Trois personnes différentes avec un signalement ouvert contre un compte ou ses messages le mettent en sourdine jusqu'à la décision de la modération. Le texte est affiché tel quel, sans lien cliquable, avec un avertissement quand il contient une adresse.
+- **Décision :** 1 000 caractères ; 10 messages par minute et 200 par jour ; 10 nouvelles conversations par 24 heures ; un même texte d'au moins 20 lettres ou chiffres refusé à la quatrième fois dans l'heure, où qu'il soit envoyé (retiré par D-105 : le serveur ne lit plus les textes) ; les routes ont en plus leur limite d'appel. Trois personnes différentes avec un signalement ouvert contre un compte ou ses messages le mettent en sourdine jusqu'à la décision de la modération. Le texte est affiché tel quel, sans lien cliquable, avec un avertissement quand il contient une adresse.
 - **Justification :** les plafonds sont tenus par la base, donc valables quel que soit le code qui appelle. Pas d'anti-robot dans la messagerie : il pèserait à chaque envoi sur une connexion faible.
 - **Source :** Prompt 20.
 
@@ -792,3 +792,25 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-23
 - **Décision :** la file des signalements montre le message signalé, sans le reste de la conversation, et chaque affichage est noté au journal d'audit (`report.message_viewed`). La modération n'a aucun droit de lecture sur les tables de la messagerie.
 - **Source :** Prompt 20.
+
+## D-105 — Messagerie chiffrée de bout en bout, avec Web Crypto seul
+
+- **Date :** 2026-12-23
+- **Décision :** chaque personne a une paire de clés ECDH P-256 ; chaque message a sa propre clé AES-256-GCM, dérivée par HKDF du secret des deux personnes et d'un sel tiré pour lui. La base n'accepte plus aucun message en clair. Aucune bibliothèque ajoutée. La clé se crée sans rien demander à la première visite de l'espace personnel. Les anciens messages restent lisibles et sont annoncés comme non chiffrés.
+- **Justification :** Web Crypto est dans tous les navigateurs visés et ne pèse rien sur les pages publiques. Une clé par message permet d'en révéler une seule à la modération.
+- **Conséquence :** la détection des textes répétés (D-102) disparaît ; on ne peut pas écrire à une personne qui n'a pas encore de clé, plutôt que d'envoyer en clair.
+- **Source :** demande du porteur de projet.
+
+## D-106 — Code de secours de 24 chiffres
+
+- **Date :** 2026-12-23
+- **Décision :** la clé privée est confiée au serveur chiffrée par un code de 24 chiffres (PBKDF2-SHA-256, 600 000 tours), montré une fois avec un bouton « Écouter » et gardé sur l'appareil jusqu'à « J'ai gardé mon code ». Sur un nouvel appareil, on le redonne ; perdu, on repart d'une clé neuve et les anciens messages restent illisibles.
+- **Justification :** rien à faire au quotidien ; des chiffres se recopient et se photographient sans savoir lire, et 80 bits ne se devinent pas, même avec la base entre les mains. Choisi par le porteur de projet parmi les façons de retrouver ses messages.
+- **Source :** demande du porteur de projet.
+
+## D-107 — Signaler un message chiffré : remettre la clé de ce message
+
+- **Date :** 2026-12-23
+- **Décision :** l'appareil de la personne qui signale remet la clé du seul message visé. Le serveur vérifie qu'elle l'ouvre, la garde tant que le signalement est ouvert, puis la base l'efface. L'écran dit que le texte sera transmis à la modération.
+- **Justification :** la modération (D-104) lit exactement ce qui a été reçu ; une personne ne peut pas lui faire lire un autre texte, et les autres messages restent fermés.
+- **Source :** Prompt 20 et D-105.

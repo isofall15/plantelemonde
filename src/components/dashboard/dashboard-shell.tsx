@@ -7,6 +7,8 @@ import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
+import { KeySetup } from "./key-setup";
+
 export type DashboardSection = "overview" | "trees" | "messages" | "settings";
 
 const sections = [
@@ -57,6 +59,7 @@ type DashboardShellProps = {
 export function DashboardShell({ title, lead, current, children }: DashboardShellProps) {
   return (
     <div className="page-ambiance flex flex-1 flex-col">
+      {features.messaging && <KeySetup />}
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}

@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MessagesPage({ params, searchParams }: Props) {
   const locale = await initLocale(params);
-  await guardPage("/dashboard", locale);
+  const user = await guardPage("/dashboard", locale);
   if (!features.messaging) notFound();
   const archived = messagingPageSchema.parse(await searchParams).archives === "1";
 
-  return <MessagesScreen page={await listConversations({ archived })} archived={archived} />;
+  return <MessagesScreen page={await listConversations({ archived })} archived={archived} userId={user.id} />;
 }

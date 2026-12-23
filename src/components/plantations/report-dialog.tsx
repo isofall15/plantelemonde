@@ -14,11 +14,15 @@ import { SocialError } from "./social-error";
 export type ReportDialogProps = {
   target: ReportTarget;
   targetId: string;
+  /** Message chiffré : sa clé, remise avec le signalement pour que la modération le lise. */
+  messageKey?: string;
+  /** Ce que la personne doit savoir avant de signaler. */
+  note?: string;
   onClose: () => void;
 };
 
 /** Signaler en un geste : cinq motifs, chacun avec son dessin. */
-export function ReportDialog({ target, targetId, onClose }: ReportDialogProps) {
+export function ReportDialog({ target, targetId, messageKey, note, onClose }: ReportDialogProps) {
   const t = useTranslations("social.report");
   const [state, setState] = useState<"choosing" | "sending" | "sent">("choosing");
   const [failure, setFailure] = useState<SocialFailure | null>(null);
@@ -28,7 +32,7 @@ export function ReportDialog({ target, targetId, onClose }: ReportDialogProps) {
     setFailure(null);
     const result = await socialRequest<null>("/api/reports", {
       method: "POST",
-      body: { target_type: target, target_id: targetId, reason },
+      body: { target_type: target, target_id: targetId, reason, ...(messageKey ? { message_key: messageKey } : {}) },
     });
     if (result.ok) setState("sent");
     else {
@@ -43,6 +47,7 @@ export function ReportDialog({ target, targetId, onClose }: ReportDialogProps) {
         <Alert variant="success" title={t("sent")} />
       ) : (
         <div className="flex flex-col gap-4">
+          {note && <p className="text-body text-dark">{note}</p>}
           <ul className="grid grid-cols-2 gap-3">
             {reportReasons.map((reason) => {
               const Icon = reportReasonIcons[reason];

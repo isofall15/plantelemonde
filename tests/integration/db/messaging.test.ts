@@ -33,6 +33,7 @@ beforeAll(async () => {
     createActor(["moderator"]),
   ]);
   others = await Promise.all([createActor(), createActor()]);
+  for (const actor of [awa, ousmane, binta, moderator, ...others]) expect((await giveKey(actor)).error).toBeNull();
 });
 
 const everyone = () => [awa, ousmane, binta, moderator, ...others].map((actor) => actor.id);
@@ -51,6 +52,31 @@ afterAll(async () => {
   await closePool();
 });
 
+/** La clé en cours de chacun. La base n'en vérifie que la forme : le serveur vérifie la courbe. */
+const keyOf = new Map<string, string>();
+
+async function giveKey(of: Actor, replace = true) {
+  const keyId = randomUUID();
+  const result = await service.rpc("set_messaging_key", {
+    p_actor_id: of.id,
+    p_key_id: keyId,
+    p_public_key: `${"A".repeat(87)}=`,
+    p_wrapped_key: "B".repeat(200),
+    p_salt: `${"C".repeat(22)}==`,
+    p_iv: "D".repeat(16),
+    p_iterations: 600_000,
+    p_replace: replace,
+  });
+  if (!result.error) keyOf.set(of.id, keyId);
+  return { keyId, error: result.error };
+}
+
+// La base ne lit pas les messages : un « texte chiffré » de test est son étiquette, complétée.
+const opaque = (label: string) => label.padEnd(24, "=");
+const label = (content: string) => content.replace(/=+$/, "");
+const envelope = { p_salt: `${"E".repeat(22)}==`, p_iv: "F".repeat(16) };
+const messageKey = `${"G".repeat(43)}=`;
+
 const start = (by: Actor, other: Actor) => service.rpc("start_conversation", { p_actor_id: by.id, p_other_id: other.id });
 
 async function conversation(by: Actor = awa, other: Actor = ousmane): Promise<string> {
@@ -59,8 +85,21 @@ async function conversation(by: Actor = awa, other: Actor = ousmane): Promise<st
   return data!;
 }
 
-const send = (by: Actor, id: string, content = `Bonjour ${randomUUID()}`, clientId: string = randomUUID()) =>
-  service.rpc("send_message", { p_actor_id: by.id, p_conversation_id: id, p_client_id: clientId, p_content: content });
+async function send(by: Actor, id: string, content = `Bonjour ${randomUUID()}`, clientId: string = randomUUID()) {
+  const [other] = await sql<{ user_id: string }>(
+    "select user_id from public.conversation_participants where conversation_id = $1 and user_id <> $2",
+    [id, by.id],
+  );
+  return service.rpc("send_message", {
+    p_actor_id: by.id,
+    p_conversation_id: id,
+    p_client_id: clientId,
+    p_content: opaque(content),
+    ...envelope,
+    p_sender_key: keyOf.get(by.id) ?? randomUUID(),
+    p_recipient_key: (other && keyOf.get(other.user_id)) ?? randomUUID(),
+  });
+}
 
 async function said(by: Actor, id: string, content?: string) {
   const { data, error } = await send(by, id, content);
@@ -80,7 +119,7 @@ const seed = (by: Actor, id: string, count: number, minutesAgo: number) =>
 const list = async (of: Actor, args: { p_archived?: boolean; p_after_at?: string; p_after_id?: string; p_limit?: number } = {}) => {
   const { data, error } = await of.client.rpc("conversation_list", args);
   expect(error).toBeNull();
-  return data!;
+  return data!.map((row) => ({ ...row, last_content: row.last_content && label(row.last_content) }));
 };
 
 const view = async (of: Actor, id: string) => {
@@ -92,7 +131,7 @@ const view = async (of: Actor, id: string) => {
 const readable = async (of: Actor, id: string) => {
   const { data, error } = await of.client.from("messages").select("content").eq("conversation_id", id).order("created_at");
   expect(error).toBeNull();
-  return data!.map((row) => row.content);
+  return data!.map((row) => label(row.content));
 };
 
 const news = (of: Actor) =>
@@ -102,7 +141,16 @@ const news = (of: Actor) =>
   );
 
 const report = (by: Actor, type: "message" | "profile", id: string) =>
-  service.rpc("file_report", { p_actor_id: by.id, p_target_type: type, p_target_id: id, p_reason: "insult" });
+  service.rpc("file_report", {
+    p_actor_id: by.id,
+    p_target_type: type,
+    p_target_id: id,
+    p_reason: "insult",
+    ...(type === "message" ? { p_message_key: messageKey } : {}),
+  });
+
+const resolve = (type: "message" | "profile", target: string, action: string) =>
+  service.rpc("resolve_reports", { p_actor_id: moderator.id, p_target_type: type, p_target_id: target, p_action: action });
 
 describe("isolation des conversations", () => {
   it("un tiers, même avec l'identifiant exact, ne lit rien", async () => {
@@ -152,8 +200,17 @@ describe("isolation des conversations", () => {
     }
     // Les fonctions d'écriture sont réservées au serveur : l'appelant ne choisit pas qui il est.
     expectPermissionDenied(
-      (await binta.client.rpc("send_message", { p_actor_id: awa.id, p_conversation_id: id, p_client_id: randomUUID(), p_content: "x" }))
-        .error,
+      (
+        await binta.client.rpc("send_message", {
+          p_actor_id: awa.id,
+          p_conversation_id: id,
+          p_client_id: randomUUID(),
+          p_content: opaque("faux"),
+          ...envelope,
+          p_sender_key: keyOf.get(awa.id)!,
+          p_recipient_key: keyOf.get(ousmane.id)!,
+        })
+      ).error,
     );
     expectPermissionDenied((await binta.client.rpc("start_conversation", { p_actor_id: awa.id, p_other_id: binta.id })).error);
     expectPermissionDenied((await binta.client.rpc("set_block", { p_actor_id: awa.id, p_other_id: ousmane.id, p_blocked: true })).error);
@@ -211,11 +268,35 @@ describe("envoi", () => {
     expect((await send(awa, elsewhere, "Autre chose", clientId)).error?.code).toBe("PL409");
   });
 
-  it("borne le texte", async () => {
+  const sealedSend = (id: string, extra: object) =>
+    service.rpc("send_message", {
+      p_actor_id: awa.id,
+      p_conversation_id: id,
+      p_client_id: randomUUID(),
+      p_content: opaque("x"),
+      ...envelope,
+      p_sender_key: keyOf.get(awa.id)!,
+      p_recipient_key: keyOf.get(ousmane.id)!,
+      ...extra,
+    });
+
+  it("borne la taille du texte chiffré", async () => {
     const id = await conversation();
-    expect((await send(awa, id, "")).error?.code).toBe("23514");
-    expect((await send(awa, id, "a".repeat(1001))).error?.code).toBe("23514");
-    expect((await send(awa, id, "a".repeat(1000))).error).toBeNull();
+    expect((await sealedSend(id, { p_content: "a".repeat(23) })).error?.code).toBe("23514");
+    expect((await sealedSend(id, { p_content: "a".repeat(5401) })).error?.code).toBe("23514");
+    expect((await sealedSend(id, { p_content: "a".repeat(5400) })).error).toBeNull();
+  });
+
+  it("n'enregistre rien en clair, ni avec une clé qui n'est pas celle du moment", async () => {
+    const id = await conversation();
+    expect((await sealedSend(id, { p_salt: null })).error?.code).toBe("22023");
+    // La clé d'un tiers, ou les deux inversées.
+    expect((await sealedSend(id, { p_recipient_key: keyOf.get(binta.id)! })).error?.code).toBe("PL412");
+    expect((await sealedSend(id, { p_sender_key: keyOf.get(ousmane.id)! })).error?.code).toBe("PL412");
+    const stale = keyOf.get(ousmane.id)!;
+    await giveKey(ousmane);
+    expect((await sealedSend(id, { p_recipient_key: stale })).error?.code).toBe("PL412");
+    expect((await sealedSend(id, {})).error).toBeNull();
   });
 
   it("limite à dix messages par minute", async () => {
@@ -230,16 +311,6 @@ describe("envoi", () => {
     const id = await conversation();
     await seed(awa, id, 200, 90);
     expect((await send(awa, id)).error?.code).toBe("PL429");
-  });
-
-  it("refuse le même texte long envoyé pour la quatrième fois, même ailleurs et autrement écrit", async () => {
-    const [first, second] = [await conversation(awa, ousmane), await conversation(awa, binta)];
-    await said(awa, first, "Achetez mes plants pas chers");
-    await said(awa, second, "ACHETEZ mes plants pas chers !");
-    await said(awa, first, "achetez mes plants pas chers");
-    expect((await send(awa, second, "Achetez  mes plants pas chers")).error?.code).toBe("PL425");
-    // Un mot d'usage se répète sans limite de ce genre.
-    for (let i = 0; i < 4; i += 1) await said(awa, first, "merci");
   });
 });
 
@@ -316,6 +387,7 @@ describe("liste, non-lus et classement", () => {
 
   it("se feuillette sans doublon ni oubli", async () => {
     const strangers = await Promise.all(Array.from({ length: 5 }, () => createActor()));
+    for (const stranger of strangers) await giveKey(stranger);
     const ids = [];
     for (const stranger of strangers) {
       const id = await conversation(awa, stranger);
@@ -368,6 +440,27 @@ describe("signalement, sourdine et modération", () => {
     expect((await report(ousmane, "message", message)).error).toBeNull();
   });
 
+  it("exige la clé d'un message chiffré, et l'efface quand le signalement est traité", async () => {
+    const id = await conversation();
+    const message = await said(awa, id);
+    const stored = () => sql("select message_key from public.reported_message_keys where message_id = $1", [message]);
+
+    const bare = await service.rpc("file_report", {
+      p_actor_id: ousmane.id,
+      p_target_type: "message",
+      p_target_id: message,
+      p_reason: "insult",
+    });
+    expect(bare.error?.code).toBe("22023");
+    expect(await stored()).toEqual([]);
+
+    await report(ousmane, "message", message);
+    await report(ousmane, "message", message);
+    expect(await stored()).toEqual([{ message_key: messageKey }]);
+    expect((await resolve("message", message, "warned")).data).toBe(1);
+    expect(await stored()).toEqual([]);
+  });
+
   it("met en pause un compte signalé par trois personnes, jusqu'à la décision de la modération", async () => {
     const id = await conversation();
     const message = await said(awa, id);
@@ -413,9 +506,67 @@ describe("signalement, sourdine et modération", () => {
   });
 });
 
+describe("clés de chiffrement", () => {
+  it("chacun ne lit que les siennes, et rien ne s'écrit depuis le navigateur", async () => {
+    for (const table of ["messaging_keys", "messaging_vaults"] as const) {
+      const mine = await awa.client.from(table).select("user_id");
+      expect(mine.error).toBeNull();
+      expect(new Set(mine.data!.map((row) => row.user_id))).toEqual(new Set([awa.id]));
+      expectPermissionDenied((await anonClient().from(table).select("*").limit(1)).error);
+      expectPermissionDenied((await awa.client.from(table).delete().eq("user_id", awa.id)).error);
+    }
+    expectPermissionDenied((await awa.client.from("reported_message_keys").select("*").limit(1)).error);
+    expectPermissionDenied((await moderator.client.from("reported_message_keys").select("*").limit(1)).error);
+    expectPermissionDenied(
+      (await awa.client.rpc("confirm_messaging_key", { p_actor_id: awa.id, p_key_id: keyOf.get(awa.id)! })).error,
+    );
+  });
+
+  it("garde les anciennes clés publiques, n'en remplace une que sur demande, et pas sans fin", async () => {
+    const newcomer = await createActor();
+    const first = await giveKey(newcomer, false);
+    expect(first.error).toBeNull();
+    expect((await giveKey(newcomer, false)).error?.code).toBe("PL409");
+
+    const confirm = (keyId: string) =>
+      service.rpc("confirm_messaging_key", { p_actor_id: newcomer.id, p_key_id: keyId });
+    expect((await confirm(first.keyId)).data).toBe(true);
+    const second = await giveKey(newcomer);
+    expect((await confirm(first.keyId)).data).toBe(false);
+    const [vault] = await sql<{ key_id: string; confirmed_at: string | null }>(
+      "select key_id, confirmed_at from public.messaging_vaults where user_id = $1",
+      [newcomer.id],
+    );
+    expect(vault).toEqual({ key_id: second.keyId, confirmed_at: null });
+
+    for (let i = 0; i < 3; i += 1) expect((await giveKey(newcomer)).error).toBeNull();
+    expect((await giveKey(newcomer)).error?.code).toBe("PL429");
+    const kept = await sql<{ retired: boolean }>(
+      "select retired_at is not null as retired from public.messaging_keys where user_id = $1",
+      [newcomer.id],
+    );
+    expect(kept.filter((row) => row.retired)).toHaveLength(4);
+    expect(kept.filter((row) => !row.retired)).toHaveLength(1);
+  });
+
+  it("donne à chaque participant les clés des deux, et rien à un tiers", async () => {
+    const id = await conversation();
+    await said(awa, id, "Bonjour");
+    const seen = await view(ousmane, id);
+    expect(seen).toMatchObject({ my_key: keyOf.get(ousmane.id), other_key: keyOf.get(awa.id) });
+    expect(Object.keys(seen!.keys as object)).toEqual(expect.arrayContaining([keyOf.get(awa.id), keyOf.get(ousmane.id)]));
+    expect(Object.keys(seen!.keys as object)).not.toContain(keyOf.get(binta.id));
+    expect(await list(ousmane)).toMatchObject([
+      { last_sealed: { version: 1, senderKey: keyOf.get(awa.id) }, last_peer_key: `${"A".repeat(87)}=` },
+    ]);
+    expect(await view(binta, id)).toBeNull();
+  });
+});
+
 describe("compte supprimé", () => {
   it("emporte ses conversations et leurs annonces", async () => {
     const leaving = await createActor();
+    await giveKey(leaving);
     const id = await conversation(leaving, ousmane);
     await said(leaving, id);
     await service.rpc("set_block", { p_actor_id: ousmane.id, p_other_id: leaving.id, p_blocked: true });
@@ -425,11 +576,14 @@ describe("compte supprimé", () => {
     expect(await sql("select 1 from public.messages where conversation_id = $1", [id])).toEqual([]);
     expect(await sql("select 1 from public.user_blocks where blocker_id = $1", [ousmane.id])).toEqual([]);
     expect(await news(ousmane)).toEqual([]);
+    expect(await sql("select 1 from public.messaging_keys where user_id = $1", [leaving.id])).toEqual([]);
+    expect(await sql("select 1 from public.messaging_vaults where user_id = $1", [leaving.id])).toEqual([]);
   });
 
   it("ne se bloque pas quand les deux personnes d'une conversation partent au même moment", async () => {
     for (let round = 0; round < 4; round += 1) {
       const [first, second] = await Promise.all([createActor(), createActor()]);
+      await Promise.all([giveKey(first), giveKey(second)]);
       const id = await conversation(first, second);
       await said(first, id);
       await said(second, id);

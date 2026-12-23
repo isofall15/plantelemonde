@@ -92,6 +92,12 @@ export const apiRoutes = {
   "GET /api/conversations/[id]": { auth: "user", rateLimit: { max: 600, windowSeconds: 600 } },
   "POST /api/conversations/[id]": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
   "POST /api/conversations/[id]/messages": { auth: "user", rateLimit: { max: 150, windowSeconds: 600 } },
+  "GET /api/conversations/[id]/keys": { auth: "user", rateLimit: { max: 600, windowSeconds: 600 } },
+  // Chiffrement : sa clé se lit à l'arrivée dans l'espace personnel, et se crée rarement (la base
+  // n'en accepte que cinq par jour).
+  "GET /api/messaging/key": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  "POST /api/messaging/key": { auth: "user", rateLimit: { max: 20, windowSeconds: 3600 } },
+  "POST /api/messaging/key/confirm": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
   "POST /api/blocks": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 

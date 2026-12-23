@@ -1198,7 +1198,8 @@
       "confirmRemove": "I confirm the permanent deletion",
       "older": "See the next reports",
       "first": "Back to the start",
-      "messageOnly": "Only this message is visible: the rest of the conversation stays private."
+      "messageOnly": "Only this message is visible: the rest of the conversation stays private.",
+      "unreadable": "The key sent with this report does not open this message."
     }
   },
   "marketplace": {},
@@ -1228,14 +1229,14 @@
       "collect": {
         "account": "Your account: first name, last name, email address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
         "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
-        "social": "Your exchanges: your comments, your reactions, your private messages, your reports and the news addressed to you.",
+        "social": "Your exchanges: your comments, your reactions, your encrypted private messages and the keys that protect them, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
       },
       "publicTitle": "What is public",
-      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. On the site, a private message is read only by the two people in the conversation; moderators only see a message that is reported to them, and that access is logged. The exact position, email address and password are never published.",
+      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. Private messages are end-to-end encrypted: we only keep an unreadable version of them, and only the two people in the conversation read them. If one of them reports a message, moderators read that single message, and that access is logged. Messages sent before encryption was turned on are not encrypted. The exact position, email address and password are never published.",
       "cookiesTitle": "Cookies and phone memory",
-      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts and messages waiting to be sent, kept on your phone. There is no advertising and no audience tracking.",
+      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, your messages waiting to be sent and the key that opens your messages, kept on your phone. There is no advertising and no audience tracking.",
       "servicesTitle": "The services that help us",
       "services": {
         "vercel": "Vercel: hosting of the site.",
@@ -1428,7 +1429,9 @@
       "blockedMe": "You can no longer write to this person.",
       "inactive": "This person can no longer be reached.",
       "muted": "Your messaging is paused after several reports. Our team will take a look.",
-      "failed": "That did not work. Try again."
+      "failed": "That did not work. Try again.",
+      "noKey": "This person’s messaging is not turned on yet. It will be the next time they visit their space.",
+      "reportNote": "The text of this message will be sent to the moderators."
     },
     "input": {
       "label": "Your message",
@@ -1446,16 +1449,53 @@
       "login": "Sign in again, then retry.",
       "muted": "Your messaging is paused after several reports.",
       "blocked": "You cannot write to this person.",
-      "repeated": "You have already sent this text several times. Change it.",
       "gone": "This person can no longer be reached.",
-      "other": "The message was not sent. Try again."
+      "other": "The message was not sent. Try again.",
+      "noKey": "This person’s messaging is not turned on yet.",
+      "locked": "Enter your recovery code first."
     },
     "new": {
       "button": "Send a message",
       "title": "Write to {name}",
       "close": "Close",
       "loginPrompt": "Sign in to write.",
-      "login": "Sign in"
+      "login": "Sign in",
+      "setup": "Open my messages"
+    },
+    "encryption": {
+      "notice": "End-to-end encrypted messages: only the two people in the conversation can read them. A reported message is sent to the moderators.",
+      "short": "End-to-end encrypted: no one but you and {name} can read it.",
+      "preview": "Encrypted message",
+      "unreadable": "This message cannot be read on this device",
+      "legacy": "Messages sent before encryption was turned on are not encrypted.",
+      "keyChanged": "{name}’s security key has changed. This happens when someone changes phones without their recovery code."
+    },
+    "code": {
+      "title": "Your messages are end-to-end encrypted",
+      "lead": "Only you and the person you write to can read them, not even the PlanteleMonde team. Only a reported message is shown to the moderators.",
+      "explain": "Here is your recovery code. Take a photo of it or copy it: it reopens your messages on another phone. No one can give it to you again.",
+      "label": "Your recovery code",
+      "copy": "Copy the code",
+      "copied": "Code copied",
+      "done": "I have saved my code",
+      "close": "Close",
+      "failed": "Not possible right now. Check your connection.",
+      "listen": "Listen",
+      "stopListening": "Stop reading"
+    },
+    "unlock": {
+      "title": "Enter your recovery code",
+      "explain": "It reopens your messages on this device. It was shown the first time you opened your messages, on your first device.",
+      "label": "Recovery code (24 digits)",
+      "submit": "Open my messages",
+      "wrong": "This is not the right code. Check the digits.",
+      "failed": "Not possible right now. Check your connection.",
+      "lost": "I no longer have my code",
+      "lostExplain": "A new code will be created. Your old messages will stay unreadable forever.",
+      "restart": "Create a new code",
+      "cancel": "Cancel",
+      "listen": "Listen",
+      "stopListening": "Stop reading"
     }
   }
 }

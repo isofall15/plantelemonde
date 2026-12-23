@@ -1198,7 +1198,8 @@
       "confirmRemove": "Je confirme la suppression définitive",
       "older": "Voir les signalements suivants",
       "first": "Revenir au début",
-      "messageOnly": "Seul ce message est visible : le reste de la conversation reste privé."
+      "messageOnly": "Seul ce message est visible : le reste de la conversation reste privé.",
+      "unreadable": "La clé remise avec ce signalement n’ouvre pas ce message."
     }
   },
   "marketplace": {},
@@ -1228,14 +1229,14 @@
       "collect": {
         "account": "Votre compte : prénom, nom, adresse e-mail et mot de passe (gardé sous une forme que personne ne peut relire) ; si vous les ajoutez, pays, ville, présentation et photo.",
         "trees": "Vos arbres : espèce, date, photos, message, lieu et position GPS. Les informations cachées dans vos photos sont effacées.",
-        "social": "Vos échanges : vos commentaires, vos réactions, vos messages privés, vos signalements et les nouvelles qui vous sont adressées.",
+        "social": "Vos échanges : vos commentaires, vos réactions, vos messages privés chiffrés et les clés qui les protègent, vos signalements et les nouvelles qui vous sont adressées.",
         "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
         "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus."
       },
       "publicTitle": "Ce qui est public",
-      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. Sur le site, un message privé n’est lu que par les deux personnes de la conversation ; la modération ne voit que le message qui lui est signalé, et cette consultation est notée. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
+      "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. Les messages privés sont chiffrés de bout en bout : nous n’en gardons qu’une version illisible, et seules les deux personnes de la conversation les lisent. Si l’une d’elles signale un message, la modération lit ce seul message, et cette consultation est notée. Les messages envoyés avant l’activation du chiffrement ne sont pas chiffrés. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
       "cookiesTitle": "Cookies et mémoire du téléphone",
-      "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons et messages en attente d’envoi, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
+      "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons, vos messages en attente d’envoi et la clé qui ouvre vos messages, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
       "servicesTitle": "Les services qui nous aident",
       "services": {
         "vercel": "Vercel : hébergement du site.",
@@ -1428,7 +1429,9 @@
       "blockedMe": "Vous ne pouvez plus écrire à cette personne.",
       "inactive": "Cette personne n’est plus joignable.",
       "muted": "Votre messagerie est en pause après plusieurs signalements. Notre équipe va regarder.",
-      "failed": "L’action n’a pas marché. Réessayez."
+      "failed": "L’action n’a pas marché. Réessayez.",
+      "noKey": "La messagerie de cette personne n’est pas encore activée. Elle le sera à sa prochaine visite dans son espace.",
+      "reportNote": "Le texte de ce message sera transmis à la modération."
     },
     "input": {
       "label": "Votre message",
@@ -1446,16 +1449,53 @@
       "login": "Reconnectez-vous, puis réessayez.",
       "muted": "Votre messagerie est en pause après plusieurs signalements.",
       "blocked": "Vous ne pouvez pas écrire à cette personne.",
-      "repeated": "Vous avez déjà envoyé ce texte plusieurs fois. Changez-le.",
       "gone": "Cette personne n’est plus joignable.",
-      "other": "L’envoi n’a pas marché. Réessayez."
+      "other": "L’envoi n’a pas marché. Réessayez.",
+      "noKey": "La messagerie de cette personne n’est pas encore activée.",
+      "locked": "Entrez d’abord votre code de secours."
     },
     "new": {
       "button": "Envoyer un message",
       "title": "Écrire à {name}",
       "close": "Fermer",
       "loginPrompt": "Connectez-vous pour écrire.",
-      "login": "Se connecter"
+      "login": "Se connecter",
+      "setup": "Ouvrir mes messages"
+    },
+    "encryption": {
+      "notice": "Messages chiffrés de bout en bout : seules les deux personnes de la conversation peuvent les lire. Un message signalé est transmis à la modération.",
+      "short": "Chiffré de bout en bout : personne d’autre que vous et {name} ne peut le lire.",
+      "preview": "Message chiffré",
+      "unreadable": "Message illisible sur cet appareil",
+      "legacy": "Les messages envoyés avant l’activation du chiffrement ne sont pas chiffrés.",
+      "keyChanged": "La clé de sécurité de {name} a changé. Cela arrive quand une personne change de téléphone sans son code de secours."
+    },
+    "code": {
+      "title": "Vos messages sont chiffrés de bout en bout",
+      "lead": "Seuls vous et la personne à qui vous écrivez pouvez les lire, pas même l’équipe de PlanteleMonde. Seul un message signalé est montré à la modération.",
+      "explain": "Voici votre code de secours. Photographiez-le ou recopiez-le : il rouvre vos messages sur un autre téléphone. Personne ne peut vous le redonner.",
+      "label": "Votre code de secours",
+      "copy": "Copier le code",
+      "copied": "Code copié",
+      "done": "J’ai gardé mon code",
+      "close": "Fermer",
+      "failed": "Impossible pour le moment. Vérifiez votre connexion.",
+      "listen": "Écouter",
+      "stopListening": "Arrêter la lecture"
+    },
+    "unlock": {
+      "title": "Entrez votre code de secours",
+      "explain": "Il rouvre vos messages sur cet appareil. Il a été affiché à la première ouverture de vos messages, sur votre premier appareil.",
+      "label": "Code de secours (24 chiffres)",
+      "submit": "Ouvrir mes messages",
+      "wrong": "Ce code n’est pas le bon. Vérifiez les chiffres.",
+      "failed": "Impossible pour le moment. Vérifiez votre connexion.",
+      "lost": "Je n’ai plus mon code",
+      "lostExplain": "Un nouveau code sera créé. Vos anciens messages resteront illisibles pour toujours.",
+      "restart": "Créer un nouveau code",
+      "cancel": "Annuler",
+      "listen": "Écouter",
+      "stopListening": "Arrêter la lecture"
     }
   }
 }
