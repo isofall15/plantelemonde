@@ -5,8 +5,8 @@ import { PRIVACY_UPDATED } from "@/constants/site";
 
 import { LegalPage, type LegalSection } from "./legal-page";
 
-const collected = ["account", "trees", "social", "contact", "technical"] as const;
-const services = ["vercel", "supabase", "cloudflare", "resend", "osm"] as const;
+const collected = ["account", "trees", "social", "donations", "contact", "technical"] as const;
+const services = ["vercel", "supabase", "cloudflare", "resend", "saspay", "osm"] as const;
 
 function List({ items }: { items: readonly string[] }) {
   return (

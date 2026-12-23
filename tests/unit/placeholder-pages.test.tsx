@@ -14,7 +14,6 @@ import type { Locale } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 
 import { messages } from "./helpers/render-with-intl";
-import { seoFields } from "./helpers/seo";
 
 const request = vi.hoisted(() => ({ locale: "" }));
 // La garde elle-même est testée dans auth/auth.test.ts : ici, on vérifie qu'elle est appelée.
@@ -84,8 +83,6 @@ type PageModule = {
   }>;
 };
 
-const pages = [["don", "donate"]] as const;
-
 const gated = [
   ["marketplace", "marketplace"],
   ["boutique", "shop"],
@@ -114,6 +111,11 @@ describe("pages provisoires", () => {
       "/contact",
       "/mentions-legales",
       "/politique-de-confidentialite",
+      // Les dons : la page, le retour du paiement, le reçu et « mes dons » (testés dans payments/).
+      "/don",
+      "/don/retour",
+      "/don/recu",
+      "/dashboard/dons",
       // Les pages sans réseau (testées dans offline/).
       "/hors-ligne",
       "/hors-ligne/planter",
@@ -154,29 +156,7 @@ describe("pages provisoires", () => {
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 
-    expect([...pages, ...gated].map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
-  });
-
-  const publicPaths: Record<string, { fr: string; en: string }> = { don: { fr: "/fr/don", en: "/en/donate" } };
-
-  describe.each(pages)("%s", (segment, key) => {
-    it.each(["fr", "en"] as const)("a un seul titre de premier niveau, traduit en %s", async (locale) => {
-      await renderPage(segment, locale);
-
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(messages[locale].pages[key].title);
-      expect(screen.getByText(messages[locale].pages.comingSoon)).toBeInTheDocument();
-    });
-
-    it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
-      const { generateMetadata } = await load(segment);
-      const { title, description } = messages[locale].pages[key];
-
-      expect(await generateMetadata(props(locale))).toEqual({
-        title,
-        description,
-        ...seoFields({ locale, paths: publicPaths[segment]!, title, description }),
-      });
-    });
+    expect(gated.map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
   });
 
   describe.each(gated)("%s, dont le module n'existe pas encore", (segment, key) => {

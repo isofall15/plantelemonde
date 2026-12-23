@@ -731,7 +731,83 @@
       "reload": "Recharger la page"
     }
   },
-  "donate": {},
+  "donate": {
+    "title": "Soutenez PlanteleMonde",
+    "lead": "Chaque don nous aide à financer la plantation d’arbres et le développement de notre communauté verte.",
+    "speech": "Soutenez PlanteleMonde. Chaque don nous aide à planter des arbres. Choisissez un montant et un mode de paiement, écrivez votre nom et votre adresse e-mail, puis appuyez sur le bouton Faire un don.",
+    "listen": "Écouter",
+    "stopListening": "Arrêter la lecture",
+    "amount": "Choisissez un montant ({currency})",
+    "custom": "Autre montant ({currency})",
+    "currency": {
+      "XOF": "FCFA",
+      "USD": "dollars US"
+    },
+    "method": "Mode de paiement",
+    "methods": {
+      "card": {
+        "name": "Carte bancaire",
+        "detail": "Visa, Mastercard"
+      },
+      "mobileMoney": {
+        "name": "Mobile Money",
+        "detail": "Wave, Orange, Free, MTN"
+      }
+    },
+    "donor": "Pour votre reçu",
+    "fields": {
+      "name": "Votre nom",
+      "email": "Votre adresse e-mail"
+    },
+    "submit": "Faire un don de {amount}",
+    "submitEmpty": "Faire un don",
+    "secure": "Le paiement se fait sur la page sécurisée de SasPay. PlanteleMonde ne voit jamais votre carte ni votre code.",
+    "closed": "Les dons en ligne ouvrent bientôt.",
+    "closedText": "Pour nous aider dès maintenant, appelez-nous.",
+    "call": "Appeler",
+    "validation": {
+      "required": "Ce champ est obligatoire.",
+      "emailInvalid": "Cette adresse e-mail n’est pas valide.",
+      "nameTooLong": "Ce nom est trop long.",
+      "amountRange": "Choisissez un montant entre {min} et {max}, sans virgule."
+    },
+    "errors": {
+      "network": "Pas de connexion. Votre don n’est pas parti : réessayez quand le réseau revient.",
+      "captcha": "Confirmez que vous n’êtes pas un robot.",
+      "rateLimited": "Trop d’essais. Réessayez dans {minutes} min.",
+      "unavailable": "Le paiement est momentanément indisponible. Réessayez plus tard.",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "result": {
+      "pageTitle": "Votre don",
+      "pending": "Nous attendons la confirmation du paiement…",
+      "slow": "La confirmation prend plus de temps que prévu. Votre reçu vous sera envoyé par e-mail dès qu’elle arrive.",
+      "succeeded": "Merci ! Votre don est confirmé.",
+      "succeededText": "Votre reçu vous est envoyé par e-mail.",
+      "failed": "Le paiement n’a pas abouti.",
+      "failedText": "Aucun reçu n’a été émis. Vous pouvez réessayer.",
+      "anomaly": "Votre paiement doit être vérifié.",
+      "anomalyText": "Notre équipe va le regarder et vous contacter.",
+      "refunded": "Ce don a été remboursé.",
+      "unknown": "Ce lien n’est plus valable.",
+      "receipt": "Voir mon reçu",
+      "retry": "Réessayer",
+      "home": "Retour à l’accueil",
+      "description": "L’état de votre don à PlanteleMonde."
+    },
+    "receipt": {
+      "pageTitle": "Reçu de don",
+      "title": "Reçu de don",
+      "number": "Numéro",
+      "date": "Date",
+      "amount": "Montant",
+      "donor": "Donateur",
+      "reference": "Référence",
+      "thanks": "Merci pour votre don. Ensemble, reboisons le monde.",
+      "print": "Imprimer",
+      "description": "Le reçu de votre don à PlanteleMonde."
+    }
+  },
   "errors": {
     "title": "Quelque chose n’a pas marché",
     "description": "Vérifiez votre connexion, puis réessayez.",
@@ -758,7 +834,8 @@
       "overview": "Accueil",
       "trees": "Mes arbres",
       "settings": "Réglages",
-      "messages": "Messages"
+      "messages": "Messages",
+      "donations": "Dons"
     },
     "listen": "Écouter",
     "stopListening": "Arrêter l’écoute",
@@ -918,7 +995,24 @@
     },
     "unsent": "Des arbres ou des messages ne sont pas encore envoyés par ce téléphone. Ils seront perdus.",
     "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez.",
-    "reload": "Recharger la page"
+    "reload": "Recharger la page",
+    "donations": {
+      "pageTitle": "Mes dons",
+      "description": "Vos dons à PlanteleMonde et leurs reçus.",
+      "title": "Mes dons",
+      "empty": "Vous n’avez pas encore fait de don.",
+      "give": "Faire un don",
+      "receipt": "Voir le reçu",
+      "older": "Dons plus anciens",
+      "newer": "Dons plus récents",
+      "status": {
+        "pending": "En attente",
+        "succeeded": "Confirmé",
+        "failed": "Non abouti",
+        "anomaly": "À vérifier",
+        "refunded": "Remboursé"
+      }
+    }
   },
   "admin": {
     "nav": {
@@ -1231,7 +1325,8 @@
         "trees": "Vos arbres : espèce, date, photos, message, lieu et position GPS. Les informations cachées dans vos photos sont effacées.",
         "social": "Vos échanges : vos commentaires, vos réactions, vos messages privés chiffrés et les clés qui les protègent, vos signalements et les nouvelles qui vous sont adressées.",
         "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
-        "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus."
+        "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus.",
+        "donations": "Vos dons : nom, adresse e-mail, montant, date et moyen de paiement. Le numéro de téléphone ou de carte n’est saisi que chez SasPay : nous ne le gardons pas."
       },
       "publicTitle": "Ce qui est public",
       "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. Les messages privés sont chiffrés de bout en bout : nous n’en gardons qu’une version illisible, et seules les deux personnes de la conversation les lisent. Si l’une d’elles signale un message, la modération lit ce seul message, et cette consultation est notée. Les messages envoyés avant l’activation du chiffrement ne sont pas chiffrés. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
@@ -1243,10 +1338,11 @@
         "supabase": "Supabase : base de données, comptes et photos.",
         "cloudflare": "Cloudflare Turnstile : vérification anti-robot des formulaires.",
         "resend": "Resend : envoi des e-mails.",
-        "osm": "OpenStreetMap : fond de la carte. Votre adresse IP lui est transmise quand la carte s’affiche."
+        "osm": "OpenStreetMap : fond de la carte. Votre adresse IP lui est transmise quand la carte s’affiche.",
+        "saspay": "SasPay : paiement des dons. Il reçoit votre nom, votre adresse e-mail et le montant."
       },
       "durationTitle": "Combien de temps",
-      "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité.",
+      "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité. Les dons et leurs reçus sont gardés pour la comptabilité, même après la suppression d’un compte.",
       "rightsTitle": "Vos droits",
       "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés, ainsi que vos conversations privées, pour les deux personnes. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
     }

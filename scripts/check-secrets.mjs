@@ -16,7 +16,7 @@ const patterns = [
   {
     name: "variable secrète renseignée en clair",
     regex:
-      /^\s*(?:export\s+)?(?:SUPABASE_SERVICE_ROLE_KEY|TURNSTILE_SECRET_KEY|SASPAY_SECRET_KEY|SASPAY_WEBHOOK_SECRET_HASH|EMAIL_API_KEY|CRON_SECRET)[ \t]*=[ \t]*["']?[^\s"'#]/,
+      /^\s*(?:export\s+)?(?:SUPABASE_SERVICE_ROLE_KEY|TURNSTILE_SECRET_KEY|SASPAY_SECRET_KEY|SASPAY_WEBHOOK_SECRET|EMAIL_API_KEY|CRON_SECRET)[ \t]*=[ \t]*["']?[^\s"'#]/,
   },
 ];
 

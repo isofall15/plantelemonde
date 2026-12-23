@@ -323,3 +323,10 @@ body:has([data-site-bare]) .site-shell {
     scroll-behavior: auto !important;
   }
 }
+
+/* Imprimer un reçu : le reçu seul, sans l'en-tête ni les menus du site. */
+@media print {
+  body:has([data-receipt]) :is(header, footer, nav, [data-no-print]) {
+    display: none;
+  }
+}

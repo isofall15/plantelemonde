@@ -5,6 +5,9 @@ import { localSupabase } from "./tests/e2e/helpers/session";
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
 
+// Un faux SasPay pour les dons : aucun essai n'appelle le prestataire réel.
+const saspay = { port: 3199, key: "sk_test_essais_navigateur", secret: "secret-des-essais-navigateur" };
+
 // Avec le Supabase local, le serveur testé vérifie de vraies sessions. Sans lui, les valeurs
 // factices suffisent aux pages publiques.
 const supabase = localSupabase();
@@ -43,31 +46,47 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    // Les tests tournent sur le build de production, toujours reconstruit.
-    command: `npm run build && npm run start -- --port ${port}`,
-    url: baseURL,
-    reuseExistingServer: false,
-    timeout: 180_000,
-    // Valeurs de test uniquement : le Supabase local, ou de quoi passer la validation au démarrage.
-    env: {
-      NEXT_TELEMETRY_DISABLED: "1",
-      // La page /styleguide est absente d'un build de production sans ce drapeau.
-      STYLEGUIDE_ENABLED: "1",
-      // Fixé, pour tester les langues réellement servies en production, sans l'arabe.
-      NEXT_PUBLIC_I18N_PREVIEW_AR: "",
-      NEXT_PUBLIC_SITE_URL: baseURL,
-      // Port du Supabase local de ce projet (supabase/config.toml).
-      NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "http://127.0.0.1:57321",
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase?.anonKey ?? "e2e-placeholder",
-      SUPABASE_SERVICE_ROLE_KEY: supabase?.serviceRoleKey ?? "e2e-placeholder",
-      IP_HASH_SALT: "sel-des-tests-end-to-end",
-      // Clés de test publiées par Cloudflare : elles acceptent toujours le jeton factice.
-      NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
-      TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
-      // Le serveur lit l'adresse du client comme derrière Vercel : chaque test d'authentification
-      // se donne la sienne, et ne partage pas les limites de débit des autres.
-      VERCEL: "1",
+  webServer: [
+    {
+      command: "node tests/helpers/fake-saspay.ts",
+      url: `http://127.0.0.1:${saspay.port}/pay/pret`,
+      reuseExistingServer: false,
+      env: {
+        FAKE_SASPAY_PORT: String(saspay.port),
+        FAKE_SASPAY_KEY: saspay.key,
+        FAKE_SASPAY_WEBHOOK_SECRET: saspay.secret,
+        FAKE_SASPAY_WEBHOOK_URL: `${baseURL}/api/webhooks/saspay`,
+      },
     },
-  },
+    {
+      // Les tests tournent sur le build de production, toujours reconstruit.
+      command: `npm run build && npm run start -- --port ${port}`,
+      url: baseURL,
+      reuseExistingServer: false,
+      timeout: 180_000,
+      // Valeurs de test uniquement : le Supabase local, ou de quoi passer la validation au démarrage.
+      env: {
+        NEXT_TELEMETRY_DISABLED: "1",
+        // La page /styleguide est absente d'un build de production sans ce drapeau.
+        STYLEGUIDE_ENABLED: "1",
+        // Fixé, pour tester les langues réellement servies en production, sans l'arabe.
+        NEXT_PUBLIC_I18N_PREVIEW_AR: "",
+        NEXT_PUBLIC_SITE_URL: baseURL,
+        // Port du Supabase local de ce projet (supabase/config.toml).
+        NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "http://127.0.0.1:57321",
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: supabase?.anonKey ?? "e2e-placeholder",
+        SUPABASE_SERVICE_ROLE_KEY: supabase?.serviceRoleKey ?? "e2e-placeholder",
+        IP_HASH_SALT: "sel-des-tests-end-to-end",
+        // Clés de test publiées par Cloudflare : elles acceptent toujours le jeton factice.
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+        TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+        // Le serveur lit l'adresse du client comme derrière Vercel : chaque test d'authentification
+        // se donne la sienne, et ne partage pas les limites de débit des autres.
+        VERCEL: "1",
+        SASPAY_SECRET_KEY: saspay.key,
+        SASPAY_WEBHOOK_SECRET: saspay.secret,
+        SASPAY_API_URL: `http://127.0.0.1:${saspay.port}/api/v1`,
+      },
+    },
+  ],
 });

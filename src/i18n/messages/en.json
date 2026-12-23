@@ -731,7 +731,83 @@
       "reload": "Reload the page"
     }
   },
-  "donate": {},
+  "donate": {
+    "title": "Support PlanteleMonde",
+    "lead": "Every donation helps us fund tree planting and grow our green community.",
+    "speech": "Support PlanteleMonde. Every donation helps us plant trees. Choose an amount and a payment method, write your name and email address, then press the Donate button.",
+    "listen": "Listen",
+    "stopListening": "Stop reading",
+    "amount": "Choose an amount ({currency})",
+    "custom": "Other amount ({currency})",
+    "currency": {
+      "XOF": "CFA francs",
+      "USD": "US dollars"
+    },
+    "method": "Payment method",
+    "methods": {
+      "card": {
+        "name": "Bank card",
+        "detail": "Visa, Mastercard"
+      },
+      "mobileMoney": {
+        "name": "Mobile Money",
+        "detail": "Wave, Orange, Free, MTN"
+      }
+    },
+    "donor": "For your receipt",
+    "fields": {
+      "name": "Your name",
+      "email": "Your email address"
+    },
+    "submit": "Donate {amount}",
+    "submitEmpty": "Donate",
+    "secure": "Payment happens on SasPay's secure page. PlanteleMonde never sees your card or your code.",
+    "closed": "Online donations are opening soon.",
+    "closedText": "To help us right now, give us a call.",
+    "call": "Call",
+    "validation": {
+      "required": "This field is required.",
+      "emailInvalid": "This email address is not valid.",
+      "nameTooLong": "This name is too long.",
+      "amountRange": "Choose a whole amount between {min} and {max}."
+    },
+    "errors": {
+      "network": "No connection. Your donation was not sent: try again when the network is back.",
+      "captcha": "Please confirm you are not a robot.",
+      "rateLimited": "Too many attempts. Try again in {minutes} min.",
+      "unavailable": "Payment is unavailable for now. Please try again later.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "result": {
+      "pageTitle": "Your donation",
+      "pending": "We are waiting for the payment to be confirmed…",
+      "slow": "Confirmation is taking longer than expected. Your receipt will be emailed to you as soon as it arrives.",
+      "succeeded": "Thank you! Your donation is confirmed.",
+      "succeededText": "Your receipt is being emailed to you.",
+      "failed": "The payment did not go through.",
+      "failedText": "No receipt was issued. You can try again.",
+      "anomaly": "Your payment needs to be checked.",
+      "anomalyText": "Our team will look into it and contact you.",
+      "refunded": "This donation was refunded.",
+      "unknown": "This link is no longer valid.",
+      "receipt": "See my receipt",
+      "retry": "Try again",
+      "home": "Back to home",
+      "description": "The status of your donation to PlanteleMonde."
+    },
+    "receipt": {
+      "pageTitle": "Donation receipt",
+      "title": "Donation receipt",
+      "number": "Number",
+      "date": "Date",
+      "amount": "Amount",
+      "donor": "Donor",
+      "reference": "Reference",
+      "thanks": "Thank you for your donation. Together, let us reforest the world.",
+      "print": "Print",
+      "description": "The receipt for your donation to PlanteleMonde."
+    }
+  },
   "errors": {
     "title": "Something went wrong",
     "description": "Check your connection, then try again.",
@@ -758,7 +834,8 @@
       "overview": "Home",
       "trees": "My trees",
       "settings": "Settings",
-      "messages": "Messages"
+      "messages": "Messages",
+      "donations": "Donations"
     },
     "listen": "Listen",
     "stopListening": "Stop listening",
@@ -918,7 +995,24 @@
     },
     "unsent": "Some trees or messages have not been sent by this phone yet. They will be lost.",
     "outdated": "The site has just been updated. Reload the page, then start again.",
-    "reload": "Reload the page"
+    "reload": "Reload the page",
+    "donations": {
+      "pageTitle": "My donations",
+      "description": "Your donations to PlanteleMonde and their receipts.",
+      "title": "My donations",
+      "empty": "You have not made a donation yet.",
+      "give": "Donate",
+      "receipt": "See the receipt",
+      "older": "Older donations",
+      "newer": "Newer donations",
+      "status": {
+        "pending": "Pending",
+        "succeeded": "Confirmed",
+        "failed": "Not completed",
+        "anomaly": "Being checked",
+        "refunded": "Refunded"
+      }
+    }
   },
   "admin": {
     "nav": {
@@ -1231,7 +1325,8 @@
         "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
         "social": "Your exchanges: your comments, your reactions, your encrypted private messages and the keys that protect them, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
-        "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
+        "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse.",
+        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay's page: we do not keep it."
       },
       "publicTitle": "What is public",
       "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. Private messages are end-to-end encrypted: we only keep an unreadable version of them, and only the two people in the conversation read them. If one of them reports a message, moderators read that single message, and that access is logged. Messages sent before encryption was turned on are not encrypted. The exact position, email address and password are never published.",
@@ -1243,10 +1338,11 @@
         "supabase": "Supabase: database, accounts and photos.",
         "cloudflare": "Cloudflare Turnstile: anti-robot check on forms.",
         "resend": "Resend: email delivery.",
-        "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown."
+        "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown.",
+        "saspay": "SasPay: donation payments. It receives your name, email address and the amount."
       },
       "durationTitle": "For how long",
-      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security.",
+      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security. Donations and their receipts are kept for accounting, even after an account is deleted.",
       "rightsTitle": "Your rights",
       "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased, as are your private conversations, for both people. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
     }

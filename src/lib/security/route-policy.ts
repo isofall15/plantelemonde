@@ -99,6 +99,15 @@ export const apiRoutes = {
   "POST /api/messaging/key": { auth: "user", rateLimit: { max: 20, windowSeconds: 3600 } },
   "POST /api/messaging/key/confirm": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
   "POST /api/blocks": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+
+  // Dons. Ouverts aux visiteurs, derrière l'anti-robot ; la limite par adresse e-mail est dans
+  // src/constants/limits.ts. Le suivi d'un don demande son lien signé ou le compte du donateur.
+  "POST /api/donations": { auth: "public", rateLimit: { max: 20, windowSeconds: 3600 } },
+  // Nom et adresse de la personne connectée, rien pour un visiteur.
+  "GET /api/donations/donor": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  "GET /api/donations/status": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  // Appelé par SasPay : sa signature tient lieu d'identité.
+  "POST /api/webhooks/saspay": { auth: "webhook", rateLimit: { max: 600, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

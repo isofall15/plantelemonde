@@ -132,7 +132,7 @@ Définis dans `src/lib/security/headers.ts`, appliqués par `next.config.ts` et,
 | `Content-Security-Policy`, pages publiques | `script-src 'self' 'unsafe-inline'` + Turnstile | Ces pages sont statiques : le même HTML pour tous, donc pas de nonce possible, et Next.js y écrit des scripts en ligne. Aucun script d'un autre site ne s'y charge, à part Turnstile (D-032) |
 | `Content-Security-Policy`, pages privées | `script-src 'self' 'nonce-…' 'strict-dynamic'` + l'empreinte du script d'économie de données + Turnstile | Rendues à chaque requête : un nonce neuf à chaque fois, et un script injecté dans la page ne s'exécute pas. L'empreinte (SHA-256, D-084) autorise ce seul script constant, écrit dans le gabarit ; un test la recalcule |
 | `Content-Security-Policy`, `/api` | `default-src 'none'` | Une réponse d'API n'a rien à exécuter ni à charger |
-| `img-src`, `media-src`, `connect-src` | Le site, le projet Supabase ; pour les images, les tuiles OpenStreetMap | Photos, API et carte. L'hôte de SasPay s'ajoutera au Prompt 21 |
+| `img-src`, `media-src`, `connect-src` | Le site, le projet Supabase ; pour les images, les tuiles OpenStreetMap | Photos, API et carte. SasPay n'y figure pas : le navigateur est redirigé vers sa page, il ne l'appelle jamais (section 21) |
 | `style-src` | `'self' 'unsafe-inline'` | Next.js et React posent des styles en ligne |
 | `frame-ancestors 'none'` et `X-Frame-Options: DENY` | | Contre le détournement de clic. Le second pour les navigateurs anciens |
 | `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` | | Pas de greffon, pas de base d'URL détournée, pas de formulaire envoyé ailleurs |
@@ -539,3 +539,22 @@ Pour un compte suspendu, les ❌ valent sur le site, qui lui ferme pages et rout
 - Les messages en attente sur un téléphone partagé sont lisibles par qui a accès à ce navigateur, tant qu'ils ne sont pas partis.
 - La détection des adresses est un avertissement, pas un filtrage : une adresse écrite de façon détournée passe sans mise en garde.
 
+## 21. Dons (Prompt 21)
+
+Détails du prestataire : `docs/PAYMENTS.md`. Décisions : D-108 à D-113.
+
+| Qui | Ses dons | Reçus | Transactions | Écrire |
+|---|---|---|---|---|
+| Visiteur | ❌ en base ; par lien signé seulement | idem | ❌ | ❌ |
+| Personne connectée | les siens | les siens | ❌ | ❌ |
+| Administrateur, superadministrateur | tous | tous | tous | ❌ |
+
+Seul le serveur écrit, avec la clé de service.
+
+**Refusé, quel que soit le code qui appelle :** confirmer un don avec le jeton d'une personne (tables et `settle_donation` fermées) ; choisir la devise, le statut ou un montant hors bornes (schéma strict, montant recalculé) ; un webhook non signé, mal signé ou de plus de cinq minutes (401, sans détail) ; un second reçu pour un même don (unicité et verrou) ; un reçu quand le montant ou la devise diffèrent ; payer avec une clé ou une adresse d'essai sur le site en ligne.
+
+**Données :** ni numéro de carte, ni numéro de téléphone. De la réponse de SasPay, une liste fermée de champs est gardée, sans nom ni numéro. Les journaux ne contiennent ni la clé ni le secret. Le nom et l'adresse d'un donateur restent après la suppression de son compte, pour la comptabilité (le lien au compte est effacé).
+
+**Anti-abus :** Turnstile, 20 ouvertures par heure et par adresse IP, 10 par adresse e-mail.
+
+**Limites connues :** le rattachement d'un paiement (D-111) interroge au plus 25 pages de paiement récentes : au-delà, ce serait un paiement non rattaché, journalisé et à reprendre à la main. Quand l'e-mail d'un reçu échoue, le webhook répond en erreur et SasPay le représente cinq fois en deux heures ; après cela, l'e-mail ne repart plus, mais le reçu reste lisible par le lien et dans « Mes dons ». Le jeton d'un lien signé figure dans l'adresse, donc dans l'historique du navigateur et les journaux de Vercel : il n'ouvre que l'état et le reçu d'un seul don, pendant trente jours.
