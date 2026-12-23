@@ -1,5 +1,7 @@
 // Ce que la galerie et les profils publics montrent d'un arbre. Rien d'autre ne quitte le serveur.
 
+import type { SocialCounts } from "@/lib/social/types";
+
 export type CardPhoto = {
   /** Miniature (480 px de large au plus) : la source par défaut. */
   thumbnail: { src: string; width: number };
@@ -29,6 +31,8 @@ export type GalleryCard = {
   message: string | null;
   planter: CardPlanter | null;
   photo: CardPhoto;
+  /** Les compteurs réels, quand le réseau social est actif et qu'ils ont pu être lus. */
+  social?: SocialCounts;
 };
 
 export type GalleryPage = {

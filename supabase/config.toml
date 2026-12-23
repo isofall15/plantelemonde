@@ -31,9 +31,9 @@ enabled = true
 enabled = true
 sql_paths = ["./seed.sql"]
 
-# Inutilisé avant le Prompt 19, et long à démarrer.
+# La cloche des notifications (Prompt 19) : un signal « il y a du nouveau », sans contenu.
 [realtime]
-enabled = false
+enabled = true
 
 # Interface d'administration locale. Coupée par défaut : elle alourdit nettement le démarrage.
 # Passez à true le temps de parcourir la base sur http://127.0.0.1:57323.

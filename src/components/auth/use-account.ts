@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 import { hasSignedInHint, SIGNED_IN_COOKIE } from "@/lib/auth/session-hint";
 
-export type Account = { firstName: string | null };
+export type Account = { id: string | null; firstName: string | null };
 
 // Un seul état pour toute la page : l'en-tête et le menu mobile le partagent, et le serveur
 // n'est interrogé qu'une fois.
@@ -14,8 +14,8 @@ const listeners = new Set<() => void>();
 
 function readAccount(value: unknown): Account | null {
   if (typeof value !== "object" || value === null) return null;
-  const firstName = (value as { firstName?: unknown }).firstName;
-  return { firstName: typeof firstName === "string" ? firstName : null };
+  const { id, firstName } = value as { id?: unknown; firstName?: unknown };
+  return { id: typeof id === "string" ? id : null, firstName: typeof firstName === "string" ? firstName : null };
 }
 
 async function load() {
@@ -49,6 +49,20 @@ export function useAccount(): Account | null {
   return useSyncExternalStore(
     subscribe,
     () => account,
+    () => null,
+  );
+}
+
+const noChange = () => () => {};
+
+/**
+ * La personne est-elle connectée, d'après le témoin lisible ? `null` tant que la page n'est pas
+ * dans le navigateur. Il n'ouvre aucun droit : le serveur vérifie chaque demande.
+ */
+export function useSignedInHint(): boolean | null {
+  return useSyncExternalStore<boolean | null>(
+    noChange,
+    () => hasSignedInHint(document.cookie),
     () => null,
   );
 }

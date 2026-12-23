@@ -19,6 +19,7 @@ import { AppError } from "@/lib/security/errors";
 import { logger } from "@/lib/security/logger";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import type { GalleryQuery } from "@/lib/validations/gallery";
+import { readSocialCounts } from "@/services/social/counts";
 
 const TIMEOUT_MS = 10_000;
 
@@ -47,6 +48,18 @@ function cardLinks() {
     photo: (path: string) => storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl,
     avatar: (path: string) => storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl,
   };
+}
+
+/**
+ * Ajoute aux cartes leurs compteurs, en une seule lecture de la table tenue par déclencheurs :
+ * rien n'est compté à la volée.
+ */
+async function withSocial(cards: GalleryCard[]): Promise<GalleryCard[]> {
+  const counts = await readSocialCounts(cards.map((card) => card.id));
+  return cards.map((card) => {
+    const social = counts.get(card.id);
+    return social ? { ...card, social } : card;
+  });
 }
 
 /** Une page, en cartes. Le curseur ou `skip`, jamais les deux : la base refuse de les combiner. */
@@ -79,7 +92,7 @@ export async function readGalleryPage(
   const items = result.data.items.map((row) => toCard(row, locale, links));
   const last = result.data.items.at(-1);
   return {
-    items,
+    items: await withSocial(items),
     nextCursor: result.data.more && last ? encodeCursor([last.planted_on, last.id]) : null,
   };
 }
@@ -128,7 +141,7 @@ async function readLatest(locale: Locale): Promise<GalleryCard[]> {
   if (!result.success) throw new AppError("INTERNAL", { cause: result.error });
 
   const links = cardLinks();
-  return result.data.map((row) => toCard(row, locale, links));
+  return withSocial(result.data.map((row) => toCard(row, locale, links)));
 }
 
 const readCachedLatest = unstable_cache(readLatest, ["gallery:latest"], cache);

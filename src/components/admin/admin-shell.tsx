@@ -1,29 +1,34 @@
-import { LayoutDashboard, TreeDeciduous, Users } from "lucide-react";
+import { Flag, LayoutDashboard, TreeDeciduous, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { features } from "@/constants/features";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
-export type AdminSection = "overview" | "trees" | "accounts";
+export type AdminSection = "overview" | "trees" | "reports" | "accounts";
 
 const sections = [
   { id: "overview", href: "/admin", icon: LayoutDashboard },
   { id: "trees", href: "/admin/plantations", icon: TreeDeciduous },
+  { id: "reports", href: "/admin/signalements", icon: Flag },
   { id: "accounts", href: "/admin/utilisateurs", icon: Users },
 ] as const;
 
 function AdminNav({ current, accounts }: { current: AdminSection; accounts: boolean }) {
   const t = useTranslations("admin.nav");
-  const shown = sections.filter((section) => section.id !== "accounts" || accounts);
+  const shown = sections.filter(
+    (section) => (section.id !== "accounts" || accounts) && (section.id !== "reports" || features.social),
+  );
 
   return (
     <nav aria-label={t("label")}>
       <ul
         className={cn(
           "grid gap-1 rounded-xl border border-border bg-surface p-1 shadow-card",
-          shown.length === 3 ? "grid-cols-3" : "grid-cols-2",
+          // Quatre entrées tiennent sur deux lignes d'un petit téléphone.
+          shown.length === 4 ? "grid-cols-2 sm:grid-cols-4" : shown.length === 3 ? "grid-cols-3" : "grid-cols-2",
         )}
       >
         {shown.map(({ id, href, icon: Icon }) => (

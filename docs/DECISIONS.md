@@ -700,3 +700,48 @@ Format : date, contexte, décision, justification, source.
 - **Justification :** aucun compte de test ne doit exister en production. Le code reçu par e-mail est lu par l’API d’administration, faute de boîte aux lettres à interroger.
 - **Source :** Prompt 18.
 
+## D-092 — Réseau social : toute écriture passe par le serveur
+
+- **Date :** 2026-12-22
+- **Contexte :** le Prompt 19 demande une écriture réservée aux personnes authentifiées et non suspendues, en leur nom, avec des limites anti-abus (doublons, plafond horaire, mots interdits, Turnstile).
+- **Décision :** comme pour D-088, aucune politique RLS n'autorise le navigateur à écrire un commentaire, une réaction ou un signalement. Des fonctions réservées à la clé Service Role (`add_comment`, `delete_comment`, `toggle_reaction`, `file_report`, `resolve_reports`) reçoivent l'identité, la revérifient et appliquent les limites dans la même transaction.
+- **Justification :** une politique `insert` directe laisserait contourner les limites en appelant l'API de la base avec son propre jeton. Le refus est donc plus strict que ce que demandait le prompt.
+- **Conséquence :** « modifier son commentaire » n'existe pas : on le retire et on en écrit un autre. La liste des mots refusés est la table `banned_words`, réglable sans redéployer.
+- **Source :** Prompt 19.
+
+## D-093 — Compteurs sociaux : une table tenue par déclencheurs, lue à part
+
+- **Date :** 2026-12-22
+- **Décision :** `plantation_social_counts` porte, par arbre, le nombre de commentaires visibles et de réactions de chaque type. La galerie, l'accueil et les profils lisent ces compteurs par `social_counts(ids)`, en une requête de plus, sans compter de lignes.
+- **Non retenu :** ajouter les compteurs à `gallery_page` et à la vue `public_plantations`, ce qui aurait réécrit une requête paginée déjà éprouvée. Si la lecture des compteurs échoue, la galerie s'affiche quand même.
+- **Source :** Prompt 19.
+
+## D-094 — Cloche en temps réel : un signal vide sur un canal secret
+
+- **Date :** 2026-12-22
+- **Contexte :** les cookies de session sont `HttpOnly` (D-036) : le navigateur n'a pas de jeton à donner à Realtime, et ne peut pas s'abonner aux lignes de `notifications` sous RLS.
+- **Décision :** à chaque notification, la base envoie un message **vide** sur le canal `notifications:<uuid au hasard>` de la personne (`realtime.send`). Le serveur ne donne ce nom qu'à elle, avec le nombre de non lues. À la réception, la page relit ses notifications par l'API.
+- **Repli :** sans connexion temps réel, relecture toutes les 2 minutes, 10 en économie de données, et seulement page visible et en ligne.
+- **Bibliothèque :** `@supabase/realtime-js` seul, en dépendance directe à la version exacte de celle de `supabase-js`, chargé à la demande pour une personne connectée. `supabase-js` entier ajoutait près de 70 Ko compressés et apportait au navigateur le code des jetons de session, que `tests/e2e/auth.spec.ts` refuse.
+- **Risque accepté :** qui obtiendrait le nom du canal saurait qu'une nouvelle arrive, sans rien pouvoir en lire.
+- **Source :** Prompt 19.
+
+## D-095 — Fiche d'un arbre sous /galerie/arbre/[id]
+
+- **Date :** 2026-12-22
+- **Décision :** la fiche publique d'un arbre approuvé est `/galerie/arbre/[id]` (`/gallery/tree/[id]`), générée à la demande puis revalidée chaque minute. Les réactions et les commentaires s'y chargent après la page : la galerie ne les demande jamais, et une personne en économie de données les demande d'un appui.
+- **Source :** Prompt 19.
+
+## D-096 — Anti-abus : plafonds en base, Turnstile seulement sur un envoi suspect
+
+- **Date :** 2026-12-22
+- **Décision :** 20 commentaires et 10 signalements par heure et par personne (base) ; 500 caractères ; même texte refusé pendant 24 heures ; mots de `banned_words`. L'API limite en plus chaque route par adresse IP et par personne. Turnstile n'est demandé que pour un commentaire qui contient un lien, ou après 5 commentaires en 10 minutes.
+- **Justification :** un anti-robot à chaque envoi pèserait sur une connexion faible et sur une personne peu lectrice.
+- **Source :** Prompt 19.
+
+## D-097 — Modération des signalements : version minimale
+
+- **Date :** 2026-12-22
+- **Décision :** une file (`/admin/signalements`) groupée par contenu, du plus anciennement signalé au plus récent, avec masquer, supprimer, avertir et classer sans suite. Masquer un arbre le passe en `flagged` (hors publication, réversible) ; le supprimer réutilise la suppression de la modération, motif obligatoire, photos comprises. Un compte ne se suspend que depuis sa fiche. Chaque décision est journalisée ; les personnes qui ont signalé et l'auteur sont prévenus.
+- **Reporté au Prompt 24 :** historique, filtres, suspension depuis la file.
+- **Source :** Prompt 19.

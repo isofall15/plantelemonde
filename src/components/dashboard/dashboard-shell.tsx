@@ -14,7 +14,7 @@ const sections = [
   { id: "settings", href: "/dashboard/parametres", icon: Settings },
 ] as const;
 
-function DashboardNav({ current }: { current: DashboardSection }) {
+function DashboardNav({ current }: { current: DashboardSection | undefined }) {
   const t = useTranslations("dashboard.nav");
 
   return (
@@ -46,7 +46,8 @@ type DashboardShellProps = {
   title: string;
   /** Une ligne sous le titre. */
   lead?: ReactNode;
-  current: DashboardSection;
+  /** Aucune entrée surlignée sur une page qui n'est aucune des trois (les nouvelles). */
+  current?: DashboardSection;
   children: ReactNode;
 };
 

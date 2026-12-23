@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CheckCheck, Trash2 } from "lucide-react";
+import { ArrowRight, Check, CheckCheck, Flag, Heart, MessageCircle, ShieldAlert, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { unstable_isUnrecognizedActionError as isUnknownAction } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { NOTIFICATIONS_CHANGED } from "@/lib/social/notification-kinds";
 import { cn } from "@/lib/utils/cn";
 import type { ActionResult } from "@/lib/security/action-handler";
 import { markAllNotificationsReadAction, markNotificationReadAction } from "@/services/dashboard/actions";
@@ -21,6 +22,10 @@ import { statusLooks } from "./status";
 const looks = {
   ...statusLooks,
   removed: { variant: "error", icon: Trash2, circle: "bg-error-soft text-error-text" },
+  comment: { variant: "info", icon: MessageCircle, circle: "bg-primary-soft text-primary" },
+  reaction: { variant: "info", icon: Heart, circle: "bg-primary-soft text-primary" },
+  reportHandled: { variant: "success", icon: Flag, circle: "bg-success-soft text-success-text" },
+  warning: { variant: "warning", icon: ShieldAlert, circle: "bg-accent-soft text-dark" },
 } as const;
 
 export type NotificationRow = Omit<NotificationItem, "createdAt"> & {
@@ -46,8 +51,11 @@ export function NotificationList({ items, unread }: NotificationListProps) {
     setFailure(null);
     try {
       const result = await call();
-      if (result.ok) done();
-      else setFailure("failed");
+      if (result.ok) {
+        done();
+        // La cloche de l'en-tête relit son compte.
+        window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+      } else setFailure("failed");
     } catch (error) {
       setFailure(isUnknownAction(error) ? "outdated" : "failed");
     }
@@ -111,7 +119,10 @@ export function NotificationList({ items, unread }: NotificationListProps) {
                 <div className="flex flex-wrap gap-2">
                   {item.plantationId && (
                     <Link
-                      href={{ pathname: "/dashboard/plantations/[id]", params: { id: item.plantationId } }}
+                      href={{
+                        pathname: item.public ? "/galerie/arbre/[id]" : "/dashboard/plantations/[id]",
+                        params: { id: item.plantationId },
+                      }}
                       prefetch={false}
                       className={cn(buttonVariants({ variant: "secondary" }), "px-4")}
                     >

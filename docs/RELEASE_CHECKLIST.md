@@ -26,6 +26,7 @@ Deux environnements, deux projets Supabase **distincts** :
 
 - [ ] Migrations et référentiels : `npx supabase db push --remote=<ref> --dry-run`, puis `npx supabase db push --remote=<ref> --include-seed`. Sans `--remote`, la commande agit sur la base locale.
 - [ ] Schéma exposé par l'API : `public` seulement.
+- [ ] Realtime : « Allow public access » activé (`docs/SUPABASE_SETUP.md`, section 2).
 - [ ] Authentification : tous les réglages de `docs/SUPABASE_SETUP.md`, 7.1 (code à **6 chiffres**, 10 minutes, mot de passe de 8 caractères avec lettres et chiffres, confirmation d'adresse).
 - [ ] Modèles d'e-mail collés depuis `supabase/templates/` (7.2), SMTP Resend, limite d'e-mails par heure relevée.
 - [ ] Captcha activé (Turnstile) avec la clé secrète de l'environnement.

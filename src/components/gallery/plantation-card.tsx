@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, Heart, MapPin, MessageCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Avatar } from "@/components/ui/avatar";
@@ -7,6 +7,7 @@ import { cardImageSizes } from "@/constants/gallery";
 import { Link } from "@/i18n/navigation";
 import { photoVariants } from "@/lib/gallery/images";
 import type { GalleryCard } from "@/lib/gallery/types";
+import { totalReactions } from "@/lib/social/types";
 import { formatDate } from "@/lib/utils/format";
 
 type PlantationCardProps = {
@@ -52,20 +53,42 @@ export function PlantationCard({ card, priority = false }: PlantationCardProps) 
           <time dateTime={card.plantedOn}>{formatDate(card.plantedOn, locale)}</time>
         </p>
         {card.message && <p className="line-clamp-4 text-caption break-words text-dark">{card.message}</p>}
-        {planter && (
-          // Le lien porte le nom de la personne, rien d'autre : la photo est décorative ici, et un
-          // `aria-label` qui n'aurait pas ce nom en entier contredirait ce que l'écran affiche.
-          <Link
-            href={{ pathname: "/profil/[id]", params: { id: planter.id } }}
-            prefetch={false}
-            className="mt-auto flex items-center gap-3 border-t border-border pt-3 text-dark no-underline hover:text-primary"
-          >
-            <span aria-hidden className="shrink-0">
-              <Avatar name={name} {...(planter.avatar ? { src: planter.avatar } : {})} size={48} />
-            </span>
-            <span className="min-w-0 text-button break-words">{name}</span>
-          </Link>
-        )}
+        <div className="mt-auto flex flex-col gap-3">
+          {card.social && (
+            <Link
+              href={{ pathname: "/galerie/arbre/[id]", params: { id: card.id } }}
+              prefetch={false}
+              className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-caption text-dark no-underline hover:text-primary"
+              data-card-social
+            >
+              <span className="flex items-center gap-1">
+                <Heart aria-hidden className="size-5 shrink-0 text-primary" />
+                <span aria-hidden>{totalReactions(card.social)}</span>
+                <span className="sr-only">{t("reactions", { count: totalReactions(card.social) })}</span>
+              </span>
+              <span className="flex items-center gap-1">
+                <MessageCircle aria-hidden className="size-5 shrink-0 text-primary" />
+                <span aria-hidden>{card.social.comments}</span>
+                <span className="sr-only">{t("comments", { count: card.social.comments })}</span>
+              </span>
+              <span className="ms-auto text-button text-primary">{t("open")}</span>
+            </Link>
+          )}
+          {planter && (
+            // Le lien porte le nom de la personne, rien d'autre : la photo est décorative ici, et un
+            // `aria-label` qui n'aurait pas ce nom en entier contredirait ce que l'écran affiche.
+            <Link
+              href={{ pathname: "/profil/[id]", params: { id: planter.id } }}
+              prefetch={false}
+              className="flex items-center gap-3 border-t border-border pt-3 text-dark no-underline hover:text-primary"
+            >
+              <span aria-hidden className="shrink-0">
+                <Avatar name={name} {...(planter.avatar ? { src: planter.avatar } : {})} size={48} />
+              </span>
+              <span className="min-w-0 text-button break-words">{name}</span>
+            </Link>
+          )}
+        </div>
       </div>
     </article>
   );

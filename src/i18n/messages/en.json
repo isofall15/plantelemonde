@@ -434,7 +434,10 @@
     "pageTitle": "Gallery, page {page}",
     "card": {
       "photo": "Photo of the tree: {tree}, {place}",
-      "anonymous": "A PlanteleMonde planter"
+      "anonymous": "A PlanteleMonde planter",
+      "reactions": "{count, plural, one {# reaction} other {# reactions}}",
+      "comments": "{count, plural, one {# comment} other {# comments}}",
+      "open": "See the tree"
     },
     "search": {
       "label": "Search for a tree, a country or a city",
@@ -473,6 +476,12 @@
         "title": "No tree matches",
         "description": "Try other words, or remove a filter."
       }
+    },
+    "tree": {
+      "back": "Back to the gallery",
+      "title": "{tree}, {place}",
+      "description": "A tree planted in {place} on {date}, on PlanteleMonde.",
+      "plantedBy": "Planted by"
     }
   },
   "publicProfile": {
@@ -790,7 +799,16 @@
       "new": "New",
       "see": "See the tree",
       "markRead": "Mark as read",
-      "markAllRead": "Mark all as read"
+      "markAllRead": "Mark all as read",
+      "comment": "Someone commented on your tree.",
+      "reaction": "Someone reacted to your tree.",
+      "reportHandled": "Your report has been handled. Thank you.",
+      "warning": "Moderation acted on something you posted. Please respect others.",
+      "all": "All news",
+      "older": "See older news",
+      "newest": "Back to the latest",
+      "pageTitle": "My news",
+      "description": "Everything that happened to your trees and your reports."
     },
     "trees": {
       "title": "My trees",
@@ -884,7 +902,7 @@
       "description": "You can leave whenever you like, and have what is about you erased.",
       "button": "Delete my account",
       "confirmTitle": "Delete your account?",
-      "erased": "This will be erased: your name, your photo, your email address, and the trees that are not approved.",
+      "erased": "This will be erased: your name, your photo, your email address, your comments, your reactions, and the trees that are not approved.",
       "kept": "Your approved trees will still be counted, with their photo, but without your name, your message, your town or their exact position.",
       "final": "This cannot be undone.",
       "password": "Your password, to confirm",
@@ -904,7 +922,8 @@
       "label": "Administration",
       "overview": "Dashboard",
       "trees": "Trees",
-      "accounts": "Accounts"
+      "accounts": "Accounts",
+      "reports": "Reports"
     },
     "close": "Close",
     "cancel": "Cancel",
@@ -937,7 +956,11 @@
         "account_suspend": "{name} suspended an account",
         "account_reactivate": "{name} reactivated an account",
         "role_grant": "{name} gave a role",
-        "role_revoke": "{name} took a role away"
+        "role_revoke": "{name} took a role away",
+        "report_hidden": "{name} hid reported content",
+        "report_removed": "{name} deleted reported content",
+        "report_warned": "{name} warned the author of some content",
+        "report_dismissed": "{name} dismissed a report"
       }
     },
     "queue": {
@@ -1140,6 +1163,37 @@
         "locked": "You cannot change any role on this account.",
         "lastSuperadmin": "This role was not taken away: there must always be one super administrator, or the account changed in the meantime."
       }
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Reported content waiting for a decision.",
+      "empty": "No report to handle.",
+      "count": "{count, plural, one {# report} other {# reports}}",
+      "since": "Since {date}",
+      "types": {
+        "comment": "Comment",
+        "plantation": "Tree",
+        "profile": "Profile"
+      },
+      "by": "Written by {name}",
+      "owner": "Planted by {name}",
+      "nobody": "someone without a name",
+      "gone": "This content no longer exists.",
+      "hidden": "This content is no longer visible.",
+      "see": "See in context",
+      "open": "Open the record",
+      "hide": "Hide",
+      "remove": "Delete",
+      "warn": "Warn",
+      "dismiss": "Dismiss",
+      "hideHelp": "The content is no longer shown to the public. Its author is warned.",
+      "removeHelp": "The content is deleted. Its author is warned. This cannot be undone.",
+      "warnHelp": "The content stays online. Its author receives a warning.",
+      "dismissHelp": "The report is closed without changing anything.",
+      "reason": "Reason sent to the planter",
+      "confirmRemove": "I confirm the permanent deletion",
+      "older": "See the next reports",
+      "first": "Back to the start"
     }
   },
   "marketplace": {},
@@ -1169,11 +1223,12 @@
       "collect": {
         "account": "Your account: first name, last name, email address and password (kept in a form nobody can read back); if you add them, country, city, introduction and photo.",
         "trees": "Your trees: species, date, photos, message, place and GPS position. The hidden information in your photos is erased.",
+        "social": "Your exchanges: your comments, your reactions, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse."
       },
       "publicTitle": "What is public",
-      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). The exact position, email address and password are never published.",
+      "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. The exact position, email address and password are never published.",
       "cookiesTitle": "Cookies and phone memory",
       "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, kept on your phone. There is no advertising and no audience tracking.",
       "servicesTitle": "The services that help us",
@@ -1187,7 +1242,7 @@
       "durationTitle": "For how long",
       "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security.",
       "rightsTitle": "Your rights",
-      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
+      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
     }
   },
   "offline": {
@@ -1264,5 +1319,63 @@
     "galleryPageDescription": "Photos of the trees planted with PlanteleMonde, page {page}.",
     "rankingPageTitle": "{title}, page {page}",
     "rankingPageDescription": "{description} Page {page}."
+  },
+  "social": {
+    "loginPrompt": "Log in to react, comment or report.",
+    "login": "Log in",
+    "reactions": {
+      "title": "Reactions",
+      "encouragement": "Keep going",
+      "bravo": "Bravo",
+      "seedling": "Seedling",
+      "heart": "Love"
+    },
+    "comments": {
+      "title": "{count, plural, =0 {Comments} one {# comment} other {# comments}}",
+      "show": "Show comments",
+      "more": "Show more comments",
+      "retry": "Try again",
+      "loading": "Loading comments",
+      "empty": "Be the first to write a few words.",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this comment?",
+      "confirm": "Yes, delete",
+      "cancel": "Cancel",
+      "deleted": "Comment deleted.",
+      "anonymous": "A PlanteleMonde planter"
+    },
+    "form": {
+      "label": "Your comment",
+      "placeholder": "A word of encouragement…",
+      "submit": "Post",
+      "remaining": "{count, plural, one {# character left} other {# characters left}}",
+      "captcha": "Confirm you are not a robot, then post."
+    },
+    "report": {
+      "tree": "Report this tree",
+      "comment": "Report",
+      "title": "Why are you reporting this?",
+      "close": "Close",
+      "spam": "Advertising",
+      "insult": "Insult",
+      "fake": "Fake",
+      "shocking": "Shocking",
+      "other": "Other",
+      "sent": "Thank you. Our team will look at it."
+    },
+    "errors": {
+      "network": "No connection. Try again.",
+      "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "banned": "This text contains a forbidden word. Please change it.",
+      "duplicate": "You have already sent this comment.",
+      "suspended": "Your account cannot do this.",
+      "session": "Log in again, then retry.",
+      "notFound": "This content is no longer published.",
+      "generic": "It did not work. Try again."
+    },
+    "bell": {
+      "title": "Notifications",
+      "unread": "Unread:"
+    }
   }
 }

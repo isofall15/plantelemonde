@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 
 import { AccountArea } from "@/components/auth/account-area";
 import { buttonVariants } from "@/components/ui/button";
+import { NotificationBellSlot } from "@/components/plantations/notification-bell-slot";
+import { features } from "@/constants/features";
 import { accountNavigation, DONATE_HREF } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -25,6 +27,7 @@ export function Header() {
   const t = useTranslations("nav");
   const a11y = useTranslations("a11y");
   const account = useTranslations("auth.account");
+  const bell = useTranslations("social.bell");
 
   const [login, signup] = accountNavigation;
   const switcher = (
@@ -68,6 +71,7 @@ export function Header() {
               {t(signup.key)}
             </Link>
           </AccountArea>
+          {features.social && <NotificationBellSlot labels={{ title: bell("title"), unread: bell("unread") }} />}
           <Link href={DONATE_HREF} className={cn(buttonVariants({ variant: "accent" }), "px-3 md:px-4")}>
             <HeartHandshake aria-hidden className="size-5 shrink-0" />
             {t("donate")}

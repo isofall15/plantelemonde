@@ -289,7 +289,7 @@ test.describe("administration", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.fr.pages.admin.title);
     await expect(main(page).locator('[data-status="pending"] [data-count]')).toBeVisible();
     const nav = page.getByRole("navigation", { name: t.nav.label, exact: true });
-    await expect(nav.getByRole("link")).toHaveText([t.nav.overview, t.nav.trees]);
+    await expect(nav.getByRole("link")).toHaveText([t.nav.overview, t.nav.trees, t.nav.reports]);
     await expectSoundScreen(page);
 
     await page.goto(ACCOUNTS);

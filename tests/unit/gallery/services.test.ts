@@ -11,6 +11,12 @@ const cached = vi.hoisted(() => [] as { key: string[]; options: { tags?: string[
 const rpc = vi.hoisted(() => vi.fn());
 const view = vi.hoisted(() => vi.fn());
 const selected = vi.hoisted(() => ({ table: "", columns: "", id: "", limit: 0 }));
+// Les compteurs du réseau social ont leur propre lecture, testée à part.
+const socialCounts = vi.hoisted(() =>
+  vi.fn<(ids: readonly string[]) => Promise<Map<string, unknown>>>(async () => new Map()),
+);
+
+vi.mock("@/services/social/counts", () => ({ readSocialCounts: socialCounts }));
 
 vi.mock("next/cache", () => ({
   unstable_cache: <T,>(read: T, key: string[], options: { tags?: string[]; revalidate?: number }) => {
@@ -101,6 +107,19 @@ describe("une page de la galerie", () => {
       filters: { country: "SN", tree: 4, q: "bao", sort: "old" },
       page_size: galleryLimits.pageSize,
     });
+  });
+
+  it("porte les compteurs réels des arbres qui en ont, demandés en une seule fois", async () => {
+    rpc.mockResolvedValue({ data: page, error: null });
+    const counts = { comments: 2, encouragement: 0, bravo: 3, seedling: 1, heart: 0 };
+    socialCounts.mockResolvedValueOnce(new Map([[first, counts]]));
+
+    const result = await readGalleryPage("fr", {});
+
+    expect(socialCounts).toHaveBeenLastCalledWith([first, last]);
+    expect(result.items[0]!.social).toEqual(counts);
+    // Sans compteurs lus, la carte n'en affiche pas : jamais de zéro inventé.
+    expect(result.items[1]!.social).toBeUndefined();
   });
 
   it("devient des cartes, dans la langue demandée, et donne le curseur de la suite", async () => {

@@ -6,14 +6,17 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { authCookieOptions, isAuthCookie } from "@/lib/supabase/cookie-options";
 import { createPublicSupabase } from "@/lib/supabase/public";
+import { createRealtime } from "@/lib/supabase/realtime";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 const createClient = vi.hoisted(() => vi.fn(() => ({})));
 const createServerClient = vi.hoisted(() => vi.fn<(...args: unknown[]) => object>(() => ({})));
 const createBrowserClient = vi.hoisted(() => vi.fn(() => ({})));
 const store = vi.hoisted(() => ({ getAll: vi.fn(), set: vi.fn() }));
+const RealtimeClient = vi.hoisted(() => vi.fn<(address: string, options: { accessToken: () => Promise<string> }) => void>(function () {}));
 
 vi.mock("@supabase/supabase-js", () => ({ createClient }));
+vi.mock("@supabase/realtime-js", () => ({ RealtimeClient }));
 vi.mock("@supabase/ssr", () => ({ createServerClient, createBrowserClient }));
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 
@@ -38,6 +41,16 @@ it("le client navigateur utilise la clé anonyme", () => {
   createBrowserSupabase();
 
   expect(createBrowserClient).toHaveBeenCalledWith(url, "cle-anonyme");
+});
+
+it("le temps réel s'ouvre seul, en WebSocket, avec la clé anonyme et sans session", async () => {
+  createRealtime();
+
+  expect(RealtimeClient).toHaveBeenCalledWith("ws://127.0.0.1:57321/realtime/v1", {
+    params: { apikey: "cle-anonyme" },
+    accessToken: expect.any(Function),
+  });
+  expect(await RealtimeClient.mock.calls[0]![1].accessToken()).toBe("cle-anonyme");
 });
 
 it("le client public utilise la clé anonyme, sans session ni cookies", () => {

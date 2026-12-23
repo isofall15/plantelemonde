@@ -403,6 +403,128 @@ function contactCases(): Case[] {
   ];
 }
 
+/**
+ * Le réseau social : rien ne s'écrit depuis le navigateur. Chacun relit ses commentaires, ses
+ * réactions et ses signalements ; l'équipe relit commentaires et signalements.
+ */
+function socialCases(): Case[] {
+  const word = "motmatrice";
+  let commentId = "";
+  let reportId = "";
+
+  const resetComment = async () => {
+    await resetPlantation();
+    await sql("update public.plantations set status = 'approved' where id = $1", [plantationId]);
+    const [row] = await sql<{ id: string }>(
+      "insert into public.comments (plantation_id, user_id, content) values ($1, $2, 'avant') returning id",
+      [plantationId, owner.id],
+    );
+    commentId = row!.id;
+    await sql("insert into public.reactions (plantation_id, user_id, type) values ($1, $2, 'bravo')", [
+      plantationId,
+      owner.id,
+    ]);
+    await sql("delete from public.reports where reporter_id = $1", [owner.id]);
+    const [report] = await sql<{ id: string }>(
+      "insert into public.reports (reporter_id, target_type, target_id, reason) values ($1, 'plantation', $2, 'spam') returning id",
+      [owner.id, plantationId],
+    );
+    reportId = report!.id;
+    await sql("insert into public.notification_channels (user_id) values ($1) on conflict do nothing", [owner.id]);
+  };
+  const resetWord = () => sql("insert into public.banned_words (word) values ($1) on conflict do nothing", [word]);
+  const count = async (query: string, values: unknown[]) => (await sql(query, values)).length;
+
+  type Table = "comments" | "reactions" | "reports" | "banned_words" | "plantation_social_counts" | "notification_channels";
+
+  /** Lecture, puis les trois écritures, toutes refusées à tous. */
+  function tableCases(
+    table: Table,
+    readers: ActorName[],
+    column: string,
+    value: () => unknown,
+    writes: { reset: () => Promise<unknown>; row: () => Record<string, unknown>; change: Record<string, unknown> },
+  ): Case[] {
+    const snapshot = async () =>
+      JSON.stringify(await sql(`select * from public.${table} where ${column} = $1 order by 1`, [value()]));
+    let before = "";
+    const reset = async () => {
+      await writes.reset();
+      before = await snapshot();
+    };
+    return [
+      {
+        table,
+        operation: "select",
+        allowed: readers,
+        reset,
+        attempt: async (client) =>
+          ((await client.from(table).select("*").eq(column as never, value() as never)).data?.length ?? 0) > 0,
+      },
+      {
+        table,
+        operation: "insert",
+        allowed: nobody,
+        reset,
+        attempt: async (client) => (await client.from(table).insert(writes.row() as never)).error === null,
+      },
+      {
+        table,
+        operation: "update",
+        allowed: nobody,
+        reset,
+        attempt: async (client) => {
+          await client.from(table).update(writes.change as never).eq(column as never, value() as never);
+          return (await snapshot()) !== before;
+        },
+      },
+      {
+        table,
+        operation: "delete",
+        allowed: nobody,
+        reset,
+        attempt: async (client) => {
+          await client.from(table).delete().eq(column as never, value() as never);
+          return (await count(`select 1 from public.${table} where ${column} = $1`, [value()])) === 0;
+        },
+      },
+    ];
+  }
+
+  return [
+    ...tableCases("comments", ["A", ...staff], "id", () => commentId, {
+      reset: resetComment,
+      row: () => ({ plantation_id: plantationId, user_id: owner.id, content: "intrus" }),
+      change: { content: "changé" },
+    }),
+    ...tableCases("reactions", ["A"], "plantation_id", () => plantationId, {
+      reset: resetComment,
+      row: () => ({ plantation_id: plantationId, user_id: owner.id, type: "heart" }),
+      change: { type: "heart" },
+    }),
+    ...tableCases("reports", ["A", ...staff], "id", () => reportId, {
+      reset: resetComment,
+      row: () => ({ reporter_id: owner.id, target_type: "profile", target_id: owner.id, reason: "other" }),
+      change: { status: "dismissed" },
+    }),
+    ...tableCases("banned_words", admins, "word", () => word, {
+      reset: resetWord,
+      row: () => ({ word: "intrus" }),
+      change: { word: "change" },
+    }),
+    ...tableCases("plantation_social_counts", nobody, "plantation_id", () => plantationId, {
+      reset: resetComment,
+      row: () => ({ plantation_id: plantationId }),
+      change: { comments_count: 4242 },
+    }),
+    ...tableCases("notification_channels", nobody, "user_id", () => owner.id, {
+      reset: resetComment,
+      row: () => ({ user_id: owner.id }),
+      change: { topic: "00000000-0000-4000-8000-000000004242" },
+    }),
+  ];
+}
+
 const cases: Case[] = [
   ...referenceCases(
     "continents",
@@ -887,6 +1009,7 @@ const cases: Case[] = [
 
   ...partnerCases(),
   ...contactCases(),
+  ...socialCases(),
 ];
 
 beforeAll(async () => {
@@ -923,6 +1046,7 @@ afterAll(async () => {
   await sql("delete from public.rate_limits where key like 'matrice:%'");
   await sql("delete from public.partners where name = 'matrice-partenaire'");
   await sql("delete from public.contact_messages where email = 'matrice-contact@plantelemonde.test'");
+  await sql("delete from public.banned_words where word in ('motmatrice', 'intrus', 'change')");
   // Les lignes de compteurs posées à la main sont remises d'aplomb.
   await sql("select public.rebuild_stats()");
   await closePool();

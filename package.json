@@ -36,6 +36,7 @@
     "@hookform/resolvers": "^7.0.20",
     "@radix-ui/react-dialog": "^1.3.4",
     "@rapideditor/country-coder": "^6.0.0",
+    "@supabase/realtime-js": "2.120.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "class-variance-authority": "^0.7.1",

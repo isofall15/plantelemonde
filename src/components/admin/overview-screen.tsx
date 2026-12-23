@@ -1,4 +1,19 @@
-import { ArrowRight, Ban, CircleCheck, Flag, Globe, PencilLine, Trash2, UserCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  Ban,
+  Check,
+  CircleCheck,
+  EyeOff,
+  Flag,
+  Globe,
+  PencilLine,
+  ShieldAlert,
+  Trash2,
+  UserCheck,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -106,6 +121,10 @@ const actionIcons: Record<ActionKind, LucideIcon> = {
   account_reactivate: UserCheck,
   role_grant: UserCog,
   role_revoke: UserCog,
+  report_hidden: EyeOff,
+  report_removed: Trash2,
+  report_warned: ShieldAlert,
+  report_dismissed: Check,
 };
 
 function Latest({ actions }: { actions: readonly LatestAction[] }) {
