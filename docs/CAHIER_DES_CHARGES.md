@@ -11,7 +11,7 @@
 **Porteur du projet :** Ismaila FALL – Fondateur et Directeur  
 **Référent environnemental :** Ibrahima FALL – Doctorant chercheur  
 **Localisation :** Diannah, Kafountine, Ziguinchor, Sénégal  
-**Contact :** contact@plantelemonde.com  
+**Contact :** plantelemonde@gmail.com  
 **Téléphone :** +221 77 133 14 82  
 **Version du document :** 2.0  
 **Date :** Novembre 2026  

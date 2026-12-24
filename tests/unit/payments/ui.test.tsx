@@ -288,7 +288,7 @@ describe("le reçu", () => {
     const donation = view();
     renderWithIntl(<ReceiptScreen donation={{ ...donation, receipt: donation.receipt! }} />);
 
-    for (const text of ["PLM-2026-000007", "23 décembre 2026", "Awa Diatta", donation.txRef, "contact@plantelemonde.com"]) {
+    for (const text of ["PLM-2026-000007", "23 décembre 2026", "Awa Diatta", donation.txRef, "plantelemonde@gmail.com"]) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
     expect(screen.getByText(/CFA/)).toBeInTheDocument();

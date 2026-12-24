@@ -184,7 +184,7 @@ describe("contact", () => {
     renderWithIntl(<ContactScreen />);
 
     expect(screen.getByRole("link", { name: fr.contact.call })).toHaveAttribute("href", "tel:+221771331482");
-    expect(screen.getByRole("link", { name: "contact@plantelemonde.com" })).toHaveAttribute("href", "mailto:contact@plantelemonde.com");
+    expect(screen.getByRole("link", { name: "plantelemonde@gmail.com" })).toHaveAttribute("href", "mailto:plantelemonde@gmail.com");
     expect(screen.getByText("Diannah, Kafountine, Ziguinchor, Sénégal")).toBeInTheDocument();
     expect(screen.getByText(fr.contact.hoursPending)).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "formulaire" })).toBeInTheDocument();

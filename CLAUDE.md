@@ -9,7 +9,7 @@ Document de référence : `docs/CAHIER_DES_CHARGES.md`. Annexes de travail : `do
 - **Domaine :** www.plantelemonde.com
 - **Slogan :** « Ensemble, reboisons le monde 🌍 »
 - **Signature :** « Un arbre, un geste, un avenir pour le Monde. »
-- **Contact :** contact@plantelemonde.com — +221 77 133 14 82
+- **Contact :** plantelemonde@gmail.com — +221 77 133 14 82
 - **Localisation :** Diannah, Kafountine, Ziguinchor, Sénégal
 - **Logo officiel :** `design/logos/logos.pdf`, sur fond blanc ; en tirer une version à fond transparent au besoin (voir `docs/DECISIONS.md`, D-013)
 
