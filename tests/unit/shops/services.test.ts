@@ -84,6 +84,9 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "cle-de-test");
   vi.stubEnv("IP_HASH_SALT", "sel-de-test-unitaire");
+  // La CI pose des valeurs repères pour SasPay : sans ceci, les paiements y seraient « ouverts ».
+  vi.stubEnv("SASPAY_SECRET_KEY", "");
+  vi.stubEnv("SASPAY_WEBHOOK_SECRET", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
   storage.upload.mockResolvedValue({ error: null });
