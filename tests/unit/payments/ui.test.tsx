@@ -1,5 +1,6 @@
 // Les écrans des dons : ce que la personne choisit, ce qui part au serveur, et ce que chaque état
 // affiche. Aucune confirmation ne vient d'ici : tout est lu au serveur.
+import type * as ZodResolvers from "@hookform/resolvers/zod";
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
@@ -18,6 +19,18 @@ import type { DonationView } from "@/services/payments/read";
 import { messages, renderWithIntl } from "../helpers/render-with-intl";
 
 const api = vi.hoisted(() => vi.fn());
+// La validation se charge à l'envoi : un essai la rend introuvable.
+const validation = vi.hoisted(() => ({ unreachable: false }));
+vi.mock("@hookform/resolvers/zod", async (importOriginal) => {
+  const actual = await importOriginal<typeof ZodResolvers>();
+  const zodResolver = new Proxy(actual.zodResolver, {
+    apply(target, self, args) {
+      if (validation.unreachable) throw new Error("chargement impossible");
+      return Reflect.apply(target, self, args);
+    },
+  });
+  return { ...actual, zodResolver };
+});
 vi.mock("@/lib/social/client", () => ({ socialRequest: api }));
 const turnstile = vi.hoisted(() => ({ token: "jeton" as string | null, renewed: 0 }));
 vi.mock("@/components/auth/turnstile", () => ({
@@ -65,6 +78,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  validation.unreachable = false;
 });
 
 const amounts = () => within(screen.getByRole("group", { name: /Choisissez un montant/ })).getAllByRole("radio");
@@ -141,6 +155,7 @@ describe("le formulaire de don", () => {
 
     await user.click(submitButton());
 
+    await vi.waitFor(() => expect(assign).toHaveBeenCalled());
     expect(api).toHaveBeenCalledWith("/api/donations", {
       method: "POST",
       body: {
@@ -181,6 +196,16 @@ describe("le formulaire de don", () => {
       "Choisissez un montant entre 2 $US et 5 000 $US, sans virgule.",
     );
     expect(plain(submitButton().textContent ?? "")).toBe(t.submitEmpty);
+    expect(api).not.toHaveBeenCalledWith("/api/donations", expect.anything());
+  });
+
+  it("le dit quand la vérification du formulaire ne peut pas être chargée", async () => {
+    validation.unreachable = true;
+    const user = await filled();
+
+    await user.click(submitButton());
+
+    expect(plain((await screen.findByRole("alert")).textContent ?? "")).toBe(plain(t.errors.network));
     expect(api).not.toHaveBeenCalledWith("/api/donations", expect.anything());
   });
 

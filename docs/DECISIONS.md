@@ -925,3 +925,10 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-24
 - **Décision :** `features.marketplace` passe à `true` : « Marketplace » apparaît dans les menus et au plan du site. La page d'une boutique montre ses produits et un bouton « Contacter par chat ». `/boutique` (liste des boutiques) reste une page d'attente, sans lien vers elle.
 - **Justification :** la seconde moitié de la marketplace est construite. Les abonnements ne s'ouvrent en ligne qu'avec les clés SasPay : jusque-là la liste sera vide. Repasser l'indicateur à `false` la retire du site.
+
+## D-125 — La validation du don se charge après l'ouverture de la page
+
+- **Date :** 2026-12-24
+- **Décision :** le formulaire de don ne charge la bibliothèque de validation que lorsque la personne le touche, au plus tard à l'envoi. Le calcul du montant, affiché d'emblée, est dans `src/lib/payments/donation-amount.ts`, sans dépendance. Si le chargement échoue, le formulaire dit qu'il n'y a pas de connexion.
+- **Justification :** `/don` était à quelques octets du plafond de 100 Ko ; les adresses ajoutées par la marketplace, embarquées dans toutes les pages, l'ont dépassé en CI. La validation pèse environ 31 Ko compressés et ne sert qu'à l'envoi ; le serveur revalide tout.
+
