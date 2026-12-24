@@ -139,27 +139,34 @@ export async function sendReceipt(donationId: string, provider: EmailProvider | 
   }
 }
 
-/** Prévient l'équipe d'un paiement à regarder. Aucune donnée du donateur. */
+/** Ce qui distingue l'alerte d'un don de celle d'un abonnement. */
+const alertTexts = {
+  donation: { tag: "[Dons]", consequence: "Aucun reçu n’a été émis pour ce paiement." },
+  subscription: { tag: "[Boutiques]", consequence: "Aucun mois n’a été ajouté pour ce paiement." },
+} as const;
+
+/** Prévient l'équipe d'un paiement à regarder. Aucune donnée de la personne qui a payé. */
 export async function alertTeam(
-  details: { txRef: string; reason: string; expected: string; received: string },
+  details: { kind: keyof typeof alertTexts; txRef: string; reason: string; expected: string; received: string },
   provider: EmailProvider | null = getEmailProvider(),
 ) {
-  logger.error("donation.alert", details);
+  logger.error(`${details.kind}.alert`, details);
+  const { tag, consequence } = alertTexts[details.kind];
   if (!provider) return;
   try {
     await provider.send({
       to: getServerEnv().CONTACT_NOTIFICATION_TO ?? CONTACT.email,
-      subject: `[Dons] Paiement à vérifier : ${details.txRef}`,
+      subject: `${tag} Paiement à vérifier : ${details.txRef}`,
       text: [
         `Référence : ${details.txRef}`,
         `Motif : ${details.reason}`,
         `Attendu : ${details.expected}`,
         `Reçu : ${details.received}`,
         "",
-        "Comparez avec le tableau de bord SasPay (voir docs/RUNBOOK.md). Aucun reçu n’a été émis pour ce paiement.",
+        `Comparez avec le tableau de bord SasPay (voir docs/RUNBOOK.md). ${consequence}`,
       ].join("\n"),
     });
   } catch (error) {
-    logger.error("donation.alert_email_failed", { error });
+    logger.error(`${details.kind}.alert_email_failed`, { error });
   }
 }

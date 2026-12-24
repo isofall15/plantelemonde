@@ -463,14 +463,14 @@ isOneToOne: false
                   ]
                 },"payment_transactions": {
                   Row: {
-                    "checked_at": string | null,"confirmed_amount_minor": number | null,"created_at": string,"currency": string,"donation_id": string | null,"expected_amount_minor": number,"id": string,"kind": Database["public"]['Enums']["payment_kind"],"method": string | null,"payload": NonNullable<Json>,"provider": string,"provider_session_id": string | null,"provider_transaction_id": string | null,"status": Database["public"]['Enums']["payment_status"],"tx_ref": string,"updated_at": string
+                    "checked_at": string | null,"confirmed_amount_minor": number | null,"created_at": string,"currency": string,"donation_id": string | null,"expected_amount_minor": number,"id": string,"kind": Database["public"]['Enums']["payment_kind"],"method": string | null,"payload": NonNullable<Json>,"provider": string,"provider_session_id": string | null,"provider_transaction_id": string | null,"status": Database["public"]['Enums']["payment_status"],"subscription_id": string | null,"tx_ref": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency": string,"donation_id"?: string | null,"expected_amount_minor": number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"tx_ref": string,"updated_at"?: string
+                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency": string,"donation_id"?: string | null,"expected_amount_minor": number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"subscription_id"?: string | null,"tx_ref": string,"updated_at"?: string
                   }
                   Update: {
-                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency"?: string,"donation_id"?: string | null,"expected_amount_minor"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"tx_ref"?: string,"updated_at"?: string
+                    "checked_at"?: string | null,"confirmed_amount_minor"?: number | null,"created_at"?: string,"currency"?: string,"donation_id"?: string | null,"expected_amount_minor"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["payment_kind"],"method"?: string | null,"payload"?: NonNullable<Json>,"provider"?: string,"provider_session_id"?: string | null,"provider_transaction_id"?: string | null,"status"?: Database["public"]['Enums']["payment_status"],"subscription_id"?: string | null,"tx_ref"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -478,6 +478,12 @@ isOneToOne: false
       columns: ["donation_id"]
 isOneToOne: false
       referencedRelation: "donations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_transactions_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "shop_subscriptions"
       referencedColumns: ["id"]
     }
                   ]
@@ -807,6 +813,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shop_subscriptions": {
+                  Row: {
+                    "amount_minor": number,"confirmed_at": string | null,"created_at": string,"currency": string,"expires_at": string | null,"id": string,"period_start": string | null,"reminded_day_at": string | null,"reminded_week_at": string | null,"shop_id": string,"status": Database["public"]['Enums']["subscription_status"],"tx_ref": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_minor": number,"confirmed_at"?: string | null,"created_at"?: string,"currency": string,"expires_at"?: string | null,"id"?: string,"period_start"?: string | null,"reminded_day_at"?: string | null,"reminded_week_at"?: string | null,"shop_id": string,"status"?: Database["public"]['Enums']["subscription_status"],"tx_ref": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_minor"?: number,"confirmed_at"?: string | null,"created_at"?: string,"currency"?: string,"expires_at"?: string | null,"id"?: string,"period_start"?: string | null,"reminded_day_at"?: string | null,"reminded_week_at"?: string | null,"shop_id"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"tx_ref"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_subscriptions_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "public_shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shop_subscriptions_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shops": {
+                  Row: {
+                    "activated_at": string | null,"address": string,"city": string,"city_key": string,"country_code": string,"created_at": string,"description": string,"id": string,"logo_path": string | null,"name": string,"owner_id": string | null,"phone": string | null,"status": Database["public"]['Enums']["shop_status"],"suspension_reason": Database["public"]['Enums']["shop_suspension"] | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activated_at"?: string | null,"address": string,"city": string,"city_key"?: string,"country_code": string,"created_at"?: string,"description": string,"id"?: string,"logo_path"?: string | null,"name": string,"owner_id"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["shop_status"],"suspension_reason"?: Database["public"]['Enums']["shop_suspension"] | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"address"?: string,"city"?: string,"city_key"?: string,"country_code"?: string,"created_at"?: string,"description"?: string,"id"?: string,"logo_path"?: string | null,"name"?: string,"owner_id"?: string | null,"phone"?: string | null,"status"?: Database["public"]['Enums']["shop_status"],"suspension_reason"?: Database["public"]['Enums']["shop_suspension"] | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shops_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "shops_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shops_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_plantations"
+      referencedColumns: ["planter_id"]
+    },{
+      foreignKeyName: "shops_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "public_profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"stats_by_continent": {
                   Row: {
                     "approved_count": number,"continent_code": string
@@ -1078,11 +1148,34 @@ isOneToOne: false
       referencedColumns: ["code"]
     }
                   ]
+                },"public_shops": {
+                  Row: {
+                    "address": string,"city": string,"country_code": string,"description": string,"id": string,"logo_path": string | null,"name": string,"phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "address"?: string | null,"city"?: string | null,"country_code"?: string | null,"description"?: string | null,"id"?: string | null,"logo_path"?: string | null,"name"?: string | null,"phone"?: string | null
+                         }
+                        Update: {
+                           "address"?: string | null,"city"?: string | null,"country_code"?: string | null,"description"?: string | null,"id"?: string | null,"logo_path"?: string | null,"name"?: string | null,"phone"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "shops_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    }
+                  ]
                 }
           }
           Functions: {
             "add_comment":
 { Args: { "p_actor_id": string,"p_content": string,"p_plantation_id": string }; Returns: string
+                           },
+"can_open_shop":
+{ Args: { "p_user_id": string }; Returns: boolean
                            },
 "check_rate_limit":
 { Args: { "block_seconds": number,"key": string,"max": number,"window_seconds": number }; Returns: {
@@ -1114,6 +1207,14 @@ isOneToOne: false
 "delete_comment":
 { Args: { "p_actor_id": string,"p_comment_id": string }; Returns: boolean
                            },
+"due_subscription_reminders":
+{ Args: { "p_limit"?: number }; Returns: {
+              "email": string,"expires_at": string,"kind": string,"locale": string,"shop_id": string,"shop_name": string,"subscription_id": string
+            }[]
+                           },
+"expire_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "featured_planters":
 { Args: { "how_many"?: number }; Returns: Json
                            },
@@ -1129,6 +1230,9 @@ isOneToOne: false
 "grant_role":
 { Args: { "p_actor_id": string,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: undefined
                            },
+"is_shop_active":
+{ Args: { "p_shop_id": string }; Returns: boolean
+                           },
 "latest_plantations":
 { Args: { "how_many"?: number }; Returns: Json
                            },
@@ -1137,6 +1241,9 @@ isOneToOne: false
                            },
 "moderate_plantation":
 { Args: { "p_actor_id": string,"p_correction"?: boolean,"p_id": string,"p_note"?: string,"p_seen_at": string,"p_status": Database["public"]['Enums']["plantation_status"] }; Returns: boolean
+                           },
+"moderate_shop":
+{ Args: { "p_actor_id": string,"p_shop_id": string,"p_suspend": boolean }; Returns: Database["public"]['Enums']["shop_status"]
                            },
 "pending_signup_id":
 { Args: { "p_email": string }; Returns: string
@@ -1187,6 +1294,9 @@ isOneToOne: false
 "settle_donation":
 { Args: { "p_amount_minor": number,"p_converted"?: boolean,"p_currency": string,"p_method": string,"p_payload": Json,"p_status": string,"p_transaction_id": string,"p_tx_ref": string }; Returns: string
                            },
+"settle_subscription":
+{ Args: { "p_amount_minor": number,"p_converted"?: boolean,"p_currency": string,"p_method": string,"p_payload": Json,"p_status": string,"p_transaction_id": string,"p_tx_ref": string }; Returns: string
+                           },
 "social_counts":
 { Args: { "p_ids": (string)[] }; Returns: {
               "bravo": number,"comments": number,"encouragement": number,"heart": number,"plantation_id": string,"seedling": number
@@ -1215,7 +1325,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","donation_status": "pending"|"succeeded"|"failed"|"refunded"|"anomaly","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","payment_kind": "donation"|"subscription","payment_status": "pending"|"succeeded"|"failed"|"anomaly","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message"
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","donation_status": "pending"|"succeeded"|"failed"|"refunded"|"anomaly","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","payment_kind": "donation"|"subscription","payment_status": "pending"|"succeeded"|"failed"|"anomaly","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message","shop_status": "draft"|"active"|"suspended"|"closed","shop_suspension": "expired"|"moderation","subscription_status": "pending"|"active"|"expired"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1331,7 +1441,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"donation_status": ["pending", "succeeded", "failed", "refunded", "anomaly"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"payment_kind": ["donation", "subscription"],"payment_status": ["pending", "succeeded", "failed", "anomaly"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"]
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"donation_status": ["pending", "succeeded", "failed", "refunded", "anomaly"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"payment_kind": ["donation", "subscription"],"payment_status": ["pending", "succeeded", "failed", "anomaly"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"],"shop_status": ["draft", "active", "suspended", "closed"],"shop_suspension": ["expired", "moderation"],"subscription_status": ["pending", "active", "expired", "cancelled"]
           }
         }
 } as const

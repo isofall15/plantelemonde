@@ -13,6 +13,12 @@ export const errorStatus = {
   NOT_FOUND: 404,
   METHOD_NOT_ALLOWED: 405,
   CONFLICT: 409,
+  /** Cinq boutiques sont déjà ouvertes. */
+  SHOP_LIMIT: 409,
+  /** Une boutique de cette personne existe déjà dans cette localité. */
+  SHOP_LOCALITY_TAKEN: 409,
+  /** Il faut un arbre approuvé pour ouvrir une boutique. */
+  TREE_REQUIRED: 403,
   /** Un envoi différé appartient à un autre compte que celui de la session. */
   ACCOUNT_MISMATCH: 409,
   PAYLOAD_TOO_LARGE: 413,

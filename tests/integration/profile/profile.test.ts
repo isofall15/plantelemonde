@@ -489,6 +489,7 @@ describe("supprimer son compte", () => {
         { plantation_id: approved.id },
       ]);
       await service.storage.from(AVATARS).upload(`${awa.id}/moi.webp`, new Blob(["moi"], { type: "image/webp" }));
+      await service.storage.from("shop-logos").upload(`${awa.id}/logo.webp`, new Blob(["logo"], { type: "image/webp" }));
       await sql("select public.rebuild_stats()");
       before = await stats();
 
@@ -573,8 +574,8 @@ describe("supprimer son compte", () => {
       expect(await response.text()).toBe(`photo de ${approved.id}`);
     });
 
-    it("efface tous les fichiers rangés sous son identifiant, photo de profil comprise", async () => {
-      for (const bucket of [PENDING, PUBLIC, AVATARS]) {
+    it("efface tous les fichiers rangés sous son identifiant, photo de profil et logos compris", async () => {
+      for (const bucket of [PENDING, PUBLIC, AVATARS, "shop-logos"]) {
         expect(await filesOf(bucket, `${awa.id}/`), bucket).toEqual([]);
       }
     });

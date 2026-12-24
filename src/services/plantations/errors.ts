@@ -10,6 +10,9 @@ const known: Record<string, () => AppError> = {
   PL404: () => new AppError("NOT_FOUND"),
   PL409: () => new AppError("CONFLICT"),
   PL429: () => new AppError("RATE_LIMITED", { retryAfterSeconds: 3600 }),
+  // Codes de la migration « boutiques ».
+  PLS01: () => new AppError("SHOP_LIMIT"),
+  PLS02: () => new AppError("SHOP_LOCALITY_TAKEN"),
   "23505": () => new AppError("CONFLICT"),
   "42501": () => new AppError("FORBIDDEN"),
 };

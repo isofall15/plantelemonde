@@ -101,6 +101,8 @@ describe("privilèges accordés", () => {
         "partners",
         "public_plantations",
         "public_profiles",
+        // Les seules boutiques visibles sont celles dont l'abonnement court (shops.test.ts).
+        "public_shops",
         "stats_by_continent",
         "stats_by_country",
         "stats_by_tree_type",
@@ -160,10 +162,12 @@ describe("privilèges accordés", () => {
     // les profils publics montrent déjà (public-pages.test.ts). Les deux lectures du réseau social
     // ne portent que sur des arbres publiés : commentaires visibles et compteurs (social.test.ts).
     // Les deux lectures de la messagerie sont fermées aux visiteurs : elles ne rendent à une personne
-    // que ses propres conversations, à partir de `auth.uid()` (messaging.test.ts).
+    // que ses propres conversations, à partir de `auth.uid()` (messaging.test.ts). `is_shop_active`
+    // ne répond que oui ou non, et `can_open_shop` que sur soi-même (shops.test.ts).
     const reading = [
       "featured_planters",
       "gallery_page",
+      "is_shop_active",
       "latest_plantations",
       "map_cities",
       "plantation_comments",
@@ -173,7 +177,7 @@ describe("privilèges accordés", () => {
       "statistics_overview",
       "statistics_summary",
     ];
-    const signedIn = [...reading, "conversation_list", "conversation_view", "rebuild_stats"].sort();
+    const signedIn = [...reading, "can_open_shop", "conversation_list", "conversation_view", "rebuild_stats"].sort();
     expect(rows).toEqual([
       ...reading.map((name) => ({ role: "anon", name })),
       ...signedIn.map((name) => ({ role: "authenticated", name })),
@@ -197,7 +201,7 @@ describe("fonctions", () => {
     expect(rows).toEqual([]);
   });
 
-  // Les deux vues publiques lisent avec les droits de leur propriétaire, exprès : toute colonne
+  // Ces vues publiques lisent avec les droits de leur propriétaire, exprès : toute colonne
   // qu'on leur ajoute devient publique. Cette liste oblige à le décider.
   it.each([
     [
@@ -211,6 +215,7 @@ describe("fonctions", () => {
         "planted_on, planter_avatar_path, planter_first_name, planter_id, planter_last_name, " +
         "public_latitude, public_location, public_longitude, tree_type_id",
     ],
+    ["public_shops", "address, city, country_code, description, id, logo_path, name, phone"],
   ])("la vue publique %s montre ces colonnes, et aucune autre", async (view, columns) => {
     const [row] = await sql<{ columns: string }>(
       `select string_agg(column_name::text, ', ' order by column_name) as columns

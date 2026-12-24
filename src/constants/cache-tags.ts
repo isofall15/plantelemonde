@@ -9,4 +9,6 @@ export const cacheTags = {
   map: "map",
   /** Partenaires montrés sur l'accueil et sur leur page. */
   partners: "partners",
+  /** Pages publiques des boutiques. */
+  shops: "shops",
 } as const;

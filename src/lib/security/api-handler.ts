@@ -10,6 +10,7 @@ import type { CurrentUser } from "@/lib/auth/current-user";
 import { requireUser } from "@/lib/auth/guards";
 
 import { recordAudit } from "./audit";
+import { isScheduledCall } from "./cron";
 import { requireRoleFor } from "./denied";
 import { AppError, toPublicError } from "./errors";
 import { logger } from "./logger";
@@ -193,6 +194,8 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
           rawBody = await readBody(request);
           const signed = await options.verifySignature?.(rawBody, request.headers);
           if (signed !== true) throw new AppError("UNAUTHENTICATED", { message: "signature de webhook refusée" });
+        } else if (policy.auth === "cron" && !isScheduledCall(request.headers)) {
+          throw new AppError("UNAUTHENTICATED", { message: "tâche planifiée : secret refusé" });
         }
 
         // 5. Limitation de débit.

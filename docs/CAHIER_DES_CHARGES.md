@@ -683,7 +683,7 @@ Pour ouvrir une boutique, l'utilisateur devra :
 
 - Posséder un compte authentifié.
 - Avoir au moins un arbre approuvé.
-- Souscrire à un abonnement mensuel de 10 euros par boutique.
+- Souscrire à un abonnement mensuel de 5 euros par boutique.
 - Fournir les informations obligatoires.
 
 Chaque utilisateur pourra créer jusqu'à cinq boutiques dans des localités différentes.
@@ -704,7 +704,7 @@ Formulaire de création :
 
 ## 10.4. Gestion des abonnements
 
-Tarif : 10 euros par mois et par boutique.
+Tarif : 5 euros par mois et par boutique.
 
 Le paiement sera effectué par Mobile Money ou carte bancaire selon les moyens disponibles.
 

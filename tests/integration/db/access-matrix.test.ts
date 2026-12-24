@@ -515,6 +515,141 @@ function donationCases(): Case[] {
   ];
 }
 
+/**
+ * Les boutiques : la personne lit, crée et corrige les siennes, l'équipe les lit. Les abonnements
+ * se lisent par leur propriétaire et les administrateurs ; seul le serveur les écrit.
+ */
+function shopCases(): Case[] {
+  const name = "matrice-boutique";
+  const txRef = "SUB-MATRICE000000000";
+  let shopId = "";
+
+  const remove = async () => {
+    const mine = "select id from public.shops where name like 'matrice-%'";
+    await sql(`delete from public.payment_transactions where subscription_id in (select id from public.shop_subscriptions where shop_id in (${mine}))`);
+    await sql(`delete from public.shop_subscriptions where shop_id in (${mine})`);
+    await sql(`delete from public.shops where id in (${mine})`);
+  };
+  const reset = async () => {
+    await remove();
+    const [row] = await sql<{ id: string }>(
+      `insert into public.shops (owner_id, name, address, country_code, city, phone, description)
+       values ($1, $2, 'Marché', 'SN', 'Diannah', '+221771234567', 'Plants') returning id`,
+      [owner.id, name],
+    );
+    shopId = row!.id;
+    await sql(
+      "insert into public.shop_subscriptions (shop_id, tx_ref, amount_minor, currency) values ($1, $2, 328000, 'XOF')",
+      [shopId, txRef],
+    );
+  };
+  // Ouvrir une boutique demande un arbre approuvé, que seul A possède.
+  const withTree = async () => {
+    await reset();
+    await insertPlantation(owner.id, { status: "approved" });
+  };
+
+  const snapshot = async () =>
+    JSON.stringify([
+      await sql("select * from public.shops where name like 'matrice-%' order by city"),
+      await sql("select * from public.shop_subscriptions where shop_id = $1", [shopId]),
+    ]);
+  let before = "";
+  const fresh = async () => {
+    await reset();
+    before = await snapshot();
+  };
+  const changed = async () => (await snapshot()) !== before;
+
+  return [
+    {
+      table: "shops",
+      operation: "select",
+      allowed: ["A", ...staff],
+      reset: fresh,
+      attempt: async (client) => ((await client.from("shops").select("id").eq("id", shopId)).data?.length ?? 0) > 0,
+    },
+    {
+      table: "shops",
+      operation: "insert",
+      allowed: ["A"],
+      reset: withTree,
+      attempt: async (client) => {
+        await client.from("shops").insert({
+          owner_id: owner.id,
+          name: "matrice-seconde",
+          address: "Gare",
+          country_code: "SN",
+          city: "Ziguinchor",
+          phone: "+221771234567",
+          description: "Plants",
+        });
+        return exists("select 1 from public.shops where name = 'matrice-seconde'", []);
+      },
+    },
+    {
+      table: "shops",
+      operation: "update",
+      allowed: ["A"],
+      reset: fresh,
+      attempt: async (client) => {
+        await client.from("shops").update({ address: "modifiée" }).eq("id", shopId);
+        return changed();
+      },
+    },
+    {
+      table: "shops",
+      operation: "delete",
+      allowed: nobody,
+      reset: fresh,
+      attempt: async (client) => {
+        await client.from("shops").delete().eq("id", shopId);
+        return changed();
+      },
+    },
+    {
+      table: "shop_subscriptions",
+      operation: "select",
+      allowed: ["A", ...admins],
+      reset: fresh,
+      attempt: async (client) =>
+        ((await client.from("shop_subscriptions").select("id").eq("shop_id", shopId)).data?.length ?? 0) > 0,
+    },
+    {
+      table: "shop_subscriptions",
+      operation: "insert",
+      allowed: nobody,
+      reset: fresh,
+      attempt: async (client) => {
+        await client
+          .from("shop_subscriptions")
+          .insert({ shop_id: shopId, tx_ref: "SUB-MATRICE000000001", amount_minor: 1, currency: "XOF" });
+        return changed();
+      },
+    },
+    {
+      table: "shop_subscriptions",
+      operation: "update",
+      allowed: nobody,
+      reset: fresh,
+      attempt: async (client) => {
+        await client.from("shop_subscriptions").update({ status: "cancelled" }).eq("shop_id", shopId);
+        return changed();
+      },
+    },
+    {
+      table: "shop_subscriptions",
+      operation: "delete",
+      allowed: nobody,
+      reset: fresh,
+      attempt: async (client) => {
+        await client.from("shop_subscriptions").delete().eq("shop_id", shopId);
+        return changed();
+      },
+    },
+  ];
+}
+
 function socialCases(): Case[] {
   const word = "motmatrice";
   let commentId = "";
@@ -1300,6 +1435,7 @@ const cases: Case[] = [
   ...socialCases(),
   ...messagingCases(),
   ...donationCases(),
+  ...shopCases(),
 ];
 
 beforeAll(async () => {
@@ -1329,6 +1465,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  // Avant les comptes : supprimer A rendrait ses boutiques anonymes, donc introuvables par leur nom.
+  const mine = "select id from public.shops where name like 'matrice-%'";
+  await sql(`delete from public.shop_subscriptions where shop_id in (${mine})`);
+  await sql(`delete from public.shops where id in (${mine})`);
   await cleanup();
   await sql("delete from public.continents where code = 'ZX'");
   await sql("delete from public.countries where code = 'ZY'");

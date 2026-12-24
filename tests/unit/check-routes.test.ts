@@ -109,6 +109,29 @@ describe("webhooks", () => {
   });
 });
 
+describe("tâches planifiées", () => {
+  const job = (directory: string) => ({
+    path: `src/app/api/${directory}/route.ts`,
+    code: `import { withApi } from "@/lib/security/api-handler";
+           export const dynamic = "force-dynamic";
+           export const GET = withApi({ route: "GET /api/${directory}" }, h);`,
+  });
+  const policy = (directory: string) => ({
+    ...nothing,
+    apiRoutes: { [`GET /api/${directory}`]: { auth: "cron", rateLimit } },
+  });
+
+  it("accepte l'exception « cron » sous /api/cron/", () => {
+    expect(checkRoutes([job("cron/subscriptions")], policy("cron/subscriptions"))).toEqual([]);
+  });
+
+  it("échoue sur l'exception « cron » ailleurs", () => {
+    expect(checkRoutes([job("boutiques")], policy("boutiques"))).toEqual([
+      expect.stringContaining("n'est permise que sous /api/cron/"),
+    ]);
+  });
+});
+
 describe("actions serveur", () => {
   const actions = (body: string) => ({
     path: "src/services/profile/actions.ts",

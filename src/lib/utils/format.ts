@@ -46,3 +46,13 @@ export function listLanguages<L extends string>(locales: readonly L[]): Language
     return { locale, label: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1) };
   });
 }
+
+/** Le nom d'un pays dans la langue de la page, d'après son code ISO. */
+export function countryName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
+  } catch {
+    // Un code que `Intl` ne sait pas lire s'affiche tel quel : la page ne tombe pas pour un nom de pays.
+    return code;
+  }
+}

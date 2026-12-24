@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 
 import { cacheTags } from "@/constants/cache-tags";
+import { SHOP_LOGO_BUCKET } from "@/constants/storage";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { recordAudit } from "@/lib/security/audit";
 import { AppError } from "@/lib/security/errors";
@@ -139,7 +140,7 @@ export async function deleteOwnAccount(user: CurrentUser, password: string, head
     throw fromDatabase(error);
   }
 
-  await Promise.all([...photoBuckets, AVATAR_BUCKET].map((bucket) => removeFolder(bucket, user.id)));
+  await Promise.all([...photoBuckets, AVATAR_BUCKET, SHOP_LOGO_BUCKET].map((bucket) => removeFolder(bucket, user.id)));
 
   // Le nom, la photo de profil et les adresses des photos ne doivent plus être servis.
   revalidateTag(cacheTags.statistics, { expire: 0 });

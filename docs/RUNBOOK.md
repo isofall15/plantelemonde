@@ -134,3 +134,29 @@ Administration > ouvrir la déclaration > **Supprimer la publication**, avec un 
 ## 11. Des données ont été perdues
 
 Ne rien écrire de plus. Suivre `docs/BACKUP_RESTORE.md`, section 4, sur un projet neuf d'abord.
+
+## 12. Les boutiques
+
+**Un abonnement payé, une boutique toujours fermée.** Demander la référence `SUB-…` (elle est dans l'adresse de retour), puis :
+
+```sql
+select s.name, s.status, s.suspension_reason, b.status as abonnement, b.expires_at,
+       t.status as transaction, t.provider_transaction_id, t.confirmed_amount_minor / 100 as recu
+from public.shop_subscriptions b
+join public.shops s on s.id = b.shop_id
+join public.payment_transactions t on t.subscription_id = b.id
+where b.tx_ref = 'SUB-…';
+```
+
+`pending` : comme un don en attente (section 6) ; rouvrir l'adresse de retour relance la vérification. `anomaly` : argent reçu qui ne correspond pas, ou boutique fermée ; rembourser chez SasPay ou s'accorder avec le vendeur.
+
+**Suspendre ou rétablir une boutique** (l'écran viendra au Prompt 24). Dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui de la boutique (dans l'adresse de sa page) :
+
+```sql
+select public.moderate_shop('ID-DE-LA-PERSONNE', 'ID-DE-LA-BOUTIQUE', true);   -- suspendre
+select public.moderate_shop('ID-DE-LA-PERSONNE', 'ID-DE-LA-BOUTIQUE', false);  -- rétablir
+```
+
+La page publique suit en une minute au plus.
+
+**La tâche du jour ne passe pas** (aucun rappel reçu) : Vercel, **Settings > Cron Jobs**, puis les journaux de `GET /api/cron/subscriptions`. 401 : `CRON_SECRET` absente ou trop courte (16 caractères au moins) ; redéployer après l'avoir ajoutée. `subscription.reminders_not_configured` : `EMAIL_API_KEY` ou `EMAIL_FROM` manque. Un envoi en échec est réessayé au passage suivant.

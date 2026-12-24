@@ -83,5 +83,26 @@ Les reçus partent par e-mail avec Resend (`EMAIL_API_KEY`, `EMAIL_FROM`). Les a
 ## 4. Ce qui n'est pas fait
 
 - **Remboursement** : l'API n'en propose aucun. Un remboursement se fait chez SasPay ; l'état `refunded` est posé à la main (`docs/RUNBOOK.md`, section 6).
-- **Abonnements** : les tables les prévoient (`payment_kind`), le Prompt 22 les construira.
 - **Arabe** : la page de don suit la langue d'aperçu existante ; le reçu par e-mail est en français et en anglais.
+
+## 5. Abonnements des boutiques
+
+**Prix :** 5 € par mois et par boutique, débités **3 280 F CFA** (D-116). Le montant est fixé par le serveur.
+
+**Déroulement** : le même que celui d'un don, avec la même vérification et le même webhook. La référence commence par `SUB-`, la base confirme par `settle_subscription`, et la page de retour est celle de la boutique. Un paiement confirmé ouvre un mois, à la suite de la période en cours s'il y en a une.
+
+| Cas | Ce que fait le site |
+|---|---|
+| Montant ou devise différents | Rien n'est ouvert ; alerte à l'équipe ; le vendeur lit que son paiement doit être vérifié |
+| Second paiement du même mois | Mis de côté ; alerte : à rembourser chez SasPay |
+| Boutique fermée entre-temps | Rien n'est ouvert ; alerte : à rembourser |
+| Boutique suspendue par la modération | Le mois est enregistré, la boutique reste suspendue |
+
+**Pourquoi pas de renouvellement automatique** (D-117) : SasPay ne propose ni abonnement, ni mandat de prélèvement, ni carte enregistrée (documentation relue le 2026-12-24). Avec Mobile Money, le payeur valide chaque débit sur son téléphone : rien ne peut être prélevé sans lui. Le vendeur renouvelle donc lui-même, prévenu par courriel 7 jours puis 1 jour avant la fin. Si le courriel n'est pas configuré (`EMAIL_API_KEY`, `EMAIL_FROM`), aucun rappel ne part ; l'espace du vendeur affiche toujours l'échéance.
+
+**Mise en service :** les abonnements s'ouvrent avec les mêmes clés SasPay que les dons (section 3). Dès qu'elles sont posées en Live, **les vendeurs peuvent payer**, même avant que les produits existent (Prompt 23). Il faut en plus :
+
+1. appliquer la migration `20261224150000_boutiques.sql` à la base de production ;
+2. ajouter `CRON_SECRET` (32 caractères aléatoires ou plus) dans Vercel, environnement *Production*, puis redéployer. Sans lui, la tâche du jour est refusée : ni rappels, ni mise à jour des statuts. Les boutiques échues disparaissent quand même.
+
+**Non essayé avec le vrai SasPay :** seuls le faux prestataire des essais a joué un abonnement.

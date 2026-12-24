@@ -3,8 +3,6 @@ import "server-only";
 // Ouverture d'un don : contrôles contre le spam, enregistrement « en attente », puis page de
 // paiement demandée à SasPay avec un montant calculé ici. Rien n'est confirmé à ce stade.
 
-import { randomBytes } from "node:crypto";
-
 import { donationLimits } from "@/constants/limits";
 import { getPathname } from "@/i18n/pathname";
 import type { Locale } from "@/i18n/locales";
@@ -12,6 +10,7 @@ import { getPublicEnv } from "@/lib/env";
 import { getSaspayConfig, type SaspayConfig } from "@/lib/payments/config";
 import { currencyOfMethod, toMinor } from "@/lib/payments/money";
 import { createReceiptToken } from "@/lib/payments/receipt-link";
+import { randomReference } from "@/lib/payments/reference";
 import { createCheckoutSession } from "@/lib/payments/saspay";
 import { recordAudit } from "@/lib/security/audit";
 import { AppError } from "@/lib/security/errors";
@@ -24,11 +23,8 @@ import { consumeRateLimit } from "@/services/security/rate-limit-store";
 /** La page de don n'ouvre son formulaire que si SasPay est correctement configuré. */
 export const donationsOpen = (): boolean => getSaspayConfig() !== null;
 
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
-/** Référence interne, unique en base. Elle n'ouvre rien à elle seule : le suivi demande un jeton. */
-export const newReference = (): string =>
-  `DON-${Array.from(randomBytes(16), (byte) => alphabet[byte % alphabet.length]).join("")}`;
+/** Référence d'un don. Le suivi demande en plus un lien signé. */
+export const newReference = (): string => randomReference("DON");
 
 /** Adresse d'une page de suivi d'un don, avec son lien signé. */
 export function donationLink(path: "/don/retour" | "/don/recu", locale: string, txRef: string, now = Date.now()) {

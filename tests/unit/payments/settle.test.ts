@@ -40,7 +40,7 @@ const donation = { data: { id: "don-1", amount_minor: 500_000, currency: "XOF" }
 
 /** La transaction est déjà connue ; la base répond `outcome`. */
 function known(outcome: string) {
-  db.answer("payment_transactions", { data: { tx_ref: ref } });
+  db.answer("payment_transactions", { data: { tx_ref: ref, kind: "donation" } });
   db.answer("donations", donation);
   rpc.mockResolvedValue({ data: outcome, error: null });
 }
@@ -132,7 +132,7 @@ describe("chaque état de la transaction", () => {
     ["l'écriture", () => rpc.mockResolvedValue({ data: null, error: { message: "panne" } })],
     ["la relecture", () => db.answer("donations", { error: { message: "panne" } })],
   ])("échoue sans effet de bord quand %s échoue", async (_name, arrange) => {
-    db.answer("payment_transactions", { data: { tx_ref: ref } });
+    db.answer("payment_transactions", { data: { tx_ref: ref, kind: "donation" } });
     rpc.mockResolvedValue({ data: "succeeded", error: null });
     arrange();
 
@@ -141,7 +141,7 @@ describe("chaque état de la transaction", () => {
   });
 
   it("s'arrête là si le don a disparu", async () => {
-    db.answer("payment_transactions", { data: { tx_ref: ref } });
+    db.answer("payment_transactions", { data: { tx_ref: ref, kind: "donation" } });
     db.answer("donations", { data: null });
     rpc.mockResolvedValue({ data: "unknown", error: null });
 
@@ -157,7 +157,7 @@ describe("montant converti par SasPay", () => {
 
   function arrange(sessionId: string | null = "session-1") {
     verify.mockResolvedValue(byCard);
-    db.answer("payment_transactions", { data: { tx_ref: ref } }, { data: sessionId ? { provider_session_id: sessionId } : null });
+    db.answer("payment_transactions", { data: { tx_ref: ref, kind: "donation" } }, { data: sessionId ? { provider_session_id: sessionId } : null });
     db.answer("donations", donation);
     rpc.mockResolvedValue({ data: "succeeded", error: null });
     session.mockResolvedValue(opened);
@@ -216,6 +216,7 @@ describe("montant converti par SasPay", () => {
 describe("rattacher un paiement à son don", () => {
   const row = (tx_ref: string, changes: Record<string, unknown> = {}) => ({
     tx_ref,
+    kind: "donation",
     provider_session_id: `session-${tx_ref}`,
     expected_amount_minor: 100,
     currency: "USD",
