@@ -150,6 +150,15 @@ export async function startFakeSaspay({ port = 0, apiKey, webhook }: Options) {
       });
     }
 
+    // La page garde le montant et la devise demandés, même quand la personne a payé autrement.
+    const detail = /^\/checkout-sessions\/([^/]+)\/$/.exec(path);
+    if (detail?.[1]) {
+      const session = sessions.get(detail[1]);
+      if (!session) return json(response, 404, null);
+      const { id, amount, currency } = session;
+      return json(response, 200, { id, amount, currency, status: session.status, transaction: session.transactionId });
+    }
+
     const verify = /^\/payments\/([^/]+)\/verify\/$/.exec(path);
     const transaction = verify?.[1] ? transactions.get(verify[1]) : undefined;
     return transaction ? json(response, 200, transaction) : json(response, 404, null);

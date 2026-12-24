@@ -1185,7 +1185,7 @@ isOneToOne: false
 { Args: { "p_actor_id": string,"p_iterations": number,"p_iv": string,"p_key_id": string,"p_public_key": string,"p_replace"?: boolean,"p_salt": string,"p_wrapped_key": string }; Returns: undefined
                            },
 "settle_donation":
-{ Args: { "p_amount_minor": number,"p_currency": string,"p_method": string,"p_payload": Json,"p_status": string,"p_transaction_id": string,"p_tx_ref": string }; Returns: string
+{ Args: { "p_amount_minor": number,"p_converted"?: boolean,"p_currency": string,"p_method": string,"p_payload": Json,"p_status": string,"p_transaction_id": string,"p_tx_ref": string }; Returns: string
                            },
 "social_counts":
 { Args: { "p_ids": (string)[] }; Returns: {

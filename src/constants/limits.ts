@@ -61,6 +61,8 @@ export const donationLimits = {
     USD: { presets: [5, 10, 25, 50, 100], suggested: 25, min: 2, max: 5000 },
   },
   nameMax: 120,
+  /** Francs CFA pour un dollar : hors de ces bornes, un montant converti part « à vérifier ». */
+  xofPerUsd: { min: 450, max: 750 },
   /** Dons ouverts par la même adresse e-mail. La limite par adresse IP est dans route-policy.ts. */
   perEmail: { max: 10, windowSeconds: 3600 },
   /** Durée de la page de paiement ouverte chez SasPay, en secondes. */

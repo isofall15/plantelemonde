@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { donationLimits } from "@/constants/limits";
 import { paymentMethods } from "@/constants/features";
 import { getSaspayConfig, saspayUrls, type SaspayConfig } from "@/lib/payments/config";
+import { isPlausibleConversion } from "@/lib/payments/conversion";
 import {
   currencyOfMethod,
   formatMoney,
@@ -17,7 +18,7 @@ import {
   toMinor,
 } from "@/lib/payments/money";
 import { createReceiptToken, isReceiptTokenValid } from "@/lib/payments/receipt-link";
-import { createCheckoutSession, getCheckoutState, verifyTransaction } from "@/lib/payments/saspay";
+import { createCheckoutSession, getCheckoutSession, getCheckoutState, verifyTransaction } from "@/lib/payments/saspay";
 import { signWebhook, signatureToleranceSeconds, verifyWebhookSignature } from "@/lib/payments/verify-signature";
 import {
   amountBounds,
@@ -92,6 +93,29 @@ describe("montants", () => {
     expect(currencyOfMethod).toEqual({ card: "USD", mobileMoney: "XOF" });
     expect(offeredMethods).toEqual(["card", "mobileMoney"]);
     expect(paymentMethods.paypal).toBe(false);
+  });
+});
+
+describe("montant converti par SasPay", () => {
+  const xof = (units: number) => ({ currency: "XOF", amountMinor: toMinor(units) });
+  const usd = (units: number) => ({ currency: "USD", amountMinor: toMinor(units) });
+
+  // Les deux conversions relevées en bac à sable le 24 décembre 2026.
+  it.each([
+    ["des francs payés par carte", xof(2000), usd(3.34)],
+    ["des dollars payés en francs", usd(5), xof(3000)],
+  ])("admet %s", (_name, chosen, paid) => {
+    expect(isPlausibleConversion(chosen, paid)).toBe(true);
+  });
+
+  it.each([
+    ["la même devise", xof(2000), xof(100)],
+    ["une autre devise", xof(2000), { currency: "GNF", amountMinor: 200_000 }],
+    ["un montant trop faible", usd(5), xof(2000)],
+    ["un montant trop fort", usd(5), xof(4000)],
+    ["un montant nul", xof(2000), usd(0)],
+  ])("refuse %s", (_name, chosen, paid) => {
+    expect(isPlausibleConversion(chosen, paid)).toBe(false);
   });
 });
 
@@ -233,6 +257,8 @@ describe("client SasPay", () => {
     expect(init).toMatchObject({ method: "POST", redirect: "error" });
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer sk_test_tres_secret");
     expect(JSON.parse(String(init.body))).toMatchObject({ amount: "5000.00", country: "SN", expires_at: "2027-01-01T00:00:00.000Z" });
+    // La personne paie exactement son don : les frais sont pris dessus.
+    expect(JSON.parse(String(init.body))).toMatchObject({ fee_charge_mode: "DEDUCTED" });
   });
 
   it("n'envoie pas de pays quand il n'y en a pas", async () => {
@@ -284,6 +310,13 @@ describe("client SasPay", () => {
 
     answer(wrapped({ status: "PENDING" }));
     await expect(getCheckoutState(config, id)).resolves.toEqual({ status: "PENDING", transactionId: null });
+  });
+
+  it("relit le montant et la devise demandés à l'ouverture d'une page", async () => {
+    const fetchSpy = answer(wrapped({ id, amount: "2000.00", currency: "XOF", status: "PAID" }));
+
+    await expect(getCheckoutSession(config, id)).resolves.toEqual({ amountMinor: 200_000, currency: "XOF" });
+    expect(fetchSpy.mock.calls[0]![0]).toBe(`${saspayUrls.sandbox}/checkout-sessions/${id}/`);
   });
 
   it("vérifie une transaction et n'en garde ni nom ni numéro", async () => {
