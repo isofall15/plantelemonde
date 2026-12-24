@@ -85,7 +85,7 @@ test.describe("espace personnel", () => {
       await discard(account);
     });
 
-    // Cinq entrées doivent tenir jusque sur les plus petits téléphones, dans les deux langues :
+    // Six entrées doivent tenir jusque sur les plus petits téléphones, dans les deux langues :
     // un libellé qui sort de sa case serre ses voisins sans faire défiler la page.
     for (const width of [320, 375]) {
       test(`le menu de l'espace tient dans ses cases sur un écran de ${width} px`, async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe("espace personnel", () => {
         for (const [locale, path] of [["fr", HOME], ["en", "/en/dashboard"]] as const) {
           await open(page, path);
           const entries = page.getByRole("navigation", { name: messages[locale].dashboard.nav.label }).locator("li");
-          await expect(entries).toHaveCount(5);
+          await expect(entries).toHaveCount(6);
 
           const overflowing = await entries.evaluateAll((items) =>
             items

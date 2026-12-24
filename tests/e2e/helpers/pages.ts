@@ -15,8 +15,15 @@ const disabled = new Set<string>(features.marketplace ? [] : ["/marketplace", "/
 // Adresses qui ne sont pas des pages à visiter une à une : un profil demande un compte, une page
 // numérotée de la galerie demande assez d'arbres, et /profil seul renvoie vers la galerie. Chacune
 // a ses tests dans gallery.spec.ts ; la fiche d'un arbre, dans social.spec.ts ; un reçu de don demande
-// un lien signé (donations.spec.ts).
-const dynamic = new Set(["/profil", "/profil/[id]", "/galerie/page/[page]", "/galerie/arbre/[id]", "/don/recu"]);
+// un lien signé (donations.spec.ts) ; la page d'une boutique, une boutique ouverte (shops.spec.ts).
+const dynamic = new Set([
+  "/profil",
+  "/profil/[id]",
+  "/galerie/page/[page]",
+  "/galerie/arbre/[id]",
+  "/don/recu",
+  "/boutique/[id]",
+]);
 
 // Pages réservées aux personnes connectées (src/lib/security/route-policy.ts).
 const restricted = (route: string) => route === "/planter" || /^\/(?:dashboard|admin)(?:\/|$)/.test(route);
@@ -48,6 +55,10 @@ export const privatePages: ServedPage[] = [
   { locale: "en", path: "/en/dashboard/notifications", account: "user" },
   { locale: "fr", path: "/fr/dashboard/dons", account: "user" },
   { locale: "en", path: "/en/dashboard/donations", account: "user" },
+  { locale: "fr", path: "/fr/dashboard/boutiques", account: "user" },
+  { locale: "en", path: "/en/dashboard/shops", account: "user" },
+  { locale: "fr", path: "/fr/dashboard/boutiques/nouvelle", account: "user" },
+  { locale: "en", path: "/en/dashboard/shops/new", account: "user" },
   { locale: "fr", path: "/fr/admin", account: "moderator" },
   { locale: "en", path: "/en/admin", account: "moderator" },
   { locale: "fr", path: "/fr/admin/plantations", account: "moderator" },
