@@ -7,39 +7,17 @@ import { z } from "zod";
 
 import { shopLimits } from "@/constants/shops";
 import { locales } from "@/i18n/locales";
-import { sanitizeText } from "@/lib/security/sanitize";
+import { cityField, countryCodeField, dialCodeField, localNumberField, text } from "./fields";
 
 export type ShopValidationKey = "required" | "tooShort" | "tooLong" | "phoneInvalid";
-
-/** Texte obligatoire, compté en caractères comme `char_length` en base, une fois nettoyé. */
-function text(min: number, max: number, multiline = false) {
-  return z
-    .string("required")
-    .transform((value) => sanitizeText(value, { multiline }))
-    .superRefine((value, context) => {
-      const length = [...value].length;
-      if (length === 0) context.addIssue({ code: "custom", message: "required" });
-      else if (length < min) context.addIssue({ code: "custom", message: "tooShort" });
-      else if (length > max) context.addIssue({ code: "custom", message: "tooLong" });
-    });
-}
-
-/** Le numéro sans l'indicatif. Espaces, points, tirets et parenthèses sont admis à la saisie. */
-const localNumber = z.string("required").superRefine((value, context) => {
-  if (value.trim() === "") context.addIssue({ code: "custom", message: "required" });
-  else if (!/^\d{4,14}$/.test(value.replace(/[\s.\-()]/g, ""))) {
-    context.addIssue({ code: "custom", message: "phoneInvalid" });
-  }
-});
 
 export const shopFormSchema = z.object({
   name: text(shopLimits.nameMin, shopLimits.nameMax),
   address: text(shopLimits.addressMin, shopLimits.addressMax),
-  countryCode: z.string().regex(/^[A-Z]{2}$/, "required"),
-  // Une ville sans lettre ni chiffre ne désigne aucune localité.
-  city: text(1, shopLimits.cityMax).refine((value) => value === "" || /[\p{L}\p{N}]/u.test(value), "required"),
-  dialCode: z.string().regex(/^\+\d{1,3}$/, "required"),
-  phone: localNumber,
+  countryCode: countryCodeField,
+  city: cityField(shopLimits.cityMax),
+  dialCode: dialCodeField,
+  phone: localNumberField,
   description: text(1, shopLimits.descriptionMax, true),
 });
 

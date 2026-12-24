@@ -516,6 +516,140 @@ function donationCases(): Case[] {
 }
 
 /**
+ * Produits (Prompt 23). Le vendeur écrit les siens, sauf leur statut ; photos et clics sont au
+ * serveur ; la suppression passe aussi par lui.
+ */
+function productCases(): Case[] {
+  const shopName = "matrice-produits";
+  let shopId = "";
+  let productId = "";
+
+  const remove = async () => {
+    const mine = "select id from public.shops where name = 'matrice-produits'";
+    await sql(`delete from public.shop_subscriptions where shop_id in (${mine})`);
+    await sql(`delete from public.shops where id in (${mine})`);
+    await sql("delete from public.product_categories where id = 99");
+  };
+  const reset = async () => {
+    await remove();
+    const [shop] = await sql<{ id: string }>(
+      `insert into public.shops (owner_id, name, address, country_code, city, phone, description, status, activated_at)
+       values ($1, $2, 'Marché', 'SN', 'Kafountine', '+221771234567', 'Plants', 'active', now()) returning id`,
+      [owner.id, shopName],
+    );
+    shopId = shop!.id;
+    await sql(
+      `insert into public.shop_subscriptions (shop_id, tx_ref, status, amount_minor, currency, period_start, expires_at)
+       values ($1, 'SUB-MATRICEPRODUIT00', 'active', 328000, 'XOF', now(), now() + interval '20 days')`,
+      [shopId],
+    );
+    const [product] = await sql<{ id: string }>(
+      `insert into public.products (shop_id, name, price, currency, description, category_id, country_code, city, whatsapp)
+       values ($1, 'matrice-produit', 1000, 'XOF', 'Compost', 14, 'SN', 'Kafountine', '+221771234567') returning id`,
+      [shopId],
+    );
+    productId = product!.id;
+    await sql(
+      `insert into public.product_photos (product_id, position, thumbnail_path, medium_path, width, height, dominant_color)
+       values ($1, 1, 'matrice/480.webp', 'matrice/960.webp', 960, 720, '#2e9e65')`,
+      [productId],
+    );
+    await sql("insert into public.product_clicks (product_id, whatsapp) values ($1, 3)", [productId]);
+  };
+
+  const snapshot = async () =>
+    JSON.stringify([
+      await sql("select * from public.products where shop_id = $1 order by name", [shopId]),
+      await sql("select * from public.product_photos where product_id = $1 order by position", [productId]),
+      await sql("select * from public.product_clicks where product_id = $1", [productId]),
+      await sql("select * from public.product_categories order by id"),
+    ]);
+  let before = "";
+  const fresh = async () => {
+    await reset();
+    before = await snapshot();
+  };
+  const changed = async () => (await snapshot()) !== before;
+
+  const read = (table: "products" | "product_photos" | "product_clicks", allowed: ActorName[]): Case => ({
+    table,
+    operation: "select",
+    allowed,
+    reset: fresh,
+    attempt: async (client) => {
+      const rows =
+        table === "products"
+          ? client.from(table).select("*").eq("id", productId)
+          : client.from(table).select("*").eq("product_id", productId);
+      return ((await rows).data?.length ?? 0) > 0;
+    },
+  });
+  const write = (
+    table: "products" | "product_photos" | "product_clicks" | "product_categories",
+    operation: "insert" | "update" | "delete",
+    allowed: ActorName[],
+    run: (client: Client) => PromiseLike<unknown>,
+  ): Case => ({
+    table,
+    operation,
+    allowed,
+    reset: fresh,
+    attempt: async (client) => {
+      await run(client);
+      return changed();
+    },
+  });
+
+  return [
+    {
+      table: "product_categories",
+      operation: "select",
+      allowed: everyone,
+      attempt: async (client) => ((await client.from("product_categories").select("id").eq("id", 14)).data?.length ?? 0) > 0,
+    },
+    write("product_categories", "insert", nobody, (client) =>
+      client.from("product_categories").insert({ id: 99, slug: "matrice", names: { fr: "x", en: "x" } })),
+    write("product_categories", "update", nobody, (client) =>
+      client.from("product_categories").update({ names: { fr: "x", en: "x" } }).eq("id", 14)),
+    write("product_categories", "delete", nobody, (client) => client.from("product_categories").delete().eq("id", 16)),
+    read("products", ["A", ...staff]),
+    write("products", "insert", ["A"], (client) =>
+      client.from("products").insert({
+        shop_id: shopId,
+        name: "matrice-second",
+        price: 500,
+        currency: "XOF",
+        description: "Graines",
+        category_id: 2,
+        country_code: "SN",
+        city: "Kafountine",
+        whatsapp: "+221771234567",
+      })),
+    write("products", "update", ["A"], (client) => client.from("products").update({ name: "matrice-modifié" }).eq("id", productId)),
+    write("products", "delete", nobody, (client) => client.from("products").delete().eq("id", productId)),
+    read("product_photos", ["A", ...staff]),
+    write("product_photos", "insert", nobody, (client) =>
+      client.from("product_photos").insert({
+        product_id: productId,
+        position: 2,
+        thumbnail_path: "matrice/2-480.webp",
+        medium_path: "matrice/2-960.webp",
+        width: 960,
+        height: 720,
+        dominant_color: "#2e9e65",
+      })),
+    write("product_photos", "update", nobody, (client) =>
+      client.from("product_photos").update({ medium_path: "matrice/autre.webp" }).eq("product_id", productId)),
+    write("product_photos", "delete", nobody, (client) => client.from("product_photos").delete().eq("product_id", productId)),
+    read("product_clicks", ["A", ...staff]),
+    write("product_clicks", "insert", nobody, (client) => client.from("product_clicks").insert({ product_id: productId, whatsapp: 9 })),
+    write("product_clicks", "update", nobody, (client) =>
+      client.from("product_clicks").update({ whatsapp: 1000 }).eq("product_id", productId)),
+    write("product_clicks", "delete", nobody, (client) => client.from("product_clicks").delete().eq("product_id", productId)),
+  ];
+}
+
+/**
  * Les boutiques : la personne lit, crée et corrige les siennes, l'équipe les lit. Les abonnements
  * se lisent par leur propriétaire et les administrateurs ; seul le serveur les écrit.
  */
@@ -1436,6 +1570,7 @@ const cases: Case[] = [
   ...messagingCases(),
   ...donationCases(),
   ...shopCases(),
+  ...productCases(),
 ];
 
 beforeAll(async () => {
@@ -1469,6 +1604,7 @@ afterAll(async () => {
   const mine = "select id from public.shops where name like 'matrice-%'";
   await sql(`delete from public.shop_subscriptions where shop_id in (${mine})`);
   await sql(`delete from public.shops where id in (${mine})`);
+  await sql("delete from public.product_categories where id = 99");
   await cleanup();
   await sql("delete from public.continents where code = 'ZX'");
   await sql("delete from public.countries where code = 'ZY'");

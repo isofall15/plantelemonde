@@ -627,7 +627,7 @@
     },
     "marketplace": {
       "title": "Marketplace",
-      "description": "Products from PlanteleMonde partner shops."
+      "description": "Nature and sustainable farming products, offered by PlanteleMonde shops."
     },
     "shop": {
       "title": "Shop",
@@ -1121,6 +1121,81 @@
         "cancel": "Cancel",
         "closeDialog": "Close the window",
         "failed": "The shop could not be closed. Please try again."
+      },
+      "products": "Manage products"
+    },
+    "products": {
+      "pageTitle": "My products",
+      "description": "The shop’s products.",
+      "title": "Products of {shop}",
+      "back": "My shop",
+      "add": "Add a product",
+      "count": "{count, number} of {max, number} products",
+      "limit": "You have reached the maximum of {max, number} products. Remove one to add another.",
+      "inactive": "The shop is not open: your products are not visible, and you cannot add or change them.",
+      "empty": "No products yet.",
+      "edit": "Edit",
+      "view": "View",
+      "status": {
+        "published": "On sale",
+        "hidden": "Not visible",
+        "suspended": "Suspended by moderation",
+        "rejected": "Refused by moderation"
+      },
+      "conversations": "{count, plural, =0 {No conversations} one {# conversation} other {# conversations}}",
+      "clicks": "{count, plural, =0 {No WhatsApp clicks} one {# WhatsApp click} other {# WhatsApp clicks}}",
+      "anonymous": "Clicks are counted without knowing who clicked.",
+      "newPageTitle": "New product",
+      "newDescription": "Add a product to the shop.",
+      "editPageTitle": "Edit the product",
+      "editDescription": "Correct a product of the shop.",
+      "create": "Publish the product",
+      "save": "Save",
+      "fields": {
+        "photos": "Photos (2 at most)",
+        "photoAlt": "Product photo {number}",
+        "addPhoto": "Add a photo",
+        "removePhoto": "Remove photo {number}",
+        "preparing": "Preparing the photo…",
+        "name": "Product name",
+        "price": "Price",
+        "currency": "Currency",
+        "category": "Category",
+        "categoryChoose": "Choose a category",
+        "description": "Description",
+        "country": "Country",
+        "countryChoose": "Choose a country",
+        "city": "Town or village",
+        "dialCode": "Dialling code",
+        "phone": "WhatsApp number",
+        "phoneHint": "Everyone can see this number on the product page.",
+        "rules": "I commit to offering only products related to nature, sustainable farming and the environment."
+      },
+      "validation": {
+        "required": "This field is required.",
+        "tooShort": "At least {min, number} characters.",
+        "tooLong": "At most {max, number} characters.",
+        "phoneInvalid": "This number does not exist. Check the dialling code and the digits.",
+        "priceInvalid": "Enter a price, for example 2500.",
+        "priceDecimals": "This currency has no cents.",
+        "rulesRequired": "Tick this box to publish."
+      },
+      "errors": {
+        "photo": "This photo cannot be used. Choose another one.",
+        "network": "No connection. Try again when the network is back.",
+        "limit": "The shop already has {max, number} products.",
+        "inactive": "The shop is not open. Renew the subscription.",
+        "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+        "generic": "That did not work. Please try again."
+      },
+      "remove": {
+        "button": "Remove",
+        "title": "Remove this product?",
+        "description": "It disappears for everyone, with its photos.",
+        "confirm": "Yes, remove it",
+        "cancel": "Cancel",
+        "closeDialog": "Close the window",
+        "failed": "The product could not be removed. Please try again."
       }
     }
   },
@@ -1381,7 +1456,8 @@
         "comment": "Comment",
         "plantation": "Tree",
         "profile": "Profile",
-        "message": "Private message"
+        "message": "Private message",
+        "product": "Product"
       },
       "by": "Written by {name}",
       "owner": "Planted by {name}",
@@ -1403,7 +1479,8 @@
       "older": "See the next reports",
       "first": "Back to the start",
       "messageOnly": "Only this message is visible: the rest of the conversation stays private.",
-      "unreadable": "The key sent with this report does not open this message."
+      "unreadable": "The key sent with this report does not open this message.",
+      "seller": "Sold by {name}"
     }
   },
   "marketplace": {
@@ -1411,9 +1488,83 @@
       "call": "Call",
       "whatsapp": "Write on WhatsApp",
       "whatsappMessage": "Hello, I saw your shop “{shop}” on PlanteleMonde.",
-      "products": "Products are coming soon.",
       "contact": "Contact the shop",
-      "logoAlt": "Logo of {shop}"
+      "logoAlt": "Logo of {shop}",
+      "productsTitle": "Products",
+      "noProducts": "No products yet.",
+      "chat": "Contact by chat"
+    },
+    "list": {
+      "heading": "Marketplace",
+      "intro": "Products from planters’ shops, bought directly from them.",
+      "rules": "Only products related to nature, sustainable farming and the environment are allowed.",
+      "myShops": "My shops",
+      "unavailable": "The list is unavailable for a moment. Please try again.",
+      "offline": "Search does not work without a connection.",
+      "loading": "Searching…",
+      "empty": {
+        "none": {
+          "title": "No products yet",
+          "description": "The first shops are preparing their products."
+        },
+        "filtered": {
+          "title": "No products found",
+          "description": "Try with fewer filters."
+        }
+      },
+      "error": {
+        "title": "The list could not be loaded.",
+        "retry": "Try again"
+      },
+      "more": {
+        "label": "Show more",
+        "added": "{count, plural, one {# more product shown} other {# more products shown}}"
+      }
+    },
+    "filters": {
+      "title": "Filters",
+      "active": "{count, plural, one {# filter on} other {# filters on}}",
+      "search": {
+        "label": "Search for a product",
+        "placeholder": "Compost, seeds, oil…",
+        "submit": "Search"
+      },
+      "category": "Category",
+      "anyCategory": "All categories",
+      "country": "Country",
+      "anyCountry": "All countries",
+      "city": "Town or village",
+      "currency": "Currency",
+      "min": "Lowest price",
+      "max": "Highest price",
+      "priceNote": "Prices are compared in one currency at a time.",
+      "apply": "Apply",
+      "sort": "Sort by",
+      "sorts": {
+        "new": "Newest",
+        "old": "Oldest",
+        "price_asc": "Price, low to high",
+        "price_desc": "Price, high to low"
+      },
+      "reset": "Clear filters"
+    },
+    "card": {
+      "photo": "Photo: {name}"
+    },
+    "product": {
+      "back": "Back to the marketplace",
+      "photo": "Photo {number}: {name}",
+      "category": "Category:",
+      "location": "Place:",
+      "shop": "Shop: {shop}"
+    },
+    "contact": {
+      "title": "Contact the seller",
+      "whatsapp": "Contact on WhatsApp",
+      "whatsappMessage": "Hello, I am interested in “{product}”, seen at “{shop}” on PlanteleMonde.",
+      "chat": "Contact by chat",
+      "report": "Report this product",
+      "reportLogin": "Log in to report this product."
     }
   },
   "legal": {
@@ -1667,7 +1818,8 @@
       "gone": "This person can no longer be reached.",
       "other": "The message was not sent. Try again.",
       "noKey": "This person’s messaging is not turned on yet.",
-      "locked": "Enter your recovery code first."
+      "locked": "Enter your recovery code first.",
+      "self": "This is your own shop."
     },
     "new": {
       "button": "Send a message",
@@ -1711,6 +1863,12 @@
       "cancel": "Cancel",
       "listen": "Listen",
       "stopListening": "Stop reading"
+    },
+    "about": {
+      "product": "About the product: {name}",
+      "shop": "About the shop: {name}",
+      "productGone": "About a product that was removed",
+      "shopGone": "About a shop that was closed"
     }
   }
 }

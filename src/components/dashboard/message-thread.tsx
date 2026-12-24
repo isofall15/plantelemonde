@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
@@ -44,9 +44,11 @@ type MessageThreadProps = {
   initial: Thread;
   /** La personne connectée : les messages en attente lui appartiennent. */
   userId: string;
+  /** De quoi l'on parle, quand la conversation vient de la marketplace. */
+  subject?: ReactNode;
 };
 
-export function MessageThread({ initial, userId }: MessageThreadProps) {
+export function MessageThread({ initial, userId, subject }: MessageThreadProps) {
   const t = useTranslations("messaging");
   const id = initial.conversation.id;
   const address = `/api/conversations/${id}`;
@@ -291,6 +293,7 @@ export function MessageThread({ initial, userId }: MessageThreadProps) {
           <span aria-hidden>{name}</span>
         </h1>
         <ThreadActions conversation={conversation} onAction={act} />
+        {subject}
       </div>
 
       <KeyPrompt userId={userId} state={key} onUnlocked={readKey} />

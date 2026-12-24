@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Header } from "@/components/layout/header";
 import { MainNav } from "@/components/layout/main-nav";
+import { features } from "@/constants/features";
 
 import { messages, renderWithIntl } from "./helpers/render-with-intl";
 
@@ -125,6 +126,7 @@ describe("MainNav", () => {
         ["À propos", "/fr/a-propos"],
         ["Partenaires", "/fr/partenaires"],
         ["Contact", "/fr/contact"],
+        ["Marketplace", "/fr/marketplace"],
       ],
     ],
     [
@@ -137,6 +139,7 @@ describe("MainNav", () => {
         ["About", "/en/about"],
         ["Partners", "/en/partners"],
         ["Contact", "/en/contact"],
+        ["Marketplace", "/en/marketplace"],
       ],
     ],
   ] as const)("en %s, propose les entrées du site, dans l'ordre", (locale, expected) => {
@@ -147,9 +150,14 @@ describe("MainNav", () => {
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual(expected);
   });
 
-  it("masque la Marketplace tant que le module n'existe pas", () => {
-    renderWithIntl(<MainNav />);
-
-    expect(screen.queryByRole("link", { name: messages.fr.nav.marketplace })).toBeNull();
+  it("masque la Marketplace quand sa fonctionnalité est éteinte", () => {
+    const flags = features as { marketplace: boolean };
+    flags.marketplace = false;
+    try {
+      renderWithIntl(<MainNav />);
+      expect(screen.queryByRole("link", { name: messages.fr.nav.marketplace })).toBeNull();
+    } finally {
+      flags.marketplace = true;
+    }
   });
 });

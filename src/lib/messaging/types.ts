@@ -24,6 +24,16 @@ export type ConversationSummary = {
   unread: number;
 };
 
+/** De quoi parle une conversation ouverte depuis la marketplace. */
+export type ConversationContext = {
+  type: "product" | "shop";
+  id: string;
+  /** Nom du produit ou de la boutique ; `null` s'il a été retiré. */
+  label: string | null;
+  /** Sa page est-elle encore ouverte au public ? */
+  visible: boolean;
+};
+
 export type ConversationPage = { items: ConversationSummary[]; nextCursor: string | null };
 
 /** Les clés en cours : la sienne et celle de la personne d'en face. `null` : pas encore créée. */
@@ -69,4 +79,4 @@ export type OwnKey = { keyId: string; publicKey: string; vault: Vault; confirmed
  * Pourquoi un envoi ou une ouverture est refusé. `gone` : la personne n'est plus joignable ;
  * `noKey` : elle n'a pas encore activé sa messagerie.
  */
-export type MessagingRefusal = "muted" | "blocked" | "gone" | "noKey" | "other";
+export type MessagingRefusal = "muted" | "blocked" | "gone" | "noKey" | "self" | "other";

@@ -41,6 +41,7 @@ export const routing = defineRouting({
     "/don/retour": { fr: "/don/retour", en: "/donate/return" },
     "/don/recu": { fr: "/don/recu", en: "/donate/receipt" },
     "/marketplace": "/marketplace",
+    "/marketplace/[id]": "/marketplace/[id]",
     "/boutique": { fr: "/boutique", en: "/shop" },
     "/boutique/[id]": { fr: "/boutique/[id]", en: "/shop/[id]" },
     "/profil": { fr: "/profil", en: "/profile" },
@@ -62,6 +63,15 @@ export const routing = defineRouting({
     "/dashboard/boutiques": { fr: "/dashboard/boutiques", en: "/dashboard/shops" },
     "/dashboard/boutiques/nouvelle": { fr: "/dashboard/boutiques/nouvelle", en: "/dashboard/shops/new" },
     "/dashboard/boutiques/[id]": { fr: "/dashboard/boutiques/[id]", en: "/dashboard/shops/[id]" },
+    "/dashboard/boutiques/[id]/produits": { fr: "/dashboard/boutiques/[id]/produits", en: "/dashboard/shops/[id]/products" },
+    "/dashboard/boutiques/[id]/produits/nouveau": {
+      fr: "/dashboard/boutiques/[id]/produits/nouveau",
+      en: "/dashboard/shops/[id]/products/new",
+    },
+    "/dashboard/boutiques/[id]/produits/[productId]": {
+      fr: "/dashboard/boutiques/[id]/produits/[productId]",
+      en: "/dashboard/shops/[id]/products/[productId]",
+    },
     "/dashboard/messages": "/dashboard/messages",
     "/dashboard/messages/[id]": "/dashboard/messages/[id]",
     "/admin": "/admin",

@@ -12,3 +12,6 @@ export const PARTNER_LOGO_BUCKET = "partner-logos";
 
 /** Logos des boutiques. */
 export const SHOP_LOGO_BUCKET = "shop-logos";
+
+/** Photos des produits de la marketplace. */
+export const PRODUCT_PHOTO_BUCKET = "product-photos";

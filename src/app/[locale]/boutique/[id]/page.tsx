@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { ShopChat } from "@/components/marketplace/shop-chat";
 import { ShopPage } from "@/components/marketplace/shop-page";
+import { features } from "@/constants/features";
 import { galleryLimits } from "@/constants/gallery";
 import { initLocale } from "@/i18n/server";
 import { truncateText } from "@/lib/gallery/text";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { shopParamsSchema } from "@/lib/validations/shop";
+import { getShopProducts } from "@/services/products/read";
 import { getPublicShop } from "@/services/shops/read";
 
 // Préparée à la première visite, puis relue une fois par minute : une boutique échue disparaît.
@@ -40,5 +43,12 @@ export default async function PublicShopPage({ params }: Props) {
   const { shop } = await shopOf(params);
   if (!shop) notFound();
 
-  return <ShopPage shop={shop} />;
+  const products = features.marketplace ? await getShopProducts(shop.id) : null;
+  return (
+    <ShopPage
+      shop={shop}
+      products={products?.items ?? null}
+      chat={features.messaging && <ShopChat shopId={shop.id} shopName={shop.name} />}
+    />
+  );
 }

@@ -15,14 +15,14 @@ describe("visibleEntries", () => {
     expect(visibleEntries(entries, { marketplace: true, social: false, messaging: false }).map(({ key }) => key)).toEqual(["plant", "marketplace"]);
   });
 
-  it("lit par défaut les indicateurs du projet, où la Marketplace est éteinte", () => {
-    expect(features.marketplace).toBe(false);
+  it("lit par défaut les indicateurs du projet, où la Marketplace est allumée", () => {
+    expect(features.marketplace).toBe(true);
     for (const list of [mainNavigation, secondaryNavigation]) {
-      expect(visibleEntries(list).map(({ key }) => key)).not.toContain("marketplace");
+      expect(visibleEntries(list).map(({ key }) => key)).toContain("marketplace");
     }
   });
 
-  it("la Marketplace est déjà déclarée dans les deux menus, prête à apparaître", () => {
+  it("la Marketplace est déclarée dans les deux menus", () => {
     for (const list of [mainNavigation, secondaryNavigation]) {
       expect(visibleEntries(list, { marketplace: true, social: false, messaging: false }).map(({ key }) => key)).toContain("marketplace");
     }

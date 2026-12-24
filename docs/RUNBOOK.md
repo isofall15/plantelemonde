@@ -159,4 +159,19 @@ select public.moderate_shop('ID-DE-LA-PERSONNE', 'ID-DE-LA-BOUTIQUE', false);  -
 
 La page publique suit en une minute au plus.
 
-**La tâche du jour ne passe pas** (aucun rappel reçu) : Vercel, **Settings > Cron Jobs**, puis les journaux de `GET /api/cron/subscriptions`. 401 : `CRON_SECRET` absente ou trop courte (16 caractères au moins) ; redéployer après l'avoir ajoutée. `subscription.reminders_not_configured` : `EMAIL_API_KEY` ou `EMAIL_FROM` manque. Un envoi en échec est réessayé au passage suivant.
+**La tâche du jour ne passe pas** (aucun rappel reçu) : Vercel, **Observability > Schedules**, onglet **Cron Jobs**, puis les journaux de `GET /api/cron/subscriptions`. 401 : `CRON_SECRET` absente ou trop courte (16 caractères au moins) ; redéployer après l'avoir ajoutée. `subscription.reminders_not_configured` : `EMAIL_API_KEY` ou `EMAIL_FROM` manque. Un envoi en échec est réessayé au passage suivant.
+
+## 13. Les produits
+
+**Un produit signalé** arrive dans **Administration > Signalements**. « Masquer » le suspend (il reste chez le vendeur, invisible du public) ; « Supprimer » le refuse et efface ses photos ; « Avertir » prévient seulement ; « Classer sans suite » ferme le signalement.
+
+**Rétablir un produit suspendu** (l'écran viendra au Prompt 24). Dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui du produit (dans l'adresse de sa fiche) :
+
+```sql
+select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', false);  -- rétablir
+select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', true);   -- suspendre
+```
+
+**Un vendeur ne voit plus ses produits en ligne :** son abonnement a expiré (section 12). Ils reviennent dès qu'il paie.
+
+**Retirer la marketplace du site :** `features.marketplace` à `false` dans `src/constants/features.ts`, puis redéployer. Les données restent en base.

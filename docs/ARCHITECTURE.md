@@ -138,6 +138,11 @@ Toutes ont la RLS activée. « Personne » veut dire : aucun accès depuis le na
 | `reports` | Signalements | L'auteur, la modération | Personne |
 | `banned_words` | Mots refusés dans un commentaire | Les administrateurs | Personne |
 | `notification_channels` | Nom du canal temps réel de chaque personne | Personne | Personne |
+| `shops`, `shop_subscriptions` | Boutiques et abonnements | La personne, la modération. Le public par la vue `public_shops` : boutiques payées | La personne, les informations de sa boutique |
+| `product_categories` | Les seize catégories, dans l'ordre du cahier des charges | Tout le monde | Personne |
+| `products` | Produits d'une boutique | Le vendeur, la modération. Le public par la vue `public_products` et la fonction `product_page()` : produits en vente des boutiques ouvertes | Le vendeur : publier (boutique ouverte) et corriger |
+| `product_photos` | Deux photos au plus par produit | Le vendeur, la modération | Personne |
+| `product_clicks` | Un nombre de clics WhatsApp par produit | Le vendeur par `product_interactions()` | Personne |
 | `stats_global`, `stats_by_continent`, `stats_by_country`, `stats_by_tree_type`, `stats_daily` | Compteurs des arbres approuvés | Tout le monde | Personne. Tenus par déclencheur, recalculés par `rebuild_stats()` |
 
 Ce que la base fait d'elle-même, quel que soit le code qui écrit :
@@ -168,6 +173,35 @@ navigateur ──▶ serveur ──▶ plantation-pending ──▶ modération 
 6. **Retrait.** Quand une plantation quitte l'état `approved` ou est supprimée, le serveur retire ses fichiers de `plantation-public`. Les lignes `plantation_photos` suivent la plantation en cascade ; **les fichiers, non** : c'est au service de les supprimer.
 
 Seule une ligne de `plantation_photos`, que le serveur est seul à écrire, peut désigner un fichier à publier. Un fichier déposé directement dans `plantation-pending` n'est donc jamais publié : une personne ne peut en garder que 20, et le serveur les retire de son dossier, au bout de 24 heures, à sa déclaration suivante.
+
+### 5.3. Préparé, mais pas construit : commandes, paiements, commissions, livraisons, évaluations
+
+La marketplace met en relation : on achète en écrivant au vendeur. Aucune table, aucune route ni aucun code n'existe pour ce qui suit. Ces contrats disent seulement où le brancher, sans toucher à ce qui existe.
+
+```ts
+// À écrire le jour venu, dans src/services/orders/. Les montants sont en unités mineures.
+interface OrderService {
+  place(buyerId: string, items: { productId: string; quantity: number }[]): Promise<{ orderId: string }>;
+  cancel(actorId: string, orderId: string): Promise<void>;
+}
+interface OrderPayment {
+  // Passe par le prestataire et le webhook des dons et des abonnements (docs/PAYMENTS.md).
+  start(orderId: string): Promise<{ checkoutUrl: string }>;
+}
+interface CommissionPolicy {
+  of(order: { amountMinor: number; currency: string; shopId: string }): number;
+}
+interface DeliveryService {
+  ship(sellerId: string, orderId: string, tracking?: string): Promise<void>;
+  confirm(buyerId: string, orderId: string): Promise<void>;
+}
+interface ReviewService {
+  // Réservé à qui a reçu sa commande.
+  write(buyerId: string, orderId: string, review: { rating: 1 | 2 | 3 | 4 | 5; comment?: string }): Promise<void>;
+}
+```
+
+Points d'appui déjà là : `products.id` et `shops.id` (jamais effacés tant qu'une conversation les cite), le paiement vérifié à la source, `audit_logs`, les notifications, les signalements. À décider avant de construire : qui encaisse (PlanteleMonde ne garde pas l'argent d'autrui sans un cadre légal), les remboursements, la fiscalité et les pages légales.
 
 ## 6. Internationalisation
 

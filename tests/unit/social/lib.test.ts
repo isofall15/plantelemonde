@@ -134,7 +134,8 @@ describe("saisies", () => {
     const comment = { plantation_id: uuid, content: "Bravo" };
     expect(commentBodySchema.safeParse(comment).success).toBe(true);
     expect(commentBodySchema.safeParse({ ...comment, user_id: uuid }).success).toBe(false);
-    expect(reportBodySchema.safeParse({ target_type: "product", target_id: uuid, reason: "spam" }).success).toBe(false);
+    expect(reportBodySchema.safeParse({ target_type: "donation", target_id: uuid, reason: "spam" }).success).toBe(false);
+    expect(reportBodySchema.safeParse({ target_type: "product", target_id: uuid, reason: "spam" }).success).toBe(true);
   });
 
   it("exige un motif pour supprimer un arbre, pas pour le reste", () => {

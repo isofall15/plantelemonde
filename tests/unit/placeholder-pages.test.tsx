@@ -83,10 +83,7 @@ type PageModule = {
   }>;
 };
 
-const gated = [
-  ["marketplace", "marketplace"],
-  ["boutique", "shop"],
-] as const;
+const gated = [["boutique", "shop"]] as const;
 
 const load = async (segment: string) =>
   (await import(`../../src/app/[locale]/${segment}/page.tsx`)) as PageModule;
@@ -158,20 +155,28 @@ describe("pages provisoires", () => {
       "/dashboard/boutiques",
       "/dashboard/boutiques/nouvelle",
       "/dashboard/boutiques/[id]",
+      // La marketplace et les produits du vendeur (testés dans products/).
+      "/marketplace",
+      "/marketplace/[id]",
+      "/dashboard/boutiques/[id]/produits",
+      "/dashboard/boutiques/[id]/produits/nouveau",
+      "/dashboard/boutiques/[id]/produits/[productId]",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 
     expect(gated.map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
   });
 
-  describe.each(gated)("%s, dont le module n'existe pas encore", (segment, key) => {
+  describe.each(gated)("%s, page en attente de la marketplace", (segment, key) => {
     const flags = features as { marketplace: boolean };
 
     afterEach(() => {
-      flags.marketplace = false;
+      flags.marketplace = true;
     });
 
-    it("répond « introuvable » tant que la fonctionnalité est éteinte", async () => {
+    it("répond « introuvable » quand la fonctionnalité est éteinte", async () => {
+      flags.marketplace = false;
+
       await expect(renderPage(segment, "fr")).rejects.toThrow("NEXT_NOT_FOUND");
     });
 

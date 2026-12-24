@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleCheck, CircleX, Clock, ExternalLink } from "lucide-react";
+import { ArrowLeft, CircleCheck, CircleX, Clock, ExternalLink, Package } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ClientMessages } from "@/components/layout/client-messages";
@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { features } from "@/constants/features";
 import { subscriptionPrice } from "@/constants/shops";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/payments/money";
@@ -85,6 +86,17 @@ export function ShopScreen(props: ShopScreenProps) {
         >
           <ExternalLink aria-hidden className="size-6 shrink-0" />
           {t("view")}
+        </Link>
+      )}
+
+      {features.marketplace && shop.state !== "closed" && (
+        <Link
+          href={{ pathname: "/dashboard/boutiques/[id]/produits", params: { id: shop.id } }}
+          prefetch={false}
+          className={buttonVariants({ size: "lg" })}
+        >
+          <Package aria-hidden className="size-6 shrink-0" />
+          {t("products")}
         </Link>
       )}
 

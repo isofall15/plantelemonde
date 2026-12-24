@@ -50,7 +50,11 @@ export async function ProfileScreen({ profile, page, structuredData }: ProfileSc
               "messaging.errors",
             ]}
           >
-            <WriteButton recipient={{ id: profile.id, name: profile.name, avatar: profile.avatar }} />
+            <WriteButton
+              recipient={{ name: profile.name, avatar: profile.avatar }}
+              opening={{ recipient_id: profile.id }}
+              here={{ pathname: "/profil/[id]", params: { id: profile.id } }}
+            />
           </ClientMessages>
         )}
 

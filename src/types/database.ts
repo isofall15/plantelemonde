@@ -639,6 +639,110 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"product_categories": {
+                  Row: {
+                    "id": number,"names": NonNullable<Json>,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": number,"names": NonNullable<Json>,"slug": string
+                  }
+                  Update: {
+                    "id"?: number,"names"?: NonNullable<Json>,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"product_clicks": {
+                  Row: {
+                    "product_id": string,"whatsapp": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "product_id": string,"whatsapp"?: number
+                  }
+                  Update: {
+                    "product_id"?: string,"whatsapp"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_clicks_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_clicks_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "public_products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_photos": {
+                  Row: {
+                    "created_at": string,"dominant_color": string,"height": number,"id": string,"medium_path": string,"position": number,"product_id": string,"thumbnail_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"dominant_color": string,"height": number,"id"?: string,"medium_path": string,"position": number,"product_id": string,"thumbnail_path": string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"dominant_color"?: string,"height"?: number,"id"?: string,"medium_path"?: string,"position"?: number,"product_id"?: string,"thumbnail_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_photos_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_photos_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "public_products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "category_id": number,"city": string,"city_key": string,"country_code": string,"created_at": string,"currency": string,"description": string,"id": string,"name": string,"price": number,"search_vector": unknown,"shop_id": string,"status": Database["public"]['Enums']["product_status"],"updated_at": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": number,"city": string,"city_key"?: string,"country_code": string,"created_at"?: string,"currency": string,"description": string,"id"?: string,"name": string,"price": number,"search_vector"?: unknown,"shop_id": string,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "category_id"?: number,"city"?: string,"city_key"?: string,"country_code"?: string,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"name"?: string,"price"?: number,"search_vector"?: unknown,"shop_id"?: string,"status"?: Database["public"]['Enums']["product_status"],"updated_at"?: string,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "product_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "public_shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "approved_trees_count": number,"avatar_path": string | null,"bio": string | null,"city": string | null,"continent_code": string | null,"country_code": string | null,"created_at": string,"first_name": string | null,"id": string,"last_name": string | null,"locale": string,"status": Database["public"]['Enums']["profile_status"],"updated_at": string
@@ -1122,6 +1226,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"public_products": {
+                  Row: {
+                    "category_id": number,"city": string,"country_code": string,"created_at": string,"currency": string,"description": string,"id": string,"name": string,"photos": Json | null,"price": number,"shop_id": string,"shop_name": string,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "products_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "product_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_country_code_fkey"
+      columns: ["country_code"]
+isOneToOne: false
+      referencedRelation: "countries"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "public_shops"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_shop_id_fkey"
+      columns: ["shop_id"]
+isOneToOne: false
+      referencedRelation: "shops"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"public_profiles": {
                   Row: {
                     "approved_trees_count": number,"avatar_path": string | null,"bio": string | null,"city": string | null,"continent_code": string | null,"country_code": string | null,"created_at": string,"first_name": string | null,"id": string,"last_name": string | null
@@ -1188,6 +1324,11 @@ isOneToOne: false
 "confirm_messaging_key":
 { Args: { "p_actor_id": string,"p_key_id": string }; Returns: boolean
                            },
+"conversation_contexts":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "context_id": string,"context_type": string,"conversation_id": string,"label": string,"visible": boolean
+            }[]
+                           },
 "conversation_list":
 { Args: { "p_after_at"?: string,"p_after_id"?: string,"p_archived"?: boolean,"p_limit"?: number }; Returns: {
               "avatar_path": string,"first_name": string,"id": string,"last_at": string,"last_author_id": string,"last_client_id": string,"last_content": string,"last_name": string,"last_peer_key": string,"last_sealed": Json,"other_id": string,"unread": number
@@ -1195,6 +1336,9 @@ isOneToOne: false
                            },
 "conversation_view":
 { Args: { "p_conversation_id": string }; Returns: Json
+                           },
+"count_whatsapp_click":
+{ Args: { "p_product_id": string }; Returns: undefined
                            },
 "create_plantation":
 { Args: { "p_content": Json,"p_id": string,"p_photo": Json,"p_review_reasons": (string)[],"p_user_id": string }; Returns: {
@@ -1222,6 +1366,8 @@ isOneToOne: false
 { Args: { "p_action": string,"p_actor_id": string,"p_conversation_id": string }; Returns: boolean
                            },
 "file_report":
+{ Args: { "p_actor_id": string,"p_reason": Database["public"]['Enums']["report_reason"],"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
+                           } |
 { Args: { "p_actor_id": string,"p_message_key"?: string,"p_reason": Database["public"]['Enums']["report_reason"],"p_target_id": string,"p_target_type": Database["public"]['Enums']["report_target"] }; Returns: undefined
                            },
 "gallery_page":
@@ -1242,6 +1388,9 @@ isOneToOne: false
 "moderate_plantation":
 { Args: { "p_actor_id": string,"p_correction"?: boolean,"p_id": string,"p_note"?: string,"p_seen_at": string,"p_status": Database["public"]['Enums']["plantation_status"] }; Returns: boolean
                            },
+"moderate_product":
+{ Args: { "p_actor_id": string,"p_product_id": string,"p_suspend": boolean }; Returns: Database["public"]['Enums']["product_status"]
+                           },
 "moderate_shop":
 { Args: { "p_actor_id": string,"p_shop_id": string,"p_suspend": boolean }; Returns: Database["public"]['Enums']["shop_status"]
                            },
@@ -1253,6 +1402,14 @@ isOneToOne: false
                            },
 "plantations_in_bbox":
 { Args: { "filters"?: Json,"max_lat": number,"max_lon": number,"max_results"?: number,"min_lat": number,"min_lon": number,"zoom": number }; Returns: Json
+                           },
+"product_interactions":
+{ Args: { "p_shop_id": string }; Returns: {
+              "conversations": number,"product_id": string,"whatsapp_clicks": number
+            }[]
+                           },
+"product_page":
+{ Args: { "after_id"?: string,"after_value"?: string,"filters"?: Json,"page_size"?: number }; Returns: Json
                            },
 "read_conversation":
 { Args: { "p_actor_id": string,"p_conversation_id": string }; Returns: boolean
@@ -1325,7 +1482,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","donation_status": "pending"|"succeeded"|"failed"|"refunded"|"anomaly","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","payment_kind": "donation"|"subscription","payment_status": "pending"|"succeeded"|"failed"|"anomaly","plantation_status": "pending"|"approved"|"rejected"|"flagged","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message","shop_status": "draft"|"active"|"suspended"|"closed","shop_suspension": "expired"|"moderation","subscription_status": "pending"|"active"|"expired"|"cancelled"
+            "app_role": "user"|"planter"|"seller"|"moderator"|"admin"|"superadmin","comment_status": "visible"|"hidden"|"deleted","contact_status": "new"|"read"|"archived","donation_status": "pending"|"succeeded"|"failed"|"refunded"|"anomaly","location_source": "gps"|"manual","message_status": "visible"|"hidden"|"removed","partner_category": "ngo"|"organisation"|"school","payment_kind": "donation"|"subscription","payment_status": "pending"|"succeeded"|"failed"|"anomaly","plantation_status": "pending"|"approved"|"rejected"|"flagged","product_status": "published"|"suspended"|"rejected"|"deleted","profile_status": "active"|"suspended","reaction_type": "encouragement"|"bravo"|"seedling"|"heart","report_reason": "spam"|"insult"|"fake"|"shocking"|"other","report_status": "open"|"resolved"|"dismissed","report_target": "plantation"|"comment"|"profile"|"product"|"message","shop_status": "draft"|"active"|"suspended"|"closed","shop_suspension": "expired"|"moderation","subscription_status": "pending"|"active"|"expired"|"cancelled"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1441,7 +1598,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"donation_status": ["pending", "succeeded", "failed", "refunded", "anomaly"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"payment_kind": ["donation", "subscription"],"payment_status": ["pending", "succeeded", "failed", "anomaly"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"],"shop_status": ["draft", "active", "suspended", "closed"],"shop_suspension": ["expired", "moderation"],"subscription_status": ["pending", "active", "expired", "cancelled"]
+            "app_role": ["user", "planter", "seller", "moderator", "admin", "superadmin"],"comment_status": ["visible", "hidden", "deleted"],"contact_status": ["new", "read", "archived"],"donation_status": ["pending", "succeeded", "failed", "refunded", "anomaly"],"location_source": ["gps", "manual"],"message_status": ["visible", "hidden", "removed"],"partner_category": ["ngo", "organisation", "school"],"payment_kind": ["donation", "subscription"],"payment_status": ["pending", "succeeded", "failed", "anomaly"],"plantation_status": ["pending", "approved", "rejected", "flagged"],"product_status": ["published", "suspended", "rejected", "deleted"],"profile_status": ["active", "suspended"],"reaction_type": ["encouragement", "bravo", "seedling", "heart"],"report_reason": ["spam", "insult", "fake", "shocking", "other"],"report_status": ["open", "resolved", "dismissed"],"report_target": ["plantation", "comment", "profile", "product", "message"],"shop_status": ["draft", "active", "suspended", "closed"],"shop_suspension": ["expired", "moderation"],"subscription_status": ["pending", "active", "expired", "cancelled"]
           }
         }
 } as const

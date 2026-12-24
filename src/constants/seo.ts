@@ -26,8 +26,8 @@ export const staticPages = {
   "/mentions-legales": { title: "pages.legalNotice.title", description: "pages.legalNotice.description", sitemap: true },
   "/politique-de-confidentialite": { title: "pages.privacy.title", description: "pages.privacy.description", sitemap: true },
   "/don": { title: "pages.donate.title", description: "pages.donate.description", sitemap: true },
+  "/marketplace": { title: "pages.marketplace.title", description: "pages.marketplace.description", sitemap: true },
   // Pages encore provisoires : elles rejoindront le plan du site avec leur vrai contenu.
-  "/marketplace": { title: "pages.marketplace.title", description: "pages.marketplace.description", sitemap: false },
   "/boutique": { title: "pages.shop.title", description: "pages.shop.description", sitemap: false },
   "/mot-de-passe-oublie": { title: "pages.forgotPassword.title", description: "pages.forgotPassword.description", sitemap: false },
   // L'adresse de ces deux pages porte l'adresse e-mail de la personne.

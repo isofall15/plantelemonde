@@ -901,3 +901,27 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-24
 - **Décision :** ajouter `libphonenumber-js`, version `min`, importée par un fichier `server-only`. Elle vérifie les numéros et donne l'indicatif de chaque pays ; le navigateur reçoit la liste toute faite dans la page, sans la bibliothèque.
 - **Justification :** demandée par `prompts/P22.md`. Les longueurs et préfixes de plus de 200 pays ne se recopient pas à la main. Aucun poids ajouté au JavaScript du navigateur.
+
+## D-121 — Prix : une liste de devises, et une seule à la fois pour comparer
+
+- **Date :** 2026-12-24
+- **Décision :** un produit porte son prix dans l'une de 21 devises (liste dans `src/constants/products.ts` et dans la base, comparées par un essai) ; le franc CFA est proposé d'abord. Filtrer par prix ou trier par prix ne porte que sur une devise, le franc CFA tant que la personne n'en choisit pas une autre. Aucune conversion.
+- **Justification :** comparer 500 F CFA à 5 € tromperait. Une conversion demanderait un taux à tenir à jour, donc un service extérieur.
+
+## D-122 — Produits : limite, statuts et fichiers
+
+- **Date :** 2026-12-24
+- **Décision :** la limite de 15 compte les produits en vente et ceux que la modération a suspendus ; un produit refusé ou retiré libère sa place. Retirer un produit efface ses textes, son numéro et ses photos, mais garde la ligne (les conversations qui en parlent le disent « retiré »). Fermer une boutique retire ses produits de la même façon. Les photos sont dans un bucket public, sous `propriétaire/produit/`, écrites par le serveur seul.
+- **Justification :** `prompts/P23.md` demande 15 produits actifs. Un numéro WhatsApp et des photos ne doivent pas survivre à un retrait.
+
+## D-123 — Contacter le vendeur sans connaître son compte
+
+- **Date :** 2026-12-24
+- **Décision :** « Contacter par chat » envoie l'identifiant du produit (ou de la boutique) ; le serveur trouve le vendeur, ouvre ou reprend la conversation et y note le contexte, affiché en tête de la conversation. Le lien WhatsApp est construit par une fonction pure à partir du numéro lu en base. Les clics sont comptés dans une table d'un seul nombre par produit : ni qui, ni quand.
+- **Justification :** l'identifiant du compte d'un vendeur n'a pas à sortir de la base. `prompts/P23.md` demande un comptage anonyme.
+
+## D-124 — La marketplace entre au menu
+
+- **Date :** 2026-12-24
+- **Décision :** `features.marketplace` passe à `true` : « Marketplace » apparaît dans les menus et au plan du site. La page d'une boutique montre ses produits et un bouton « Contacter par chat ». `/boutique` (liste des boutiques) reste une page d'attente, sans lien vers elle.
+- **Justification :** la seconde moitié de la marketplace est construite. Les abonnements ne s'ouvrent en ligne qu'avec les clés SasPay : jusque-là la liste sera vide. Repasser l'indicateur à `false` la retire du site.

@@ -1,17 +1,29 @@
 import { MapPin, MessageCircle, Phone, Sprout, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { shopLimits } from "@/constants/shops";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
+import type { ProductCard } from "@/lib/products/types";
 import { telUrl, whatsappUrl } from "@/lib/shops/contact";
 import { countryName } from "@/lib/utils/format";
 import type { PublicShop } from "@/services/shops/read";
 
-/** La page publique d'une boutique ouverte. Aucun JavaScript propre : deux liens pour la joindre. */
-export function ShopPage({ shop }: { shop: PublicShop }) {
+import { ProductGrid } from "./product-grid";
+
+type ShopPageProps = {
+  shop: PublicShop;
+  /** Ses produits en vente ; `null` si la base était injoignable au build. */
+  products?: readonly ProductCard[] | null;
+  /** « Contacter par chat », quand la messagerie est ouverte. */
+  chat?: ReactNode;
+};
+
+/** La page publique d'une boutique ouverte : comment la joindre, puis ce qu'elle vend. */
+export function ShopPage({ shop, products, chat }: ShopPageProps) {
   const t = useTranslations("marketplace.shop");
   const locale = useLocale();
   const call = telUrl(shop.phone);
@@ -66,6 +78,7 @@ export function ShopPage({ shop }: { shop: PublicShop }) {
                 {t("whatsapp")}
               </a>
             )}
+            {chat}
             {/* Le numéro reste lisible et se copie, même sans application d'appel. */}
             <p dir="ltr" className="text-body text-dark">
               {shop.phone}
@@ -73,10 +86,17 @@ export function ShopPage({ shop }: { shop: PublicShop }) {
           </section>
         </article>
 
-        <Card className="flex w-full max-w-2xl items-center gap-4 p-4">
-          <Sprout aria-hidden className="size-10 shrink-0 text-primary" />
-          <p className="text-body text-gray">{t("products")}</p>
-        </Card>
+        {products && products.length > 0 ? (
+          <section className="flex w-full flex-col gap-4" data-shop-products>
+            <h2 className="text-center text-h2">{t("productsTitle")}</h2>
+            <ProductGrid products={products} />
+          </section>
+        ) : (
+          <Card className="flex w-full max-w-2xl items-center gap-4 p-4">
+            <Sprout aria-hidden className="size-10 shrink-0 text-primary" />
+            <p className="text-body text-gray">{t("noProducts")}</p>
+          </Card>
+        )}
       </main>
     </div>
   );
