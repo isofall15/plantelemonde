@@ -25,7 +25,17 @@ export const conversationsQuerySchema = z.object({
   cursor: z.string().min(1).max(300).optional(),
 });
 
-export const startConversationSchema = z.strictObject({ recipient_id: z.uuid() });
+/**
+ * À qui écrire : une personne, ou le vendeur d'un produit ou d'une boutique, que le serveur retrouve
+ * lui-même : une page publique ne donne pas l'identifiant de son compte.
+ */
+export const startConversationSchema = z.union([
+  z.strictObject({ recipient_id: z.uuid() }),
+  z.strictObject({ product_id: z.uuid() }),
+  z.strictObject({ shop_id: z.uuid() }),
+]);
+
+export type StartConversationBody = z.output<typeof startConversationSchema>;
 
 export const messagesQuerySchema = z.object({ before: z.string().min(1).max(300).optional() });
 

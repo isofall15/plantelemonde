@@ -20,6 +20,8 @@ import { squareLogo } from "@/lib/utils/avatar-image";
 import { shopFormSchema, type ShopFormValues, type ShopValidationKey } from "@/lib/validations/shop";
 import type { ShopCountry } from "@/services/shops/form";
 
+import { PhoneFields } from "./phone-fields";
+
 type ShopFormProps = {
   countries: ShopCountry[];
   initial: ShopFormValues;
@@ -55,10 +57,6 @@ export function ShopForm({ countries, initial, shopId, currentLogo = null }: Sho
   });
 
   useEffect(() => () => void (logo && URL.revokeObjectURL(logo.url)), [logo]);
-
-  const dialCodes = [...new Set(countries.flatMap((country) => country.dialCode ?? []))].sort(
-    (left, right) => Number(left) - Number(right),
-  );
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -166,32 +164,13 @@ export function ShopForm({ countries, initial, shopId, currentLogo = null }: Sho
         {(field, attributes) => <Input {...field} {...attributes} autoComplete="street-address" className="min-h-14" />}
       </FormField>
 
-      <div className="grid grid-cols-[7rem_1fr] items-start gap-2">
-        <FormField control={control} name="dialCode" label={t("fields.dialCode")} formatError={formatError("dialCode")}>
-          {(field, attributes) => (
-            <Select
-              {...field}
-              {...attributes}
-              className="min-h-14 pe-10"
-              onChange={(event) => {
-                dialChosen.current = true;
-                field.onChange(event);
-              }}
-            >
-              {dialCodes.map((dialCode) => (
-                <option key={dialCode} value={dialCode}>
-                  {dialCode}
-                </option>
-              ))}
-            </Select>
-          )}
-        </FormField>
-        <FormField control={control} name="phone" label={t("fields.phone")} formatError={formatError("phone")}>
-          {(field, attributes) => (
-            <Input {...field} {...attributes} type="tel" inputMode="tel" autoComplete="tel-national" className="min-h-14" />
-          )}
-        </FormField>
-      </div>
+      <PhoneFields
+        control={control}
+        countries={countries}
+        labels={{ dialCode: t("fields.dialCode"), phone: t("fields.phone") }}
+        formatError={formatError}
+        onDialChosen={() => (dialChosen.current = true)}
+      />
       <p className="-mt-2 text-caption text-gray">{t("fields.phoneHint")}</p>
 
       <div aria-live="polite" className="empty:hidden">

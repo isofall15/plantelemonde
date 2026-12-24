@@ -15,7 +15,7 @@ import type { MyShop } from "./read";
 export type ShopCountry = { code: string; name: string; dialCode: string | null };
 
 /** La plateforme est née au Sénégal : c'est l'indicatif proposé à qui n'a pas dit son pays. */
-const DEFAULT_DIAL_CODE = "+221";
+export const DEFAULT_DIAL_CODE = "+221";
 
 export async function shopCountries(locale: Locale): Promise<ShopCountry[]> {
   const { countries } = await listCountryOptions(locale);

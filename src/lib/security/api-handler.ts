@@ -39,6 +39,8 @@ export type ApiContext<S extends Schemas, U, F = undefined> = {
   params: Parsed<S, "params">;
   /** Le fichier reçu, sur une route qui déclare `upload`. */
   file: FileFor<F>;
+  /** Les fichiers reçus, sur une route dont `upload` en admet plusieurs ; vide sinon. */
+  files: Uint8Array[];
 };
 
 export type ApiResult = {
@@ -204,10 +206,12 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         // 6. Validation.
         let body: unknown;
         let file: Uint8Array | null | undefined;
+        let files: Uint8Array[] = [];
         if (options.upload) {
           const parts = await readMultipart(request, options.upload, MAX_BODY_BYTES);
           body = validate("body", options.schema?.body, parseJson(parts.data));
           file = parts.file;
+          files = parts.files ?? [];
         } else if (options.schema?.body) {
           if (rawBody === undefined) {
             const type = request.headers.get("content-type")?.split(";", 1)[0]?.trim().toLowerCase();
@@ -228,6 +232,7 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
           query: query as Parsed<S, "query">,
           params: params as Parsed<S, "params">,
           file: file as FileFor<F>,
+          files,
         });
 
         if (options.audit) {

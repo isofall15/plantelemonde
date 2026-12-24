@@ -24,7 +24,7 @@ test.describe("en-tête", () => {
     const nav = header.getByRole("navigation", { name: fr.a11y.mainNavigation });
     const menu = header.getByRole("button", { name: fr.a11y.openMenu });
     if (viewport!.width >= 1024) {
-      await expect(nav.getByRole("link")).toHaveCount(7);
+      await expect(nav.getByRole("link")).toHaveCount(8);
       await expect(menu).toBeHidden();
     } else {
       await expect(nav).toBeHidden();
@@ -42,10 +42,10 @@ test.describe("en-tête", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.donate.title);
   });
 
-  test("la Marketplace n'apparaît nulle part", async ({ page }) => {
+  test("la Marketplace est proposée dans les menus", async ({ page }) => {
     await page.goto("/fr");
 
-    await expect(page.locator('a[href$="/marketplace"]')).toHaveCount(0);
+    await expect(page.locator('a[href="/fr/marketplace"]').first()).toBeAttached();
   });
 
   test("le sélecteur de langue est offert une fois, avec des zones tactiles de 48 px", async ({ page }) => {
@@ -188,7 +188,8 @@ test.describe("accès refusé par défaut", () => {
     });
   }
 
-  for (const path of ["/fr/marketplace", "/en/shop"]) {
+  // Un produit ou une boutique qui n'existe pas, ou n'est plus visible du public.
+  for (const path of ["/fr/marketplace/00000000-0000-4000-8000-000000000000", "/en/shop/00000000-0000-4000-8000-000000000000"]) {
     test(`${path} répond 404`, async ({ request }) => {
       const response = await request.get(path);
 

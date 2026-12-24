@@ -1,10 +1,9 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { CreditCard, Heart, Leaf, Smartphone, Sprout, TreeDeciduous, TreePine, Trees } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import type { z } from "zod";
 
 import { TurnstileWidget, useTurnstile } from "@/components/auth/turnstile";
@@ -13,18 +12,22 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { donationLimits } from "@/constants/limits";
+import { amountBounds, chosenAmount, isAllowedAmount } from "@/lib/payments/donation-amount";
 import { currencyOfMethod, formatMoney, offeredMethods, toMinor } from "@/lib/payments/money";
 import { socialRequest as apiRequest, type SocialFailure as Failure } from "@/lib/social/client";
 import { cn } from "@/lib/utils/cn";
-import {
-  amountBounds,
-  chosenAmount,
-  donationFormSchema,
-  isAllowedAmount,
-  type DonationValidationKey,
-} from "@/lib/validations/donation";
+import type { donationFormSchema, DonationValidationKey } from "@/lib/validations/donation";
 
 type Values = z.input<typeof donationFormSchema>;
+
+// La validation ne sert qu'à l'envoi : la demander plus tard allège l'ouverture de la page d'un
+// tiers, sur laquelle on arrive souvent avec une connexion faible.
+const loadValidation = () => Promise.all([import("@hookform/resolvers/zod"), import("@/lib/validations/donation")]);
+
+const resolver: Resolver<Values, unknown, z.output<typeof donationFormSchema>> = async (values, context, options) => {
+  const [{ zodResolver }, schemas] = await loadValidation();
+  return zodResolver(schemas.donationFormSchema)(values, context, options);
+};
 
 /** Une pousse, puis de plus en plus d'arbres : le montant se reconnaît sans lire. */
 const presetIcons = [Sprout, Leaf, TreeDeciduous, TreePine, Trees];
@@ -50,8 +53,8 @@ export function DonateForm() {
   const { token, round, setToken, reset: newToken } = useTurnstile();
   const [failure, setFailure] = useState<Failure | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const { control, handleSubmit, formState, setValue, getValues } = useForm<Values>({
-    resolver: zodResolver(donationFormSchema),
+  const { control, handleSubmit, formState, setValue, getValues } = useForm<Values, unknown, z.output<typeof donationFormSchema>>({
+    resolver,
     defaultValues: { method: defaultMethod, preset: suggested, custom: "", name: "", email: "" },
   });
   const [method, preset, custom] = useWatch({ control, name: ["method", "preset", "custom"] });
@@ -123,7 +126,14 @@ export function DonateForm() {
   const presets = donationLimits.currencies[currency].presets;
 
   return (
-    <form method="post" noValidate onSubmit={(event) => void handleSubmit(send)(event)} className="flex w-full flex-col gap-6">
+    <form
+      method="post"
+      noValidate
+      // Dès que la personne touche au formulaire : à l'envoi, la validation est déjà là.
+      onFocus={() => void loadValidation().catch(() => {})}
+      onSubmit={(event) => void handleSubmit(send)(event).catch(() => setFailure({ ok: false, code: "network" }))}
+      className="flex w-full flex-col gap-6"
+    >
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-button text-dark">{t("amount", { currency: currencyName })}</legend>
         {/* Sur un téléphone : trois montants, puis deux plus larges, sans case vide. */}

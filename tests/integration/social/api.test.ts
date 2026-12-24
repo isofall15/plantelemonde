@@ -251,7 +251,9 @@ describe("signalements", () => {
     expect((await report(body)).status).toBe(201);
     expect((await report(body)).status).toBe(201);
     expect(await sql("select 1 from public.reports where target_id = $1", [tree])).toHaveLength(1);
-    expect((await report({ ...body, target_type: "product" })).status).toBe(400);
+    expect((await report({ ...body, target_type: "donation" })).status).toBe(400);
+    // Un produit se signale désormais : sans produit à cette adresse, il est introuvable.
+    expect((await report({ ...body, target_type: "product" })).status).toBe(404);
     expect((await report({ ...body, reason: "autre chose" })).status).toBe(400);
   });
 });

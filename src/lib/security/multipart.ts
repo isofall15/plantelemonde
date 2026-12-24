@@ -5,8 +5,11 @@ import { AppError } from "./errors";
 export type UploadRule = {
   /** Nom de la partie qui porte le fichier. */
   readonly field: string;
+  /** Poids maximal d'un fichier. */
   readonly maxBytes: number;
   readonly required: boolean;
+  /** Plusieurs fichiers sous le même nom, `maxFiles` au plus. Un seul si absent. */
+  readonly maxFiles?: number;
 };
 
 /** Nom de la partie qui porte les champs, en JSON. */
@@ -45,20 +48,22 @@ async function readUpTo(request: Request, limit: number): Promise<Uint8Array<Arr
 }
 
 /**
- * Lit un envoi `multipart/form-data` de deux parties au plus : `data`, les champs en JSON, et le
- * fichier. Toute autre partie est refusée. Le contenu du fichier n'est pas examiné ici.
+ * Lit un envoi `multipart/form-data` : `data`, les champs en JSON, et le fichier (ou les fichiers,
+ * avec `maxFiles`, rendus aussi dans `files`). Toute autre partie est refusée. Le contenu d'un
+ * fichier n'est pas examiné ici.
  */
 export async function readMultipart(
   request: Request,
   rule: UploadRule,
   maxDataBytes: number,
-): Promise<{ data: string; file: Uint8Array | null }> {
+): Promise<{ data: string; file: Uint8Array | null; files?: Uint8Array[] }> {
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.split(";", 1)[0]?.trim().toLowerCase() !== "multipart/form-data") {
     throw new AppError("UNSUPPORTED_MEDIA_TYPE");
   }
 
-  const bytes = await readUpTo(request, rule.maxBytes + maxDataBytes + ENVELOPE_BYTES);
+  const maxFiles = rule.maxFiles ?? 1;
+  const bytes = await readUpTo(request, rule.maxBytes * maxFiles + maxDataBytes + ENVELOPE_BYTES);
 
   let form: FormData;
   try {
@@ -69,18 +74,21 @@ export async function readMultipart(
 
   const names = [...form.keys()];
   if (names.some((name) => name !== DATA_FIELD && name !== rule.field)) throw malformed();
-  if (new Set(names).size !== names.length) throw malformed();
+  const count = (name: string) => names.filter((candidate) => candidate === name).length;
+  if (count(DATA_FIELD) > 1 || count(rule.field) > maxFiles) throw malformed();
 
   const data = form.get(DATA_FIELD);
   if (typeof data !== "string") throw malformed();
   if (new TextEncoder().encode(data).byteLength > maxDataBytes) throw new AppError("PAYLOAD_TOO_LARGE");
 
-  const entry = form.get(rule.field);
-  if (entry === null && !rule.required) return { data, file: null };
-  if (entry === null || typeof entry === "string") {
-    throw new AppError("VALIDATION_FAILED", { fields: [rule.field] });
+  const entries = form.getAll(rule.field);
+  if (entries.length === 0 && rule.required) throw new AppError("VALIDATION_FAILED", { fields: [rule.field] });
+  const files: Uint8Array[] = [];
+  for (const entry of entries) {
+    if (typeof entry === "string") throw new AppError("VALIDATION_FAILED", { fields: [rule.field] });
+    if (entry.size > rule.maxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
+    files.push(new Uint8Array(await entry.arrayBuffer()));
   }
-  if (entry.size > rule.maxBytes) throw new AppError("PAYLOAD_TOO_LARGE");
 
-  return { data, file: new Uint8Array(await entry.arrayBuffer()) };
+  return { data, file: files[0] ?? null, ...(rule.maxFiles ? { files } : {}) };
 }

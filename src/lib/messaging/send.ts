@@ -70,6 +70,8 @@ export function failureOutcome(result: SocialFailure): SendOutcome {
 export function refusalOf(code: string, fields: readonly string[] = []): MessagingRefusal {
   if (fields.includes("messaging.muted")) return "muted";
   if (fields.includes("messaging.blocked")) return "blocked";
+  // Le vendeur qui écrit sous son propre produit.
+  if (fields.includes("messaging.self")) return "self";
   if (code === "NOT_FOUND") return "gone";
   return "other";
 }

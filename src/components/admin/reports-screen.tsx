@@ -1,4 +1,4 @@
-import { ArrowRight, FlagOff, Mail, MessageCircle, TreeDeciduous, User } from "lucide-react";
+import { ArrowRight, FlagOff, Mail, MessageCircle, Sprout, TreeDeciduous, User } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { ClientMessages } from "@/components/layout/client-messages";
@@ -15,7 +15,13 @@ import type { ReportGroup, ReportQueue, ReportedContent } from "@/services/admin
 import { AdminShell } from "./admin-shell";
 import { ReportActions } from "./report-actions";
 
-const typeIcons = { comment: MessageCircle, plantation: TreeDeciduous, profile: User, message: Mail } as const;
+const typeIcons = {
+  comment: MessageCircle,
+  plantation: TreeDeciduous,
+  profile: User,
+  message: Mail,
+  product: Sprout,
+} as const;
 
 /** Les décisions qui ont un sens : rien à masquer sur un compte, ni sur un contenu disparu. */
 function actionsFor(content: ReportedContent | null): ReportAction[] {
@@ -54,6 +60,28 @@ function Content({ group, admin }: { group: ReportGroup; admin: boolean }) {
         </blockquote>
         <p className="text-caption text-gray">{t("by", { name: name(content.author.name) })}</p>
         <p className="text-caption text-gray">{content.visible ? t("messageOnly") : t("hidden")}</p>
+      </div>
+    );
+  }
+
+  if (content.type === "product") {
+    return (
+      <div className="flex flex-col gap-2">
+        {content.photo && (
+          <div className="w-40">
+            <MediaFrame src={content.photo} alt={content.name} ratio="4/3" width={160} height={120} />
+          </div>
+        )}
+        <p className="text-button break-words">{content.name}</p>
+        <p className="text-body break-words whitespace-pre-line">{content.text}</p>
+        <p className="text-caption text-gray">{t("seller", { name: content.shop })}</p>
+        {content.visible ? (
+          <Link href={{ pathname: "/marketplace/[id]", params: { id: group.targetId } }} prefetch={false}>
+            {t("see")}
+          </Link>
+        ) : (
+          <p className="text-caption text-gray">{t("hidden")}</p>
+        )}
       </div>
     );
   }

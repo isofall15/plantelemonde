@@ -99,7 +99,11 @@ describe("privilèges accordés", () => {
         "countries",
         // Les seules lignes visibles sont les partenaires actifs (public-pages.test.ts).
         "partners",
+        // Liste fixe des catégories de la marketplace.
+        "product_categories",
         "public_plantations",
+        // Les seuls produits visibles sont les publiés d'une boutique ouverte (products.test.ts).
+        "public_products",
         "public_profiles",
         // Les seules boutiques visibles sont celles dont l'abonnement court (shops.test.ts).
         "public_shops",
@@ -172,12 +176,23 @@ describe("privilèges accordés", () => {
       "map_cities",
       "plantation_comments",
       "plantations_in_bbox",
+      // Liste de la marketplace : les produits visibles seulement (products.test.ts).
+      "product_page",
       "social_counts",
       "statistics_countries",
       "statistics_overview",
       "statistics_summary",
     ];
-    const signedIn = [...reading, "can_open_shop", "conversation_list", "conversation_view", "rebuild_stats"].sort();
+    // `conversation_contexts` et `product_interactions` partent aussi de `auth.uid()` (products.test.ts).
+    const signedIn = [
+      ...reading,
+      "can_open_shop",
+      "conversation_contexts",
+      "conversation_list",
+      "conversation_view",
+      "product_interactions",
+      "rebuild_stats",
+    ].sort();
     expect(rows).toEqual([
       ...reading.map((name) => ({ role: "anon", name })),
       ...signedIn.map((name) => ({ role: "authenticated", name })),
@@ -216,6 +231,11 @@ describe("fonctions", () => {
         "public_latitude, public_location, public_longitude, tree_type_id",
     ],
     ["public_shops", "address, city, country_code, description, id, logo_path, name, phone"],
+    [
+      "public_products",
+      "category_id, city, country_code, created_at, currency, description, id, name, photos, price, shop_id, " +
+        "shop_name, whatsapp",
+    ],
   ])("la vue publique %s montre ces colonnes, et aucune autre", async (view, columns) => {
     const [row] = await sql<{ columns: string }>(
       `select string_agg(column_name::text, ', ' order by column_name) as columns

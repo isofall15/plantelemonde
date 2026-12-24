@@ -52,6 +52,7 @@ describe.each([
       t.nav.about,
       t.nav.partners,
       t.nav.contact,
+      t.nav.marketplace,
       t.nav.donate,
     ]);
   });

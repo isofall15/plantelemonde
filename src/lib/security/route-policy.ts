@@ -118,6 +118,14 @@ export const apiRoutes = {
   // Ouvrir une page de paiement, puis suivre son résultat.
   "POST /api/shops/[id]/subscription": { auth: "user", rateLimit: { max: 10, windowSeconds: 3600 } },
   "GET /api/shops/[id]/subscription": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  // Marketplace. La liste est publique ; publier, corriger et retirer demandent d'être le
+  // propriétaire d'une boutique ouverte (services et RLS). Quinze produits au plus par boutique (en
+  // base). Le clic vers WhatsApp est compté sans savoir qui clique.
+  "GET /api/products": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
+  "POST /api/products": { auth: "user", rateLimit: { max: 40, windowSeconds: 3600 } },
+  "PATCH /api/products/[id]": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "DELETE /api/products/[id]": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
+  "POST /api/products/[id]/whatsapp-click": { auth: "public", rateLimit: { max: 60, windowSeconds: 600 } },
   // Expirations et rappels, une fois par jour (vercel.json).
   "GET /api/cron/subscriptions": { auth: "cron", rateLimit: { max: 10, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;

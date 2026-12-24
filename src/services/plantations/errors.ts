@@ -13,6 +13,9 @@ const known: Record<string, () => AppError> = {
   // Codes de la migration « boutiques ».
   PLS01: () => new AppError("SHOP_LIMIT"),
   PLS02: () => new AppError("SHOP_LOCALITY_TAKEN"),
+  // Codes de la migration « produits ».
+  PLP01: () => new AppError("PRODUCT_LIMIT"),
+  PLP02: () => new AppError("CONFLICT"),
   "23505": () => new AppError("CONFLICT"),
   "42501": () => new AppError("FORBIDDEN"),
 };

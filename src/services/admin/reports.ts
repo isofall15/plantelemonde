@@ -7,7 +7,7 @@ import { revalidateTag } from "next/cache";
 
 import { cacheTags } from "@/constants/cache-tags";
 import { reportTargets, socialLimits, type ReportReason, type ReportTarget } from "@/constants/social";
-import { PUBLIC_BUCKET } from "@/constants/storage";
+import { PRODUCT_PHOTO_BUCKET, PUBLIC_BUCKET } from "@/constants/storage";
 import type { Locale } from "@/i18n/locales";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { fullName } from "@/lib/gallery/cards";
@@ -17,6 +17,8 @@ import { decodeSocialCursor, encodeSocialCursor } from "@/lib/social/cursor";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { ResolveReportInput } from "@/lib/validations/social";
 import { readReportedMessages } from "@/services/messaging/reported";
+import { removePhotoFiles } from "@/services/products/photos";
+import { refreshPublicProducts } from "@/services/products/refresh";
 import { fromSocialDatabase } from "@/services/social/errors";
 
 import { assertStaff } from "./access";
@@ -30,7 +32,8 @@ export type ReportedContent =
   | { type: "profile"; person: Person; bio: string | null; active: boolean }
   // Le seul message signalé : le reste de la conversation reste fermé à la modération. `null` : la
   // clé remise avec le signalement ne l'ouvre pas.
-  | { type: "message"; text: string | null; author: Person; visible: boolean };
+  | { type: "message"; text: string | null; author: Person; visible: boolean }
+  | { type: "product"; name: string; text: string; photo: string | null; shop: string; visible: boolean };
 
 export type ReportGroup = {
   targetType: ReportTarget;
@@ -44,6 +47,15 @@ export type ReportGroup = {
 
 export type ReportQueue = { items: ReportGroup[]; nextCursor: string | null };
 
+type ReportedProduct = {
+  id: string;
+  name: string;
+  description: string;
+  status: string;
+  shops: { name: string };
+  product_photos: { position: number; thumbnail_path: string }[];
+};
+
 type QueueRow = { target_type: ReportTarget; target_id: string; reports: number; reasons: ReportReason[]; first_at: string };
 
 const isShown = (type: string): type is ReportTarget => (reportTargets as readonly string[]).includes(type);
@@ -52,7 +64,7 @@ const isShown = (type: string): type is ReportTarget => (reportTargets as readon
 async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<string, ReportedContent>> {
   const admin = createAdminSupabase();
   const idsOf = (type: ReportTarget) => rows.filter((row) => row.target_type === type).map((row) => row.target_id);
-  const [comments, trees, published, messages] = await Promise.all([
+  const [comments, trees, published, messages, products] = await Promise.all([
     admin.from("comments").select("id, content, status, plantation_id, user_id").in("id", idsOf("comment")).limit(50),
     admin
       .from("plantations")
@@ -61,8 +73,13 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       .limit(50),
     admin.from("public_plantations").select("id, photo_thumbnail_path").in("id", idsOf("plantation")).limit(50),
     readReportedMessages(idsOf("message")),
+    admin
+      .from("products")
+      .select("id, name, description, status, shops!inner(name), product_photos(position, thumbnail_path)")
+      .in("id", idsOf("product"))
+      .limit(50),
   ]);
-  for (const result of [comments, trees, published]) {
+  for (const result of [comments, trees, published, products]) {
     if (result.error) throw fromSocialDatabase(result.error);
   }
 
@@ -118,6 +135,17 @@ async function readContents(rows: QueueRow[], locale: Locale): Promise<Map<strin
       photo: path ? admin.storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl : null,
       owner: row.user_id ? personOf(row.user_id) : null,
       published: row.status === "approved",
+    });
+  }
+  for (const row of (products.data ?? []) as unknown as ReportedProduct[]) {
+    const [first] = [...row.product_photos].sort((left, right) => left.position - right.position);
+    found.set(row.id, {
+      type: "product",
+      name: row.name,
+      text: row.description,
+      photo: first ? admin.storage.from(PRODUCT_PHOTO_BUCKET).getPublicUrl(first.thumbnail_path).data.publicUrl : null,
+      shop: row.shops.name,
+      visible: row.status === "published",
     });
   }
   for (const id of idsOf("profile")) {
@@ -183,6 +211,20 @@ async function removeReportedTree(actor: CurrentUser, id: string, reason: string
   if (data) await removePlantation(actor, { id, seen_at: data.updated_at, reason, confirm: true }, headers);
 }
 
+/** Un produit refusé ne garde pas ses photos : fichiers publics, puis leurs lignes. */
+async function dropProductPhotos(productId: string): Promise<void> {
+  const admin = createAdminSupabase();
+  const { data, error } = await admin
+    .from("product_photos")
+    .select("thumbnail_path, medium_path")
+    .eq("product_id", productId)
+    .limit(10);
+  if (error) throw fromSocialDatabase(error);
+  await removePhotoFiles(data ?? []);
+  const dropped = await admin.from("product_photos").delete().eq("product_id", productId);
+  if (dropped.error) throw fromSocialDatabase(dropped.error);
+}
+
 export async function resolveReport(actor: CurrentUser, input: ResolveReportInput, headers: Headers): Promise<void> {
   assertStaff(actor);
   const { target_type, target_id, action, reason } = input;
@@ -200,10 +242,15 @@ export async function resolveReport(actor: CurrentUser, input: ResolveReportInpu
   // Plus rien d'ouvert : quelqu'un d'autre vient de s'en charger.
   if (data === 0) throw new AppError("CONFLICT");
 
-  // Un arbre ou un commentaire retiré change la galerie, la carte et les statistiques.
   if (action === "hidden" || action === "removed") {
-    revalidateTag(cacheTags.map, { expire: 0 });
-    revalidateTag(cacheTags.statistics, { expire: 0 });
+    if (target_type === "product") {
+      if (action === "removed") await dropProductPhotos(target_id);
+      refreshPublicProducts();
+    } else {
+      // Un arbre ou un commentaire retiré change la galerie, la carte et les statistiques.
+      revalidateTag(cacheTags.map, { expire: 0 });
+      revalidateTag(cacheTags.statistics, { expire: 0 });
+    }
   }
 
   await recordAudit({

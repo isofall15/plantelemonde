@@ -4,7 +4,7 @@ export type Feature = "marketplace" | "social" | "messaging";
 
 export const features: Readonly<Record<Feature, boolean>> = {
   // Boutiques et produits : Prompts 22 et 23.
-  marketplace: false,
+  marketplace: true,
   // Commentaires, réactions, signalements et notifications (Prompt 19). Repasser à `false` puis
   // redéployer les retire du site, routes d'API comprises ; les données restent en base.
   social: true,

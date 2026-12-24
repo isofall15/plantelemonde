@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import nextConfig from "../../../next.config";
-import { contentSecurityPolicy, galleryFilterParams, headerRules } from "@/lib/security/headers";
+import { contentSecurityPolicy, galleryFilterParams, headerRules, marketplaceFilterParams } from "@/lib/security/headers";
 import { refreshSession } from "@/lib/supabase/proxy-session";
 import { DATA_SAVER_BOOT_HASH } from "@/lib/utils/data-saver";
 import { config, proxy } from "@/proxy";
@@ -374,5 +374,12 @@ describe("headerRules", () => {
       expect(headerRules().filter((rule) => /galerie|gallery/.test(rule.source))).toEqual(rules());
       expect(rules().every((rule) => (rule.has ?? []).length === 1)).toBe(true);
     });
+  });
+
+  it("les sélections de la marketplace ne s'indexent pas, la liste entière si", () => {
+    const rules = headerRules().filter((rule) => rule.source === "/:locale/marketplace");
+
+    expect(rules.map((rule) => rule.has)).toEqual(marketplaceFilterParams.map((key) => [{ type: "query", key }]));
+    for (const rule of rules) expect(rule.headers).toEqual([{ key: "X-Robots-Tag", value: "noindex, follow" }]);
   });
 });

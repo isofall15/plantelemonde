@@ -12,6 +12,8 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { ShopRequest } from "@/lib/validations/shop";
 import { fromDatabase } from "@/services/plantations/errors";
+import { removePhotoFiles, shopPhotoFiles } from "@/services/products/photos";
+import { refreshPublicProducts } from "@/services/products/refresh";
 
 import { storeLogo } from "./logo";
 import { refreshPublicShops } from "./refresh";
@@ -90,6 +92,8 @@ export async function updateShop(
  * sa fiche reste sous les yeux de l'équipe.
  */
 export async function closeShop(user: CurrentUser, id: string, headers: Headers): Promise<void> {
+  // La fermeture retire les produits de la base : les chemins de leurs photos se relèvent avant.
+  const photos = await shopPhotoFiles(id);
   const closed = await createAdminSupabase()
     .from("shops")
     .update({ status: "closed", suspension_reason: null })
@@ -101,6 +105,8 @@ export async function closeShop(user: CurrentUser, id: string, headers: Headers)
   if (closed.error) throw fromDatabase(closed.error);
   if (closed.data.length === 0) throw new AppError("NOT_FOUND", { message: "aucune boutique à fermer" });
 
+  await removePhotoFiles(photos);
   refreshPublicShops();
+  refreshPublicProducts();
   await recordAudit({ action: "shop.closed", entity: "shop", entityId: id, actorId: user.id, headers });
 }

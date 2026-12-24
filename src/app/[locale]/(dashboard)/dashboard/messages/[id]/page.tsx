@@ -7,6 +7,7 @@ import { features } from "@/constants/features";
 import { initLocale } from "@/i18n/server";
 import { guardPage } from "@/lib/auth/page-guard";
 import { conversationParamsSchema } from "@/lib/validations/messaging";
+import { readContext } from "@/services/messaging/contexts";
 import { openThread } from "@/services/messaging/messages";
 
 export const dynamic = "force-dynamic";
@@ -31,5 +32,5 @@ export default async function ConversationPage({ params }: Props) {
   const thread = await openThread(user, parsed.data.id);
   if (!thread) notFound();
 
-  return <ThreadScreen thread={thread} userId={user.id} />;
+  return <ThreadScreen thread={thread} userId={user.id} context={await readContext(thread.conversation.id)} />;
 }

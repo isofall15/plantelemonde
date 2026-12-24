@@ -17,6 +17,7 @@ import { refusalOf } from "@/lib/messaging/send";
 import type { Correspondent, MessagingRefusal } from "@/lib/messaging/types";
 import { newClientId } from "@/lib/offline/client-id";
 import { socialRequest } from "@/lib/social/client";
+import type { StartConversationBody } from "@/lib/validations/messaging";
 
 type Failure = {
   reason: MessagingRefusal | "network" | "newLimit" | "daily" | "login" | "slow" | "locked";
@@ -24,14 +25,16 @@ type Failure = {
 };
 
 export type NewConversationDialogProps = {
-  recipient: Correspondent;
+  recipient: Pick<Correspondent, "name" | "avatar">;
+  /** Ce que la demande envoie au serveur : une personne, un produit ou une boutique. */
+  opening: StartConversationBody;
   /** La personne connectée ; `null` tant que la page ne le sait pas. */
   userId: string | null;
   onClose: () => void;
 };
 
 /** Écrire à quelqu'un pour la première fois : la conversation s'ouvre avec ce premier message. */
-export function NewConversationDialog({ recipient, userId, onClose }: NewConversationDialogProps) {
+export function NewConversationDialog({ recipient, opening, userId, onClose }: NewConversationDialogProps) {
   const t = useTranslations("messaging");
   const router = useRouter();
   const field = useId();
@@ -50,29 +53,28 @@ export function NewConversationDialog({ recipient, userId, onClose }: NewConvers
 
   async function deliver(sender: string): Promise<Failure | string> {
     await refreshKeyState(sender);
-    const opened = await socialRequest<{ id: string }>("/api/conversations", {
-      method: "POST",
-      body: { recipient_id: recipient.id },
-    });
-    if (!opened.ok) {
-      if (opened.code === "network") return { reason: "network" };
-      if (opened.code === "UNAUTHENTICATED") return { reason: "login" };
-      if (opened.code === "RATE_LIMITED") {
-        return opened.fields?.includes("messaging.daily") ? { reason: "newLimit" } : slow(opened.retryAfterSeconds ?? 60);
+    const conversation = await socialRequest<{ id: string }>("/api/conversations", { method: "POST", body: opening });
+    if (!conversation.ok) {
+      if (conversation.code === "network") return { reason: "network" };
+      if (conversation.code === "UNAUTHENTICATED") return { reason: "login" };
+      if (conversation.code === "RATE_LIMITED") {
+        return conversation.fields?.includes("messaging.daily")
+          ? { reason: "newLimit" }
+          : slow(conversation.retryAfterSeconds ?? 60);
       }
-      return { reason: refusalOf(opened.code, opened.fields) };
+      return { reason: refusalOf(conversation.code, conversation.fields) };
     }
 
     if (attempt.current?.content !== content) attempt.current = { content, clientId: newClientId() };
     const outcome = await sendSealed({
       userId: sender,
-      conversationId: opened.data.id,
+      conversationId: conversation.data.id,
       clientId: attempt.current.clientId,
       content,
     });
     switch (outcome.status) {
       case "sent":
-        return opened.data.id;
+        return conversation.data.id;
       case "offline":
       case "stale":
         return { reason: "network" };

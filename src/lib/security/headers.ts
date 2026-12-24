@@ -82,6 +82,9 @@ export const noIndexFollow = { key: "X-Robots-Tag", value: "noindex, follow" } a
 /** Les paramètres d'adresse qui font d'une page de la galerie une sélection. */
 export const galleryFilterParams = ["country", "continent", "tree", "q", "sort"] as const;
 
+/** Les paramètres d'adresse qui font de la marketplace une sélection. */
+export const marketplaceFilterParams = ["q", "category", "country", "city", "currency", "min", "max", "sort"] as const;
+
 /** L'adresse d'un chemin interne dans une langue, telle que le visiteur la voit. */
 function localizedPath(path: string, locale: string): string {
   const entry = (routing.pathnames as Record<string, string | Record<string, string>>)[path];
@@ -146,6 +149,12 @@ export function headerRules(): HeaderRule[] {
     // par paramètre, car `has` demande qu'ils soient tous présents.
     ...galleryFilterParams.map((key) => ({
       source: "/:locale/:page(galerie|gallery)",
+      has: [{ type: "query" as const, key }],
+      headers: [noIndexFollow],
+    })),
+    // De même pour la marketplace : ses produits ont leur propre fiche, qui s'indexe.
+    ...marketplaceFilterParams.map((key) => ({
+      source: "/:locale/marketplace",
       has: [{ type: "query" as const, key }],
       headers: [noIndexFollow],
     })),

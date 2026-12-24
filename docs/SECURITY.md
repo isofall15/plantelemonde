@@ -576,3 +576,24 @@ Seul le serveur écrit, avec la clé de service.
 **Public par nature :** le nom, l'adresse, la ville, le numéro de téléphone et la description d'une boutique ouverte. Le formulaire le dit avant l'envoi.
 
 **Pas fait :** les pages légales et la politique de confidentialité ne parlent pas encore des boutiques ; à compléter et à faire accepter par le porteur de projet avant d'ouvrir les abonnements en Live.
+
+## 23. Produits et contact du vendeur (Prompt 23)
+
+| Règle | Où elle est appliquée |
+|---|---|
+| Publier et corriger demandent sa boutique, ouverte en ce moment | Politiques RLS d'insertion et de correction, et service (`is_shop_active`) |
+| Quinze produits actifs, deux photos | Déclencheurs, avec un verrou par boutique |
+| La personne ne change ni le statut ni les photos en base | Droits par colonne ; aucun droit d'écriture sur `product_photos` |
+| Le public ne voit que les produits en vente des boutiques ouvertes | Vue `public_products` et fonction `product_page`, sur `is_shop_active` |
+| Photos | Contrôlées, ré-encodées en WebP sans métadonnées, déposées par le serveur ; bucket public sans écriture du navigateur |
+| Recherche | Texte passé en paramètre à la fonction ; le curseur et les filtres sont revérifiés par Zod |
+| Lien WhatsApp | Fonction pure, à partir d'un numéro au format E.164 lu en base ; `rel="noopener noreferrer"` |
+| Chat | Le navigateur n'envoie que l'identifiant du produit ; le serveur trouve le vendeur. Messages chiffrés comme les autres (section 20.4) |
+| Données structurées | `serializeStructuredData` neutralise ce qui fermerait la balise |
+| Signalement et modération | `file_report`, `resolve_reports`, `moderate_product` ; un produit supprimé par la modération perd ses photos |
+
+**Public par nature :** le nom, le prix, la description, les photos, la ville et le **numéro WhatsApp** d'un produit en vente. Le formulaire le dit avant l'envoi.
+
+**Limites :** le nombre de clics WhatsApp vient d'une route publique, bornée à 60 appels par dix minutes et par adresse : un vendeur ne doit pas y lire plus qu'un ordre de grandeur. Le filtrage des produits interdits repose sur l'engagement du vendeur, les signalements et la modération.
+
+**Pas fait :** les pages légales et la politique de confidentialité ne parlent pas encore des boutiques ni des produits.

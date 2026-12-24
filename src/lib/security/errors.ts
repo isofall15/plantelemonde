@@ -19,6 +19,10 @@ export const errorStatus = {
   SHOP_LOCALITY_TAKEN: 409,
   /** Il faut un arbre approuvé pour ouvrir une boutique. */
   TREE_REQUIRED: 403,
+  /** La boutique n'est pas ouverte : ni publication ni modification de ses produits. */
+  SHOP_INACTIVE: 403,
+  /** Quinze produits actifs au maximum par boutique. */
+  PRODUCT_LIMIT: 409,
   /** Un envoi différé appartient à un autre compte que celui de la session. */
   ACCOUNT_MISMATCH: 409,
   PAYLOAD_TOO_LARGE: 413,

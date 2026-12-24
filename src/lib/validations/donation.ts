@@ -7,10 +7,13 @@ import { z } from "zod";
 
 import { donationLimits } from "@/constants/limits";
 import { locales, previewLocales } from "@/i18n/locales";
-import { currencyOfMethod, offeredMethods, type PaymentMethodKey } from "@/lib/payments/money";
+import { chosenAmount, isAllowedAmount } from "@/lib/payments/donation-amount";
+import { offeredMethods } from "@/lib/payments/money";
 import { sanitizeText } from "@/lib/security/sanitize";
 
 import { emailAddress } from "./auth";
+
+export { amountBounds, chosenAmount, isAllowedAmount } from "@/lib/payments/donation-amount";
 
 export type DonationValidationKey = "required" | "emailInvalid" | "nameTooLong" | "amountRange";
 
@@ -23,27 +26,7 @@ const donorName = z
     else if (length > donationLimits.nameMax) context.addIssue({ code: "custom", message: "nameTooLong" });
   });
 
-/** Bornes d'un moyen de paiement, en unités entières de sa devise. */
-export function amountBounds(method: PaymentMethodKey): { currency: string; min: number; max: number } {
-  const currency = currencyOfMethod[method];
-  const { min, max } = donationLimits.currencies[currency];
-  return { currency, min, max };
-}
-
-export function isAllowedAmount(method: PaymentMethodKey, amount: number): boolean {
-  const { min, max } = amountBounds(method);
-  return Number.isInteger(amount) && amount >= min && amount <= max;
-}
-
 export const donorSchema = z.object({ name: donorName, email: emailAddress });
-
-/** Le montant choisi à l'écran : celui saisi, sinon le bouton. `null` s'il est illisible. */
-export function chosenAmount({ method, preset, custom }: { method: PaymentMethodKey; preset: number | null; custom: string }) {
-  const typed = custom.replace(/\s/g, "");
-  if (typed !== "") return /^\d{1,9}$/.test(typed) ? Number(typed) : null;
-  const { presets } = donationLimits.currencies[currencyOfMethod[method]];
-  return preset === null ? null : (presets[preset] ?? null);
-}
 
 /** Les champs de l'écran. */
 export const donationFormSchema = donorSchema

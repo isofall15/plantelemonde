@@ -14,7 +14,7 @@ import { AppError } from "@/lib/security/errors";
 import { decodeSocialCursor, encodeSocialCursor } from "@/lib/social/cursor";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
-import type { BlockBody } from "@/lib/validations/messaging";
+import type { BlockBody, StartConversationBody } from "@/lib/validations/messaging";
 
 import { assertMessagingEnabled, fromMessagingDatabase } from "./errors";
 import { sealedSchema } from "./sealed";
@@ -117,6 +117,47 @@ export async function startConversation(user: CurrentUser, recipientId: string):
   });
   if (error) throw fromMessagingDatabase(error);
   return { id: data };
+}
+
+/** La boutique ouverte au public dont on parle, et ce qui sert de contexte à la conversation. */
+async function subjectOf(about: Exclude<StartConversationBody, { recipient_id: string }>) {
+  const admin = createAdminSupabase();
+  if ("shop_id" in about) return { shopId: about.shop_id, type: "shop" as const, id: about.shop_id };
+  const product = await admin.from("public_products").select("shop_id").eq("id", about.product_id).maybeSingle();
+  if (product.error) throw fromMessagingDatabase(product.error);
+  if (!product.data?.shop_id) throw new AppError("NOT_FOUND");
+  return { shopId: product.data.shop_id, type: "product" as const, id: about.product_id };
+}
+
+/** Écrit au vendeur d'un produit ou d'une boutique visible du public, avec ce contexte. */
+async function startConversationAbout(
+  user: CurrentUser,
+  about: Exclude<StartConversationBody, { recipient_id: string }>,
+): Promise<{ id: string }> {
+  assertMessagingEnabled();
+  const subject = await subjectOf(about);
+  const admin = createAdminSupabase();
+  const open = await admin.from("public_shops").select("id").eq("id", subject.shopId).maybeSingle();
+  if (open.error) throw fromMessagingDatabase(open.error);
+  if (!open.data) throw new AppError("NOT_FOUND");
+  const shop = await admin.from("shops").select("owner_id").eq("id", subject.shopId).maybeSingle();
+  if (shop.error) throw fromMessagingDatabase(shop.error);
+  const owner = shop.data?.owner_id;
+  if (!owner) throw new AppError("NOT_FOUND");
+  if (owner === user.id) throw new AppError("CONFLICT", { fields: ["messaging.self"] });
+
+  const { data, error } = await admin.rpc("start_conversation", {
+    p_actor_id: user.id,
+    p_other_id: owner,
+    p_context_type: subject.type,
+    p_context_id: subject.id,
+  });
+  if (error) throw fromMessagingDatabase(error);
+  return { id: data };
+}
+
+export function openConversation(user: CurrentUser, body: StartConversationBody): Promise<{ id: string }> {
+  return "recipient_id" in body ? startConversation(user, body.recipient_id) : startConversationAbout(user, body);
 }
 
 /** Marquer comme lue, archiver, ressortir, ou supprimer de son côté. */

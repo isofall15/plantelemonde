@@ -5,7 +5,7 @@ import { lazy, Suspense, useState } from "react";
 
 import type { ReportTarget } from "@/constants/social";
 
-import { LoginInvite } from "./login-invite";
+import { LoginInvite, type LoginInviteProps } from "./login-invite";
 
 // La fenêtre et sa bibliothèque ne sont téléchargées que si quelqu'un veut signaler.
 const ReportDialog = lazy(() => import("./report-dialog").then((module) => ({ default: module.ReportDialog })));
@@ -13,13 +13,12 @@ const ReportDialog = lazy(() => import("./report-dialog").then((module) => ({ de
 type ReportButtonProps = {
   target: ReportTarget;
   targetId: string;
-  /** L'arbre affiché : un visiteur y revient après s'être connecté. */
-  plantationId: string;
   label: string;
   signedIn: boolean | null;
-};
+  /** La page où un visiteur revient après s'être connecté (l'arbre affiché, ou une autre). */
+} & LoginInviteProps;
 
-export function ReportButton({ target, targetId, plantationId, label, signedIn }: ReportButtonProps) {
+export function ReportButton({ target, targetId, label, signedIn, ...invite }: ReportButtonProps) {
   const [asked, setAsked] = useState(false);
 
   return (
@@ -41,7 +40,7 @@ export function ReportButton({ target, targetId, plantationId, label, signedIn }
       )}
       {asked && signedIn === false && (
         <div className="basis-full">
-          <LoginInvite plantationId={plantationId} />
+          <LoginInvite {...invite} />
         </div>
       )}
     </>
