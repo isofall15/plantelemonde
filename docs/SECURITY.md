@@ -288,7 +288,7 @@ Déroulé :
 2. `delete_account`, réservée à la clé Service Role, fait tout le reste en base en une transaction. Si un arbre a été approuvé entre-temps, elle refuse et rien n’a changé.
 3. Le serveur efface les dossiers du compte dans les trois buckets. Un échec ici est journalisé : le compte est déjà supprimé, les fichiers sont à retirer à la main.
 
-Ce que la règle ne fait pas : une photo d’arbre approuvé peut montrer la personne elle-même, ou un lieu reconnaissable. Elle reste ; la faire retirer se demande à contact@plantelemonde.com. Les sauvegardes de la base gardent les données le temps de leur conservation.
+Ce que la règle ne fait pas : une photo d’arbre approuvé peut montrer la personne elle-même, ou un lieu reconnaissable. Elle reste ; la faire retirer se demande à plantelemonde@gmail.com. Les sauvegardes de la base gardent les données le temps de leur conservation.
 
 ## 11. Administration (Prompt 11)
 

@@ -524,7 +524,7 @@ Format : date, contexte, décision, justification, source.
 
 - **Date :** 2026-12-18
 - **Contexte :** le prompt demande un enregistrement en base **et** une notification, par une interface `EmailProvider`.
-- **Décision :** `src/lib/email/` définit l’interface, un adaptateur Resend (appel HTTP direct, sans bibliothèque) et un adaptateur factice pour les tests. Resend ne sert que si `EMAIL_API_KEY` et `EMAIL_FROM` sont renseignées. La notification part à `CONTACT_NOTIFICATION_TO`, sinon à l’adresse du site. Le message est d’abord enregistré : si l’e-mail échoue, la personne reçoit quand même sa confirmation et l’échec est journalisé. **TODO :** `contact@plantelemonde.com` n’a pas encore de boîte (aucun enregistrement MX au 2026-12-17) : la créer, ou renseigner `CONTACT_NOTIFICATION_TO`.
+- **Décision :** `src/lib/email/` définit l’interface, un adaptateur Resend (appel HTTP direct, sans bibliothèque) et un adaptateur factice pour les tests. Resend ne sert que si `EMAIL_API_KEY` et `EMAIL_FROM` sont renseignées. La notification part à `CONTACT_NOTIFICATION_TO`, sinon à l’adresse du site. Le message est d’abord enregistré : si l’e-mail échoue, la personne reçoit quand même sa confirmation et l’échec est journalisé. **Mise à jour du 2026-12-24 :** l’adresse du site est `plantelemonde@gmail.com`, ouverte par le porteur de projet. Celle du domaine, restée sans boîte, n’est plus affichée : il n’y a pas d’enregistrement MX à créer.
 - **Source :** Prompt 15.
 
 ## D-071 — Formulaire de contact : protections, et fermeture sans clé anti-robot

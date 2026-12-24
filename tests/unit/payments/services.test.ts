@@ -224,7 +224,7 @@ describe("le reçu par e-mail", () => {
     await alertTeam(alert, { send: async () => Promise.reject(new Error("refusé")) });
     await alertTeam(alert, null);
 
-    expect(send.mock.calls.map(([mail]) => mail.to)).toEqual(["contact@plantelemonde.com", "tresorerie@example.test"]);
+    expect(send.mock.calls.map(([mail]) => mail.to)).toEqual(["plantelemonde@gmail.com", "tresorerie@example.test"]);
     expect(send.mock.calls[0]![0].text).not.toContain("Awa");
   });
 });

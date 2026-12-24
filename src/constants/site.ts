@@ -13,7 +13,7 @@ export const TITLE_TEMPLATE = `%s · ${SITE_NAME}`;
 // Seule source des coordonnées de la plateforme. Le nom du pays est traduit à l'affichage,
 // à partir de son code ISO 3166.
 export const CONTACT = {
-  email: "contact@plantelemonde.com",
+  email: "plantelemonde@gmail.com",
   phone: "+221 77 133 14 82",
   places: ["Diannah", "Kafountine", "Ziguinchor"],
   countryCode: "SN",
