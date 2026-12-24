@@ -78,7 +78,7 @@ SasPay accepte l'adresse de retour en `localhost` (essayé le 2026-12-24).
 
 Sur le site en ligne, l'adresse d'essai est **refusée** : un paiement d'essai y donnerait un reçu sans argent. Une clé d'essai sur l'adresse réelle, ou l'inverse, ferme aussi les dons. La raison est écrite dans les journaux (`payments.misconfigured`).
 
-Les reçus partent par e-mail avec Resend (`EMAIL_API_KEY`, `EMAIL_FROM`). Les alertes d'anomalie vont à `CONTACT_NOTIFICATION_TO`, sinon à l'adresse de contact du site, **qui ne reçoit encore aucun courrier** (`docs/PROGRESS.md`) : renseigner la variable.
+Les reçus partent par e-mail avec Resend (`EMAIL_API_KEY`, `EMAIL_FROM`). Les alertes d'anomalie vont à `CONTACT_NOTIFICATION_TO`, sinon à l'adresse de contact du site (`plantelemonde@gmail.com`).
 
 ## 4. Ce qui n'est pas fait
 
