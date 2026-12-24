@@ -205,7 +205,7 @@ describe("message de contact", () => {
     );
     expect(mail.sent).toEqual([
       {
-        to: "contact@plantelemonde.com",
+        to: "plantelemonde@gmail.com",
         subject: "[Contact] Bonjour",
         text: "Awa Diatta <awa@example.org>\n\nJe voudrais planter.",
         replyTo: "awa@example.org",

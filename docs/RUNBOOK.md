@@ -2,7 +2,7 @@
 
 ## 1. Contacts et responsabilités
 
-Public : contact@plantelemonde.com, +221 77 133 14 82.
+Public : plantelemonde@gmail.com, +221 77 133 14 82.
 
 | Rôle | Responsable | Ce qu'il décide et fait |
 |---|---|---|

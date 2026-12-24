@@ -146,7 +146,7 @@ describe("données structurées", () => {
       name: "PlanteleMonde",
       url: SITE,
       logo: `${SITE}/icons/icon-512.png`,
-      email: "contact@plantelemonde.com",
+      email: "plantelemonde@gmail.com",
       telephone: "+221 77 133 14 82",
       address: { addressLocality: "Diannah, Kafountine", addressRegion: "Ziguinchor", addressCountry: "SN" },
     });
