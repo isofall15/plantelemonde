@@ -46,18 +46,34 @@ La page de don affiche « Les dons en ligne ouvrent bientôt » tant que les cl�
 
 ### 3.1. Essais (bac à sable, sans argent)
 
-1. Créer un compte sur <https://app.saspay.me>, et choisir **Sandbox** dans le menu. Aucune vérification d'identité n'est demandée.
-2. Section **Développeur** : copier la clé secrète.
-3. **Développeur > Webhooks** : créer un webhook vers `https://<adresse de préproduction>/api/webhooks/saspay`, événements `transaction.success`, `transaction.failed` et `transaction.cancelled`. Copier le secret : **il n'est montré qu'une fois**.
-4. Sur la préproduction (Vercel, environnement *Preview*) : `SASPAY_SECRET_KEY`, `SASPAY_WEBHOOK_SECRET`, et `SASPAY_API_URL` vide (le bac à sable est la valeur par défaut). Redéployer.
-5. Faire un don d'essai. En bac à sable, le dernier chiffre du numéro de téléphone décide : `0` succès, `1` échec, `2` solde insuffisant, `9` reste en attente.
+L'essai se fait **sur l'ordinateur de développement** : les préversions Vercel n'ont pas de base de données (valeurs factices), et le site en ligne refuse le bac à sable. SasPay ne pouvant pas joindre cet ordinateur, aucun webhook n'arrive : la page de retour interroge elle-même SasPay. L'essai couvre donc la page de paiement, le retour et le reçu, **pas le webhook**.
+
+1. Sur <https://app.saspay.me>, passer sur **Sandbox**, puis **Développeurs > Clés API** : copier la clé secrète.
+2. Docker Desktop ouvert : `npm run db:start`, puis `npx supabase status` pour l'adresse et les clés locales.
+3. Copier `.env.example` en `.env.local` (ignoré par Git), et le remplir :
+
+| Variable | Valeur |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | celles de `supabase status` |
+| `IP_HASH_SALT` | un texte de 16 caractères ou plus |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | les clés de test de Cloudflare, données dans `.env.example` |
+| `SASPAY_SECRET_KEY` | la clé **Sandbox** |
+| `SASPAY_WEBHOOK_SECRET` | un texte quelconque, puisqu'aucun webhook n'arrive |
+| `SASPAY_API_URL` | vide (le bac à sable est la valeur par défaut) |
+
+4. `npm run dev`, ouvrir <http://localhost:3000/fr/don> et faire un don d'essai. Le dernier chiffre du numéro de téléphone décide : `0` succès, `1` échec, `2` solde insuffisant, `9` reste en attente.
+
+**Pas encore essayé :** on ne sait pas si SasPay accepte une adresse de retour en `localhost`. S'il la refuse, la création du paiement échoue.
 
 ### 3.2. Argent réel
 
-1. Compte **Live** vérifié par SasPay. La documentation ne décrit la vérification que pour une entreprise ou une association enregistrée (numéros RCCM et IFU).
-2. Vercel, environnement *Production* : `SASPAY_SECRET_KEY` et `SASPAY_WEBHOOK_SECRET` du compte Live, et `SASPAY_API_URL=https://api.saspay.me/api/v1`. **Redéployer** : la page de don est construite à l'avance.
-3. Webhook Live vers `https://www.plantelemonde.com/api/webhooks/saspay`.
-4. Faire un petit don réel, vérifier le reçu et le tableau de bord SasPay.
+1. **Obtenir une confirmation écrite de SasPay** (**Aide & support**, ou contact@saspay.me) et vérifier la catégorie déclarée du compte. Leurs [conditions d'utilisation](https://saspay.me/conditions-utilisation), lues le 2026-12-24, n'interdisent pas les dons mais n'en parlent pas. Un compte aux informations inexactes peut être suspendu, et une infraction à leurs règles gèle les fonds et les retraits pendant les vérifications.
+2. Se renseigner sur les autorisations à obtenir au Sénégal pour une collecte de dons : les mêmes conditions en laissent la responsabilité au marchand. **Non vérifié.**
+3. Compte **Live** vérifié par SasPay, ouvert aux **particuliers comme aux entreprises** (section 3 des conditions). La documentation technique ne détaille que le cas d'une entreprise (numéros RCCM et IFU).
+4. Vercel, environnement *Production* : `SASPAY_SECRET_KEY` et `SASPAY_WEBHOOK_SECRET` du compte Live, et `SASPAY_API_URL=https://api.saspay.me/api/v1`. **Redéployer** : la page de don est construite à l'avance.
+5. **Développeurs > Webhooks**, en Live : webhook vers `https://www.plantelemonde.com/api/webhooks/saspay`, événements `transaction.success`, `transaction.failed` et `transaction.cancelled`. Copier son secret : **il n'est montré qu'une fois**.
+6. Faire un petit don réel, vérifier le reçu et le tableau de bord SasPay. **C'est le premier essai du webhook.**
 
 Sur le site en ligne, l'adresse d'essai est **refusée** : un paiement d'essai y donnerait un reçu sans argent. Une clé d'essai sur l'adresse réelle, ou l'inverse, ferme aussi les dons. La raison est écrite dans les journaux (`payments.misconfigured`).
 
