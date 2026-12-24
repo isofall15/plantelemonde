@@ -257,6 +257,8 @@ describe("client SasPay", () => {
     expect(init).toMatchObject({ method: "POST", redirect: "error" });
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer sk_test_tres_secret");
     expect(JSON.parse(String(init.body))).toMatchObject({ amount: "5000.00", country: "SN", expires_at: "2027-01-01T00:00:00.000Z" });
+    // La personne paie exactement son don : les frais sont pris dessus.
+    expect(JSON.parse(String(init.body))).toMatchObject({ fee_charge_mode: "DEDUCTED" });
   });
 
   it("n'envoie pas de pays quand il n'y en a pas", async () => {

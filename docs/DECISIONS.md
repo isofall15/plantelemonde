@@ -863,3 +863,10 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** quand la devise payée diffère de la devise choisie (XOF et USD seulement), le don est confirmé si la page ouverte pour lui désigne la transaction, porte le montant choisi, et si le taux est entre 450 et 750 F pour un dollar. Le don et le reçu prennent le montant réellement payé ; `payment_transactions` garde le choix d'origine.
 - **Justification :** la page de SasPay laisse changer de moyen et coche Orange Money d'avance, même pour un don en dollars ; son API ne permet ni de l'interdire ni de bloquer la devise. Sans cela, des donateurs payaient sans recevoir de reçu. Aucun taux n'est publié en bac à sable : la fourchette n'arrête que l'aberrant.
 - **Source :** essai en bac à sable du 2026-12-24.
+
+## D-115 — Les frais de paiement sont pris sur le don
+
+- **Date :** 2026-12-24
+- **Décision :** le donateur paie exactement le montant choisi ; les frais sont retranchés de ce que PlanteleMonde reçoit (`DEDUCTED`). Le site l'indique à chaque ouverture de page, et le compte SasPay doit être réglé de même.
+- **Justification :** demande du porteur de projet, le 24 décembre 2026. Le reçu porte la somme donnée.
+- **Source :** docs.saspay.me, ouverture d'une page de paiement.

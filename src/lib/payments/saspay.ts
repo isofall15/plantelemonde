@@ -125,6 +125,9 @@ export async function createCheckoutSession(
     ...(request.country ? { country: request.country } : {}),
     metadata: request.metadata,
     expires_at: request.expiresAt.toISOString(),
+    // La personne paie exactement son don, les frais sont pris dessus. SasPay ignore ce champ en
+    // silence tant que le compte n'autorise pas l'API à choisir : le réglage du compte fait foi.
+    fee_charge_mode: "DEDUCTED",
   });
   if (!isTrustedCheckoutUrl(data.checkout_url, config)) {
     throw new AppError("SERVICE_UNAVAILABLE", { message: "SasPay : adresse de paiement inattendue" });

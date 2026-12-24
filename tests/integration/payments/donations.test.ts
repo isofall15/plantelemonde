@@ -165,6 +165,7 @@ describe("ouvrir un don", () => {
       amount: "10000.00",
       currency: "XOF",
       country: "SN",
+      fee_charge_mode: "DEDUCTED",
       customer_email: body.email,
       metadata: { tx_ref: ref },
     });
