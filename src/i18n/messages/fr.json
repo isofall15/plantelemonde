@@ -835,7 +835,8 @@
       "trees": "Mes arbres",
       "settings": "Réglages",
       "messages": "Messages",
-      "donations": "Dons"
+      "donations": "Dons",
+      "shops": "Boutiques"
     },
     "listen": "Écouter",
     "stopListening": "Arrêter l’écoute",
@@ -1011,6 +1012,115 @@
         "failed": "Non abouti",
         "anomaly": "À vérifier",
         "refunded": "Remboursé"
+      }
+    },
+    "shops": {
+      "pageTitle": "Mes boutiques",
+      "description": "Vos boutiques sur PlanteleMonde et leur abonnement.",
+      "title": "Mes boutiques",
+      "empty": "Vous n’avez pas encore de boutique.",
+      "open": "Ouvrir une boutique",
+      "price": "{price} par mois et par boutique. Aucun prélèvement automatique.",
+      "until": "Ouverte jusqu’au {date}",
+      "ended": "Abonnement terminé le {date}",
+      "manage": "Gérer",
+      "view": "Voir la page publique",
+      "back": "Toutes mes boutiques",
+      "newPageTitle": "Nouvelle boutique",
+      "newDescription": "Ouvrir une boutique sur PlanteleMonde.",
+      "managePageTitle": "Ma boutique",
+      "manageDescription": "Gérer la boutique et son abonnement.",
+      "edit": "Informations de la boutique",
+      "create": "Créer la boutique",
+      "save": "Enregistrer",
+      "saved": "Vos changements sont enregistrés.",
+      "conditions": {
+        "title": "Pour ouvrir une boutique",
+        "tree": "Avoir au moins un arbre approuvé",
+        "plant": "Planter un arbre",
+        "waiting": "Un arbre déclaré compte dès que notre équipe l’a approuvé.",
+        "limit": "Vous avez atteint le maximum de {max, number} boutiques. Fermez-en une pour en ouvrir une autre.",
+        "rules": "{max, number} boutiques au plus, et une seule par ville."
+      },
+      "state": {
+        "draft": "Pas encore ouverte",
+        "active": "Ouverte",
+        "expiring": "Expire bientôt",
+        "expired": "Abonnement expiré",
+        "moderated": "Suspendue",
+        "closed": "Fermée"
+      },
+      "alert": {
+        "draft": "Payez un mois d’abonnement pour que tout le monde voie votre boutique.",
+        "expiring": "Votre abonnement se termine le {date}. Renouvelez-le pour rester visible.",
+        "expired": "Votre boutique n’est plus visible. Renouvelez l’abonnement pour la rouvrir : rien n’a été effacé.",
+        "moderated": "Notre équipe a suspendu cette boutique. Écrivez-nous pour en savoir plus.",
+        "closed": "Cette boutique est fermée définitivement."
+      },
+      "fields": {
+        "logo": "Logo de la boutique (facultatif)",
+        "logoAlt": "Logo de la boutique",
+        "chooseLogo": "Choisir une image",
+        "changeLogo": "Changer l’image",
+        "name": "Nom de la boutique",
+        "description": "Ce que vous vendez",
+        "country": "Pays",
+        "countryChoose": "Choisissez un pays",
+        "city": "Ville ou village",
+        "address": "Adresse ou repère",
+        "dialCode": "Indicatif",
+        "phone": "Téléphone (WhatsApp)",
+        "phoneHint": "Ce numéro, l’adresse et la description sont visibles de tout le monde quand la boutique est ouverte."
+      },
+      "validation": {
+        "required": "Ce champ est obligatoire.",
+        "tooShort": "Au moins {min, number} caractères.",
+        "tooLong": "Au plus {max, number} caractères.",
+        "phoneInvalid": "Ce numéro n’existe pas. Vérifiez l’indicatif et les chiffres."
+      },
+      "errors": {
+        "logo": "Cette image ne peut pas être utilisée. Choisissez-en une autre.",
+        "network": "Pas de connexion. Réessayez quand le réseau revient.",
+        "treeRequired": "Il faut au moins un arbre approuvé pour ouvrir une boutique.",
+        "limit": "Vous avez déjà {max, number} boutiques.",
+        "locality": "Vous avez déjà une boutique dans cette ville.",
+        "rateLimited": "Trop d’essais. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+        "generic": "Cela n’a pas marché. Réessayez."
+      },
+      "subscription": {
+        "title": "Abonnement",
+        "price": "{price} pour un mois, soit {euros}.",
+        "manual": "Aucun prélèvement automatique : vous payez quand vous le décidez.",
+        "early": "Un renouvellement avant la fin ajoute un mois à la période en cours.",
+        "pay": "Payer un mois",
+        "renew": "Renouveler pour un mois",
+        "soon": "Les abonnements ouvrent bientôt.",
+        "waiting": "Nous attendons la confirmation du paiement…",
+        "slow": "La confirmation prend plus de temps que prévu. La boutique ouvrira dès qu’elle arrive.",
+        "succeeded": "Paiement confirmé. Merci !",
+        "failed": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
+        "review": "Votre paiement doit être vérifié. Notre équipe va le regarder et vous contacter."
+      },
+      "history": {
+        "title": "Paiements",
+        "period": "Du {start} au {end}",
+        "older": "Paiements plus anciens",
+        "newer": "Paiements plus récents",
+        "status": {
+          "pending": "En attente",
+          "active": "Payé",
+          "expired": "Payé",
+          "cancelled": "Non abouti"
+        }
+      },
+      "close": {
+        "button": "Fermer la boutique",
+        "title": "Fermer définitivement ?",
+        "description": "La boutique disparaît pour tout le monde. Elle ne pourra pas être rouverte, et le mois payé n’est pas remboursé.",
+        "confirm": "Oui, la fermer",
+        "cancel": "Annuler",
+        "closeDialog": "Fermer la fenêtre",
+        "failed": "La boutique n’a pas pu être fermée. Réessayez."
       }
     }
   },
@@ -1296,7 +1406,16 @@
       "unreadable": "La clé remise avec ce signalement n’ouvre pas ce message."
     }
   },
-  "marketplace": {},
+  "marketplace": {
+    "shop": {
+      "call": "Appeler",
+      "whatsapp": "Écrire sur WhatsApp",
+      "whatsappMessage": "Bonjour, j’ai vu votre boutique « {shop} » sur PlanteleMonde.",
+      "products": "Les produits arrivent bientôt.",
+      "contact": "Contacter la boutique",
+      "logoAlt": "Logo de {shop}"
+    }
+  },
   "legal": {
     "draft": "Version provisoire, en cours de validation.",
     "updated": "Dernière mise à jour : {date}",

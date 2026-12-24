@@ -1,4 +1,4 @@
-import { HeartHandshake, LayoutDashboard, Mail, Settings, TreeDeciduous } from "lucide-react";
+import { HeartHandshake, LayoutDashboard, Mail, Settings, Store, TreeDeciduous } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -9,13 +9,14 @@ import { cn } from "@/lib/utils/cn";
 
 import { KeySetup } from "./key-setup";
 
-export type DashboardSection = "overview" | "trees" | "messages" | "donations" | "settings";
+export type DashboardSection = "overview" | "trees" | "messages" | "donations" | "shops" | "settings";
 
 const sections = [
   { id: "overview", href: "/dashboard", icon: LayoutDashboard },
   { id: "trees", href: "/dashboard/plantations", icon: TreeDeciduous },
   ...(features.messaging ? ([{ id: "messages", href: "/dashboard/messages", icon: Mail }] as const) : []),
   { id: "donations", href: "/dashboard/dons", icon: HeartHandshake },
+  { id: "shops", href: "/dashboard/boutiques", icon: Store },
   { id: "settings", href: "/dashboard/parametres", icon: Settings },
 ] as const;
 
@@ -24,7 +25,7 @@ function DashboardNav({ current }: { current: DashboardSection | undefined }) {
 
   return (
     <nav aria-label={t("label")}>
-      {/* Sur téléphone, cinq libellés ne tiennent pas de front : trois par rangée, puis le reste. */}
+      {/* Sur téléphone, les libellés ne tiennent pas tous de front : trois par rangée. */}
       <ul className="flex flex-wrap gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
         {sections.map(({ id, href, icon: Icon }) => (
           <li key={id} className="flex grow basis-1/4 sm:basis-0">

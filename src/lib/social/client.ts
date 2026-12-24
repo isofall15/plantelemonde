@@ -22,7 +22,13 @@ type Body = {
 
 export async function socialRequest<T>(
   path: string,
-  options: { method?: "GET" | "POST" | "DELETE"; body?: object; signal?: AbortSignal; fetcher?: typeof fetch } = {},
+  options: {
+    method?: "GET" | "POST" | "PATCH" | "DELETE";
+    /** Un objet part en JSON ; un `FormData`, tel quel, avec son fichier. */
+    body?: object;
+    signal?: AbortSignal;
+    fetcher?: typeof fetch;
+  } = {},
 ): Promise<SocialResult<T>> {
   const { method = "GET", body, signal, fetcher = fetch } = options;
   try {
@@ -31,7 +37,12 @@ export async function socialRequest<T>(
       credentials: "same-origin",
       cache: "no-store",
       ...(signal ? { signal } : {}),
-      ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+      // Pour un envoi avec fichier, le navigateur écrit lui-même le type et ses séparateurs.
+      ...(body instanceof FormData
+        ? { body }
+        : body
+          ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+          : {}),
     });
     const answer = (await response.json()) as Body;
     if (response.ok && "data" in answer) return { ok: true, data: answer.data as T };

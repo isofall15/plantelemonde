@@ -9,3 +9,6 @@ export const AVATAR_BUCKET = "avatars";
 
 /** Logos des partenaires. */
 export const PARTNER_LOGO_BUCKET = "partner-logos";
+
+/** Logos des boutiques. */
+export const SHOP_LOGO_BUCKET = "shop-logos";

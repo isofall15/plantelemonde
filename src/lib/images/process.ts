@@ -3,6 +3,7 @@ import "server-only";
 import sharp, { type Metadata } from "sharp";
 
 import { avatarLimits, plantationLimits } from "@/constants/limits";
+import { shopLimits } from "@/constants/shops";
 import type { Coordinates } from "@/lib/geolocation/plantation-checks";
 import { AppError } from "@/lib/security/errors";
 
@@ -99,6 +100,26 @@ export async function processAvatar(bytes: Uint8Array): Promise<Buffer> {
       .autoOrient()
       .resize(avatarLimits.size, avatarLimits.size, { fit: "cover" })
       .webp({ quality: 80 })
+      .toBuffer();
+  } catch (error) {
+    throw refuse("image corrompue", error);
+  }
+}
+
+/**
+ * Contrôle un logo de boutique et le ré-encode en un carré WebP. Le logo entier est gardé, sur
+ * fond blanc : rogner couperait le nom écrit dessus. Aucune métadonnée ne passe.
+ */
+export async function processLogo(bytes: Uint8Array): Promise<Buffer> {
+  const { open } = await openChecked(bytes, shopLimits.logoMaxBytes);
+  const white = { r: 255, g: 255, b: 255, alpha: 1 };
+
+  try {
+    return await open()
+      .autoOrient()
+      .resize(shopLimits.logoSize, shopLimits.logoSize, { fit: "contain", background: white })
+      .flatten({ background: white })
+      .webp({ quality: 85 })
       .toBuffer();
   } catch (error) {
     throw refuse("image corrompue", error);

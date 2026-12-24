@@ -216,7 +216,7 @@ describe("le reçu par e-mail", () => {
 
   it("alerte l'équipe sans aucune donnée du donateur", async () => {
     const send = vi.fn<(mail: { to: string; text: string; subject: string }) => Promise<void>>(async () => {});
-    const alert = { txRef: details.txRef, reason: "montant différent", expected: "5 000", received: "50" };
+    const alert = { kind: "donation" as const, txRef: details.txRef, reason: "montant différent", expected: "5 000", received: "50" };
 
     await alertTeam(alert, { send });
     vi.stubEnv("CONTACT_NOTIFICATION_TO", "tresorerie@example.test");

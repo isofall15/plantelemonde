@@ -41,6 +41,16 @@ describe("appels aux routes", () => {
     );
   });
 
+  it("envoie un formulaire avec fichier tel quel : le navigateur écrit son type", async () => {
+    const fetcher = vi.fn().mockResolvedValue(Response.json({ data: null }));
+    const body = new FormData();
+
+    await socialRequest("/api/shops", { method: "PATCH", body, fetcher });
+
+    expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: "PATCH", body });
+    expect(fetcher.mock.calls[0]![1]).not.toHaveProperty("headers");
+  });
+
   it("rend le code du refus et le délai à attendre", async () => {
     answers(429, { error: { code: "RATE_LIMITED", retryAfterSeconds: 60 } });
     expect(await socialRequest("/x")).toEqual({ ok: false, code: "RATE_LIMITED", retryAfterSeconds: 60 });

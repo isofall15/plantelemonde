@@ -835,7 +835,8 @@
       "trees": "My trees",
       "settings": "Settings",
       "messages": "Messages",
-      "donations": "Donations"
+      "donations": "Donations",
+      "shops": "Shops"
     },
     "listen": "Listen",
     "stopListening": "Stop listening",
@@ -1011,6 +1012,115 @@
         "failed": "Not completed",
         "anomaly": "Being checked",
         "refunded": "Refunded"
+      }
+    },
+    "shops": {
+      "pageTitle": "My shops",
+      "description": "Your shops on PlanteleMonde and their subscription.",
+      "title": "My shops",
+      "empty": "You do not have a shop yet.",
+      "open": "Open a shop",
+      "price": "{price} per month and per shop. Nothing is charged automatically.",
+      "until": "Open until {date}",
+      "ended": "Subscription ended on {date}",
+      "manage": "Manage",
+      "view": "See the public page",
+      "back": "All my shops",
+      "newPageTitle": "New shop",
+      "newDescription": "Open a shop on PlanteleMonde.",
+      "managePageTitle": "My shop",
+      "manageDescription": "Manage the shop and its subscription.",
+      "edit": "Shop details",
+      "create": "Create the shop",
+      "save": "Save",
+      "saved": "Your changes are saved.",
+      "conditions": {
+        "title": "To open a shop",
+        "tree": "Have at least one approved tree",
+        "plant": "Plant a tree",
+        "waiting": "A declared tree counts as soon as our team has approved it.",
+        "limit": "You have reached the maximum of {max, number} shops. Close one to open another.",
+        "rules": "{max, number} shops at most, and only one per town."
+      },
+      "state": {
+        "draft": "Not open yet",
+        "active": "Open",
+        "expiring": "Ends soon",
+        "expired": "Subscription expired",
+        "moderated": "Suspended",
+        "closed": "Closed"
+      },
+      "alert": {
+        "draft": "Pay one month of subscription so that everyone can see your shop.",
+        "expiring": "Your subscription ends on {date}. Renew it to stay visible.",
+        "expired": "Your shop is no longer visible. Renew the subscription to reopen it: nothing has been deleted.",
+        "moderated": "Our team has suspended this shop. Write to us to find out more.",
+        "closed": "This shop is closed for good."
+      },
+      "fields": {
+        "logo": "Shop logo (optional)",
+        "logoAlt": "Shop logo",
+        "chooseLogo": "Choose a picture",
+        "changeLogo": "Change the picture",
+        "name": "Shop name",
+        "description": "What you sell",
+        "country": "Country",
+        "countryChoose": "Choose a country",
+        "city": "Town or village",
+        "address": "Address or landmark",
+        "dialCode": "Code",
+        "phone": "Phone (WhatsApp)",
+        "phoneHint": "This number, the address and the description are visible to everyone while the shop is open."
+      },
+      "validation": {
+        "required": "This field is required.",
+        "tooShort": "At least {min, number} characters.",
+        "tooLong": "At most {max, number} characters.",
+        "phoneInvalid": "This number does not exist. Check the country code and the digits."
+      },
+      "errors": {
+        "logo": "This picture cannot be used. Choose another one.",
+        "network": "No connection. Try again when the network is back.",
+        "treeRequired": "You need at least one approved tree to open a shop.",
+        "limit": "You already have {max, number} shops.",
+        "locality": "You already have a shop in this town.",
+        "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+        "generic": "That did not work. Please try again."
+      },
+      "subscription": {
+        "title": "Subscription",
+        "price": "{price} for one month, that is {euros}.",
+        "manual": "Nothing is charged automatically: you pay when you decide to.",
+        "early": "Renewing before the end adds one month to the current period.",
+        "pay": "Pay one month",
+        "renew": "Renew for one month",
+        "soon": "Subscriptions open soon.",
+        "waiting": "We are waiting for the payment confirmation…",
+        "slow": "The confirmation is taking longer than expected. The shop will open as soon as it arrives.",
+        "succeeded": "Payment confirmed. Thank you!",
+        "failed": "The payment did not go through. You can try again.",
+        "review": "Your payment needs to be checked. Our team will look at it and contact you."
+      },
+      "history": {
+        "title": "Payments",
+        "period": "From {start} to {end}",
+        "older": "Older payments",
+        "newer": "Newer payments",
+        "status": {
+          "pending": "Pending",
+          "active": "Paid",
+          "expired": "Paid",
+          "cancelled": "Not completed"
+        }
+      },
+      "close": {
+        "button": "Close the shop",
+        "title": "Close for good?",
+        "description": "The shop disappears for everyone. It cannot be reopened, and the paid month is not refunded.",
+        "confirm": "Yes, close it",
+        "cancel": "Cancel",
+        "closeDialog": "Close the window",
+        "failed": "The shop could not be closed. Please try again."
       }
     }
   },
@@ -1296,7 +1406,16 @@
       "unreadable": "The key sent with this report does not open this message."
     }
   },
-  "marketplace": {},
+  "marketplace": {
+    "shop": {
+      "call": "Call",
+      "whatsapp": "Write on WhatsApp",
+      "whatsappMessage": "Hello, I saw your shop “{shop}” on PlanteleMonde.",
+      "products": "Products are coming soon.",
+      "contact": "Contact the shop",
+      "logoAlt": "Logo of {shop}"
+    }
+  },
   "legal": {
     "draft": "Draft version, awaiting approval.",
     "updated": "Last updated: {date}",

@@ -153,6 +153,11 @@ describe("pages provisoires", () => {
       "/galerie/arbre/[id]",
       "/profil",
       "/profil/[id]",
+      // Les boutiques (testées dans shops/) ; « /boutique », leur liste, reste à construire.
+      "/boutique/[id]",
+      "/dashboard/boutiques",
+      "/dashboard/boutiques/nouvelle",
+      "/dashboard/boutiques/[id]",
     ]);
     const declared = Object.keys(routing.pathnames).filter((path) => !built.has(path));
 

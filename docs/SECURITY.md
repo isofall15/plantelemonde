@@ -275,6 +275,8 @@ La personne la demande depuis ses réglages et redonne son mot de passe. C’est
 |---|---|
 | Adresse e-mail, mot de passe, sessions, profil, rôles, notifications | Effacés |
 | Photo de profil | Effacée |
+| Boutiques : nom, adresse, téléphone, description, logo | Boutiques fermées, coordonnées effacées |
+| Abonnements et paiements de boutique | Gardés, sans lien avec une personne : comptabilité |
 | Arbres en attente, refusés ou signalés, avec leurs photos et leur historique | Effacés |
 | Arbres approuvés : espèce (y compris le nom saisi sous « Autre »), pays, continent, date de plantation | Gardés, sans auteur. Ils restent comptés |
 | Arbres approuvés : message, ville, précision GPS, note de modération, raisons de vérifier, historique, identifiant d’envoi | Effacés |
@@ -286,7 +288,7 @@ Déroulé :
 
 1. Le serveur copie les photos gardées sous leurs nouveaux noms. Une copie qui échoue arrête tout.
 2. `delete_account`, réservée à la clé Service Role, fait tout le reste en base en une transaction. Si un arbre a été approuvé entre-temps, elle refuse et rien n’a changé.
-3. Le serveur efface les dossiers du compte dans les trois buckets. Un échec ici est journalisé : le compte est déjà supprimé, les fichiers sont à retirer à la main.
+3. Le serveur efface les dossiers du compte dans les quatre buckets. Un échec ici est journalisé : le compte est déjà supprimé, les fichiers sont à retirer à la main.
 
 Ce que la règle ne fait pas : une photo d’arbre approuvé peut montrer la personne elle-même, ou un lieu reconnaissable. Elle reste ; la faire retirer se demande à plantelemonde@gmail.com. Les sauvegardes de la base gardent les données le temps de leur conservation.
 
@@ -558,3 +560,19 @@ Seul le serveur écrit, avec la clé de service.
 **Anti-abus :** Turnstile, 20 ouvertures par heure et par adresse IP, 10 par adresse e-mail.
 
 **Limites connues :** le rattachement d'un paiement (D-111) interroge au plus 25 pages de paiement récentes : au-delà, ce serait un paiement non rattaché, journalisé et à reprendre à la main. Quand l'e-mail d'un reçu échoue, le webhook répond en erreur et SasPay le représente cinq fois en deux heures ; après cela, l'e-mail ne repart plus, mais le reçu reste lisible par le lien et dans « Mes dons ». Le jeton d'un lien signé figure dans l'adresse, donc dans l'historique du navigateur et les journaux de Vercel : il n'ouvre que l'état et le reçu d'un seul don, pendant trente jours.
+
+## 22. Boutiques et abonnements (Prompt 22)
+
+| Règle | Où elle est appliquée |
+|---|---|
+| Ouvrir demande un compte actif et un arbre approuvé | `can_open_shop`, dans la politique RLS d'insertion et dans le service |
+| Cinq boutiques, une par ville | Déclencheur et index unique |
+| La personne ne change ni le statut, ni le logo, ni l'abonnement | Droits par colonne ; aucun droit d'écriture sur `shop_subscriptions` |
+| Le public ne voit que les boutiques payées | Vue `public_shops`, sur `is_shop_active` |
+| Montant et devise | Serveur seul ; vérifiés chez SasPay puis en base |
+| Logo | Contrôlé, ré-encodé en WebP sans métadonnées, déposé par le serveur ; bucket public sans écriture du navigateur |
+| Tâche du jour | `auth: "cron"`, permise sous `/api/cron/` seulement ; comparaison du secret à temps constant |
+
+**Public par nature :** le nom, l'adresse, la ville, le numéro de téléphone et la description d'une boutique ouverte. Le formulaire le dit avant l'envoi.
+
+**Pas fait :** les pages légales et la politique de confidentialité ne parlent pas encore des boutiques ; à compléter et à faire accepter par le porteur de projet avant d'ouvrir les abonnements en Live.

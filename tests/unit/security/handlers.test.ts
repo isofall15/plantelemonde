@@ -53,6 +53,7 @@ describe("withApi", () => {
     "POST /api/trees/[id]": { auth: "user", roles: ["moderator", "admin"], rateLimit },
     "POST /api/public-form": { auth: "public", rateLimit },
     "POST /api/webhooks/paiement": { auth: "webhook", rateLimit },
+    "GET /api/cron/tache": { auth: "cron", rateLimit },
   });
 
   const context = (params: Record<string, string> = {}) => ({ params: Promise.resolve(params) });
@@ -432,6 +433,31 @@ describe("withApi", () => {
 
       expect((await audited(post("{}"), context())).status).toBe(409);
       expect(recordAudit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("tâche planifiée", () => {
+    const run = api({ route: "GET /api/cron/tache" }, async () => ({ data: "faite" }));
+    const call = (authorization?: string) =>
+      new Request("http://localhost:3000/api/cron/tache", { headers: authorization ? { authorization } : {} });
+
+    beforeEach(() => {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+      vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "cle-de-test");
+      vi.stubEnv("IP_HASH_SALT", "sel-de-test-unitaire");
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it("s'exécute avec le secret, sans session ni Origin", async () => {
+      vi.stubEnv("CRON_SECRET", "secret-de-tache-planifiee");
+      expect((await run(call("Bearer secret-de-tache-planifiee"), context())).status).toBe(200);
+    });
+
+    it.each([undefined, "Bearer autre-secret-de-tache", "secret-de-tache-planifiee"])("refuse %s", async (authorization) => {
+      vi.stubEnv("CRON_SECRET", "secret-de-tache-planifiee");
+      expect((await run(call(authorization), context())).status).toBe(401);
     });
   });
 

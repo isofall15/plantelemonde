@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AvatarEditor } from "@/components/dashboard/avatar-editor";
 import messages from "@/i18n/messages/fr.json";
-import { squareAvatar } from "@/lib/utils/avatar-image";
+import { squareAvatar, squareLogo } from "@/lib/utils/avatar-image";
 
 const t = messages.dashboard;
 
@@ -64,6 +64,22 @@ describe("préparation de la photo", () => {
     fakeBrowser(options);
 
     expect(await squareAvatar(file)).toBeNull();
+  });
+});
+
+describe("préparation d'un logo", () => {
+  it("garde l'image entière au milieu d'un carré de 512 px", async () => {
+    const { drawImage } = fakeBrowser();
+
+    expect((await squareLogo(file))?.type).toBe("image/webp");
+    // 1600 × 1200 tient en 512 × 384, centré.
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 64, 512, 384);
+  });
+
+  it("une image illisible : rien", async () => {
+    fakeBrowser({ readable: false });
+
+    expect(await squareLogo(file)).toBeNull();
   });
 });
 

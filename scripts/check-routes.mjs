@@ -118,6 +118,9 @@ function checkRouteFile({ path, code }, apiRoutes, seen, errors) {
         errors.push(`${where} : « ${expected} » n'est pas déclarée dans apiRoutes (${policyFile})`);
         continue;
       }
+      if (apiRoutes[expected].auth === "cron" && !url.startsWith("/api/cron/")) {
+        errors.push(`${where} : auth "cron" n'est permise que sous /api/cron/`);
+      }
       if (apiRoutes[expected].auth === "webhook") {
         if (!url.startsWith("/api/webhooks/")) {
           errors.push(`${where} : auth "webhook" n'est permise que sous /api/webhooks/`);

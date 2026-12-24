@@ -870,3 +870,34 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** le donateur paie exactement le montant choisi ; les frais sont retranchés de ce que PlanteleMonde reçoit (`DEDUCTED`). Le site l'indique à chaque ouverture de page, et le compte SasPay doit être réglé de même.
 - **Justification :** demande du porteur de projet, le 24 décembre 2026. Le reçu porte la somme donnée.
 - **Source :** docs.saspay.me, ouverture d'une page de paiement.
+
+## D-116 — Abonnement : 5 € débités en francs CFA
+
+- **Date :** 2026-12-24
+- **Décision :** un mois d'abonnement de boutique coûte 5 €, demandés à SasPay en francs CFA au taux fixe de 655,957 F pour 1 €, soit **3 280 F CFA**. Le serveur seul fixe le montant. Une carte bancaire voit la page de SasPay le convertir en dollars : la règle de D-114 s'applique.
+- **Justification :** le porteur de projet a ramené le prix de 10 € à 5 € dans `prompts/P22.md`, qui l'emporte sur le cahier des charges (mis à jour). SasPay n'encaisse pas l'euro.
+- **Source :** `prompts/P22.md` ; docs.saspay.me, relu le 2026-12-24.
+
+## D-117 — Renouvellement à la main, avec deux rappels
+
+- **Date :** 2026-12-24
+- **Décision :** rien n'est prélevé automatiquement. La personne paie chaque mois ; un paiement fait avant l'échéance ajoute un mois après la période en cours. Un courriel part 7 jours puis 1 jour avant la fin (dès 36 heures avant, la tâche ne passant qu'une fois par jour).
+- **Justification :** SasPay ne propose ni abonnement, ni mandat, ni carte enregistrée, et Mobile Money demande une validation du payeur à chaque débit (`docs/PAYMENTS.md`, section 5).
+
+## D-118 — Boutiques : qui est vendeur, et ce que la modération fait
+
+- **Date :** 2026-12-24
+- **Décision :** une boutique neuve est un brouillon, invisible. Le rôle `seller` est donné à l'activation de la première boutique et retiré quand la dernière boutique qui a été active est fermée ; une simple expiration ne le retire pas. Une boutique fermée le reste, et libère sa place parmi les cinq et sa localité. Renouveler demande les mêmes conditions qu'ouvrir : un compte actif et un arbre approuvé. Une boutique suspendue par la modération ne se ferme pas, et payer ne la rétablit pas. La localité se compare sans accents, espaces ni ponctuation. À la suppression d'un compte, ses boutiques sont fermées et leurs coordonnées effacées ; l'historique des paiements reste.
+- **Justification :** une boutique échue se rouvre en payant : lui retirer son rôle obligerait à le redonner. L'écran de modération vient avec le Prompt 24 ; en attendant, `docs/RUNBOOK.md`, section 12.
+
+## D-119 — Tâche du jour : Vercel Cron, et une vérité qui n'en dépend pas
+
+- **Date :** 2026-12-24
+- **Décision :** `vercel.json` appelle `GET /api/cron/subscriptions` une fois par jour, avec `Authorization: Bearer CRON_SECRET`. Elle met les statuts à jour et envoie les rappels. La visibilité d'une boutique se calcule à la lecture, sur la date d'expiration (`is_shop_active`) : une tâche en panne ne laisse rien d'échu en ligne.
+- **Justification :** une seule tâche, qui a besoin du service d'e-mail de l'application ; `pg_cron` ne sait pas l'appeler sans extension ni secret en base.
+
+## D-120 — `libphonenumber-js` : valider les numéros, sur le serveur seulement
+
+- **Date :** 2026-12-24
+- **Décision :** ajouter `libphonenumber-js`, version `min`, importée par un fichier `server-only`. Elle vérifie les numéros et donne l'indicatif de chaque pays ; le navigateur reçoit la liste toute faite dans la page, sans la bibliothèque.
+- **Justification :** demandée par `prompts/P22.md`. Les longueurs et préfixes de plus de 200 pays ne se recopient pas à la main. Aucun poids ajouté au JavaScript du navigateur.

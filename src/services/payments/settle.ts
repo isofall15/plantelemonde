@@ -1,9 +1,11 @@
 import "server-only";
 
-// La seule porte vers « don réussi ». Le serveur lit la transaction chez SasPay, puis la base
-// compare et écrit, sous verrou. Ni le navigateur ni le contenu d'un webhook n'y suffisent.
+// La seule porte vers « paiement réussi », pour les dons comme pour les abonnements de boutique.
+// Le serveur lit la transaction chez SasPay, puis la base compare et écrit, sous verrou. Ni le
+// navigateur ni le contenu d'un webhook n'y suffisent.
 
 import { donationLimits } from "@/constants/limits";
+import { subscriptionRules } from "@/constants/shops";
 import { getSaspayConfig, type SaspayConfig } from "@/lib/payments/config";
 import { isPlausibleConversion, type Money } from "@/lib/payments/conversion";
 import { formatMoney } from "@/lib/payments/money";
@@ -12,27 +14,60 @@ import { recordAudit } from "@/lib/security/audit";
 import { AppError } from "@/lib/security/errors";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { WebhookEvent } from "@/lib/validations/donation";
+import { subscriptionTarget } from "@/services/subscriptions/target";
 
 import { alertTeam, sendReceipt } from "./emails";
+import type { Outcome, PaymentKind, PaymentTarget } from "./target";
 
-export type Outcome =
-  | "succeeded"
-  | "failed"
-  | "anomaly"
-  | "duplicate_payment"
-  | "pending"
-  | "unchanged"
-  | "unknown"
-  | "ignored";
+export type { Outcome } from "./target";
 
-/** Dons récents interrogés chez SasPay pour rattacher un paiement annoncé. */
+/** Paiements récents interrogés chez SasPay pour rattacher une transaction annoncée. */
 const MAX_CANDIDATES = 25;
 const CANDIDATE_HOURS = 48;
 
+const donationTarget: PaymentTarget = {
+  entity: "donation",
+  rpc: "settle_donation",
+  label: "don",
+
+  async load(txRef) {
+    const { data, error } = await createAdminSupabase()
+      .from("donations")
+      .select("id, amount_minor, currency")
+      .eq("tx_ref", txRef)
+      .maybeSingle();
+    if (error) throw new AppError("INTERNAL", { cause: error });
+    return data && { id: data.id, amountMinor: data.amount_minor, currency: data.currency };
+  },
+
+  // « unchanged » sur un paiement réussi : un rejeu du webhook réessaie un reçu qui n'avait pas pu
+  // partir.
+  async followUp(id, outcome, paid) {
+    const due = outcome === "succeeded" || (outcome === "unchanged" && paid);
+    return !due || (await sendReceipt(id)) !== false;
+  },
+
+  async abandon(id) {
+    await createAdminSupabase().from("donations").update({ status: "failed" }).eq("id", id).eq("status", "pending");
+  },
+};
+
+const targets: Readonly<Record<PaymentKind, PaymentTarget>> = {
+  donation: donationTarget,
+  subscription: subscriptionTarget,
+};
+
+/** Ce qui part à l'équipe quand l'argent reçu ne correspond pas à ce qui était attendu. */
+function alertReason(outcome: Outcome, label: string): string | null {
+  if (outcome === "anomaly") return "montant ou devise différents";
+  if (outcome === "duplicate_payment") return `second paiement pour un même ${label}`;
+  return outcome === "closed_shop" ? "paiement pour une boutique fermée" : null;
+}
+
 /**
  * La devise payée n'est pas celle choisie sur le site : la personne a changé de moyen chez SasPay.
- * La conversion n'est admise que si la page ouverte pour ce don désigne bien cette transaction,
- * porte toujours le montant choisi, et que le taux est plausible.
+ * La conversion n'est admise que si la page ouverte pour ce paiement désigne bien cette
+ * transaction, porte toujours le montant demandé, et que le taux est plausible.
  */
 async function isSessionConversion(
   config: SaspayConfig,
@@ -61,23 +96,21 @@ async function isSessionConversion(
 
 async function settle(
   config: SaspayConfig,
+  target: PaymentTarget,
   txRef: string,
   verified: VerifiedTransaction,
   network: string | null,
   headers: Headers,
 ) {
-  const admin = createAdminSupabase();
-  // Lu avant l'écriture : c'est le montant choisi sur le site, qu'une conversion va remplacer.
-  const donation = await admin.from("donations").select("id, amount_minor, currency").eq("tx_ref", txRef).maybeSingle();
-  if (donation.error) throw new AppError("INTERNAL", { cause: donation.error });
-  const chosen = donation.data && { amountMinor: donation.data.amount_minor, currency: donation.data.currency };
+  // Lu avant l'écriture : c'est le montant demandé, qu'une conversion va remplacer.
+  const chosen = await target.load(txRef);
   const converted = chosen !== null && (await isSessionConversion(config, txRef, chosen, verified));
 
-  const settled = await admin.rpc("settle_donation", {
+  const settled = await createAdminSupabase().rpc(target.rpc, {
     p_tx_ref: txRef,
     p_transaction_id: verified.id,
     p_status: verified.status,
-    // Un montant ou une devise illisibles ne correspondent à rien : anomalie, jamais de reçu.
+    // Un montant ou une devise illisibles ne correspondent à rien : anomalie, rien n'est accordé.
     p_amount_minor: verified.amountMinor ?? 0,
     p_currency: verified.currency ?? "",
     p_method: verified.method ?? network ?? "",
@@ -87,14 +120,13 @@ async function settle(
   if (settled.error) throw new AppError("INTERNAL", { cause: settled.error });
   const outcome = settled.data as Outcome;
 
-  if (!donation.data || !chosen) return { outcome, receiptFailed: false };
-  const { id } = donation.data;
+  if (!chosen) return { outcome, followedUp: true };
 
-  if (outcome === "succeeded" || outcome === "failed" || outcome === "anomaly" || outcome === "duplicate_payment") {
+  if (outcome !== "pending" && outcome !== "unchanged" && outcome !== "unknown") {
     await recordAudit({
-      action: `donation.${outcome}`,
-      entity: "donation",
-      entityId: id,
+      action: `${target.entity}.${outcome}`,
+      entity: target.entity,
+      entityId: chosen.id,
       actorId: null,
       headers,
       metadata: {
@@ -106,45 +138,48 @@ async function settle(
       },
     });
   }
-  if (outcome === "anomaly" || outcome === "duplicate_payment") {
+  const reason = alertReason(outcome, target.label);
+  if (reason) {
     await alertTeam({
+      kind: target.entity,
       txRef,
-      reason: outcome === "anomaly" ? "montant ou devise différents" : "second paiement pour un même don",
+      reason,
       expected: formatMoney(chosen.amountMinor, chosen.currency, "fr"),
       received: `${verified.payload.requested_amount ?? "?"} ${verified.currency ?? "?"}`,
     });
   }
-  // « unchanged » : un rejeu du webhook réessaie un reçu qui n'avait pas pu partir.
-  const receiptDue = outcome === "succeeded" || (outcome === "unchanged" && verified.status === "SUCCESS");
-  return { outcome, receiptFailed: receiptDue && (await sendReceipt(id)) === false };
+  return { outcome, followedUp: await target.followUp(chosen.id, outcome, verified.status === "SUCCESS") };
 }
 
 /**
- * Le don auquel appartient une transaction. La documentation de SasPay n'y annonce ni notre
+ * Le paiement auquel appartient une transaction. La documentation de SasPay n'y annonce ni notre
  * référence ni la page de paiement : on interroge les pages ouvertes récemment, et seule celle qui
  * désigne cette transaction fait foi.
  */
-async function findDonation(config: SaspayConfig, verified: VerifiedTransaction): Promise<string | null> {
+async function findPayment(
+  config: SaspayConfig,
+  verified: VerifiedTransaction,
+): Promise<{ txRef: string; kind: PaymentKind } | null> {
   const admin = createAdminSupabase();
   const known = await admin
     .from("payment_transactions")
-    .select("tx_ref")
+    .select("tx_ref, kind")
     .eq("provider_transaction_id", verified.id)
     .maybeSingle();
   if (known.error) throw new AppError("INTERNAL", { cause: known.error });
-  if (known.data) return known.data.tx_ref;
+  if (known.data) return { txRef: known.data.tx_ref, kind: known.data.kind };
 
   const recent = await admin
     .from("payment_transactions")
-    .select("tx_ref, provider_session_id, expected_amount_minor, currency, status")
+    .select("tx_ref, kind, provider_session_id, expected_amount_minor, currency, status")
     .not("provider_session_id", "is", null)
     .gt("created_at", new Date(Date.now() - CANDIDATE_HOURS * 3600 * 1000).toISOString())
     .order("created_at", { ascending: false })
     .limit(200);
   if (recent.error) throw new AppError("INTERNAL", { cause: recent.error });
 
-  const hint = /DON-[A-Z0-9]{16}/.exec(verified.description)?.[0];
-  // La référence du libellé d'abord, puis le même montant, puis les dons encore ouverts.
+  const hint = /(?:DON|SUB)-[A-Z0-9]{16}/.exec(verified.description)?.[0];
+  // La référence du libellé d'abord, puis le même montant, puis les paiements encore ouverts.
   const rank = (row: (typeof recent.data)[number]) =>
     (row.tx_ref === hint ? 4 : 0) +
     (row.expected_amount_minor === verified.amountMinor && row.currency === verified.currency ? 2 : 0) +
@@ -154,7 +189,7 @@ async function findDonation(config: SaspayConfig, verified: VerifiedTransaction)
   for (const candidate of candidates) {
     if (!candidate.provider_session_id) continue;
     const state = await getCheckoutState(config, candidate.provider_session_id);
-    if (state.transactionId === verified.id) return candidate.tx_ref;
+    if (state.transactionId === verified.id) return { txRef: candidate.tx_ref, kind: candidate.kind };
   }
   return null;
 }
@@ -172,8 +207,8 @@ export async function handleWebhook(
   if (!config) throw new AppError("SERVICE_UNAVAILABLE", { message: "SasPay n'est pas configuré" });
 
   const verified = await verifyTransaction(config, transactionId);
-  const txRef = await findDonation(config, verified);
-  if (!txRef) {
+  const payment = await findPayment(config, verified);
+  if (!payment) {
     await recordAudit({
       action: "payment.unknown_transaction",
       entity: "payment",
@@ -184,30 +219,38 @@ export async function handleWebhook(
     });
     return "unknown";
   }
-  const { outcome, receiptFailed } = await settle(config, txRef, verified, event.data.network ?? null, headers);
+  const { outcome, followedUp } = await settle(
+    config,
+    targets[payment.kind],
+    payment.txRef,
+    verified,
+    event.data.network ?? null,
+    headers,
+  );
   // Le don est confirmé, mais son reçu n'est pas parti : répondre en erreur, et SasPay représente
   // l'événement (cinq fois en deux heures).
-  if (receiptFailed) throw new AppError("SERVICE_UNAVAILABLE", { message: "reçu non envoyé" });
+  if (!followedUp) throw new AppError("SERVICE_UNAVAILABLE", { message: "reçu non envoyé" });
   return outcome;
 }
 
 /**
  * Pour la page de retour, quand le webhook tarde ou s'est perdu : le serveur interroge lui-même
- * SasPay, au plus une fois toutes les quelques secondes par don.
+ * SasPay, au plus une fois toutes les quelques secondes par paiement.
  */
-export async function recheckDonation(
-  donationId: string,
+async function recheck(
+  kind: PaymentKind,
+  id: string,
   txRef: string,
   headers: Headers,
-  config: SaspayConfig | null = getSaspayConfig(),
+  config: SaspayConfig | null,
 ): Promise<void> {
   if (!config) return;
-  const admin = createAdminSupabase();
-  const before = new Date(Date.now() - donationLimits.recheckSeconds * 1000).toISOString();
-  const claimed = await admin
+  const seconds = kind === "donation" ? donationLimits.recheckSeconds : subscriptionRules.recheckSeconds;
+  const before = new Date(Date.now() - seconds * 1000).toISOString();
+  const claimed = await createAdminSupabase()
     .from("payment_transactions")
     .update({ checked_at: new Date().toISOString() })
-    .eq("donation_id", donationId)
+    .eq(kind === "donation" ? "donation_id" : "subscription_id", id)
     .not("provider_session_id", "is", null)
     .or(`checked_at.is.null,checked_at.lt.${before}`)
     .select("provider_session_id");
@@ -215,10 +258,29 @@ export async function recheckDonation(
   const sessionId = claimed.data[0]?.provider_session_id;
   if (!sessionId) return;
 
+  const target = targets[kind];
   const state = await getCheckoutState(config, sessionId);
   if (state.transactionId) {
-    await settle(config, txRef, await verifyTransaction(config, state.transactionId), null, headers);
+    await settle(config, target, txRef, await verifyTransaction(config, state.transactionId), null, headers);
   } else if (state.status === "EXPIRED" || state.status === "CANCELLED") {
-    await admin.from("donations").update({ status: "failed" }).eq("id", donationId).eq("status", "pending");
+    await target.abandon(id);
   }
+}
+
+export function recheckDonation(
+  donationId: string,
+  txRef: string,
+  headers: Headers,
+  config: SaspayConfig | null = getSaspayConfig(),
+): Promise<void> {
+  return recheck("donation", donationId, txRef, headers, config);
+}
+
+export function recheckSubscription(
+  subscriptionId: string,
+  txRef: string,
+  headers: Headers,
+  config: SaspayConfig | null = getSaspayConfig(),
+): Promise<void> {
+  return recheck("subscription", subscriptionId, txRef, headers, config);
 }

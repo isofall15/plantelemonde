@@ -44,6 +44,8 @@ export const appServer = {
     SASPAY_SECRET_KEY: saspay.key,
     SASPAY_WEBHOOK_SECRET: saspay.secret,
     SASPAY_API_URL: `http://127.0.0.1:${saspay.port}/api/v1`,
+    // Le secret que présente la tâche planifiée (tests/e2e/shops.spec.ts).
+    CRON_SECRET: "secret-de-tache-des-essais-navigateur",
   },
 };
 

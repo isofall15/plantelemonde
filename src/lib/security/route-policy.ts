@@ -14,7 +14,8 @@ export type AccessRule =
   | { readonly auth: "public" }
   | { readonly auth: "user"; readonly roles?: readonly AppRole[] };
 
-export type ApiPolicy = (AccessRule | { readonly auth: "webhook" }) & {
+/** `webhook` : la signature tient lieu d'identité. `cron` : le secret de la tâche planifiée. */
+export type ApiPolicy = (AccessRule | { readonly auth: "webhook" } | { readonly auth: "cron" }) & {
   readonly rateLimit: RateLimitRule;
 };
 
@@ -108,6 +109,17 @@ export const apiRoutes = {
   "GET /api/donations/status": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
   // Appelé par SasPay : sa signature tient lieu d'identité.
   "POST /api/webhooks/saspay": { auth: "webhook", rateLimit: { max: 600, windowSeconds: 600 } },
+
+  // Boutiques. La propriété et les conditions d'ouverture sont vérifiées dans les services et par
+  // la RLS. Cinq boutiques au plus par personne (en base).
+  "POST /api/shops": { auth: "user", rateLimit: { max: 20, windowSeconds: 3600 } },
+  "PATCH /api/shops/[id]": { auth: "user", rateLimit: { max: 30, windowSeconds: 600 } },
+  "POST /api/shops/[id]/close": { auth: "user", rateLimit: { max: 10, windowSeconds: 3600 } },
+  // Ouvrir une page de paiement, puis suivre son résultat.
+  "POST /api/shops/[id]/subscription": { auth: "user", rateLimit: { max: 10, windowSeconds: 3600 } },
+  "GET /api/shops/[id]/subscription": { auth: "user", rateLimit: { max: 300, windowSeconds: 600 } },
+  // Expirations et rappels, une fois par jour (vercel.json).
+  "GET /api/cron/subscriptions": { auth: "cron", rateLimit: { max: 10, windowSeconds: 600 } },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**

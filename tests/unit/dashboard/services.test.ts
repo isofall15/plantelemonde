@@ -668,6 +668,7 @@ describe("suppression du compte", () => {
       ["plantation-pending", userId],
       ["plantation-public", userId],
       ["avatars", userId],
+      ["shop-logos", userId],
     ]);
     expect(mocks.revalidateTag).toHaveBeenCalledTimes(2);
     expect(mocks.recordAudit).toHaveBeenCalledWith(expect.objectContaining({ action: "account.delete", entityId: userId }));

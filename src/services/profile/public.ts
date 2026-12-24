@@ -14,6 +14,7 @@ import { fullName } from "@/lib/gallery/cards";
 import type { FeaturedPlanter, PublicProfile } from "@/lib/gallery/types";
 import { AppError } from "@/lib/security/errors";
 import { createPublicSupabase } from "@/lib/supabase/public";
+import { countryName } from "@/lib/utils/format";
 
 import { GALLERY_REVALIDATE_SECONDS, orNullWhileBuilding } from "@/services/gallery/read";
 
@@ -32,16 +33,6 @@ const rowSchema = z.object({
 });
 
 const columns = "id, first_name, last_name, country_code, city, bio, avatar_path, approved_trees_count, created_at";
-
-/** Le nom d'un pays dans la langue de la page, d'après son code ISO. */
-function countryName(code: string, locale: Locale): string {
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
-  } catch {
-    // Un code que `Intl` ne sait pas lire s'affiche tel quel : la page ne tombe pas pour un nom de pays.
-    return code;
-  }
-}
 
 async function readProfile(id: string): Promise<z.output<typeof rowSchema> | null> {
   const { data, error } = await createPublicSupabase()
