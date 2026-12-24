@@ -1,7 +1,8 @@
 import "server-only";
 
-// Client de l'API SasPay (docs.saspay.me). Seuls les trois appels nécessaires : ouvrir une page de
-// paiement, lire où elle en est, vérifier une transaction. Aucune donnée de carte ne passe ici.
+// Client de l'API SasPay (docs.saspay.me). Seuls les appels nécessaires : ouvrir une page de
+// paiement, relire ce qu'elle demande et où elle en est, vérifier une transaction. Aucune donnée de
+// carte ne passe ici.
 
 import { z } from "zod";
 
@@ -16,6 +17,7 @@ const id = z.uuid();
 const optionalText = z.string().max(500).nullish();
 
 const sessionSchema = z.object({ id, checkout_url: z.url().max(500) });
+const sessionDetailSchema = z.object({ amount: z.string().max(40), currency: z.string().max(10) });
 const sessionStatusSchema = z.object({
   status: z.string().max(40),
   transaction_id: id.nullish(),
@@ -128,6 +130,16 @@ export async function createCheckoutSession(
     throw new AppError("SERVICE_UNAVAILABLE", { message: "SasPay : adresse de paiement inattendue" });
   }
   return { sessionId: data.id, checkoutUrl: data.checkout_url };
+}
+
+/** Le montant et la devise demandés à l'ouverture : la page les garde, même après une conversion. */
+export async function getCheckoutSession(
+  config: SaspayConfig,
+  sessionId: string,
+): Promise<{ amountMinor: number | null; currency: string }> {
+  const path = `/checkout-sessions/${encodeURIComponent(sessionId)}/`;
+  const { data } = await call(config, path, sessionDetailSchema, "lecture de la page de paiement");
+  return { amountMinor: parseDecimalToMinor(data.amount), currency: data.currency };
 }
 
 export type CheckoutState = { status: string; transactionId: string | null };

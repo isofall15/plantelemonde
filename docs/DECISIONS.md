@@ -856,3 +856,10 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** les adresses de retour et de reçu portent la référence et un jeton `expiration.HMAC`, signé avec une clé dérivée de la clé de service. Une personne connectée lit aussi ses dons sans jeton.
 - **Justification :** aucune table de jetons, aucune lecture anonyme en base ; une référence seule n'ouvre rien.
 - **Source :** Prompt 21.
+
+## D-114 — Un montant converti par SasPay est admis, et c'est lui que porte le reçu
+
+- **Date :** 2026-12-24
+- **Décision :** quand la devise payée diffère de la devise choisie (XOF et USD seulement), le don est confirmé si la page ouverte pour lui désigne la transaction, porte le montant choisi, et si le taux est entre 450 et 750 F pour un dollar. Le don et le reçu prennent le montant réellement payé ; `payment_transactions` garde le choix d'origine.
+- **Justification :** la page de SasPay laisse changer de moyen et coche Orange Money d'avance, même pour un don en dollars ; son API ne permet ni de l'interdire ni de bloquer la devise. Sans cela, des donateurs payaient sans recevoir de reçu. Aucun taux n'est publié en bac à sable : la fourchette n'arrête que l'aberrant.
+- **Source :** essai en bac à sable du 2026-12-24.

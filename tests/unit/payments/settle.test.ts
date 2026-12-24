@@ -10,12 +10,13 @@ const db = await vi.hoisted(async () => (await import("./fake-db")).createFakeDb
 const rpc = vi.hoisted(() => vi.fn());
 const verify = vi.hoisted(() => vi.fn());
 const checkout = vi.hoisted(() => vi.fn());
+const session = vi.hoisted(() => vi.fn());
 const audit = vi.hoisted(() => vi.fn());
 const sendReceipt = vi.hoisted(() => vi.fn());
 const alertTeam = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminSupabase: () => ({ from: db.from, rpc }) }));
-vi.mock("@/lib/payments/saspay", () => ({ verifyTransaction: verify, getCheckoutState: checkout }));
+vi.mock("@/lib/payments/saspay", () => ({ verifyTransaction: verify, getCheckoutState: checkout, getCheckoutSession: session }));
 vi.mock("@/lib/security/audit", () => ({ recordAudit: audit }));
 vi.mock("@/services/payments/emails", () => ({ sendReceipt, alertTeam }));
 
@@ -146,6 +147,69 @@ describe("chaque état de la transaction", () => {
 
     await expect(handleWebhook(event, headers, config)).resolves.toBe("unknown");
     expect(audit).not.toHaveBeenCalled();
+  });
+});
+
+describe("montant converti par SasPay", () => {
+  /** 5 000 F choisis sur le site, payés par carte. */
+  const byCard = { ...verified, amountMinor: 835, currency: "USD", method: "card" };
+  const opened = { amountMinor: 500_000, currency: "XOF" };
+
+  function arrange(sessionId: string | null = "session-1") {
+    verify.mockResolvedValue(byCard);
+    db.answer("payment_transactions", { data: { tx_ref: ref } }, { data: sessionId ? { provider_session_id: sessionId } : null });
+    db.answer("donations", donation);
+    rpc.mockResolvedValue({ data: "succeeded", error: null });
+    session.mockResolvedValue(opened);
+    checkout.mockResolvedValue({ status: "PAID", transactionId });
+  }
+
+  it("le signale à la base quand la page du don désigne cette transaction, et le note au journal", async () => {
+    arrange();
+
+    await handleWebhook(event, headers, config);
+
+    expect(rpc.mock.calls[0]![1]).toMatchObject({ p_amount_minor: 835, p_currency: "USD", p_converted: true });
+    expect(audit.mock.calls[0]![0].metadata).toMatchObject({ chosenMinor: 500_000, chosenCurrency: "XOF" });
+  });
+
+  it.each([
+    ["désigne une autre transaction", () => checkout.mockResolvedValue({ status: "PAID", transactionId: "autre" })],
+    ["porte un autre montant", () => session.mockResolvedValue({ ...opened, amountMinor: 100 })],
+    ["porte une autre devise", () => session.mockResolvedValue({ ...opened, currency: "USD" })],
+  ])("ne le signale pas quand la page %s", async (_name, change) => {
+    arrange();
+    change();
+
+    await handleWebhook(event, headers, config);
+
+    expect(rpc.mock.calls[0]![1]).toMatchObject({ p_converted: false });
+  });
+
+  it("ne le signale pas sans page de paiement connue", async () => {
+    arrange(null);
+
+    await handleWebhook(event, headers, config);
+
+    expect(rpc.mock.calls[0]![1]).toMatchObject({ p_converted: false });
+    expect(session).not.toHaveBeenCalled();
+  });
+
+  it("n'interroge pas la page pour un paiement dans la devise choisie", async () => {
+    known("succeeded");
+
+    await handleWebhook(event, headers, config);
+
+    expect(session).not.toHaveBeenCalled();
+    expect(rpc.mock.calls[0]![1]).toMatchObject({ p_converted: false });
+  });
+
+  it("n'écrit rien quand la page ne peut pas être relue : l'événement reviendra", async () => {
+    arrange();
+    session.mockRejectedValue(new Error("injoignable"));
+
+    await expect(handleWebhook(event, headers, config)).rejects.toThrow("injoignable");
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

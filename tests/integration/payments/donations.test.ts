@@ -302,6 +302,42 @@ describe("le webhook", () => {
     expect(await actions((await donation(ref)).id)).toContain("donation.anomaly");
   });
 
+  // SasPay laisse changer de moyen sur sa page, et convertit : la carte en dollars, le reste en francs.
+  it.each([
+    ["francs payés par carte", {}, { currency: "USD", requested_amount: "16.70", network_code: "card" }, ["1670", "USD"], ["1000000", "XOF"]],
+    ["dollars payés en Mobile Money", { method: "card", amount: 25 }, { currency: "XOF", requested_amount: "15000.00", network_code: "orange_sn" }, ["1500000", "XOF"], ["2500", "USD"]],
+  ])("confirme une conversion faite par SasPay (%s), au montant réellement payé", async (_name, chosen, paid, real, initial) => {
+    const { session, ref } = await opened(chosen);
+
+    await webhook(saspay.pay(session.id, paid));
+
+    expect(await donation(ref)).toMatchObject({ status: "succeeded", amount_minor: real[0], currency: real[1] });
+    const [receipt] = await sql<{ amount_minor: string; currency: string }>(
+      "select r.amount_minor, r.currency from public.receipts r join public.donations d on d.id = r.donation_id where d.tx_ref = $1",
+      [ref],
+    );
+    expect(receipt).toEqual({ amount_minor: real[0], currency: real[1] });
+    // Le choix fait sur le site reste lisible.
+    expect(
+      await sql("select expected_amount_minor, confirmed_amount_minor, currency from public.payment_transactions where tx_ref = $1", [ref]),
+    ).toEqual([{ expected_amount_minor: initial[0], confirmed_amount_minor: real[0], currency: initial[1] }]);
+    expect(mails.sent).toHaveLength(1);
+  });
+
+  it.each([
+    ["un taux invraisemblable", { currency: "USD", requested_amount: "1.00" }, null],
+    ["une page qui ne porte pas le montant demandé", { currency: "USD", requested_amount: "16.70" }, "100.00"],
+  ])("refuse une conversion avec %s", async (_name, paid, pageAmount) => {
+    const { session, ref } = await opened();
+    const transaction = saspay.pay(session.id, paid);
+    if (pageAmount) session.amount = pageAmount;
+
+    await webhook(transaction);
+
+    expect((await donation(ref)).status).toBe("anomaly");
+    expect(await receipts(ref)).toEqual([]);
+  });
+
   it.each([
     ["PENDING", "pending"],
     ["FAILED", "failed"],
