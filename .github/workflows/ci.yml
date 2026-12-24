@@ -67,6 +67,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # Les ports du Supabase local (supabase/config.toml) sont dans la plage que Linux prête aux
+      # connexions sortantes : réservés, ils restent libres pour le démarrage.
+      - name: Réserver les ports de Supabase local
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=57320-57329
       # La CLI Supabase est une dépendance de développement. Démarrer sur une machine vierge
       # applique les migrations et le seed, ce qui vérifie au passage qu'ils passent de zéro.
       # Les tests lisent eux-mêmes l'adresse et les clés locales avec `supabase status`.
@@ -125,6 +129,10 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # Les ports du Supabase local (supabase/config.toml) sont dans la plage que Linux prête aux
+      # connexions sortantes : réservés, ils restent libres pour le démarrage.
+      - name: Réserver les ports de Supabase local
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=57320-57329
       - name: Démarrer Supabase local
         run: npm run db:start
       - run: npx playwright install --with-deps chromium
