@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { writeDiannah } from "./helpers/captures";
+
 // Une capture par projet Playwright, donc à 375, 768 et 1280 px. La page Partenaires est montrée
 // avec ses partenaires fixes ; les autres ne dépendent pas de la base (celle de la CI n'a aucun
 // partenaire). Le rendu des polices change d'un système à l'autre : références sous Linux seulement.
@@ -26,20 +28,24 @@ const options = { fullPage: true, animations: "disabled" } as const;
 
 test("la page À propos correspond à sa référence visuelle", { tag: "@visual" }, async ({ page }) => {
   await open(page, "/fr/a-propos");
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("a-propos.png", options);
 });
 
 test("la page Partenaires correspond à sa référence visuelle", { tag: "@visual" }, async ({ page }) => {
   await open(page, "/fr/styleguide/partenaires");
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("partenaires.png", options);
 });
 
 test("la page Contact correspond à sa référence visuelle", { tag: "@visual" }, async ({ page }) => {
   await open(page, "/fr/contact");
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("contact.png", options);
 });
 
 test("les mentions légales correspondent à leur référence visuelle", { tag: "@visual" }, async ({ page }) => {
   await open(page, "/fr/mentions-legales");
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("mentions-legales.png", options);
 });

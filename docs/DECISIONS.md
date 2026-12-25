@@ -979,3 +979,9 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-25
 - **Décision :** `tests/e2e/admin-content.spec.ts` est un projet Playwright à part (« contenus »), lancé après les trois tailles d'écran.
 - **Justification :** il ajoute des articles, des partenaires et des boutiques que les captures et les essais des pages publiques verraient au passage.
+
+## D-134 — « Diannah » sur les captures
+
+- **Date :** 2026-12-25
+- **Décision :** sur les captures et les images qui peuvent servir à présenter le site, on écrit « Diannah », jamais « Kafountine ». L'adresse s'y lit « Diannah, Ziguinchor, Sénégal ». Le site ne change pas : le texte est réécrit dans la page juste avant la photo (`tests/e2e/helpers/captures.ts`), et un essai vérifie que chaque capture de référence le fait.
+- **Justification :** demande du porteur de projet.

@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { writeDiannah } from "./helpers/captures";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, plantFor, type Account } from "./helpers/trees";
 
@@ -60,6 +61,7 @@ test("la fiche d'un arbre correspond à sa référence visuelle", { tag: "@visua
   await expect(page.locator("[data-comment]")).toHaveCount(1);
   await expect(page.locator('[data-reaction="bravo"] [data-reaction-count]')).toHaveText("1");
   await settle(page);
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("fiche-arbre.png", { ...options, mask: [page.locator("main article img")] });
 });
 
@@ -75,5 +77,6 @@ test("la page des nouvelles correspond à sa référence visuelle", { tag: "@vis
   await page.goto("/fr/dashboard/notifications", { waitUntil: "networkidle" });
   await expect(page.locator("[data-bell-count]")).toBeVisible();
   await settle(page);
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("nouvelles.png", options);
 });

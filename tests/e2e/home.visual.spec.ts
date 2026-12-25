@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { writeDiannah } from "./helpers/captures";
 import { stubMap } from "./helpers/map";
 
 // Une capture par projet Playwright, donc à 375, 768 et 1280 px.
@@ -30,5 +31,6 @@ test("la page d'accueil correspond à sa référence visuelle", { tag: "@visual"
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: viewport!.width, height });
 
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("accueil.png", { fullPage: true, animations: "disabled" });
 });
