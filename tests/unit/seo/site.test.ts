@@ -8,10 +8,14 @@ import { noIndexPaths, shareImagePath, staticPages, type StaticPagePath } from "
 import critical from "@/i18n/critical-messages.json";
 import en from "@/i18n/messages/en.json";
 import fr from "@/i18n/messages/fr.json";
+import { locales } from "@/i18n/locales";
 import { headerRules } from "@/lib/security/headers";
 import { mainSitemapPages, localizedEntries, profilePages, robotsRules } from "@/lib/seo/sitemap";
+import { articleData } from "@/lib/seo/structured-data";
 import { breadcrumbData, organizationData, serializeStructuredData, websiteData } from "@/lib/seo/structured-data";
 import { assetUrl, languageUrls, pageUrl, siteOrigin } from "@/lib/seo/urls";
+
+import { releasedUrls } from "../helpers/seo";
 
 const SITE = "https://www.plantelemonde.com";
 const paths = Object.keys(staticPages) as StaticPagePath[];
@@ -26,7 +30,12 @@ describe("adresses", () => {
   });
 
   it("déclare les deux langues et, pour les autres, le français", () => {
-    expect(languageUrls("/galerie")).toEqual({ fr: `${SITE}/fr/galerie`, en: `${SITE}/en/gallery`, "x-default": `${SITE}/fr/galerie` });
+    expect(languageUrls("/galerie")).toEqual({
+      fr: `${SITE}/fr/galerie`,
+      en: `${SITE}/en/gallery`,
+      ...releasedUrls("/fr/galerie"),
+      "x-default": `${SITE}/fr/galerie`,
+    });
   });
 
   it("sans réglage, prend le domaine officiel", () => {
@@ -97,6 +106,7 @@ describe("plan du site", () => {
         languages: {
           fr: `${SITE}/fr/profil/0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a11`,
           en: `${SITE}/en/profile/0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a11`,
+          ...releasedUrls("/fr/profil/0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a11"),
           "x-default": `${SITE}/fr/profil/0b9c3b62-8d5a-4f4e-9a55-5d9b0c3f7a11`,
         },
       },
@@ -105,7 +115,12 @@ describe("plan du site", () => {
 
   it("robots.txt ouvre le public, ferme l'API et les espaces privés, et cite chaque fichier du plan", () => {
     expect(robotsRules([{ id: 0 }, { id: 1 }])).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/dashboard", "/fr/dashboard", "/en/dashboard", "/admin", "/fr/admin", "/en/admin"] },
+      rules: {
+        userAgent: "*",
+        // Les images de partage dessinées à la demande restent lisibles par les réseaux.
+        allow: ["/", "/api/og/"],
+        disallow: ["/api/", ...["/dashboard", "/admin"].flatMap((area) => [area, ...locales.map((locale) => `/${locale}${area}`)])],
+      },
       sitemap: [`${SITE}/sitemap.xml`, `${SITE}/profils/sitemap/0.xml`, `${SITE}/profils/sitemap/1.xml`],
     });
   });
@@ -162,6 +177,26 @@ describe("données structurées", () => {
       { "@type": "ListItem", position: 1, name: "Accueil", item: `${SITE}/fr` },
       { "@type": "ListItem", position: 2, name: "Galerie", item: `${SITE}/fr/galerie` },
     ]);
+  });
+
+  it("décrit une actualité, publiée par l'organisation", () => {
+    const data = articleData({
+      url: `${SITE}/fr/actualites/premiere-foret`,
+      headline: "Une forêt ".repeat(30),
+      description: "Cent baobabs.",
+      publishedAt: "2026-12-25T10:00:00+00:00",
+      image: `${SITE}/api/og/article/premiere-foret?lang=fr`,
+      locale: "fr",
+    });
+
+    expect(data).toMatchObject({
+      "@type": "Article",
+      datePublished: "2026-12-25T10:00:00+00:00",
+      inLanguage: "fr",
+      mainEntityOfPage: `${SITE}/fr/actualites/premiere-foret`,
+      publisher: { "@id": `${SITE}/#organization`, name: "PlanteleMonde" },
+    });
+    expect(Array.from(data.headline).length).toBeLessThanOrEqual(110);
   });
 
   it("ne peut pas fermer la balise qui le porte", () => {

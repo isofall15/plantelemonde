@@ -40,7 +40,8 @@ const privatePaths = Object.entries(routing.pathnames)
   .filter(([internal]) => Object.keys(privateAreas).some((area) => internal === area || internal.startsWith(`${area}/`)))
   .flatMap(([internal, localized]) =>
     routing.locales.map((locale) => {
-      const path = typeof localized === "string" ? localized : (localized as Record<string, string>)[locale]!;
+      // Sans adresse déclarée pour une langue, next-intl garde le nom du dossier.
+      const path = typeof localized === "string" ? localized : ((localized as Record<string, string>)[locale] ?? internal);
       return { internal, path: `/${locale}${path.replace("[id]", randomUUID())}` };
     }),
   );
@@ -67,7 +68,7 @@ test.describe("sans compte", () => {
       const response = await request.get(path, { maxRedirects: 0 });
 
       expect(response.status(), path).toBe(307);
-      expect(response.headers().location, path).toMatch(/\/(fr\/connexion|en\/login)\?next=/);
+      expect(response.headers().location, path).toMatch(/\/(en\/login|(fr|es|pt|ar)\/connexion)\?next=/);
     }
   });
 

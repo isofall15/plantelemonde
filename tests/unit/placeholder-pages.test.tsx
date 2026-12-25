@@ -41,7 +41,9 @@ vi.mock("@/services/admin/overview", () => ({
     latest: [],
   }),
 }));
+const permanentRedirect = vi.hoisted(() => vi.fn());
 vi.mock("@/i18n/navigation", () => ({
+  permanentRedirect,
   Link: ({ href, ...props }: Omit<ComponentProps<"a">, "href"> & { href: unknown }) => (
     <a href={typeof href === "string" ? href : "#"} {...props} />
   ),
@@ -83,7 +85,8 @@ type PageModule = {
   }>;
 };
 
-const gated = [["boutique", "shop"]] as const;
+// La liste des boutiques n'existe pas : leurs produits sont tous dans la marketplace.
+const gated = [["boutique", "/marketplace"]] as const;
 
 const load = async (segment: string) =>
   (await import(`../../src/app/[locale]/${segment}/page.tsx`)) as PageModule;
@@ -168,7 +171,7 @@ describe("pages provisoires", () => {
       "/galerie/arbre/[id]",
       "/profil",
       "/profil/[id]",
-      // Les boutiques (testées dans shops/) ; « /boutique », leur liste, reste à construire.
+      // Les boutiques (testées dans shops/) ; « /boutique » renvoie vers la marketplace (plus bas).
       "/boutique/[id]",
       "/dashboard/boutiques",
       "/dashboard/boutiques/nouvelle",
@@ -185,7 +188,7 @@ describe("pages provisoires", () => {
     expect(gated.map(([segment]) => `/${segment}`).sort()).toEqual(declared.sort());
   });
 
-  describe.each(gated)("%s, page en attente de la marketplace", (segment, key) => {
+  describe.each(gated)("%s, qui renvoie vers %s", (segment, target) => {
     const flags = features as { marketplace: boolean };
 
     afterEach(() => {
@@ -198,12 +201,13 @@ describe("pages provisoires", () => {
       await expect(renderPage(segment, "fr")).rejects.toThrow("NEXT_NOT_FOUND");
     });
 
-    it("s'affiche dès que la fonctionnalité est allumée", async () => {
+    it.each(["fr", "en"] as const)("renvoie pour de bon, en %s, dès que la fonctionnalité est allumée", async (locale) => {
       flags.marketplace = true;
 
-      await renderPage(segment, "fr");
+      await renderPage(segment, locale);
 
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(messages.fr.pages[key].title);
+      expect(permanentRedirect).toHaveBeenCalledExactlyOnceWith({ href: target, locale });
+      permanentRedirect.mockClear();
     });
   });
 });

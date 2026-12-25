@@ -24,18 +24,24 @@ for (const path of ["/fr", "/en/about"]) {
         getComputedStyle(document.querySelector(".page-ambiance")!, "::before").backgroundImage,
         getComputedStyle(document.querySelector(".page-ambiance")!, "::after").backgroundImage,
       ]);
-      const urls = backgrounds.map((value) => /url\("([^"]+)"\)/.exec(value)?.[1]);
-      expect(urls.map((url) => url && new URL(url).pathname)).toEqual([
-        "/images/decor/paysage.svg",
-        "/images/decor/feuillage.svg",
-        "/images/decor/feuillage.svg",
-      ]);
+      const [scenery, ...leaves] = backgrounds.map((value) => /url\("(.+)"\)/.exec(value)?.[1] ?? "");
+      expect(new URL(scenery!).pathname).toBe("/images/decor/paysage.svg");
+      const response = await page.request.get(scenery!);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/svg+xml");
 
-      for (const url of new Set(urls)) {
-        const response = await page.request.get(url!);
-        expect(response.status()).toBe(200);
-        expect(response.headers()["content-type"]).toContain("image/svg+xml");
-      }
+      // Le feuillage voyage avec la feuille de style : les deux côtés portent le même dessin, que le
+      // navigateur sait lire.
+      expect(leaves).toHaveLength(2);
+      expect(new Set(leaves).size).toBe(1);
+      expect(leaves[0]).toMatch(/^data:image\/svg\+xml,/);
+      const width = await page.evaluate(async (source) => {
+        const image = new Image();
+        image.src = source.replaceAll('\\"', '"');
+        await image.decode();
+        return image.naturalWidth;
+      }, leaves[0]!);
+      expect(width).toBeGreaterThan(0);
     });
 
     // Les photos des personnes viennent d'un autre serveur, déjà réduites : elles ne sont pas l'habillage.
@@ -49,8 +55,9 @@ for (const path of ["/fr", "/en/about"]) {
           .map((entry) => ({ name: new URL(entry.name).pathname, size: entry.encodedBodySize })),
       );
 
-      // L'emblème de la page (une seule de ses deux tailles), celui de l'en-tête, le paysage et le feuillage.
-      expect(images).toHaveLength(4);
+      // L'emblème de la page (une seule de ses deux tailles), celui de l'en-tête et le paysage : le
+      // feuillage ne se télécharge plus à part.
+      expect(images).toHaveLength(3);
       const total = images.reduce((sum, image) => sum + image.size, 0);
       expect(total).toBeGreaterThan(0);
       expect(total).toBeLessThan(25 * 1024);

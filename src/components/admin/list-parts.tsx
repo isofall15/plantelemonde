@@ -49,7 +49,7 @@ export function RecordCard({
     <li>
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-start gap-4">
-          {image && <MediaFrame src={image} alt={title} ratio="1/1" width={80} height={80} className="w-20 shrink-0 rounded-md" />}
+          {image && <MediaFrame src={image} alt={title} ratio="1/1" width={80} height={80} className="w-20 shrink-0" />}
           <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
             <h2 className="text-h3 break-words">{title}</h2>
             {badges && <div className="flex flex-wrap gap-2">{badges}</div>}

@@ -6,7 +6,7 @@
 
 import { z } from "zod";
 
-import { locales, previewLocales } from "@/i18n/locales";
+import { allLocales } from "@/i18n/locales";
 import { sanitizeText } from "@/lib/security/sanitize";
 import type { Database } from "@/types/supabase";
 
@@ -156,7 +156,7 @@ export const updatePlantationSchema = z
 
 /** Listes proposées par le formulaire, dans la langue de la page. */
 export const referenceQuerySchema = z.strictObject({
-  locale: z.enum([...locales, ...previewLocales], message("invalid")),
+  locale: z.enum(allLocales, message("invalid")),
 });
 
 export const pointSchema = z.strictObject({ latitude: fields.latitude, longitude: fields.longitude });

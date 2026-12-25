@@ -12,7 +12,7 @@ import { colors } from "@/constants/color-pairs";
 import { SHELL_MESSAGES } from "@/constants/offline";
 import { openGraphLocales, shareImage, shareImagePath } from "@/constants/seo";
 import { SITE_NAME, TITLE_TEMPLATE } from "@/constants/site";
-import { getDirection } from "@/i18n/locales";
+import { defaultLocale, getDirection } from "@/i18n/locales";
 import { routing } from "@/i18n/routing";
 import { layoutLocale } from "@/i18n/server";
 import { siteOrigin } from "@/lib/seo/urls";
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     },
     twitter: { card: "summary_large_image" },
     // Un manifeste par langue validée : nom des raccourcis, description et page d'ouverture.
-    manifest: locale === "en" ? "/manifest.en.json" : "/manifest.json",
+    manifest: locale === defaultLocale ? "/manifest.json" : `/manifest.${locale}.json`,
     icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
     appleWebApp: { capable: true, title: SITE_NAME, statusBarStyle: "default" },
   };

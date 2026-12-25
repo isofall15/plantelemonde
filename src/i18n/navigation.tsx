@@ -6,7 +6,7 @@ const IntlLink = navigation.Link;
 
 // À utiliser à la place de next/link et de next/navigation : la langue et les URL
 // localisées sont ajoutées automatiquement.
-export const { redirect, usePathname, useRouter, getPathname } = navigation;
+export const { redirect, permanentRedirect, usePathname, useRouter, getPathname } = navigation;
 
 /**
  * Sans préchargement des pages liées, sauf demande expresse : Next.js les chargerait toutes dès

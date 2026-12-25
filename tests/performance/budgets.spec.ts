@@ -6,6 +6,7 @@ import { performanceBudget as budget } from "../../src/constants/performance-bud
 import { messages } from "../e2e/helpers/pages";
 import { sessionCookies } from "../e2e/helpers/session";
 
+import { demoSheets } from "./helpers/demo";
 import { measurePage, table, type Measure } from "./helpers/measure";
 
 const measured: Measure[] = [];
@@ -47,6 +48,16 @@ test("la galerie charge sa première page sous son budget", async ({ browser, ba
   expect.soft(gallery.urls.filter((url) => url.includes("-960.webp")), "photos de 960 px sur un téléphone").toEqual([]);
   expect.soft(prefetched(gallery)).toEqual([]);
   expect.soft(saver.total, "en économie de données").toBeLessThanOrEqual(budget.gallerySaverTotalBytes);
+});
+
+test("les fiches, la boutique et le marketplace ne prennent que la petite photo sur un téléphone", async ({ browser, baseURL }) => {
+  const sheets = await demoSheets();
+  for (const path of [sheets.tree, sheets.product, sheets.shop, "/fr/marketplace"]) {
+    const sheet = keep(await measurePage(browser, baseURL!, path));
+    expect.soft(sheet.urls.filter((url) => url.includes("-960.webp")), `photo de 960 px sur ${path}`).toEqual([]);
+    expect.soft(sheet.urls.filter((url) => url.includes("-480.webp")), `photo absente de ${path}`).not.toEqual([]);
+    expect.soft(sheet.cls, "CLS").toBeLessThan(budget.cls);
+  }
 });
 
 test("l'assistant de plantation s'affiche vite, sans sauter", async ({ browser, baseURL }) => {

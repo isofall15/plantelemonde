@@ -985,3 +985,42 @@ Format : date, contexte, décision, justification, source.
 - **Date :** 2026-12-25
 - **Décision :** sur les captures et les images qui peuvent servir à présenter le site, on écrit « Diannah », jamais « Kafountine ». L'adresse s'y lit « Diannah, Ziguinchor, Sénégal ». Le site ne change pas : le texte est réécrit dans la page juste avant la photo (`tests/e2e/helpers/captures.ts`), et un essai vérifie que chaque capture de référence le fait.
 - **Justification :** demande du porteur de projet.
+
+## D-135 — Espagnol, portugais, arabe : brouillons à relire par un locuteur natif
+
+- **Date :** 2026-12-25
+- **Décision :** `es.json`, `pt.json` et `ar.json` sont complets mais sont des **BROUILLONS, à relire par un locuteur natif** : **aucune de ces trois traductions n'est validée**. Le portugais suit la norme européenne, la plus proche de l'usage en Afrique lusophone. Les textes juridiques traduits (mentions légales, confidentialité) sont à relire avec une attention particulière.
+- **Publication :** elle tient à une seule constante, `releasedDrafts` dans `src/i18n/locales.ts` (par exemple `["es"]`). Les adresses, le sélecteur, les hreflang, le plan du site, le Service Worker, le manifeste et les contrôles la suivent (`scripts/locales.mjs` lit ce fichier).
+- **À décider avec la relecture, avant de publier :** les noms d'adresses (es, pt et ar gardent les noms français des dossiers : `/es/carte`) ; les images de partage (elles portent le slogan français) ; le sens du mot « Free » parmi les moyens de paiement, dans toutes les langues.
+- **Ce qui reste en français ou en anglais dans ces langues :** les contenus saisis dans la base (noms d'espèces et de catégories, actualités, passages de pages, équipe, partenaires) et les e-mails, qui n'existent qu'en français et en anglais.
+- **Justification :** ne pas faire passer une traduction automatique pour une traduction validée.
+
+## D-136 — Audit de droite à gauche de l’arabe
+
+- **Date :** 2026-12-25
+- **Décision :** l’audit a porté sur toutes les pages publiques, l’espace personnel et l’administration, sur téléphone et sur ordinateur, avec carte, galerie et graphiques remplis. Aucune page ne déborde. Corrigé : le nombre « 10 000 000 » de la page « À propos », que l’écriture de droite à gauche affichait à l’envers. Le feuillage décoratif passe en propriétés logiques (`inset-inline-*`), sans changer le rendu. ESLint refuse désormais les classes physiques (`ml-`, `pr-`, `left-`, `text-right`…) et un test refuse `left` et `right` dans les feuilles de style.
+- **Formats :** `Intl` suit la langue. L’arabe garde les chiffres occidentaux (téléphones, coordonnées et montants s’y lisent) ; l’espagnol écrit « 15.000 », le portugais « 15 000 ». Le graphique d’évolution se lit de droite à gauche.
+- **À vérifier par le relecteur arabe :** la police (Poppins n’a pas de lettres arabes, l’appareil prend la sienne) et l’affichage des dollars, qu’`Intl` écrit « US$ » et que le sens d’écriture montre « $US ».
+
+## D-137 — Référencement complété
+
+- **Date :** 2026-12-25
+- **Données structurées :** `Article` sur chaque actualité, en plus de `Organization`, `WebSite`, `BreadcrumbList`, `Product` + `Offer` et `Person`. **Pas de `FAQPage` :** le site n’a pas de page de questions et réponses ; les moteurs refusent ce balisage sans le texte visible.
+- **Plan du site :** les actualités (les 1 000 plus récentes) et leurs pages numérotées rejoignent `sitemap.xml` ; les boutiques ouvertes et les produits en vente ont leurs fichiers, `/catalogue/sitemap/<n>.xml`, découpés comme ceux des profils. Aucune page privée, d’administration ou personnelle n’y figure ; elles gardent `noindex`.
+- **Images de partage :** les pages avec photo la montrent (arbre, produit, profil). Les actualités et les boutiques sans logo ont une image dessinée à la demande par `next/og` (`/api/og/<article|shop>/<clé>`), gardée un jour : un PNG de quelques dizaines de Ko. La police fournie ne connaît que l’alphabet latin : pour un autre texte (arabe), l’image du site la remplace. `robots.txt` ouvre `/api/og/`.
+- **`/boutique` :** la page « bientôt disponible » n’avait plus lieu d’être ; elle renvoie pour de bon (308) vers la marketplace, qui montre les produits de toutes les boutiques. Il n’y a pas d’annuaire des boutiques : le cahier des charges n’en demande pas.
+- **Liens canoniques :** les listes filtrées (galerie, marketplace) gardent `noindex, follow` et désignent la liste sans filtre ; chaque page numérotée est sa propre adresse de référence.
+
+## D-138 — Surveillance légère par la suite de fumée
+
+- **Date :** 2026-12-25
+- **Décision :** un flux GitHub (`.github/workflows/monitoring.yml`) joue chaque matin la partie en lecture seule de la suite de fumée contre www.plantelemonde.com ; un échec envoie le courrier de GitHub. Aucun service ni compte de plus, aucune bibliothèque dans le site.
+- **Écarté :** un service de suivi d’erreurs (compte, script dans le navigateur, données de visiteurs confiées à un tiers). À reconsidérer si les journaux de Vercel, gardés peu de temps sur l’offre gratuite, ne suffisent plus.
+- **Limite :** il voit un site en panne ou un parcours public cassé, pas une erreur qui ne touche qu’une page privée.
+
+## D-139 — Sur téléphone, la petite photo aussi sur les fiches ; le feuillage dans la feuille de style
+
+- **Date :** 2026-12-25
+- **Constat (mesuré en « 3G lente ») :** les fiches d’un arbre et d’un produit, la boutique et le marketplace demandaient la photo de 960 px sur un téléphone (LCP 8,6 s sur les fiches), alors que la galerie s’en tient à 480 px (D-085). Sur les pages courtes, le feuillage décoratif, chargé après la feuille de style, devenait le plus grand élément, une à deux secondes après le texte.
+- **Décision :** même règle que la galerie pour ces pages ; le feuillage est écrit en `data:` dans `globals.css`, identique à `public/images/decor/feuillage.svg` (vérifié par un essai), et n’est plus installé d’avance par le Service Worker.
+- **Contrepartie :** sur un écran dense, ces photos sont un peu moins nettes ; la feuille de style grossit d’environ 400 octets compressés.

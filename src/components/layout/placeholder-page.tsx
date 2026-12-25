@@ -1,6 +1,5 @@
 import {
   LayoutDashboard,
-  Store,
   UserCog,
   type LucideIcon,
 } from "lucide-react";
@@ -28,7 +27,6 @@ type PlaceholderConfig = {
 
 // Une entrée par page en attente. Sa clé est aussi celle de ses textes, dans `pages`.
 export const placeholderPages = {
-  shop: { icon: Store, scenery: true, feature: "marketplace", path: "/boutique" },
   dashboard: { icon: LayoutDashboard, scenery: false },
   admin: { icon: UserCog, scenery: false },
 } satisfies Record<string, PlaceholderConfig>;

@@ -1,15 +1,20 @@
 // Contrôle des traductions (`npm run check:i18n`, exécuté par verify et par la CI) :
-// mêmes clés en français et en anglais, aucune valeur vide, aucune clé inutilisée,
-// typographie française.
+// mêmes clés et mêmes variables dans toutes les langues, aucune valeur vide, aucune clé
+// inutilisée, typographie française.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { parse, TYPE } from "@formatjs/icu-messageformat-parser";
 import ts from "typescript";
 
-// Langues validées : leurs fichiers doivent être complets. Tout autre fichier du dossier
-// est une langue à l'essai, qui peut être partielle. Un test compare cette liste à locales.ts.
-export const completeLocales = ["fr", "en"];
+import { readLocales } from "./locales.mjs";
+
+const { served, all } = readLocales();
+
+// Langues servies : leurs fichiers doivent être complets. La commande l'exige aussi des brouillons
+// (es, pt, ar), pour qu'une langue relue puisse être publiée en changeant une seule constante.
+export const completeLocales = served;
 const reference = "fr";
 
 const NBSP = " ";
@@ -69,6 +74,36 @@ export function findFrenchTypographyErrors(value) {
   if (text.includes("...")) errors.add("trois points (...) : utilisez le caractère « … »");
 
   return [...errors];
+}
+
+/** Les variables et les balises d'un message ICU, telles que next-intl les lira. */
+function messageArguments(value) {
+  const names = new Set();
+  const visit = (nodes) => {
+    for (const node of nodes) {
+      if (node.type === TYPE.tag) {
+        names.add(`<${node.value}>`);
+        visit(node.children);
+        continue;
+      }
+      if (node.type !== TYPE.literal && node.type !== TYPE.pound) names.add(`{${node.value}}`);
+      for (const option of Object.values(node.options ?? {})) visit(option.value);
+    }
+  };
+  visit(parse(value));
+  return [...names].sort().join(" ");
+}
+
+/** Faute de syntaxe, ou variables différentes de celles du français : `null` si tout va bien. */
+export function findArgumentError(original, translation) {
+  let found;
+  try {
+    found = messageArguments(translation);
+  } catch (error) {
+    return `message illisible (${error.message})`;
+  }
+  const expected = messageArguments(original);
+  return found === expected ? null : `variables « ${found} » au lieu de « ${expected} »`;
 }
 
 const factories = new Set(["useTranslations", "getTranslations"]);
@@ -168,18 +203,20 @@ export function findUsedKeys(files) {
 }
 
 /**
- * @param {{ messages: Record<string, object>, files: { path: string, code: string }[] }} input
+ * @param {{ messages: Record<string, object>, files: { path: string, code: string }[], complete?: string[] }} input
  *   `messages` : contenu de chaque fichier de traduction, par langue.
+ *   `complete` : les langues dont le fichier doit avoir toutes les clés.
  * @returns {string[]} un message par problème trouvé.
  */
-export function checkTranslations({ messages, files }) {
+export function checkTranslations({ messages, files, complete = completeLocales }) {
   const errors = [];
   const leaves = Object.fromEntries(
     Object.entries(messages).map(([locale, content]) => [locale, flattenMessages(content)]),
   );
   const referenceLeaves = leaves[reference];
 
-  for (const locale of completeLocales.filter((candidate) => candidate !== reference)) {
+  // La commande exige la présence de chaque fichier avant d'en arriver là.
+  for (const locale of complete.filter((candidate) => candidate !== reference && candidate in messages)) {
     const pairs = [
       [reference, locale],
       [locale, reference],
@@ -207,8 +244,13 @@ export function checkTranslations({ messages, files }) {
           errors.push(`${locale}.json : « ${key} » : ${problem}`);
         }
       }
-      if (!completeLocales.includes(locale) && !referenceLeaves.has(key)) {
+      if (!complete.includes(locale) && !referenceLeaves.has(key)) {
         errors.push(`${locale}.json : clé inconnue « ${key} » (absente de ${reference}.json)`);
+      }
+      const original = referenceLeaves.get(key);
+      if (locale !== reference && typeof value === "string" && typeof original === "string") {
+        const problem = findArgumentError(original, value);
+        if (problem) errors.push(`${locale}.json : « ${key} » : ${problem}`);
       }
     }
   }
@@ -246,7 +288,7 @@ function main() {
       process.exit(1);
     }
   }
-  for (const locale of completeLocales) {
+  for (const locale of all) {
     if (!messages[locale]) {
       console.error(`check:i18n : fichier manquant src/i18n/messages/${locale}.json`);
       process.exit(1);
@@ -260,14 +302,14 @@ function main() {
       code: readFileSync(join(root, "src", name), "utf8"),
     }));
 
-  const errors = checkTranslations({ messages, files });
+  const errors = checkTranslations({ messages, files, complete: all });
   if (errors.length > 0) {
     console.error(`check:i18n : ${errors.length} problème(s)\n${errors.map((error) => `  - ${error}`).join("\n")}`);
     process.exit(1);
   }
 
   const count = flattenMessages(messages[reference]).size;
-  console.log(`check:i18n : ${count} clés vérifiées en ${completeLocales.join(" et ")}, aucun problème.`);
+  console.log(`check:i18n : ${count} clés vérifiées en ${all.join(", ")}, aucun problème.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

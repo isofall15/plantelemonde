@@ -1,11 +1,11 @@
 import { defineRouting } from "next-intl/routing";
 
-import { defaultLocale, locales, previewLocales, type Locale } from "./locales";
+import { allLocales, defaultLocale, locales, type Locale } from "./locales";
 
-// L'arabe est désactivé tant que la langue n'est pas validée. Seul le build des tests RTL
-// (playwright.rtl.config.ts) l'active. La variable est lue au build.
+// Les traductions non relues (es, pt, ar) restent désactivées. Seul le build des essais de droite à
+// gauche (playwright.rtl.config.ts) les sert. La variable est lue au build.
 const enabledLocales: readonly Locale[] =
-  process.env.NEXT_PUBLIC_I18N_PREVIEW_AR === "1" ? [...locales, ...previewLocales] : locales;
+  process.env.NEXT_PUBLIC_I18N_PREVIEW_DRAFTS === "1" ? allLocales : locales;
 
 export const routing = defineRouting({
   locales: enabledLocales,

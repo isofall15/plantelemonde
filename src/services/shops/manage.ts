@@ -15,7 +15,7 @@ import { fromDatabase } from "@/services/plantations/errors";
 import { removePhotoFiles, shopPhotoFiles } from "@/services/products/photos";
 import { refreshPublicProducts } from "@/services/products/refresh";
 
-import { storeLogo } from "./logo";
+import { dropLogo, storeLogo } from "./logo";
 import { refreshPublicShops } from "./refresh";
 import { assertOpen } from "@/services/settings/read";
 
@@ -108,6 +108,7 @@ export async function closeShop(user: CurrentUser, id: string, headers: Headers)
   if (closed.data.length === 0) throw new AppError("NOT_FOUND", { message: "aucune boutique à fermer" });
 
   await removePhotoFiles(photos);
+  await dropLogo(id);
   refreshPublicShops();
   refreshPublicProducts();
   await recordAudit({ action: "shop.closed", entity: "shop", entityId: id, actorId: user.id, headers });

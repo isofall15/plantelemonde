@@ -505,7 +505,7 @@
     "trees": "{count, plural, one {arbre planté} other {arbres plantés}}",
     "planters": "{count, plural, one {planteur} other {planteurs}}",
     "week": "cette semaine",
-    "countries": "pays",
+    "countries": "{count, plural, one {pays} other {pays}}",
     "evolution": {
       "title": "Au fil du temps",
       "legend": "Période",
@@ -630,10 +630,6 @@
     "marketplace": {
       "title": "Marketplace",
       "description": "Des produits de la nature et de l’agriculture durable, proposés par les boutiques de PlanteleMonde."
-    },
-    "shop": {
-      "title": "Boutique",
-      "description": "Les boutiques partenaires de PlanteleMonde."
     },
     "login": {
       "title": "Connexion",
@@ -990,7 +986,7 @@
       "description": "Vous pouvez partir quand vous voulez, et faire effacer ce qui parle de vous.",
       "button": "Supprimer mon compte",
       "confirmTitle": "Supprimer votre compte ?",
-      "erased": "Seront effacés : votre nom, votre photo, votre adresse e-mail, vos commentaires, vos réactions, et les arbres qui ne sont pas approuvés.",
+      "erased": "Seront effacés : votre nom, votre photo, votre adresse e-mail, vos commentaires, vos réactions et les arbres qui ne sont pas approuvés.",
       "kept": "Vos arbres approuvés resteront comptés, avec leur photo, mais sans votre nom, sans votre message, sans votre ville et sans leur position exacte.",
       "final": "On ne pourra pas revenir en arrière.",
       "password": "Votre mot de passe, pour confirmer",
@@ -1266,7 +1262,7 @@
         "comment_restore": "{name} a rétabli un commentaire",
         "comment_remove": "{name} a supprimé un commentaire",
         "gallery_hide": "{name} a masqué une photo",
-        "gallery_show": "{name} a remontré une photo",
+        "gallery_show": "{name} a réaffiché une photo",
         "shop_suspend": "{name} a suspendu une boutique",
         "shop_restore": "{name} a rétabli une boutique",
         "shop_verify": "{name} a vérifié un vendeur",
@@ -1530,7 +1526,7 @@
       "confirmRemove": "Je confirme la suppression définitive",
       "older": "Voir les signalements suivants",
       "first": "Revenir au début",
-      "messageOnly": "Seul ce message est visible : le reste de la conversation reste privé.",
+      "messageOnly": "Seul ce message est visible : le reste de la conversation demeure privé.",
       "unreadable": "La clé remise avec ce signalement n’ouvre pas ce message.",
       "seller": "Vendu par {name}",
       "views": {
@@ -1856,7 +1852,7 @@
         "comment_restore": "Commentaire rétabli",
         "comment_remove": "Commentaire supprimé par l’équipe",
         "gallery_hide": "Photo masquée",
-        "gallery_show": "Photo remontrée",
+        "gallery_show": "Photo réaffichée",
         "article_create": "Article créé",
         "article_update": "Article modifié",
         "article_delete": "Article supprimé",
@@ -2140,6 +2136,7 @@
     }
   },
   "seo": {
+    "shareShop": "Boutique",
     "homeTitle": "Ensemble, reboisons le monde",
     "imageAlt": "PlanteleMonde : ensemble, reboisons le monde",
     "galleryPageDescription": "Les photos des arbres plantés avec PlanteleMonde, page {page}.",

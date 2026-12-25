@@ -150,7 +150,7 @@ where b.tx_ref = 'SUB-…';
 
 `pending` : comme un don en attente (section 6) ; rouvrir l'adresse de retour relance la vérification. `anomaly` : argent reçu qui ne correspond pas, ou boutique fermée ; rembourser chez SasPay ou s'accorder avec le vendeur.
 
-**Suspendre ou rétablir une boutique** (l'écran viendra au Prompt 24). Dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui de la boutique (dans l'adresse de sa page) :
+**Suspendre ou rétablir une boutique :** **Administration > Boutiques**. À défaut, dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui de la boutique (dans l'adresse de sa page) :
 
 ```sql
 select public.moderate_shop('ID-DE-LA-PERSONNE', 'ID-DE-LA-BOUTIQUE', true);   -- suspendre
@@ -189,3 +189,19 @@ select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', true);   --
 **Noter un remboursement :** faites-le d'abord chez SasPay, puis **Administration > Finances > Paiements** (ou **Anomalies**) avec la référence donnée par le prestataire.
 
 **« Confirmez avec votre mot de passe » revient sans cesse :** la confirmation vaut dix minutes et pour le seul navigateur où elle a été faite. Après plusieurs essais ratés, attendre quinze minutes.
+
+## 15. La surveillance du matin signale un échec
+
+Chaque matin, GitHub Actions (« Surveillance du site ») parcourt le site en ligne en lecture seule : rien n'est créé ni modifié. Un échec arrive par le courrier habituel de GitHub.
+
+1. Ouvrir l'exécution en échec (GitHub > **Actions** > **Surveillance du site**) : le nom de l'essai dit quelle page ou quelle réponse manque.
+2. Ouvrir la page soi-même. Si elle répond, relancer à la main (**Run workflow**) : une coupure passagère ne se reproduit pas.
+3. Si l'échec persiste, suivre la section 2.
+
+La surveillance s'arrête d'elle-même après soixante jours sans aucun commit : la réactiver dans l'onglet **Actions**. Elle ne remplace pas la lecture des journaux de Vercel et de Supabase, à faire chaque semaine.
+
+## 16. Une page manque dans les moteurs de recherche, ou un partage n'a pas d'image
+
+- **Plan du site :** `/sitemap.xml` pour les pages, les actualités et les planteurs ; `/catalogue/sitemap/0.xml` pour les boutiques et les produits en ligne. `/robots.txt` cite les deux. Ils sont recalculés chaque heure : une boutique ou un produit suspendu en sort de lui-même.
+- **Image de partage :** `/api/og/article/<adresse de l'actualité>` ou `/api/og/shop/<identifiant>`. Un titre en écriture non latine reçoit l'image générale du site. Les réseaux sociaux gardent une image en mémoire plusieurs jours.
+- **Une page privée trouvée dans un moteur :** ne doit pas arriver. Noter son adresse, demander sa suppression dans la console du moteur, et corriger avant toute autre chose.

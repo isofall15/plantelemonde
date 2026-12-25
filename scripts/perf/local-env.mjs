@@ -15,11 +15,13 @@ export function localEnv(siteUrl) {
   }
   return {
     NEXT_TELEMETRY_DISABLED: "1",
-    NEXT_PUBLIC_I18N_PREVIEW_AR: "",
+    NEXT_PUBLIC_I18N_PREVIEW_DRAFTS: "",
     NEXT_PUBLIC_SITE_URL: siteUrl,
     NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: status.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: status.SERVICE_ROLE_KEY,
+    // Pour le ménage des données de démonstration (scripts/perf/seed.mjs).
+    SUPABASE_DB_URL: status.DB_URL,
     IP_HASH_SALT: "sel-des-mesures-de-performance",
     // Clés de test publiées par Cloudflare (les mêmes que dans playwright.config.ts).
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",

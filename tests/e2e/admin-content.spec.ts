@@ -118,6 +118,17 @@ test.describe("administration complète", () => {
     await expect(main(page).getByText("<b>Texte tel quel</b>")).toBeVisible();
     await expect(main(page).getByRole("listitem").filter({ hasText: "un premier point" })).toBeVisible();
     await expectSoundScreen(page);
+
+    // Ce que les moteurs et les réseaux lisent : l'article, et son image dessinée à la demande.
+    const structured = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(structured.map((json) => JSON.parse(json) as { "@type": string })).toContainEqual(
+      expect.objectContaining({ "@type": "Article", headline: title }),
+    );
+    const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(image).toBe(`${baseURL}/api/og/article/${slug}?lang=fr`);
+    const drawn = await page.request.get(image!);
+    expect(drawn.status()).toBe(200);
+    expect(drawn.headers()["content-type"]).toBe("image/png");
   });
 
   test("ajouter un partenaire : il apparaît sur la page publique, puis disparaît quand on le désactive", async ({ page, context, baseURL }) => {
@@ -179,6 +190,10 @@ test.describe("administration complète", () => {
 
     await open(page, `/fr/marketplace/${product!.id}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(productName);
+    // Une boutique sans logo a tout de même une image à montrer quand son lien est partagé.
+    const drawn = await page.request.get(`/api/og/shop/${shop!.id}?lang=en`);
+    expect(drawn.status()).toBe(200);
+    expect(drawn.headers()["content-type"]).toBe("image/png");
 
     await context.addCookies(moderator.cookies);
     await open(page, "/fr/admin/boutiques?etat=active");
@@ -195,6 +210,7 @@ test.describe("administration complète", () => {
 
     expect((await page.request.get(`/fr/marketplace/${product!.id}`)).status()).toBe(404);
     expect((await page.request.get(`/fr/boutique/${shop!.id}`)).status()).toBe(404);
+    expect((await page.request.get(`/api/og/shop/${shop!.id}?lang=fr`)).status()).toBe(404);
   });
 
   test("traiter un signalement : il quitte la file et rejoint les signalements traités", async ({ page, context, baseURL }) => {

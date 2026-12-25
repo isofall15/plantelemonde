@@ -17,27 +17,45 @@ export function localizedEntries(hrefs: readonly Href[]): MetadataRoute.Sitemap 
 
 const numbered = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => String(from + i));
 
-/** Les pages publiques : les fixes, puis les pages numérotées de la galerie et du classement. */
-export function mainSitemapPages({ galleryPages, rankingPages }: { galleryPages: number; rankingPages: number }): Href[] {
+type MainPages = { galleryPages: number; rankingPages: number; newsPages?: number; articles?: readonly string[] };
+
+/** Les pages publiques : les fixes, les pages numérotées (galerie, classement, actualités), puis les actualités. */
+export function mainSitemapPages({ galleryPages, rankingPages, newsPages = 0, articles = [] }: MainPages): Href[] {
   const fixed = (Object.keys(staticPages) as StaticPagePath[]).filter((path) => staticPages[path].sitemap);
   return [
     ...fixed,
     // La première page de la galerie est la galerie elle-même.
     ...numbered(2, galleryPages).map((page) => ({ pathname: "/galerie/page/[page]" as const, params: { page } })),
     ...numbered(1, rankingPages).map((page) => ({ pathname: "/statistiques/pays/[page]" as const, params: { page } })),
+    ...numbered(2, newsPages).map((page) => ({ pathname: "/actualites/page/[page]" as const, params: { page } })),
+    ...articles.map((slug) => ({ pathname: "/actualites/[slug]" as const, params: { slug } })),
   ];
 }
 
 export const profilePages = (ids: readonly string[]): Href[] =>
   ids.map((id) => ({ pathname: "/profil/[id]" as const, params: { id } }));
 
-/** L'adresse d'un fichier du plan des profils, tel que Next.js le sert. */
-export const profileSitemapUrl = (id: number) => `${siteOrigin()}/profils/sitemap/${id}.xml`;
+/** Les boutiques ouvertes, puis les produits en vente. */
+export const cataloguePages = ({ shops, products }: { shops: readonly string[]; products: readonly string[] }): Href[] => [
+  ...shops.map((id) => ({ pathname: "/boutique/[id]" as const, params: { id } })),
+  ...products.map((id) => ({ pathname: "/marketplace/[id]" as const, params: { id } })),
+];
 
-export function robotsRules(profileFiles: readonly { id: number }[]): MetadataRoute.Robots {
+/** L'adresse d'un fichier du plan, tel que Next.js le sert. */
+const sitemapUrl = (folder: "profils" | "catalogue", id: number) => `${siteOrigin()}/${folder}/sitemap/${id}.xml`;
+
+export function robotsRules(
+  profileFiles: readonly { id: number }[],
+  catalogueFiles: readonly { id: number }[] = [],
+): MetadataRoute.Robots {
   const closed = closedAreas.flatMap((area) => [area, ...routing.locales.map((locale) => `/${locale}${area}`)]);
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/api/", ...closed] },
-    sitemap: [`${siteOrigin()}/sitemap.xml`, ...profileFiles.map(({ id }) => profileSitemapUrl(id))],
+    // Les images de partage dessinées à la demande sont sous /api/ : les réseaux doivent les lire.
+    rules: { userAgent: "*", allow: ["/", "/api/og/"], disallow: ["/api/", ...closed] },
+    sitemap: [
+      `${siteOrigin()}/sitemap.xml`,
+      ...profileFiles.map(({ id }) => sitemapUrl("profils", id)),
+      ...catalogueFiles.map(({ id }) => sitemapUrl("catalogue", id)),
+    ],
   };
 }
