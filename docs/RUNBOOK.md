@@ -178,7 +178,7 @@ select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', true);   --
 
 ## 14. L'administration
 
-**Mise en ligne du Prompt 24 :** appliquer d'abord la migration `20261225090000_administration_complete.sql` à la production, après une sauvegarde (`docs/BACKUP_RESTORE.md`), puis fusionner.
+**Mise en ligne du Prompt 24 :** faite le 2026-12-25. La migration `20261225090000_administration_complete.sql` a été appliquée à la production après une sauvegarde (`docs/BACKUP_RESTORE.md`), avant la fusion.
 
 **Fermer une fonction tout de suite** (abus, panne chez un prestataire) : **Administration > Réglages** : dons, boutiques, commentaires, messagerie. L'effet est visible en trente secondes au plus, sans redéploiement.
 
