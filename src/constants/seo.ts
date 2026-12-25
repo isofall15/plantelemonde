@@ -16,6 +16,7 @@ type StaticPage = {
 export const staticPages = {
   "/": { title: "seo.homeTitle", description: "home.signature", sitemap: true },
   "/a-propos": { title: "about.title", description: "about.description", sitemap: true },
+  "/actualites": { title: "pages.news.title", description: "pages.news.description", sitemap: true },
   "/partenaires": { title: "pages.partners.title", description: "pages.partners.description", sitemap: true },
   "/contact": { title: "pages.contact.title", description: "pages.contact.description", sitemap: true },
   "/carte": { title: "pages.map.title", description: "pages.map.description", sitemap: true },

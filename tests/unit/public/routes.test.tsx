@@ -30,6 +30,8 @@ vi.mock("@/services/partners/read", async (original) => ({
   ...(await original<typeof import("@/services/partners/read")>()),
   getPartners: async () => [],
 }));
+// Les passages rédigés par l'administration : aucun ici, les pages disent qu'ils arrivent.
+vi.mock("@/services/content/read", () => ({ getPageSection: async () => [], getTeam: async () => [] }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, className, children }: Pick<ComponentProps<"a">, "className" | "children"> & { href: string }) => (
     <a href={href} className={className}>

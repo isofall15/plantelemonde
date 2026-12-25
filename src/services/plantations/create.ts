@@ -2,12 +2,12 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { plantationLimits } from "@/constants/limits";
 import { countryReason, photoLocationReason } from "@/lib/geolocation/plantation-checks";
 import { processPhoto } from "@/lib/images/process";
 import { AppError } from "@/lib/security/errors";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { readSettings } from "@/services/settings/read";
 import type { CreatePlantationInput } from "@/lib/validations/plantation";
 
 import { fromDatabase, wasRefused } from "./errors";
@@ -28,7 +28,8 @@ async function assertRoomToday(supabase: Client, userId: string): Promise<void> 
     .gt("declared_at", since);
 
   if (error) throw fromDatabase(error);
-  if ((count ?? 0) >= plantationLimits.perDay) throw new AppError("RATE_LIMITED", { retryAfterSeconds: 3600 });
+  const limit = (await readSettings())["plantations.daily_limit"];
+  if ((count ?? 0) >= limit) throw new AppError("RATE_LIMITED", { retryAfterSeconds: 3600 });
 }
 
 export type CreatedPlantation = {

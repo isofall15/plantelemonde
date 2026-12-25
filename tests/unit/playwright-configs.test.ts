@@ -1,36 +1,39 @@
 // @vitest-environment node
-// Les mesures de performance et les essais de droite à gauche partent de la configuration
-// principale : ils doivent en recevoir les réglages du serveur testé, sans quoi ils ne démarrent
-// qu'en CI, et y échouent.
-import { beforeAll, describe, expect, it, vi } from "vitest";
+// Chaque configuration des essais navigateur doit trouver les siens : une exclusion posée dans la
+// configuration principale se transmet à celles qui la reprennent.
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
-const supabase = {
-  url: "http://127.0.0.1:57321",
-  dbUrl: "postgresql://postgres@127.0.0.1:57322/postgres",
-  anonKey: "cle-publique-locale",
-  serviceRoleKey: "cle-de-service-locale",
-};
+import { describe, expect, it } from "vitest";
 
-beforeAll(() => {
-  // Évite d'interroger la CLI Supabase : la configuration lit ce résultat déjà prêt.
-  vi.stubEnv("E2E_SUPABASE", JSON.stringify(supabase));
-});
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const cli = createRequire(import.meta.url).resolve("@playwright/test/cli");
 
-describe.each([
-  ["playwright.performance.config", () => import("../../playwright.performance.config")],
-  ["playwright.rtl.config", () => import("../../playwright.rtl.config")],
-])("%s", (_name, load) => {
-  it("lance un seul serveur, relié au Supabase local et servi à sa propre adresse", async () => {
-    const { default: config } = await load();
-    const server = config.webServer;
+/** La liste des essais d'une configuration, sans serveur ni navigateur. Playwright échoue s'il n'en trouve aucun. */
+function list(config: string): string[] {
+  const output = execFileSync(process.execPath, [cli, "test", "-c", config, "--list"], {
+    cwd: root,
+    encoding: "utf8",
+    // Sans Supabase : la liste ne dépend pas de la base.
+    env: { ...process.env, E2E_SUPABASE: "" },
+  });
+  return output.split("\n").filter((line) => line.includes("›"));
+}
 
-    expect(Array.isArray(server)).toBe(false);
-    expect(server).toMatchObject({
-      env: {
-        NEXT_PUBLIC_SUPABASE_URL: supabase.url,
-        SUPABASE_SERVICE_ROLE_KEY: supabase.serviceRoleKey,
-        NEXT_PUBLIC_SITE_URL: (server as { url: string }).url,
-      },
-    });
+describe("configurations Playwright", () => {
+  it("les essais de droite à gauche sont trouvés, aux trois tailles d'écran", { timeout: 90_000 }, () => {
+    const tests = list("playwright.rtl.config.ts");
+    for (const screen of ["mobile", "tablet", "desktop"]) {
+      expect(tests.some((line) => line.includes(`[${screen}]`) && line.includes("rtl.spec.ts")), screen).toBe(true);
+    }
+  });
+
+  it("la suite principale les écarte, et ne publie de contenus qu'en dernier", { timeout: 90_000 }, () => {
+    const tests = list("playwright.config.ts");
+    expect(tests.filter((line) => line.includes("rtl.spec.ts"))).toEqual([]);
+    const published = tests.filter((line) => line.includes("admin-content.spec.ts"));
+    expect(published.length).toBeGreaterThan(0);
+    expect(published.filter((line) => !line.includes("[contenus]"))).toEqual([]);
   });
 });

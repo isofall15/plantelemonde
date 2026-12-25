@@ -7,6 +7,7 @@ import pg from "pg";
 import sharp from "sharp";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { writeDiannah } from "./helpers/captures";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, plantFor } from "./helpers/trees";
 
@@ -123,14 +124,18 @@ test("les écrans de la marketplace correspondent à leurs références visuelle
     // La grille et la fiche, telles qu'un visiteur les voit.
     await show(page, `/fr/marketplace?q=${word}`);
     await expect(page.locator("[data-product-card]")).toHaveCount(3);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("marketplace.png", whole);
     await show(page, `/fr/marketplace/${first}`);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("produit.png", whole);
 
     await context.addCookies([...account.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
     await show(page, `/fr/dashboard/boutiques/${shopId}/produits`);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("mes-produits.png", whole);
     await show(page, `/fr/dashboard/boutiques/${shopId}/produits/nouveau`);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("nouveau-produit.png", whole);
   } finally {
     await removeShops(account.id);

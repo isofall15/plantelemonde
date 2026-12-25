@@ -16,7 +16,8 @@
     "signup": "Sign up",
     "account": "Account",
     "legalNotice": "Legal notice",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "news": "News"
   },
   "saver": {
     "label": "Save data",
@@ -593,7 +594,8 @@
     "teamTitle": "The team",
     "teamPending": "The team members will soon be introduced here.",
     "contactTitle": "Contact us",
-    "write": "Write to us"
+    "write": "Write to us",
+    "newsLink": "Read our news"
   },
   "pages": {
     "comingSoon": "This page is coming soon.",
@@ -668,6 +670,10 @@
     "admin": {
       "title": "Administration",
       "description": "Managing PlanteleMonde, for its team only."
+    },
+    "news": {
+      "title": "News",
+      "description": "News from PlanteleMonde and its plantings."
     }
   },
   "partners": {
@@ -776,7 +782,8 @@
       "captcha": "Please confirm you are not a robot.",
       "rateLimited": "Too many attempts. Try again in {minutes} min.",
       "unavailable": "Payment is unavailable for now. Please try again later.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "closed": "This is closed for the moment."
     },
     "result": {
       "pageTitle": "Your donation",
@@ -1085,7 +1092,8 @@
         "limit": "You already have {max, number} shops.",
         "locality": "You already have a shop in this town.",
         "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
-        "generic": "That did not work. Please try again."
+        "generic": "That did not work. Please try again.",
+        "closed": "This is closed for the moment."
       },
       "subscription": {
         "title": "Subscription",
@@ -1205,7 +1213,15 @@
       "overview": "Dashboard",
       "trees": "Trees",
       "accounts": "Accounts",
-      "reports": "Reports"
+      "reports": "Reports",
+      "comments": "Comments",
+      "gallery": "Gallery",
+      "shops": "Shops",
+      "products": "Products",
+      "content": "Content",
+      "finances": "Finance",
+      "journal": "Audit log",
+      "settings": "Settings"
     },
     "close": "Close",
     "cancel": "Cancel",
@@ -1218,7 +1234,10 @@
       "notFound": "This no longer exists.",
       "failed": "That didn’t work. Check your connection, then try again.",
       "reload": "Reload the page",
-      "outdated": "The site has just been updated. Reload the page, then start again."
+      "outdated": "The site has just been updated. Reload the page, then start again.",
+      "password": "That password is not correct.",
+      "tooMany": "Too many attempts. Wait a few minutes.",
+      "invalid": "Check the fields."
     },
     "overview": {
       "trees": "Declarations",
@@ -1242,8 +1261,36 @@
         "report_hidden": "{name} hid reported content",
         "report_removed": "{name} deleted reported content",
         "report_warned": "{name} warned the author of some content",
-        "report_dismissed": "{name} dismissed a report"
-      }
+        "report_dismissed": "{name} dismissed a report",
+        "comment_hide": "{name} hid a comment",
+        "comment_restore": "{name} restored a comment",
+        "comment_remove": "{name} deleted a comment",
+        "gallery_hide": "{name} hid a photo",
+        "gallery_show": "{name} showed a photo again",
+        "shop_suspend": "{name} suspended a shop",
+        "shop_restore": "{name} restored a shop",
+        "shop_verify": "{name} verified a seller",
+        "product_suspend": "{name} suspended a product",
+        "product_restore": "{name} restored a product",
+        "product_reject": "{name} removed a product",
+        "article_create": "{name} created an article",
+        "article_update": "{name} edited an article",
+        "partner_create": "{name} added a partner",
+        "page_update": "{name} edited a page",
+        "category_update": "{name} edited a category",
+        "refund_record": "{name} recorded a refund",
+        "setting_update": "{name} changed a setting",
+        "export_plantations": "{name} exported the trees",
+        "export_donations": "{name} exported the donations",
+        "export_subscriptions": "{name} exported the subscriptions",
+        "export_transactions": "{name} exported the payments"
+      },
+      "planters": "Planters",
+      "shops": "Shops",
+      "business": "Donations and subscriptions",
+      "subscriptions": "Active subscriptions",
+      "donations": "Confirmed donations",
+      "totals": "Confirmed donation amounts"
     },
     "queue": {
       "title": "Declared trees",
@@ -1263,7 +1310,11 @@
         "anyTree": "All trees",
         "verify": "Only locations to check",
         "apply": "Apply",
-        "clear": "Clear filters"
+        "clear": "Clear filters",
+        "city": "City",
+        "from": "Declared from",
+        "to": "Until",
+        "onePlanter": "Declarations from one person only."
       },
       "list": "List of declarations",
       "declared": "Declared on {date}",
@@ -1325,7 +1376,8 @@
         "memberSince": "Account created on {date}",
         "approvedTrees": "{count, plural, =0 {No approved tree} one {# approved tree} other {# approved trees}}",
         "suspended": "Suspended account",
-        "account": "See the account"
+        "account": "See the account",
+        "trees": "See their approved trees"
       },
       "history": {
         "title": "History",
@@ -1480,7 +1532,399 @@
       "first": "Back to the start",
       "messageOnly": "Only this message is visible: the rest of the conversation stays private.",
       "unreadable": "The key sent with this report does not open this message.",
-      "seller": "Sold by {name}"
+      "seller": "Sold by {name}",
+      "views": {
+        "open": "To handle",
+        "handled": "Handled"
+      },
+      "handledOn": "Handled on {date}",
+      "handledBy": "by {name}",
+      "handledEmpty": "No handled report yet.",
+      "resolutions": {
+        "hidden": "Content hidden",
+        "removed": "Content removed",
+        "warned": "Author warned",
+        "dismissed": "Dismissed"
+      }
+    },
+    "reauth": {
+      "title": "To continue, confirm with your password.",
+      "password": "Your password"
+    },
+    "form": {
+      "invalid": "Check this field.",
+      "next": "See more"
+    },
+    "exports": {
+      "from": "From",
+      "to": "To",
+      "button": "Export (CSV)",
+      "title": "Export the data",
+      "description": "The file contains personal data: keep it somewhere safe. This export is written to the audit log."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Hide or show the photos of published trees.",
+      "tabs": {
+        "visible": "Shown",
+        "masquee": "Hidden"
+      },
+      "empty": "No photo here.",
+      "declared": "Declared on {date}",
+      "hide": "Hide the photo",
+      "show": "Show the photo",
+      "hideTitle": "Hide this photo?",
+      "showTitle": "Show this photo again?",
+      "hideDescription": "The tree stays counted and on the map: only its photo is no longer shown.",
+      "reason": "Reason"
+    },
+    "comments": {
+      "title": "Comments",
+      "description": "Hide, restore or delete comments.",
+      "tabs": {
+        "visible": "Shown",
+        "hidden": "Hidden",
+        "deleted": "Deleted"
+      },
+      "empty": "No comment here.",
+      "nobody": "Deleted account",
+      "see": "See the tree",
+      "hide": "Hide",
+      "restore": "Restore",
+      "delete": "Delete",
+      "hideTitle": "Hide this comment?",
+      "restoreTitle": "Restore this comment?",
+      "deleteTitle": "Delete this comment?",
+      "deleteDescription": "The author will be told. Deletion is permanent.",
+      "reason": "Reason"
+    },
+    "shops": {
+      "title": "Shops",
+      "description": "Check, suspend and verify shops.",
+      "tabs": {
+        "all": "All",
+        "draft": "Drafts",
+        "active": "Open",
+        "suspended": "Suspended",
+        "closed": "Closed"
+      },
+      "status": {
+        "draft": "Draft",
+        "active": "Open",
+        "suspended": "Suspended",
+        "closed": "Closed"
+      },
+      "verified": "Verified seller",
+      "moderated": "Suspended by moderation",
+      "unpaid": "Suspended: no subscription",
+      "owner": "Owner: {name}",
+      "nobody": "deleted account",
+      "see": "See the shop",
+      "empty": "No shop here.",
+      "suspend": "Suspend",
+      "restore": "Restore",
+      "verify": "Verify the seller",
+      "unverify": "Remove verification",
+      "suspendTitle": "Suspend this shop?",
+      "suspendDescription": "The shop and its products disappear from the site.",
+      "restoreTitle": "Restore this shop?",
+      "verifyTitle": "Mark this seller as verified?",
+      "verifyDescription": "The “Verified seller” label shows on the shop. It drops if the shop changes its name or address.",
+      "unverifyTitle": "Remove the verification?",
+      "reason": "Reason"
+    },
+    "products": {
+      "title": "Products",
+      "description": "Check marketplace products.",
+      "tabs": {
+        "published": "Online",
+        "suspended": "Suspended",
+        "rejected": "Removed"
+      },
+      "shop": "Shop: {name}",
+      "see": "See the product",
+      "empty": "No product here.",
+      "suspend": "Suspend",
+      "restore": "Put back online",
+      "reject": "Remove",
+      "suspendTitle": "Suspend this product?",
+      "restoreTitle": "Put this product back online?",
+      "rejectTitle": "Remove this product?",
+      "rejectDescription": "The non-compliant product is removed for good and its photos are erased.",
+      "reason": "Reason"
+    },
+    "content": {
+      "title": "Content",
+      "description": "News, partners, team, pages and categories.",
+      "articles": {
+        "title": "News",
+        "description": "Write and publish news.",
+        "text": "Write and publish",
+        "new": "New article",
+        "empty": "No article yet.",
+        "draft": "Draft",
+        "published": "Published",
+        "updated": "Edited on {date}",
+        "edit": "Edit",
+        "see": "See on the site",
+        "back": "All articles",
+        "save": "Save",
+        "saved": "Article saved.",
+        "delete": "Delete the article",
+        "deleteTitle": "Delete this article?",
+        "deleteDescription": "The article disappears from the site for good.",
+        "reason": "Reason",
+        "fields": {
+          "titleFr": "Title (French)",
+          "slug": "Article address",
+          "slugHint": "Lower-case letters, digits and hyphens, for example: rainy-season",
+          "summaryFr": "Summary (French)",
+          "bodyFr": "Text (French)",
+          "bodyHint": "A blank line separates paragraphs. “## ” at the start of a line makes a heading, “- ” a list.",
+          "titleEn": "Title (English, optional)",
+          "summaryEn": "Summary (English, optional)",
+          "bodyEn": "Text (English, optional)",
+          "status": "Status"
+        }
+      },
+      "partners": {
+        "title": "Partners",
+        "description": "Add, edit and order partners.",
+        "text": "The organisations planting with us",
+        "add": "Add a partner",
+        "edit": "Edit",
+        "save": "Save",
+        "saved": "Partner saved.",
+        "active": "Shown",
+        "inactive": "Disabled",
+        "logo": "Choose the logo",
+        "logoFailed": "This logo could not be sent.",
+        "empty": "No partner yet.",
+        "categories": {
+          "ngo": "NGOs and associations",
+          "organisation": "Organisations and companies",
+          "school": "Schools and universities"
+        },
+        "fields": {
+          "name": "Name",
+          "category": "Category",
+          "descriptionFr": "Description (French)",
+          "descriptionEn": "Description (English, optional)",
+          "website": "Website (optional)",
+          "position": "Order",
+          "positionHint": "Smallest numbers first.",
+          "active": "Show on the site"
+        }
+      },
+      "team": {
+        "title": "Team",
+        "description": "The people shown on the About page.",
+        "text": "The About page",
+        "add": "Add a person",
+        "edit": "Edit",
+        "save": "Save",
+        "saved": "Profile saved.",
+        "active": "Shown",
+        "inactive": "Hidden",
+        "empty": "Nobody yet.",
+        "delete": "Delete",
+        "deleteTitle": "Delete this profile?",
+        "reason": "Reason",
+        "fields": {
+          "name": "Name",
+          "roleFr": "Role (French)",
+          "roleEn": "Role (English, optional)",
+          "bioFr": "A few words (French, optional)",
+          "bioEn": "A few words (English, optional)",
+          "position": "Order",
+          "positionHint": "Smallest numbers first.",
+          "active": "Show on the site"
+        }
+      },
+      "pages": {
+        "title": "Pages",
+        "description": "The editable passages of public pages.",
+        "text": "History and opening hours",
+        "save": "Save",
+        "saved": "Passage saved.",
+        "sections": {
+          "history": "Our history (About page)",
+          "hours": "Opening hours (Contact page)"
+        },
+        "fields": {
+          "bodyFr": "Text (French)",
+          "bodyEn": "Text (English, optional)",
+          "hint": "A blank line separates paragraphs, “- ” makes a list. An empty French text removes the passage."
+        }
+      },
+      "categories": {
+        "title": "Categories",
+        "description": "Names and availability of product categories.",
+        "text": "A closed category can no longer be chosen; its products keep it.",
+        "open": "Open",
+        "closed": "Closed",
+        "edit": "Edit",
+        "save": "Save",
+        "saved": "Category saved.",
+        "fields": {
+          "nameFr": "Name (French)",
+          "nameEn": "Name (English)",
+          "active": "Offer this category"
+        }
+      }
+    },
+    "finances": {
+      "title": "Finance",
+      "description": "Donations, subscriptions and payments.",
+      "empty": "Nothing yet.",
+      "views": {
+        "dons": "Donations",
+        "abonnements": "Subscriptions",
+        "paiements": "Payments",
+        "anomalies": "Anomalies",
+        "remboursements": "Refunds"
+      },
+      "status": {
+        "pending": "Pending",
+        "succeeded": "Succeeded",
+        "failed": "Failed",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded",
+        "anomaly": "Anomaly",
+        "active": "Active",
+        "expired": "Expired"
+      },
+      "refund": {
+        "title": "Record a refund",
+        "text": "Make the refund at the payment provider first: nothing is sent from this site.",
+        "amount": "Refunded amount",
+        "reference": "Provider reference",
+        "referenceHint": "The number given by the provider.",
+        "reason": "Reason",
+        "submit": "Record the refund",
+        "done": "Refund recorded."
+      }
+    },
+    "journal": {
+      "title": "Audit log",
+      "description": "Who did what, and when.",
+      "empty": "Nothing matches this search.",
+      "nobody": "No account",
+      "older": "Older",
+      "filters": {
+        "action": "Action",
+        "all": "All",
+        "actor": "Person (email address)",
+        "from": "From",
+        "to": "To",
+        "submit": "Search"
+      },
+      "categories": {
+        "access": "Access",
+        "account": "Accounts",
+        "moderation": "Moderation",
+        "content": "Content",
+        "marketplace": "Marketplace",
+        "finance": "Finance",
+        "settings": "Settings",
+        "export": "Exports"
+      },
+      "actions": {
+        "admin_login": "Team member signed in",
+        "admin_access_denied": "Administration access refused",
+        "admin_confirm_identity": "Password confirmed",
+        "profile_update": "Profile edited",
+        "account_delete": "Account deleted",
+        "account_suspend": "Account suspended",
+        "account_reactivate": "Account reactivated",
+        "role_grant": "Role given",
+        "role_revoke": "Role removed",
+        "contact_send": "Contact message sent",
+        "plantation_approve": "Tree approved",
+        "plantation_reject": "Tree rejected",
+        "plantation_request_correction": "Correction requested",
+        "plantation_flag": "Tree flagged",
+        "plantation_remove": "Post deleted",
+        "plantation_delete": "Declaration deleted by its author",
+        "report_hidden": "Report: content hidden",
+        "report_removed": "Report: content removed",
+        "report_warned": "Report: author warned",
+        "report_dismissed": "Report dismissed",
+        "report_message_viewed": "Reported message read",
+        "comment_delete": "Comment deleted by its author",
+        "comment_hide": "Comment hidden",
+        "comment_restore": "Comment restored",
+        "comment_remove": "Comment deleted by the team",
+        "gallery_hide": "Photo hidden",
+        "gallery_show": "Photo shown again",
+        "article_create": "Article created",
+        "article_update": "Article edited",
+        "article_delete": "Article deleted",
+        "team_create": "Team profile created",
+        "team_update": "Team profile edited",
+        "team_delete": "Team profile deleted",
+        "partner_create": "Partner added",
+        "partner_update": "Partner edited",
+        "partner_logo": "Partner logo changed",
+        "page_update": "Page edited",
+        "category_update": "Category edited",
+        "shop_created": "Shop created",
+        "shop_updated": "Shop edited",
+        "shop_closed": "Shop closed",
+        "shop_suspend": "Shop suspended",
+        "shop_restore": "Shop restored",
+        "shop_verify": "Seller verified",
+        "shop_unverify": "Verification removed",
+        "product_created": "Product created",
+        "product_updated": "Product edited",
+        "product_deleted": "Product deleted by its seller",
+        "product_suspend": "Product suspended",
+        "product_restore": "Product back online",
+        "product_reject": "Product removed",
+        "donation_created": "Donation started",
+        "subscription_created": "Subscription started",
+        "payment_unknown_transaction": "Unknown payment received",
+        "refund_record": "Refund recorded",
+        "setting_update": "Setting changed",
+        "export_plantations": "Tree export",
+        "export_donations": "Donation export",
+        "export_subscriptions": "Subscription export",
+        "export_transactions": "Payment export",
+        "auth_password_change": "Password changed",
+        "auth_password_reset": "Password reset",
+        "auth_sessions_revoke": "Sessions closed",
+        "auth_signup_confirmed": "Signup confirmed",
+        "auth_signup_password_discarded": "Unconfirmed signup: password discarded",
+        "messaging_key_created": "Messaging key created",
+        "messaging_key_replaced": "Messaging key replaced",
+        "donation_succeeded": "Donation: payment confirmed",
+        "donation_failed": "Donation: payment failed",
+        "donation_anomaly": "Donation: anomaly",
+        "donation_duplicate_payment": "Donation: second payment",
+        "donation_closed_shop": "Donation: closed shop",
+        "donation_ignored": "Donation: payment ignored",
+        "subscription_succeeded": "Subscription: payment confirmed",
+        "subscription_failed": "Subscription: payment failed",
+        "subscription_anomaly": "Subscription: anomaly",
+        "subscription_duplicate_payment": "Subscription: second payment",
+        "subscription_closed_shop": "Subscription: closed shop",
+        "subscription_ignored": "Subscription: payment ignored"
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Open or close parts of the site.",
+      "text": "Every change is written to the audit log.",
+      "switches": {
+        "donations_open": "Accept donations",
+        "shops_open": "Open shops and subscribe",
+        "comments_open": "Write comments",
+        "messaging_open": "Send messages"
+      },
+      "dailyLimit": "Trees per day and per person",
+      "dailyHint": "Between {min} and {max}.",
+      "save": "Save",
+      "saved": "Setting saved."
     }
   },
   "marketplace": {
@@ -1753,7 +2197,8 @@
       "suspended": "Your account cannot do this.",
       "session": "Log in again, then retry.",
       "notFound": "This content is no longer published.",
-      "generic": "It did not work. Try again."
+      "generic": "It did not work. Try again.",
+      "closed": "This is closed for the moment."
     },
     "bell": {
       "title": "Notifications",
@@ -1828,7 +2273,8 @@
       "other": "The message was not sent. Try again.",
       "noKey": "This person’s messaging is not turned on yet.",
       "locked": "Enter your recovery code first.",
-      "self": "This is your own shop."
+      "self": "This is your own shop.",
+      "closed": "This is closed for the moment."
     },
     "new": {
       "button": "Send a message",
@@ -1879,5 +2325,16 @@
       "productGone": "About a product that was removed",
       "shopGone": "About a shop that was closed"
     }
+  },
+  "news": {
+    "title": "News",
+    "lead": "News from our plantings.",
+    "empty": "No news yet.",
+    "unavailable": "News is not available right now.",
+    "pages": "News pages",
+    "newer": "Newer",
+    "older": "Older",
+    "all": "All news",
+    "pageTitle": "News, page {page}"
   }
 }

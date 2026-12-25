@@ -16,6 +16,8 @@ export function SocialError({ failure }: { failure: Pick<SocialFailure, "code" |
         return t("network");
       case "banned":
         return t("banned");
+      case "FEATURE_CLOSED":
+        return t("closed");
       case "CONFLICT":
         return t("duplicate");
       case "RATE_LIMITED":

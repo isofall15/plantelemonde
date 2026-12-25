@@ -16,7 +16,8 @@
     "signup": "Inscription",
     "account": "Compte",
     "legalNotice": "Mentions légales",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "news": "Actualités"
   },
   "saver": {
     "label": "Économie de données",
@@ -593,7 +594,8 @@
     "teamTitle": "L’équipe",
     "teamPending": "Les membres de l’équipe seront bientôt présentés ici.",
     "contactTitle": "Nous joindre",
-    "write": "Nous écrire"
+    "write": "Nous écrire",
+    "newsLink": "Lire nos actualités"
   },
   "pages": {
     "comingSoon": "Cette page arrive bientôt.",
@@ -668,6 +670,10 @@
     "admin": {
       "title": "Administration",
       "description": "La gestion de PlanteleMonde, réservée à son équipe."
+    },
+    "news": {
+      "title": "Actualités",
+      "description": "Les nouvelles de PlanteleMonde et de ses plantations."
     }
   },
   "partners": {
@@ -776,7 +782,8 @@
       "captcha": "Confirmez que vous n’êtes pas un robot.",
       "rateLimited": "Trop d’essais. Réessayez dans {minutes} min.",
       "unavailable": "Le paiement est momentanément indisponible. Réessayez plus tard.",
-      "generic": "Une erreur est survenue. Réessayez."
+      "generic": "Une erreur est survenue. Réessayez.",
+      "closed": "Cette fonction est fermée pour le moment."
     },
     "result": {
       "pageTitle": "Votre don",
@@ -1085,7 +1092,8 @@
         "limit": "Vous avez déjà {max, number} boutiques.",
         "locality": "Vous avez déjà une boutique dans cette ville.",
         "rateLimited": "Trop d’essais. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
-        "generic": "Cela n’a pas marché. Réessayez."
+        "generic": "Cela n’a pas marché. Réessayez.",
+        "closed": "Cette fonction est fermée pour le moment."
       },
       "subscription": {
         "title": "Abonnement",
@@ -1205,7 +1213,15 @@
       "overview": "Tableau de bord",
       "trees": "Arbres",
       "accounts": "Comptes",
-      "reports": "Signalements"
+      "reports": "Signalements",
+      "comments": "Commentaires",
+      "gallery": "Galerie",
+      "shops": "Boutiques",
+      "products": "Produits",
+      "content": "Contenus",
+      "finances": "Finances",
+      "journal": "Journal",
+      "settings": "Réglages"
     },
     "close": "Fermer",
     "cancel": "Annuler",
@@ -1218,7 +1234,10 @@
       "notFound": "Ça n’existe plus.",
       "failed": "Cela n’a pas marché. Vérifiez votre connexion, puis réessayez.",
       "reload": "Recharger la page",
-      "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez."
+      "outdated": "Le site vient d’être mis à jour. Rechargez la page, puis recommencez.",
+      "password": "Ce mot de passe n’est pas le bon.",
+      "tooMany": "Trop d’essais. Patientez quelques minutes.",
+      "invalid": "Vérifiez les champs."
     },
     "overview": {
       "trees": "Les déclarations",
@@ -1242,8 +1261,36 @@
         "report_hidden": "{name} a masqué un contenu signalé",
         "report_removed": "{name} a supprimé un contenu signalé",
         "report_warned": "{name} a averti l’auteur d’un contenu",
-        "report_dismissed": "{name} a classé un signalement"
-      }
+        "report_dismissed": "{name} a classé un signalement",
+        "comment_hide": "{name} a masqué un commentaire",
+        "comment_restore": "{name} a rétabli un commentaire",
+        "comment_remove": "{name} a supprimé un commentaire",
+        "gallery_hide": "{name} a masqué une photo",
+        "gallery_show": "{name} a remontré une photo",
+        "shop_suspend": "{name} a suspendu une boutique",
+        "shop_restore": "{name} a rétabli une boutique",
+        "shop_verify": "{name} a vérifié un vendeur",
+        "product_suspend": "{name} a suspendu un produit",
+        "product_restore": "{name} a rétabli un produit",
+        "product_reject": "{name} a retiré un produit",
+        "article_create": "{name} a créé un article",
+        "article_update": "{name} a modifié un article",
+        "partner_create": "{name} a ajouté un partenaire",
+        "page_update": "{name} a modifié une page",
+        "category_update": "{name} a modifié une catégorie",
+        "refund_record": "{name} a noté un remboursement",
+        "setting_update": "{name} a changé un réglage",
+        "export_plantations": "{name} a exporté les arbres",
+        "export_donations": "{name} a exporté les dons",
+        "export_subscriptions": "{name} a exporté les abonnements",
+        "export_transactions": "{name} a exporté les paiements"
+      },
+      "planters": "Planteurs",
+      "shops": "Boutiques",
+      "business": "Dons et abonnements",
+      "subscriptions": "Abonnements actifs",
+      "donations": "Dons confirmés",
+      "totals": "Montant des dons confirmés"
     },
     "queue": {
       "title": "Arbres déclarés",
@@ -1263,7 +1310,11 @@
         "anyTree": "Tous les arbres",
         "verify": "Seulement les localisations à vérifier",
         "apply": "Appliquer",
-        "clear": "Effacer les filtres"
+        "clear": "Effacer les filtres",
+        "city": "Ville",
+        "from": "Déclaré à partir du",
+        "to": "Jusqu’au",
+        "onePlanter": "Les déclarations d’une seule personne."
       },
       "list": "Liste des déclarations",
       "declared": "Déclaré le {date}",
@@ -1325,7 +1376,8 @@
         "memberSince": "Compte créé le {date}",
         "approvedTrees": "{count, plural, =0 {Aucun arbre approuvé} one {# arbre approuvé} other {# arbres approuvés}}",
         "suspended": "Compte suspendu",
-        "account": "Voir le compte"
+        "account": "Voir le compte",
+        "trees": "Voir ses arbres approuvés"
       },
       "history": {
         "title": "Historique",
@@ -1480,7 +1532,399 @@
       "first": "Revenir au début",
       "messageOnly": "Seul ce message est visible : le reste de la conversation reste privé.",
       "unreadable": "La clé remise avec ce signalement n’ouvre pas ce message.",
-      "seller": "Vendu par {name}"
+      "seller": "Vendu par {name}",
+      "views": {
+        "open": "À traiter",
+        "handled": "Traités"
+      },
+      "handledOn": "Traité le {date}",
+      "handledBy": "par {name}",
+      "handledEmpty": "Aucun signalement traité.",
+      "resolutions": {
+        "hidden": "Contenu masqué",
+        "removed": "Contenu supprimé",
+        "warned": "Auteur averti",
+        "dismissed": "Classé sans suite"
+      }
+    },
+    "reauth": {
+      "title": "Pour continuer, confirmez avec votre mot de passe.",
+      "password": "Votre mot de passe"
+    },
+    "form": {
+      "invalid": "Vérifiez ce champ.",
+      "next": "Voir la suite"
+    },
+    "exports": {
+      "from": "Du",
+      "to": "Au",
+      "button": "Exporter (CSV)",
+      "title": "Exporter les données",
+      "description": "Le fichier contient des données personnelles : gardez-le en lieu sûr. Cet export est inscrit au journal."
+    },
+    "gallery": {
+      "title": "Galerie",
+      "description": "Masquer ou montrer les photos des arbres publiés.",
+      "tabs": {
+        "visible": "Visibles",
+        "masquee": "Masquées"
+      },
+      "empty": "Aucune photo ici.",
+      "declared": "Déclaré le {date}",
+      "hide": "Masquer la photo",
+      "show": "Montrer la photo",
+      "hideTitle": "Masquer cette photo ?",
+      "showTitle": "Montrer de nouveau cette photo ?",
+      "hideDescription": "L’arbre reste compté et sur la carte : seule sa photo n’est plus montrée.",
+      "reason": "Motif"
+    },
+    "comments": {
+      "title": "Commentaires",
+      "description": "Masquer, rétablir ou supprimer les commentaires.",
+      "tabs": {
+        "visible": "Visibles",
+        "hidden": "Masqués",
+        "deleted": "Supprimés"
+      },
+      "empty": "Aucun commentaire ici.",
+      "nobody": "Compte supprimé",
+      "see": "Voir l’arbre",
+      "hide": "Masquer",
+      "restore": "Rétablir",
+      "delete": "Supprimer",
+      "hideTitle": "Masquer ce commentaire ?",
+      "restoreTitle": "Rétablir ce commentaire ?",
+      "deleteTitle": "Supprimer ce commentaire ?",
+      "deleteDescription": "La personne sera prévenue. La suppression est définitive.",
+      "reason": "Motif"
+    },
+    "shops": {
+      "title": "Boutiques",
+      "description": "Contrôler, suspendre et vérifier les boutiques.",
+      "tabs": {
+        "all": "Toutes",
+        "draft": "Brouillons",
+        "active": "Ouvertes",
+        "suspended": "Suspendues",
+        "closed": "Fermées"
+      },
+      "status": {
+        "draft": "Brouillon",
+        "active": "Ouverte",
+        "suspended": "Suspendue",
+        "closed": "Fermée"
+      },
+      "verified": "Vendeur vérifié",
+      "moderated": "Suspendue par la modération",
+      "unpaid": "Suspendue faute d’abonnement",
+      "owner": "Propriétaire : {name}",
+      "nobody": "compte supprimé",
+      "see": "Voir la boutique",
+      "empty": "Aucune boutique ici.",
+      "suspend": "Suspendre",
+      "restore": "Rétablir",
+      "verify": "Vérifier le vendeur",
+      "unverify": "Retirer la vérification",
+      "suspendTitle": "Suspendre cette boutique ?",
+      "suspendDescription": "La boutique et ses produits disparaissent du site.",
+      "restoreTitle": "Rétablir cette boutique ?",
+      "verifyTitle": "Marquer ce vendeur comme vérifié ?",
+      "verifyDescription": "La mention « Vendeur vérifié » s’affiche sur la boutique. Elle tombe si la boutique change de nom ou d’adresse.",
+      "unverifyTitle": "Retirer la vérification ?",
+      "reason": "Motif"
+    },
+    "products": {
+      "title": "Produits",
+      "description": "Contrôler les produits de la marketplace.",
+      "tabs": {
+        "published": "En ligne",
+        "suspended": "Suspendus",
+        "rejected": "Retirés"
+      },
+      "shop": "Boutique : {name}",
+      "see": "Voir le produit",
+      "empty": "Aucun produit ici.",
+      "suspend": "Suspendre",
+      "restore": "Remettre en ligne",
+      "reject": "Retirer",
+      "suspendTitle": "Suspendre ce produit ?",
+      "restoreTitle": "Remettre ce produit en ligne ?",
+      "rejectTitle": "Retirer ce produit ?",
+      "rejectDescription": "Le produit non conforme est retiré pour de bon et ses photos sont effacées.",
+      "reason": "Motif"
+    },
+    "content": {
+      "title": "Contenus",
+      "description": "Les actualités, les partenaires, l’équipe, les pages et les catégories.",
+      "articles": {
+        "title": "Actualités",
+        "description": "Écrire et publier les actualités.",
+        "text": "Écrire et publier",
+        "new": "Nouvel article",
+        "empty": "Aucun article pour le moment.",
+        "draft": "Brouillon",
+        "published": "Publié",
+        "updated": "Modifié le {date}",
+        "edit": "Modifier",
+        "see": "Voir sur le site",
+        "back": "Tous les articles",
+        "save": "Enregistrer",
+        "saved": "Article enregistré.",
+        "delete": "Supprimer l’article",
+        "deleteTitle": "Supprimer cet article ?",
+        "deleteDescription": "L’article disparaît du site pour de bon.",
+        "reason": "Motif",
+        "fields": {
+          "titleFr": "Titre (français)",
+          "slug": "Adresse de l’article",
+          "slugHint": "Lettres minuscules, chiffres et traits d’union, par exemple : saison-des-pluies",
+          "summaryFr": "Résumé (français)",
+          "bodyFr": "Texte (français)",
+          "bodyHint": "Une ligne vide sépare les paragraphes. « ## » au début d’une ligne fait un titre, « - » une liste.",
+          "titleEn": "Titre (anglais, facultatif)",
+          "summaryEn": "Résumé (anglais, facultatif)",
+          "bodyEn": "Texte (anglais, facultatif)",
+          "status": "État"
+        }
+      },
+      "partners": {
+        "title": "Partenaires",
+        "description": "Ajouter, modifier et ordonner les partenaires.",
+        "text": "Les organisations qui reboisent avec nous",
+        "add": "Ajouter un partenaire",
+        "edit": "Modifier",
+        "save": "Enregistrer",
+        "saved": "Partenaire enregistré.",
+        "active": "Affiché",
+        "inactive": "Désactivé",
+        "logo": "Choisir le logo",
+        "logoFailed": "Ce logo n’a pas pu être envoyé.",
+        "empty": "Aucun partenaire pour le moment.",
+        "categories": {
+          "ngo": "ONG et associations",
+          "organisation": "Organisations et entreprises",
+          "school": "Écoles et universités"
+        },
+        "fields": {
+          "name": "Nom",
+          "category": "Catégorie",
+          "descriptionFr": "Présentation (français)",
+          "descriptionEn": "Présentation (anglais, facultatif)",
+          "website": "Site web (facultatif)",
+          "position": "Ordre",
+          "positionHint": "Les plus petits numéros d’abord.",
+          "active": "Afficher sur le site"
+        }
+      },
+      "team": {
+        "title": "Équipe",
+        "description": "Les personnes présentées sur la page « À propos ».",
+        "text": "La page « À propos »",
+        "add": "Ajouter une personne",
+        "edit": "Modifier",
+        "save": "Enregistrer",
+        "saved": "Fiche enregistrée.",
+        "active": "Affichée",
+        "inactive": "Cachée",
+        "empty": "Personne pour le moment.",
+        "delete": "Supprimer",
+        "deleteTitle": "Supprimer cette fiche ?",
+        "reason": "Motif",
+        "fields": {
+          "name": "Nom",
+          "roleFr": "Rôle (français)",
+          "roleEn": "Rôle (anglais, facultatif)",
+          "bioFr": "Quelques mots (français, facultatif)",
+          "bioEn": "Quelques mots (anglais, facultatif)",
+          "position": "Ordre",
+          "positionHint": "Les plus petits numéros d’abord.",
+          "active": "Afficher sur le site"
+        }
+      },
+      "pages": {
+        "title": "Pages",
+        "description": "Les passages modifiables des pages publiques.",
+        "text": "Histoire et horaires",
+        "save": "Enregistrer",
+        "saved": "Passage enregistré.",
+        "sections": {
+          "history": "Notre histoire (page « À propos »)",
+          "hours": "Horaires (page « Contact »)"
+        },
+        "fields": {
+          "bodyFr": "Texte (français)",
+          "bodyEn": "Texte (anglais, facultatif)",
+          "hint": "Une ligne vide sépare les paragraphes, « - » fait une liste. Un texte français vide retire le passage."
+        }
+      },
+      "categories": {
+        "title": "Catégories",
+        "description": "Les noms et l’ouverture des catégories de produits.",
+        "text": "Une catégorie fermée ne se choisit plus ; ses produits la gardent.",
+        "open": "Ouverte",
+        "closed": "Fermée",
+        "edit": "Modifier",
+        "save": "Enregistrer",
+        "saved": "Catégorie enregistrée.",
+        "fields": {
+          "nameFr": "Nom (français)",
+          "nameEn": "Nom (anglais)",
+          "active": "Proposer cette catégorie"
+        }
+      }
+    },
+    "finances": {
+      "title": "Finances",
+      "description": "Les dons, les abonnements et les paiements.",
+      "empty": "Rien pour le moment.",
+      "views": {
+        "dons": "Dons",
+        "abonnements": "Abonnements",
+        "paiements": "Paiements",
+        "anomalies": "Anomalies",
+        "remboursements": "Remboursements"
+      },
+      "status": {
+        "pending": "En attente",
+        "succeeded": "Réussi",
+        "failed": "Échoué",
+        "cancelled": "Annulé",
+        "refunded": "Remboursé",
+        "anomaly": "Anomalie",
+        "active": "Actif",
+        "expired": "Expiré"
+      },
+      "refund": {
+        "title": "Noter un remboursement",
+        "text": "Faites d’abord le remboursement chez le prestataire de paiement : rien n’est envoyé depuis ce site.",
+        "amount": "Montant remboursé",
+        "reference": "Référence du prestataire",
+        "referenceHint": "Le numéro donné par le prestataire.",
+        "reason": "Motif",
+        "submit": "Enregistrer le remboursement",
+        "done": "Remboursement enregistré."
+      }
+    },
+    "journal": {
+      "title": "Journal",
+      "description": "Qui a fait quoi, et quand.",
+      "empty": "Aucune ligne pour cette recherche.",
+      "nobody": "Sans compte",
+      "older": "Plus anciennes",
+      "filters": {
+        "action": "Action",
+        "all": "Toutes",
+        "actor": "Personne (adresse e-mail)",
+        "from": "Du",
+        "to": "Au",
+        "submit": "Chercher"
+      },
+      "categories": {
+        "access": "Accès",
+        "account": "Comptes",
+        "moderation": "Modération",
+        "content": "Contenus",
+        "marketplace": "Marketplace",
+        "finance": "Finances",
+        "settings": "Réglages",
+        "export": "Exports"
+      },
+      "actions": {
+        "admin_login": "Connexion d’un membre de l’équipe",
+        "admin_access_denied": "Accès refusé à l’administration",
+        "admin_confirm_identity": "Mot de passe confirmé",
+        "profile_update": "Profil modifié",
+        "account_delete": "Compte supprimé",
+        "account_suspend": "Compte suspendu",
+        "account_reactivate": "Compte réactivé",
+        "role_grant": "Rôle donné",
+        "role_revoke": "Rôle retiré",
+        "contact_send": "Message de contact envoyé",
+        "plantation_approve": "Arbre approuvé",
+        "plantation_reject": "Arbre refusé",
+        "plantation_request_correction": "Correction demandée",
+        "plantation_flag": "Arbre signalé",
+        "plantation_remove": "Publication supprimée",
+        "plantation_delete": "Déclaration supprimée par son auteur",
+        "report_hidden": "Signalement : contenu masqué",
+        "report_removed": "Signalement : contenu supprimé",
+        "report_warned": "Signalement : auteur averti",
+        "report_dismissed": "Signalement classé",
+        "report_message_viewed": "Message signalé consulté",
+        "comment_delete": "Commentaire supprimé par son auteur",
+        "comment_hide": "Commentaire masqué",
+        "comment_restore": "Commentaire rétabli",
+        "comment_remove": "Commentaire supprimé par l’équipe",
+        "gallery_hide": "Photo masquée",
+        "gallery_show": "Photo remontrée",
+        "article_create": "Article créé",
+        "article_update": "Article modifié",
+        "article_delete": "Article supprimé",
+        "team_create": "Fiche d’équipe créée",
+        "team_update": "Fiche d’équipe modifiée",
+        "team_delete": "Fiche d’équipe supprimée",
+        "partner_create": "Partenaire ajouté",
+        "partner_update": "Partenaire modifié",
+        "partner_logo": "Logo de partenaire changé",
+        "page_update": "Page modifiée",
+        "category_update": "Catégorie modifiée",
+        "shop_created": "Boutique créée",
+        "shop_updated": "Boutique modifiée",
+        "shop_closed": "Boutique fermée",
+        "shop_suspend": "Boutique suspendue",
+        "shop_restore": "Boutique rétablie",
+        "shop_verify": "Vendeur vérifié",
+        "shop_unverify": "Vérification retirée",
+        "product_created": "Produit créé",
+        "product_updated": "Produit modifié",
+        "product_deleted": "Produit supprimé par son vendeur",
+        "product_suspend": "Produit suspendu",
+        "product_restore": "Produit remis en ligne",
+        "product_reject": "Produit retiré",
+        "donation_created": "Don commencé",
+        "subscription_created": "Abonnement commencé",
+        "payment_unknown_transaction": "Paiement inconnu reçu",
+        "refund_record": "Remboursement noté",
+        "setting_update": "Réglage changé",
+        "export_plantations": "Export des arbres",
+        "export_donations": "Export des dons",
+        "export_subscriptions": "Export des abonnements",
+        "export_transactions": "Export des paiements",
+        "auth_password_change": "Mot de passe changé",
+        "auth_password_reset": "Mot de passe réinitialisé",
+        "auth_sessions_revoke": "Sessions fermées",
+        "auth_signup_confirmed": "Inscription confirmée",
+        "auth_signup_password_discarded": "Inscription non confirmée : mot de passe écarté",
+        "messaging_key_created": "Clé de messagerie créée",
+        "messaging_key_replaced": "Clé de messagerie remplacée",
+        "donation_succeeded": "Don : paiement confirmé",
+        "donation_failed": "Don : paiement échoué",
+        "donation_anomaly": "Don : anomalie",
+        "donation_duplicate_payment": "Don : second paiement",
+        "donation_closed_shop": "Don : boutique fermée",
+        "donation_ignored": "Don : paiement ignoré",
+        "subscription_succeeded": "Abonnement : paiement confirmé",
+        "subscription_failed": "Abonnement : paiement échoué",
+        "subscription_anomaly": "Abonnement : anomalie",
+        "subscription_duplicate_payment": "Abonnement : second paiement",
+        "subscription_closed_shop": "Abonnement : boutique fermée",
+        "subscription_ignored": "Abonnement : paiement ignoré"
+      }
+    },
+    "settings": {
+      "title": "Réglages",
+      "description": "Ouvrir ou fermer des fonctions du site.",
+      "text": "Chaque changement est inscrit au journal.",
+      "switches": {
+        "donations_open": "Recevoir des dons",
+        "shops_open": "Ouvrir des boutiques et s’abonner",
+        "comments_open": "Écrire des commentaires",
+        "messaging_open": "Envoyer des messages"
+      },
+      "dailyLimit": "Arbres par jour et par personne",
+      "dailyHint": "Entre {min} et {max}.",
+      "save": "Enregistrer",
+      "saved": "Réglage enregistré."
     }
   },
   "marketplace": {
@@ -1753,7 +2197,8 @@
       "suspended": "Votre compte ne permet pas cette action.",
       "session": "Reconnectez-vous, puis réessayez.",
       "notFound": "Ce contenu n’est plus publié.",
-      "generic": "L’envoi n’a pas marché. Réessayez."
+      "generic": "L’envoi n’a pas marché. Réessayez.",
+      "closed": "Cette fonction est fermée pour le moment."
     },
     "bell": {
       "title": "Notifications",
@@ -1828,7 +2273,8 @@
       "other": "L’envoi n’a pas marché. Réessayez.",
       "noKey": "La messagerie de cette personne n’est pas encore activée.",
       "locked": "Entrez d’abord votre code de secours.",
-      "self": "C’est votre propre boutique."
+      "self": "C’est votre propre boutique.",
+      "closed": "Cette fonction est fermée pour le moment."
     },
     "new": {
       "button": "Envoyer un message",
@@ -1879,5 +2325,16 @@
       "productGone": "À propos d’un produit retiré",
       "shopGone": "À propos d’une boutique fermée"
     }
+  },
+  "news": {
+    "title": "Actualités",
+    "lead": "Les nouvelles de nos plantations.",
+    "empty": "Aucune actualité pour le moment.",
+    "unavailable": "Les actualités ne sont pas disponibles pour le moment.",
+    "pages": "Pages des actualités",
+    "newer": "Plus récentes",
+    "older": "Plus anciennes",
+    "all": "Toutes les actualités",
+    "pageTitle": "Actualités, page {page}"
   }
 }

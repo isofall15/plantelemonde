@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { writeDiannah } from "./helpers/captures";
+
 // Une capture par projet Playwright, donc à 375, 768 et 1280 px. Les aperçus ont des arbres, des
 // textes et des dates fixes, et des images du dépôt : la capture ne change ni avec la base ni avec le
 // jour. Le rendu des polices change d'un système à l'autre : les références ne valent que sous Linux.
@@ -22,6 +24,7 @@ test("la galerie correspond à sa référence visuelle", { tag: "@visual" }, asy
   await page.goto("/fr/styleguide/galerie", { waitUntil: "networkidle" });
   await settle(page);
 
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("galerie.png", { fullPage: true, animations: "disabled" });
 });
 
@@ -30,5 +33,6 @@ test("un profil public correspond à sa référence visuelle", { tag: "@visual" 
   await page.goto("/fr/styleguide/profil", { waitUntil: "networkidle" });
   await settle(page);
 
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("profil-public.png", { fullPage: true, animations: "disabled" });
 });

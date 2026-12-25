@@ -14,6 +14,7 @@ import { afterCursor } from "@/services/plantations/cursor";
 import { viewConversation } from "./conversations";
 import { assertMessagingEnabled, fromMessagingDatabase } from "./errors";
 import { SEALED_COLUMNS, sealedOf } from "./sealed";
+import { assertOpen } from "@/services/settings/read";
 
 /**
  * Une page de messages, lue avec la session de la personne : la base ne lui ouvre que les siennes,
@@ -73,6 +74,7 @@ export async function openThread(user: CurrentUser, conversationId: string): Pro
 /** Le même `client_id` renvoyé après une coupure rend le message déjà enregistré. */
 export async function sendMessage(user: CurrentUser, conversationId: string, body: SendMessageBody): Promise<Message> {
   assertMessagingEnabled();
+  await assertOpen("messaging.open");
   const { data, error } = await createAdminSupabase().rpc("send_message", {
     p_actor_id: user.id,
     p_conversation_id: conversationId,

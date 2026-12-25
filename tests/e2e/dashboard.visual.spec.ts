@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { writeDiannah } from "./helpers/captures";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, plantFor } from "./helpers/trees";
 
@@ -62,6 +63,7 @@ test("l'espace personnel correspond à sa référence visuelle", { tag: "@visual
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     await page.setViewportSize({ width: page.viewportSize()!.width, height });
 
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("espace-personnel.png", { fullPage: true, animations: "disabled" });
   } finally {
     await discard(account);

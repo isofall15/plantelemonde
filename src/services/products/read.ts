@@ -135,11 +135,15 @@ export function getShopProducts(shopId: string): Promise<ProductPage | null> {
 async function readCategories(locale: Locale): Promise<ProductCategory[]> {
   const { data, error } = await createPublicSupabase()
     .from("product_categories")
-    .select("id, names")
+    .select("id, names, active")
     .order("id")
     .limit(CATEGORY_COUNT);
   if (error) throw fromDatabase(error);
-  return data.map((row) => ({ id: row.id, name: nameIn(row.names, locale) }));
+  return data.map((row) => ({
+    id: row.id,
+    name: nameIn(row.names, locale),
+    ...(row.active === false ? { closed: true } : {}),
+  }));
 }
 
 const readCachedCategories = unstable_cache(readCategories, ["products:categories"], {

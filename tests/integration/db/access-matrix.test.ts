@@ -293,7 +293,10 @@ async function resetRateLimit() {
 
 let victimId: string;
 
-/** Les partenaires : lus par tous tant qu'ils sont actifs, gérés par l'administration seule. */
+/**
+ * Les partenaires : lus par tous tant qu'ils sont actifs. Depuis le Prompt 24, l'administration les
+ * gère par le serveur, qui inscrit chaque geste au journal : plus aucune écriture du navigateur.
+ */
 function partnerCases(): Case[] {
   const name = "matrice-partenaire";
   const descriptions = { fr: "x" };
@@ -316,7 +319,7 @@ function partnerCases(): Case[] {
     {
       table: "partners",
       operation: "insert",
-      allowed: admins,
+      allowed: nobody,
       reset: async () => void (await remove()),
       attempt: async (client) => {
         await client.from("partners").insert({ name, descriptions, category: "ngo" });
@@ -326,7 +329,7 @@ function partnerCases(): Case[] {
     {
       table: "partners",
       operation: "update",
-      allowed: admins,
+      allowed: nobody,
       reset: () => put(true),
       attempt: async (client) => {
         await client.from("partners").update({ position: 9 }).eq("name", name);
@@ -336,7 +339,7 @@ function partnerCases(): Case[] {
     {
       table: "partners",
       operation: "delete",
-      allowed: admins,
+      allowed: nobody,
       reset: () => put(true),
       attempt: async (client) => {
         await client.from("partners").delete().eq("name", name);
@@ -1082,6 +1085,155 @@ function messagingCases(): Case[] {
   ];
 }
 
+/**
+ * Les outils de l'administration (Prompt 24). Rien ne s'écrit depuis le navigateur, administration
+ * comprise ; les réglages et les confirmations de mot de passe ne s'y lisent même pas.
+ */
+function adminToolCases(): Case[] {
+  const slug = "matrice-article";
+  const member = "matrice-membre";
+  const txRef = "DON-MATRICE000000002";
+  const session = "11111111-2222-4333-8444-555555555555";
+  const fr = { fr: "x" };
+  const bodies = { fr: [{ type: "paragraph", text: "x" }] };
+
+  const article = async (status: "draft" | "published") => {
+    await sql("delete from public.articles where slug = $1", [slug]);
+    await sql(
+      `insert into public.articles (slug, titles, summaries, bodies, status, published_at)
+       values ($1, $2, $2, $3, $4::public.article_status, case when $4::text = 'published' then now() end)`,
+      [slug, fr, JSON.stringify(bodies), status],
+    );
+  };
+  const teammate = async (active: boolean) => {
+    await sql("delete from public.team_members where name = $1", [member]);
+    await sql("insert into public.team_members (name, roles, active) values ($1, $2, $3)", [member, fr, active]);
+  };
+  const section = async () => {
+    await sql(
+      `insert into public.page_sections (key, bodies) values ('about.history', $1)
+       on conflict (key) do update set bodies = excluded.bodies`,
+      [JSON.stringify(bodies)],
+    );
+  };
+  let paymentId = "";
+  const refund = async () => {
+    const paid = "select id from public.donations where tx_ref = $1";
+    await sql(`delete from public.refunds where payment_transaction_id in (select id from public.payment_transactions where donation_id in (${paid}))`, [txRef]);
+    await sql(`delete from public.payment_transactions where donation_id in (${paid})`, [txRef]);
+    await sql("delete from public.donations where tx_ref = $1", [txRef]);
+    const [gift] = await sql<{ id: string }>(
+      `insert into public.donations (donor_name, donor_email, locale, amount_minor, currency, tx_ref)
+       values ('Awa', 'matrice-don@plantelemonde.test', 'fr', 100, 'XOF', $1) returning id`,
+      [txRef],
+    );
+    const [payment] = await sql<{ id: string }>(
+      `insert into public.payment_transactions (donation_id, tx_ref, expected_amount_minor, currency)
+       values ($1, $2, 100, 'XOF') returning id`,
+      [gift!.id, txRef],
+    );
+    paymentId = payment!.id;
+    await sql(
+      `insert into public.refunds (payment_transaction_id, amount_minor, currency, provider_reference, reason)
+       values ($1, 10, 'XOF', 'matrice', 'x')`,
+      [paymentId],
+    );
+  };
+  const setting = async () => {
+    await sql(
+      "insert into public.app_settings (key, value) values ('comments.open', 'true') on conflict (key) do update set value = 'true'",
+    );
+  };
+  const confirmation = async () => {
+    await sql(
+      `insert into public.admin_confirmations (user_id, session_id) values ($1, $2)
+       on conflict (user_id, session_id) do update set confirmed_at = now()`,
+      [owner.id, session],
+    );
+  };
+
+  type Table = "articles" | "team_members" | "page_sections" | "refunds" | "app_settings" | "admin_confirmations";
+
+  /** Les quatre opérations : `readers` lisent, personne n'écrit. */
+  function tableCases(
+    table: Table,
+    column: string,
+    value: () => string,
+    reset: () => Promise<unknown>,
+    readers: ActorName[],
+    row: () => Record<string, unknown>,
+    change: Record<string, unknown>,
+    reading = "select",
+  ): Case[] {
+    const snapshot = async () => JSON.stringify(await sql(`select * from public.${table} where ${column} = $1`, [value()]));
+    let before = "";
+    const fresh = async () => {
+      await reset();
+      before = await snapshot();
+    };
+    const changed = async () => (await snapshot()) !== before;
+    return [
+      {
+        table,
+        operation: reading,
+        allowed: readers,
+        reset: fresh,
+        attempt: async (client) =>
+          ((await client.from(table).select("*").eq(column as never, value() as never)).data?.length ?? 0) > 0,
+      },
+      {
+        table,
+        operation: `insert (${reading})`,
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => (await client.from(table).insert(row() as never)).error === null || changed(),
+      },
+      {
+        table,
+        operation: `update (${reading})`,
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).update(change as never).eq(column as never, value() as never);
+          return changed();
+        },
+      },
+      {
+        table,
+        operation: `delete (${reading})`,
+        allowed: nobody,
+        reset: fresh,
+        attempt: async (client) => {
+          await client.from(table).delete().eq(column as never, value() as never);
+          return changed();
+        },
+      },
+    ];
+  }
+
+  const newArticle = () => ({ slug: "matrice-intrus", titles: fr, summaries: fr, bodies });
+  const newMember = () => ({ name: "matrice-intrus", roles: fr });
+
+  return [
+    ...tableCases("articles", "slug", () => slug, () => article("published"), everyone, newArticle, { slug: "matrice-change" }),
+    ...tableCases("articles", "slug", () => slug, () => article("draft"), admins, newArticle, { status: "published" }, "select (brouillon)"),
+    ...tableCases("team_members", "name", () => member, () => teammate(true), everyone, newMember, { position: 9 }),
+    ...tableCases("team_members", "name", () => member, () => teammate(false), admins, newMember, { active: true }, "select (caché)"),
+    ...tableCases("page_sections", "key", () => "about.history", section, everyone, () => ({ key: "contact.hours", bodies }), { bodies: { fr: [] } }),
+    ...tableCases(
+      "refunds",
+      "payment_transaction_id",
+      () => paymentId,
+      refund,
+      admins,
+      () => ({ payment_transaction_id: paymentId, amount_minor: 1, currency: "XOF", provider_reference: "intrus", reason: "x" }),
+      { amount_minor: 1 },
+    ),
+    ...tableCases("app_settings", "key", () => "comments.open", setting, nobody, () => ({ key: "shops.open", value: false }), { value: false }),
+    ...tableCases("admin_confirmations", "session_id", () => session, confirmation, nobody, () => ({ user_id: owner.id, session_id: "99999999-2222-4333-8444-555555555555" }), { confirmed_at: "2030-01-01T00:00:00Z" }),
+  ];
+}
+
 const cases: Case[] = [
   ...referenceCases(
     "continents",
@@ -1571,6 +1723,7 @@ const cases: Case[] = [
   ...donationCases(),
   ...shopCases(),
   ...productCases(),
+  ...adminToolCases(),
 ];
 
 beforeAll(async () => {
@@ -1612,11 +1765,16 @@ afterAll(async () => {
   await sql("delete from public.rate_limits where key like 'matrice:%'");
   await sql("delete from public.partners where name = 'matrice-partenaire'");
   await sql("delete from public.contact_messages where email = 'matrice-contact@plantelemonde.test'");
+  await sql("delete from public.refunds where provider_reference = 'matrice'");
   for (const table of ["receipts", "payment_transactions"]) {
     await sql(`delete from public.${table} where donation_id in (select id from public.donations where tx_ref like 'DON-MATRICE%')`);
   }
   await sql("delete from public.donations where tx_ref like 'DON-MATRICE%'");
   await sql("delete from public.banned_words where word in ('motmatrice', 'intrus', 'change')");
+  await sql("delete from public.articles where slug like 'matrice-%'");
+  await sql("delete from public.team_members where name like 'matrice-%'");
+  await sql("delete from public.page_sections where key = 'about.history'");
+  await sql("delete from public.app_settings where key = 'comments.open'");
   // Les lignes de compteurs posées à la main sont remises d'aplomb.
   await sql("select public.rebuild_stats()");
   await closePool();

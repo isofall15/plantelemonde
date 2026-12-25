@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import pg from "pg";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { writeDiannah } from "./helpers/captures";
 import { localSupabase, temporaryAccount } from "./helpers/session";
 import { discard, plantFor } from "./helpers/trees";
 
@@ -75,14 +76,18 @@ test("les écrans des boutiques correspondent à leurs références visuelles", 
 
     // La page publique, telle qu'un visiteur la voit.
     await show(page, `/fr/boutique/${shopId}`);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("boutique.png", whole);
 
     await context.addCookies([...account.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
     await show(page, "/fr/dashboard/boutiques");
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("mes-boutiques.png", whole);
     await show(page, `/fr/dashboard/boutiques/${shopId}`);
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("gerer-boutique.png", whole);
     await show(page, "/fr/dashboard/boutiques/nouvelle");
+    await writeDiannah(page);
     await expect(page).toHaveScreenshot("nouvelle-boutique.png", whole);
   } finally {
     await removeShops(account.id);

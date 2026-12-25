@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-import base, { appServer } from "./playwright.config";
+import base, { appServer, screens } from "./playwright.config";
 
 // Tests de l'écriture de droite à gauche (`npm run test:e2e:rtl`).
 // L'arabe n'est pas validé : il n'est activé que dans le build lancé ici.
@@ -11,6 +11,8 @@ export default defineConfig({
   ...base,
   testDir: "tests/e2e/rtl",
   testIgnore: [],
+  // Les tailles seules : les exclusions de la suite principale écarteraient ces essais.
+  projects: screens,
   use: { ...base.use, baseURL },
   webServer: {
     ...appServer,

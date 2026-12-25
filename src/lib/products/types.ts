@@ -2,7 +2,8 @@
 
 import type { CardPhoto } from "@/lib/gallery/types";
 
-export type ProductCategory = { id: number; name: string };
+/** `closed` : fermée par l'administration, elle ne se choisit plus ; ses produits la gardent. */
+export type ProductCategory = { id: number; name: string; closed?: boolean };
 
 export type ProductCard = {
   id: string;

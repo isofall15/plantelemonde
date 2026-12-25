@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 
 import { guardPage } from "@/lib/auth/page-guard";
 import {
+  confirmIdentityAction,
   grantRoleAction,
   reactivateAccountAction,
   removePlantationAction,
@@ -15,7 +16,7 @@ import {
   suspendAccountAction,
 } from "@/services/admin/actions";
 
-import { cleanup, closePool, createUser, sql, type AppRole } from "../db/helpers/db";
+import { cleanup, closePool, createUser, PASSWORD, sql, type AppRole } from "../db/helpers/db";
 import {
   decide,
   person,
@@ -255,6 +256,12 @@ beforeAll(async () => {
   people.admin = await person(["admin"]);
   people.superadmin = await person(["superadmin"]);
   author = await userWith();
+
+  // Les gestes sensibles redemandent le mot de passe (matrix.test.ts le vérifie) : ici, il est donné.
+  for (const role of staff) {
+    requestAs(incoming, people[role]);
+    expect(await confirmIdentityAction({ password: PASSWORD })).toMatchObject({ ok: true });
+  }
 });
 
 afterAll(async () => {

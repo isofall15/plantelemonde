@@ -10,7 +10,7 @@ import { formatRecoveryCode } from "../../src/lib/messaging/recovery";
 import { giveKey, installKey, sealFor, type TestKey } from "./helpers/keys";
 import { messages } from "./helpers/pages";
 import { expectSoundScreen } from "./helpers/screens";
-import { localSupabase, sessionCookies, temporaryAccount, trustedClient } from "./helpers/session";
+import { localSupabase, PASSWORD, sessionCookies, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, plantFor, type Account } from "./helpers/trees";
 
 // Pages rendues à chaque requête, et relecture toutes les 15 secondes sans temps réel.
@@ -18,6 +18,7 @@ const expect = baseExpect.configure({ timeout: 40_000 });
 
 const t = messages.fr.messaging;
 const reports = messages.fr.admin.reports;
+const reauth = messages.fr.admin.reauth;
 const report = messages.fr.social.report;
 
 const threadPage = (id: string) => `/fr/dashboard/messages/${id}`;
@@ -293,7 +294,12 @@ test.describe("messagerie", () => {
     await expect(moderating.getByText(secret)).toHaveCount(0);
     await expectSoundScreen(moderating);
     await group.getByRole("button", { name: reports.remove }).click();
-    await moderating.getByRole("dialog").getByRole("button", { name: reports.remove }).click();
+    const confirm = moderating.getByRole("dialog");
+    await confirm.getByRole("button", { name: reports.remove }).click();
+    // Retirer un contenu signalé demande de redonner son mot de passe.
+    await confirm.getByLabel(reauth.password, { exact: true }).fill(PASSWORD);
+    await confirm.getByRole("button", { name: reports.remove }).click();
+    await expect(confirm).toHaveCount(0);
     await expect(group).toHaveCount(0);
 
     await page.reload();

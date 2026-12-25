@@ -2,7 +2,9 @@ import { Clock, Mail, MapPin, Phone, Share2, type LucideIcon } from "lucide-reac
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { Blocks } from "@/components/content/blocks";
 import { SOCIAL_LINKS, CONTACT, type SocialLink } from "@/constants/site";
+import type { Block } from "@/lib/content/blocks";
 import { contactAddress, emailHref, phoneHref } from "@/lib/utils/contact";
 
 const link = "inline-flex min-h-12 min-w-12 items-center [overflow-wrap:anywhere]";
@@ -30,7 +32,14 @@ function Detail({ icon: Icon, label, children }: { icon: LucideIcon; label: stri
  * Les coordonnées de la plateforme, lues dans site.ts. `hours` ajoute les horaires ; un réseau sans
  * adresse réelle ne s'affiche pas. `socialLinks` n'est passé que par les tests.
  */
-export function ContactDetails({ hours = false, socialLinks = SOCIAL_LINKS }: { hours?: boolean; socialLinks?: readonly SocialLink[] }) {
+type ContactDetailsProps = {
+  hours?: boolean;
+  /** Les horaires rédigés par l'administration ; vides, la page dit qu'ils arrivent. */
+  hoursText?: readonly Block[];
+  socialLinks?: readonly SocialLink[];
+};
+
+export function ContactDetails({ hours = false, hoursText = [], socialLinks = SOCIAL_LINKS }: ContactDetailsProps) {
   const t = useTranslations("contact");
   const locale = useLocale();
 
@@ -57,7 +66,7 @@ export function ContactDetails({ hours = false, socialLinks = SOCIAL_LINKS }: { 
       </Detail>
       {hours && (
         <Detail icon={Clock} label={t("hoursTitle")}>
-          {t("hoursPending")}
+          {hoursText.length > 0 ? <Blocks blocks={hoursText} className="gap-1" /> : t("hoursPending")}
         </Detail>
       )}
       {socialLinks.length > 0 && (

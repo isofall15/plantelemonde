@@ -13,7 +13,10 @@ export function createFakeDb() {
     const query: Record<string, unknown> = {
       then: (resolve: (value: Answer) => unknown) => resolve(queues.get(table)?.shift() ?? { data: null, error: null }),
     };
-    for (const method of ["select", "insert", "update", "delete", "eq", "neq", "in", "not", "gt", "order", "limit", "or", "is", "range", "single", "maybeSingle"]) {
+    for (const method of [
+      "select", "insert", "update", "upsert", "delete", "eq", "neq", "in", "not", "gt", "gte", "lt", "lte", "ilike",
+      "order", "limit", "or", "is", "range", "single", "maybeSingle", "abortSignal",
+    ]) {
       query[method] = (...args: unknown[]) => {
         calls.push({ table, method, args });
         return query;

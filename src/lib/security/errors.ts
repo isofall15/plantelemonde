@@ -8,6 +8,10 @@ export const errorStatus = {
   INVALID_CREDENTIALS: 401,
   FORBIDDEN: 403,
   CAPTCHA_REQUIRED: 403,
+  /** Action sensible : le mot de passe doit avoir été confirmé depuis peu. */
+  REAUTH_REQUIRED: 403,
+  /** Fermé pour le moment par les réglages de l'administration. */
+  FEATURE_CLOSED: 403,
   ACCOUNT_SUSPENDED: 403,
   INVALID_ORIGIN: 403,
   NOT_FOUND: 404,

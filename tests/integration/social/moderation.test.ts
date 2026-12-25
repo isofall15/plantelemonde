@@ -6,11 +6,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, i
 
 import type { ReportAction, ReportTarget } from "@/constants/social";
 import type { CurrentUser } from "@/lib/auth/current-user";
-import { resolveReportAction } from "@/services/admin/actions";
+import { confirmIdentityAction, resolveReportAction } from "@/services/admin/actions";
 import { getAdminOverview } from "@/services/admin/overview";
 import { listReportQueue } from "@/services/admin/reports";
 
-import { cleanup, closePool, service, sql, type AppRole } from "../db/helpers/db";
+import { cleanup, closePool, PASSWORD, service, sql, type AppRole } from "../db/helpers/db";
 import {
   auditOf,
   filesIn,
@@ -56,6 +56,9 @@ function environment() {
 beforeAll(async () => {
   environment();
   [planter, awa, moderator] = await Promise.all([person(), person(), person(["moderator"])]);
+  // Supprimer un contenu redemande le mot de passe (tests/integration/admin/behaviors.test.ts).
+  requestAs(incoming, moderator);
+  expect(await confirmIdentityAction({ password: PASSWORD })).toMatchObject({ ok: true });
 });
 
 beforeEach(async () => {

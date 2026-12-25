@@ -217,6 +217,13 @@ test.describe("administration", () => {
     await dialog.getByRole("checkbox", { name: actions.removeConfirm }).check();
     await submit.click();
 
+    await test.step("le mot de passe est redemandé avant de supprimer", async () => {
+      await expect(dialog.getByText(t.reauth.title)).toBeVisible();
+      expect((await trustedClient().from("plantations").select("id").eq("id", id)).data).toHaveLength(1);
+      await dialog.getByLabel(t.reauth.password, { exact: true }).fill(planter.password);
+      await submit.click();
+    });
+
     await expect(page).toHaveURL(/statut=approved&pays=FM&fait=remove$/);
     await expect(main(page).getByText(t.queue.done.remove)).toBeVisible();
     expect((await trustedClient().from("plantations").select("id").eq("id", id)).data).toEqual([]);
@@ -289,7 +296,16 @@ test.describe("administration", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.fr.pages.admin.title);
     await expect(main(page).locator('[data-status="pending"] [data-count]')).toBeVisible();
     const nav = page.getByRole("navigation", { name: t.nav.label, exact: true });
-    await expect(nav.getByRole("link")).toHaveText([t.nav.overview, t.nav.trees, t.nav.reports]);
+    // Tout ce qui se modère, et rien de ce qui touche aux comptes, aux contenus ou à l'argent.
+    await expect(nav.getByRole("link")).toHaveText([
+      t.nav.overview,
+      t.nav.trees,
+      t.nav.reports,
+      t.nav.comments,
+      t.nav.gallery,
+      t.nav.shops,
+      t.nav.products,
+    ]);
     await expectSoundScreen(page);
 
     await page.goto(ACCOUNTS);
@@ -372,6 +388,9 @@ test.describe("administration", () => {
 
     await offered.getByRole("button", { name: roles.grant, exact: true }).click();
     const dialog = page.getByRole("dialog", { name: roles.grantTitle.replace("{role}", roles.names.moderator) });
+    await dialog.getByRole("button", { name: roles.confirm, exact: true }).click();
+    // Changer un rôle demande de redonner son mot de passe.
+    await dialog.getByLabel(t.reauth.password, { exact: true }).fill(admin.password);
     await dialog.getByRole("button", { name: roles.confirm, exact: true }).click();
 
     await expect(main(page).getByText(roles.granted)).toBeVisible();

@@ -6,6 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SpeakButton } from "@/components/ui/speak-button";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
+import type { Block } from "@/lib/content/blocks";
 import { phoneHref } from "@/lib/utils/contact";
 
 import { ContactDetails } from "./contact-details";
@@ -13,7 +14,7 @@ import { ContactForm } from "./contact-form";
 import { ContactMessages } from "./contact-messages";
 
 /** La page Contact : appeler d'abord, pour qui n'écrit pas ; puis les coordonnées et le formulaire. */
-export function ContactScreen() {
+export function ContactScreen({ hours = [] }: { hours?: readonly Block[] }) {
   const t = useTranslations("contact");
   const pages = useTranslations("pages");
 
@@ -39,7 +40,7 @@ export function ContactScreen() {
               <h2 id="coordonnees" className="text-h3">
                 {t("detailsTitle")}
               </h2>
-              <ContactDetails hours />
+              <ContactDetails hours hoursText={hours} />
             </section>
           </Card>
           <Card className="p-5 md:p-6">

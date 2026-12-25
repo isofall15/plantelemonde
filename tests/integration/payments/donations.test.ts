@@ -542,6 +542,8 @@ describe("personne ne marque un don réussi depuis le navigateur, ni ne lit ceux
     expect(routes.sort()).toEqual([
       "GET /api/donations/donor",
       "GET /api/donations/status",
+      // Export CSV de l'administration : il lit les dons, il n'écrit rien sur eux.
+      "POST /api/admin/exports/donations",
       "POST /api/donations",
       "POST /api/webhooks/saspay",
     ]);

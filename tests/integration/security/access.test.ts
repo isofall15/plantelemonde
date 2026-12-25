@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { z } from "zod";
 
+import type { AuditAction } from "@/constants/audit";
 import { createWithApi } from "@/lib/security/api-handler";
 import { staffRoles, type ApiPolicy } from "@/lib/security/route-policy";
 import { refreshSession } from "@/lib/supabase/proxy-session";
@@ -50,7 +51,7 @@ function handlerFor(method: string, name: string) {
     {
       route: `${method} /api/essai/${run}/${name}`,
       schema: method === "POST" ? { body: z.object({ ville: z.string().min(2) }) } : {},
-      ...(name === "ecriture" ? { audit: { action: "essai.ecriture", entity: "essai" } } : {}),
+      ...(name === "ecriture" ? { audit: { action: "essai.ecriture" as AuditAction, entity: "essai" } } : {}),
     },
     async () => {
       executions += 1;

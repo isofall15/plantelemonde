@@ -83,6 +83,7 @@ export function SubscriptionPanel({ shopId, open, canPay, renewal, returned }: S
   const explain = ({ code, retryAfterSeconds = 60 }: SocialFailure) => {
     if (code === "network") return t("errors.network");
     if (code === "TREE_REQUIRED") return t("errors.treeRequired");
+    if (code === "FEATURE_CLOSED") return t("errors.closed");
     if (code === "RATE_LIMITED") return t("errors.rateLimited", { minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)) });
     return t("errors.generic");
   };

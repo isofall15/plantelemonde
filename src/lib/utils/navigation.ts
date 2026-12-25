@@ -1,11 +1,11 @@
 import { features as currentFeatures, type Feature } from "@/constants/features";
 
 /** Retire les entrées dont la fonctionnalité n'est pas activée. */
-export function visibleEntries<T extends { key: string; feature?: Feature }>(
-  entries: readonly T[],
+export function visibleEntries<L extends readonly { key: string; feature?: Feature }[]>(
+  entries: L,
   features: Readonly<Record<Feature, boolean>> = currentFeatures,
-): T[] {
-  return entries.filter((entry) => !entry.feature || features[entry.feature]);
+): L[number][] {
+  return (entries as readonly L[number][]).filter((entry) => !entry.feature || features[entry.feature]);
 }
 
 /**

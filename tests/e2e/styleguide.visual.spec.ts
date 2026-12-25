@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { writeDiannah } from "./helpers/captures";
 import { openStyleguide } from "./helpers/styleguide";
 
 // Une capture par projet Playwright, donc à 375, 768 et 1280 px.
@@ -17,5 +18,6 @@ test("le styleguide correspond à sa référence visuelle", { tag: "@visual" }, 
     await Promise.all(images.map((image) => image.decode()));
   });
 
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("styleguide.png", { fullPage: true, animations: "disabled" });
 });

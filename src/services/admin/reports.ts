@@ -19,9 +19,11 @@ import type { ResolveReportInput } from "@/lib/validations/social";
 import { readReportedMessages } from "@/services/messaging/reported";
 import { removePhotoFiles } from "@/services/products/photos";
 import { refreshPublicProducts } from "@/services/products/refresh";
+import { afterCursor } from "@/services/plantations/cursor";
 import { fromSocialDatabase } from "@/services/social/errors";
 
 import { assertStaff } from "./access";
+import { pageOf, readCursor, type Page } from "./list";
 import { removePlantation } from "./remove";
 
 type Person = { id: string; name: string };
@@ -201,6 +203,47 @@ export async function listReportQueue(
     })),
     nextCursor: data.length > size && last ? encodeSocialCursor([last.first_at, last.target_id]) : null,
   };
+}
+
+export type HandledReport = {
+  id: string;
+  targetType: ReportTarget;
+  reason: ReportReason;
+  resolution: "hidden" | "removed" | "warned" | "dismissed" | null;
+  handledAt: string;
+  handledBy: string | null;
+};
+
+/** Les signalements déjà traités, les plus récents d'abord. */
+export async function listHandledReports(actor: CurrentUser, cursor?: string): Promise<Page<HandledReport>> {
+  assertStaff(actor);
+  const admin = createAdminSupabase();
+  let query = admin
+    .from("reports")
+    .select("id, target_type, reason, resolution, handled_at, handler:profiles!reports_handled_by_fkey(first_name, last_name)")
+    .neq("status", "open")
+    .not("handled_at", "is", null);
+  const after = readCursor(cursor);
+  if (after) query = query.or(afterCursor("handled_at", after, false));
+  const size = socialLimits.reportsPageSize;
+  const { data, error } = await query
+    .order("handled_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(size + 1);
+  if (error) throw fromSocialDatabase(error);
+  return pageOf(
+    data,
+    size,
+    (row) => [row.handled_at!, row.id],
+    (row) => ({
+      id: row.id,
+      targetType: row.target_type,
+      reason: row.reason,
+      resolution: row.resolution as HandledReport["resolution"],
+      handledAt: row.handled_at!,
+      handledBy: row.handler ? fullName(row.handler.first_name, row.handler.last_name) || null : null,
+    }),
+  );
 }
 
 /** La publication signalée est supprimée avec ses photos, comme depuis sa fiche. */

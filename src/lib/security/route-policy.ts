@@ -12,7 +12,12 @@ export type AppRole = Database["public"]["Enums"]["app_role"];
 /** Qui peut entrer. Sans `roles`, toute personne connectée dont le compte est actif. */
 export type AccessRule =
   | { readonly auth: "public" }
-  | { readonly auth: "user"; readonly roles?: readonly AppRole[] };
+  | {
+      readonly auth: "user";
+      readonly roles?: readonly AppRole[];
+      /** Action sensible : le mot de passe doit avoir été confirmé depuis peu. */
+      readonly recentAuth?: boolean;
+    };
 
 /** `webhook` : la signature tient lieu d'identité. `cron` : le secret de la tâche planifiée. */
 export type ApiPolicy = (AccessRule | { readonly auth: "webhook" } | { readonly auth: "cron" }) & {
@@ -128,6 +133,28 @@ export const apiRoutes = {
   "POST /api/products/[id]/whatsapp-click": { auth: "public", rateLimit: { max: 60, windowSeconds: 600 } },
   // Expirations et rappels, une fois par jour (vercel.json).
   "GET /api/cron/subscriptions": { auth: "cron", rateLimit: { max: 10, windowSeconds: 600 } },
+
+  // Administration. Le logo d'un partenaire, et les exports CSV (POST : ils sont inscrits au journal).
+  "PUT /api/admin/partners/[id]/logo": { auth: "user", roles: adminRoles, rateLimit: { max: 30, windowSeconds: 600 } },
+  "POST /api/admin/exports/plantations": { auth: "user", roles: adminRoles, rateLimit: { max: 10, windowSeconds: 600 } },
+  "POST /api/admin/exports/donations": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 10, windowSeconds: 600 },
+  },
+  "POST /api/admin/exports/subscriptions": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 10, windowSeconds: 600 },
+  },
+  "POST /api/admin/exports/transactions": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 10, windowSeconds: 600 },
+  },
 } as const satisfies Record<string, ApiPolicy>;
 
 /**
@@ -158,13 +185,78 @@ export const serverActions = {
   "notifications.markRead": { auth: "user", rateLimit: { max: 120, windowSeconds: 600 } },
   "notifications.markAllRead": { auth: "user", rateLimit: { max: 60, windowSeconds: 600 } },
 
-  "admin.removePlantation": { auth: "user", roles: staffRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  // Le mot de passe confirmé vaut dix minutes (src/services/admin/reauth.ts).
+  "admin.confirmIdentity": {
+    auth: "user",
+    roles: staffRoles,
+    rateLimit: { max: 10, windowSeconds: 900, blockSeconds: 900 },
+  },
+  "admin.removePlantation": {
+    auth: "user",
+    roles: staffRoles,
+    recentAuth: true,
+    rateLimit: { max: 120, windowSeconds: 600 },
+  },
   "admin.resolveReport": { auth: "user", roles: staffRoles, rateLimit: { max: 300, windowSeconds: 600 } },
   "admin.suspendAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
   "admin.reactivateAccount": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
   // Qui peut donner ou retirer `admin` et `superadmin` se décide dans le service, puis en base.
-  "admin.grantRole": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
-  "admin.revokeRole": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
+  "admin.grantRole": { auth: "user", roles: adminRoles, recentAuth: true, rateLimit: { max: 60, windowSeconds: 600 } },
+  "admin.revokeRole": { auth: "user", roles: adminRoles, recentAuth: true, rateLimit: { max: 60, windowSeconds: 600 } },
+
+  // Modération des contenus publiés.
+  "admin.setPhotoVisibility": { auth: "user", roles: staffRoles, rateLimit: { max: 300, windowSeconds: 600 } },
+  "admin.moderateComment": { auth: "user", roles: staffRoles, rateLimit: { max: 300, windowSeconds: 600 } },
+  "admin.deleteComment": {
+    auth: "user",
+    roles: staffRoles,
+    recentAuth: true,
+    rateLimit: { max: 120, windowSeconds: 600 },
+  },
+
+  // Marketplace.
+  "admin.moderateShop": { auth: "user", roles: staffRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.verifyShop": { auth: "user", roles: adminRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.moderateProduct": { auth: "user", roles: staffRoles, rateLimit: { max: 300, windowSeconds: 600 } },
+  "admin.rejectProduct": {
+    auth: "user",
+    roles: staffRoles,
+    recentAuth: true,
+    rateLimit: { max: 120, windowSeconds: 600 },
+  },
+
+  // Contenus des pages publiques.
+  "admin.saveArticle": { auth: "user", roles: adminRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.deleteArticle": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 60, windowSeconds: 600 },
+  },
+  "admin.saveTeamMember": { auth: "user", roles: adminRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.deleteTeamMember": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 60, windowSeconds: 600 },
+  },
+  "admin.savePartner": { auth: "user", roles: adminRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+  "admin.savePageSection": { auth: "user", roles: adminRoles, rateLimit: { max: 60, windowSeconds: 600 } },
+  "admin.saveCategory": { auth: "user", roles: adminRoles, rateLimit: { max: 120, windowSeconds: 600 } },
+
+  // Finances et réglages.
+  "admin.recordRefund": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 60, windowSeconds: 600 },
+  },
+  "admin.saveSetting": {
+    auth: "user",
+    roles: adminRoles,
+    recentAuth: true,
+    rateLimit: { max: 60, windowSeconds: 600 },
+  },
 } as const satisfies Record<string, ActionPolicy>;
 
 /**
@@ -173,8 +265,12 @@ export const serverActions = {
  */
 export const privateAreas = {
   "/dashboard": { auth: "user" },
-  // Avant « /admin », qui la contient : une page appartient à la première zone qui la couvre.
+  // Avant « /admin », qui les contient : une page appartient à la première zone qui la couvre.
   "/admin/utilisateurs": { auth: "user", roles: adminRoles },
+  "/admin/contenus": { auth: "user", roles: adminRoles },
+  "/admin/finances": { auth: "user", roles: adminRoles },
+  "/admin/journal": { auth: "user", roles: adminRoles },
+  "/admin/parametres": { auth: "user", roles: adminRoles },
   "/admin": { auth: "user", roles: staffRoles },
   "/planter": { auth: "user" },
 } as const satisfies Record<`/${string}`, AccessRule>;

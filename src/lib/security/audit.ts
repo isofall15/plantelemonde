@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { AuditAction } from "@/constants/audit";
 import { insertAuditLog } from "@/services/security/audit-store";
 import type { Database } from "@/types/supabase";
 
@@ -9,8 +10,8 @@ import { logger, redact } from "./logger";
 type Json = Database["public"]["Tables"]["audit_logs"]["Insert"]["metadata"];
 
 export type AuditEntry = {
-  /** Nom stable en minuscules, comme `plantation.approve`. */
-  action: string;
+  /** Une action du registre src/constants/audit.ts. */
+  action: AuditAction;
   /** Type de l'objet touché, comme `plantation`. */
   entity: string;
   entityId?: string | null;

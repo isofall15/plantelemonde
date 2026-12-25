@@ -23,7 +23,7 @@ export function AccountScreen({ account }: { account: AccountDetails }) {
   const place = account.country || account.city ? placeOf({ city: account.city, country: account.country ?? "" }) : null;
 
   return (
-    <AdminShell current="accounts" accounts title={account.name ?? list("unnamed")}>
+    <AdminShell current="accounts" admin title={account.name ?? list("unnamed")}>
       <Link href="/admin/utilisateurs" prefetch={false} className={cn(buttonVariants({ variant: "ghost" }), "self-start px-3")}>
         <ArrowLeft aria-hidden className="size-5 shrink-0 rtl:rotate-180" />
         {t("back")}

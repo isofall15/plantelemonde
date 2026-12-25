@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+import { writeDiannah } from "./helpers/captures";
 import { giveKey, installKey, sealFor, type TestKey } from "./helpers/keys";
 import { localSupabase, temporaryAccount, trustedClient } from "./helpers/session";
 import { discard, type Account } from "./helpers/trees";
@@ -113,6 +114,7 @@ test("la liste des conversations correspond à sa référence visuelle", { tag: 
   // La cloche n'apparaît qu'une fois la page prête : sans elle, la capture varierait.
   await expect(page.locator("[data-bell]")).toBeVisible();
   await settle(page);
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("messages.png", options);
 });
 
@@ -122,5 +124,6 @@ test("une conversation correspond à sa référence visuelle", { tag: "@visual" 
   await expect(page.locator('[data-message][data-text="open"]')).toHaveCount(4);
   await expect(page.locator("[data-bell]")).toBeVisible();
   await settle(page);
+  await writeDiannah(page);
   await expect(page).toHaveScreenshot("conversation.png", options);
 });

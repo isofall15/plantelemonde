@@ -1,4 +1,17 @@
-import { Flag, LayoutDashboard, TreeDeciduous, Users } from "lucide-react";
+import {
+  Flag,
+  Images,
+  LayoutDashboard,
+  MessageCircle,
+  Newspaper,
+  ScrollText,
+  Settings,
+  Store,
+  Tag,
+  TreeDeciduous,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -7,30 +20,33 @@ import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 
-export type AdminSection = "overview" | "trees" | "reports" | "accounts";
-
+// `admin` : réservée aux administrateurs. `social` : absente quand le réseau social est fermé.
 const sections = [
   { id: "overview", href: "/admin", icon: LayoutDashboard },
   { id: "trees", href: "/admin/plantations", icon: TreeDeciduous },
-  { id: "reports", href: "/admin/signalements", icon: Flag },
-  { id: "accounts", href: "/admin/utilisateurs", icon: Users },
+  { id: "reports", href: "/admin/signalements", icon: Flag, social: true },
+  { id: "comments", href: "/admin/commentaires", icon: MessageCircle, social: true },
+  { id: "gallery", href: "/admin/galerie", icon: Images },
+  { id: "shops", href: "/admin/boutiques", icon: Store },
+  { id: "products", href: "/admin/produits", icon: Tag },
+  { id: "accounts", href: "/admin/utilisateurs", icon: Users, admin: true },
+  { id: "content", href: "/admin/contenus", icon: Newspaper, admin: true },
+  { id: "finances", href: "/admin/finances", icon: Wallet, admin: true },
+  { id: "journal", href: "/admin/journal", icon: ScrollText, admin: true },
+  { id: "settings", href: "/admin/parametres", icon: Settings, admin: true },
 ] as const;
 
-function AdminNav({ current, accounts }: { current: AdminSection; accounts: boolean }) {
+export type AdminSection = (typeof sections)[number]["id"];
+
+function AdminNav({ current, admin }: { current: AdminSection; admin: boolean }) {
   const t = useTranslations("admin.nav");
   const shown = sections.filter(
-    (section) => (section.id !== "accounts" || accounts) && (section.id !== "reports" || features.social),
+    (section) => (admin || !("admin" in section)) && (features.social || !("social" in section)),
   );
 
   return (
     <nav aria-label={t("label")}>
-      <ul
-        className={cn(
-          "grid gap-1 rounded-xl border border-border bg-surface p-1 shadow-card",
-          // Quatre entrées tiennent sur deux lignes d'un petit téléphone.
-          shown.length === 4 ? "grid-cols-2 sm:grid-cols-4" : shown.length === 3 ? "grid-cols-3" : "grid-cols-2",
-        )}
-      >
+      <ul className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-surface p-1 shadow-card sm:grid-cols-4 lg:grid-cols-6">
         {shown.map(({ id, href, icon: Icon }) => (
           <li key={id} className="flex">
             {/* Sans préchargement : ces pages sont rendues à chaque requête. */}
@@ -56,15 +72,15 @@ function AdminNav({ current, accounts }: { current: AdminSection; accounts: bool
 type AdminShellProps = {
   title: string;
   current: AdminSection;
-  /** Montre l'entrée « Comptes », réservée aux administrateurs. */
-  accounts: boolean;
+  /** Montre aussi les entrées réservées aux administrateurs. */
+  admin: boolean;
   /** Pour une page à deux colonnes sur grand écran. */
   wide?: boolean;
   children: ReactNode;
 };
 
 /** Gabarit des pages de l'administration : le titre, les entrées, puis le contenu. */
-export function AdminShell({ title, current, accounts, wide = false, children }: AdminShellProps) {
+export function AdminShell({ title, current, admin, wide = false, children }: AdminShellProps) {
   return (
     <div className="page-ambiance flex flex-1 flex-col">
       <main
@@ -74,7 +90,7 @@ export function AdminShell({ title, current, accounts, wide = false, children }:
       >
         <div className={cn("flex w-full flex-col gap-6", wide ? "max-w-5xl" : "max-w-3xl")}>
           <h1 className="text-center text-h2 break-words">{title}</h1>
-          <AdminNav current={current} accounts={accounts} />
+          <AdminNav current={current} admin={admin} />
           {children}
         </div>
       </main>

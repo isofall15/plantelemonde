@@ -7,14 +7,19 @@ import { useId, useState, type FormEvent } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { Textarea } from "@/components/ui/textarea";
+import { confirmIdentityAction } from "@/services/admin/actions";
 
 /** Le code d'une action serveur qui n'a rendu aucune réponse : site mis à jour, ou réseau coupé. */
 export function thrownCodeOf(error: unknown): "OUTDATED" | "NETWORK" {
   return isUnknownAction(error) ? "OUTDATED" : "NETWORK";
 }
+
+/** Ce que le serveur répond quand le mot de passe doit être redonné. */
+const REAUTH = "REAUTH_REQUIRED";
 
 /** Ce que l'écran sait dire d'une action refusée. */
 function errorKeyOf(code: string) {
@@ -28,6 +33,12 @@ function errorKeyOf(code: string) {
       return "notFound";
     case "OUTDATED":
       return "outdated";
+    case "INVALID_CREDENTIALS":
+      return "password";
+    case "RATE_LIMITED":
+      return "tooMany";
+    case "VALIDATION_FAILED":
+      return "invalid";
     default:
       return "failed";
   }
@@ -45,6 +56,56 @@ export function ActionError({ code }: { code: string }) {
           {t("reload")}
         </Button>
       )}
+    </div>
+  );
+}
+
+/**
+ * La confirmation par mot de passe d'une action sensible. `run` envoie l'action ; quand le serveur
+ * exige le mot de passe, le champ apparaît, et l'envoi suivant le confirme d'abord.
+ */
+export function useReauth() {
+  const [asked, setAsked] = useState(false);
+  const [password, setPassword] = useState("");
+
+  async function run(send: () => Promise<string | null>): Promise<string | null> {
+    if (asked) {
+      try {
+        const confirmed = await confirmIdentityAction({ password });
+        if (!confirmed.ok) return confirmed.error.code;
+      } catch (error) {
+        return thrownCodeOf(error);
+      }
+    }
+    const code = await send();
+    if (code === REAUTH) {
+      setAsked(true);
+      return null;
+    }
+    return code;
+  }
+
+  return { asked, password, setPassword, run };
+}
+
+export function PasswordField({ reauth }: { reauth: ReturnType<typeof useReauth> }) {
+  const t = useTranslations("admin.reauth");
+  const id = useId();
+
+  if (!reauth.asked) return null;
+  return (
+    <div className="flex flex-col gap-2" data-reauth>
+      <Alert variant="info" title={t("title")} />
+      <Label htmlFor={id}>{t("password")}</Label>
+      <Input
+        id={id}
+        type="password"
+        autoComplete="current-password"
+        autoFocus
+        maxLength={200}
+        value={reauth.password}
+        onChange={(event) => reauth.setPassword(event.target.value)}
+      />
     </div>
   );
 }
@@ -86,6 +147,7 @@ export function ConfirmDialog({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<"required" | "confirm" | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const reauth = useReauth();
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -98,11 +160,15 @@ export function ConfirmDialog({
     setProblem(null);
     setBusy(true);
     // Fait : le bouton reste bloqué jusqu'à ce que l'écran suivant s'affiche ou que la boîte se ferme.
-    const code = await onSubmit(value);
-    if (code !== null) {
-      setRefusal(code);
-      setBusy(false);
-    }
+    let done = false;
+    const code = await reauth.run(async () => {
+      const answer = await onSubmit(value);
+      done = answer === null;
+      return answer;
+    });
+    if (code !== null) setRefusal(code);
+    // Sans réponse positive (refus, ou mot de passe à donner), le bouton redevient utilisable.
+    if (!done) setBusy(false);
   }
 
   return (
@@ -142,6 +208,7 @@ export function ConfirmDialog({
             {confirmation}
           </label>
         )}
+        <PasswordField reauth={reauth} />
         <div aria-live="polite" className="empty:hidden">
           {problem && (
             <p id={`${id}-problem`} className="text-caption text-error-text">

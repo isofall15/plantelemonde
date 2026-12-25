@@ -95,8 +95,12 @@ describe("privilèges accordés", () => {
   it("un visiteur anonyme ne peut que lire les données publiques", async () => {
     expect(await privilegesOf("anon")).toEqual(
       [
+        // Seuls les articles publiés sont visibles (access-matrix.test.ts).
+        "articles",
         "continents",
         "countries",
+        // Passages rédigés des pages publiques : du texte structuré, jamais de HTML.
+        "page_sections",
         // Les seules lignes visibles sont les partenaires actifs (public-pages.test.ts).
         "partners",
         // Liste fixe des catégories de la marketplace.
@@ -112,6 +116,8 @@ describe("privilèges accordés", () => {
         "stats_by_tree_type",
         "stats_daily",
         "stats_global",
+        // Seules les fiches affichées sont visibles (access-matrix.test.ts).
+        "team_members",
         "tree_types",
       ].map((relation) => ({ relation, privilege: "SELECT" })),
     );
@@ -230,7 +236,7 @@ describe("fonctions", () => {
         "planted_on, planter_avatar_path, planter_first_name, planter_id, planter_last_name, " +
         "public_latitude, public_location, public_longitude, tree_type_id",
     ],
-    ["public_shops", "address, city, country_code, description, id, logo_path, name, phone"],
+    ["public_shops", "address, city, country_code, description, id, logo_path, name, phone, verified"],
     [
       "public_products",
       "category_id, city, country_code, created_at, currency, description, id, name, photos, price, shop_id, " +
