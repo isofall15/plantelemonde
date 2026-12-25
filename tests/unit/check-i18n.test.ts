@@ -215,20 +215,21 @@ describe("findUsedKeys", () => {
   });
 });
 
+// « wo » : une langue que locales.ts ne déclare pas, pour ne pas dépendre des brouillons publiés.
 describe("langue à l'essai", () => {
   it("peut être incomplète", () => {
-    expect(check({ ...valid, ar: { home: { title: "الرئيسية" } } })).toEqual([]);
+    expect(check({ ...valid, wo: { home: { title: "Dalal ak jàmm" } } })).toEqual([]);
   });
 
   it("ne peut pas contenir de clé inconnue", () => {
-    expect(check({ ...valid, ar: { home: { typo: "…" } } })).toEqual([
-      "ar.json : clé inconnue « home.typo » (absente de fr.json)",
+    expect(check({ ...valid, wo: { home: { typo: "…" } } })).toEqual([
+      "wo.json : clé inconnue « home.typo » (absente de fr.json)",
     ]);
   });
 
   it("ne peut pas contenir de valeur vide", () => {
-    expect(check({ ...valid, ar: { home: { title: "" } } })).toEqual([
-      "ar.json : valeur vide ou non textuelle pour « home.title »",
+    expect(check({ ...valid, wo: { home: { title: "" } } })).toEqual([
+      "wo.json : valeur vide ou non textuelle pour « home.title »",
     ]);
   });
 });

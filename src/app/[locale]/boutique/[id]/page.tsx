@@ -5,9 +5,11 @@ import { ShopChat } from "@/components/marketplace/shop-chat";
 import { ShopPage } from "@/components/marketplace/shop-page";
 import { features } from "@/constants/features";
 import { galleryLimits } from "@/constants/gallery";
+import { shareCardPath, shareImage } from "@/constants/seo";
 import { initLocale } from "@/i18n/server";
 import { truncateText } from "@/lib/gallery/text";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { assetUrl } from "@/lib/seo/urls";
 import { shopParamsSchema } from "@/lib/validations/shop";
 import { getShopProducts } from "@/services/products/read";
 import { getPublicShop } from "@/services/shops/read";
@@ -35,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     href: { pathname: "/boutique/[id]", params: { id: shop.id } },
     title: `${shop.name} — ${shop.city}`,
     description: truncateText(shop.description, galleryLimits.descriptionChars),
-    ...(shop.logo ? { image: shop.logo } : {}),
+    // Le logo quand il y en a un ; sinon une image dessinée avec le nom et la ville.
+    ...(shop.logo ? { image: shop.logo } : { image: assetUrl(shareCardPath("shop", shop.id, locale)), imageSize: shareImage }),
   });
 }
 

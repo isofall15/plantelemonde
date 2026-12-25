@@ -416,6 +416,8 @@ Audit du 19 décembre 2026, sur le code de la branche `feature/17-release-mvp` e
 | `plantation-public` (2 Mio, WebP) | Par adresse | Aucune |
 | `avatars` (512 Kio, images) | Par adresse | Aucune (l’envoi passe par le serveur) ; liste de son dossier |
 | `partner-logos` (512 Kio, images) | Par adresse | Aucune |
+| `shop-logos` (512 Kio, WebP) | Par adresse | Aucune (Prompt 22) |
+| `product-photos` (1 Mio, WebP) | Par adresse | Aucune (Prompt 23) |
 
 Le test d’intrusion parcourt le registre des routes, si bien qu’une nouvelle route est couverte d’office : accès anonyme à chaque entrée privée, en-tête interne de Next.js contrefait, requêtes d’une autre origine sur chaque écriture, redirection ouverte, élévation de privilèges par l’API et en parlant directement à la base, lecture des tables internes, chaînes SQL et HTML, réponses d’erreur. Les faux fichiers sont essayés par `tests/integration/plantations/api.test.ts` et `tests/integration/db/storage.test.ts`, l’énumération de comptes (inscription, connexion, mot de passe oublié) par `tests/e2e/auth.spec.ts`.
 
@@ -435,7 +437,6 @@ Le test d’intrusion parcourt le registre des routes, si bien qu’une nouvelle
 |---|---|---|
 | Pas de double authentification pour les comptes de l’équipe | Non prévue dans la version 1 | Mot de passe, Turnstile, limites d’essais, journal d’audit. **À prévoir avant d’élargir l’équipe** |
 | `script-src 'unsafe-inline'` sur les pages publiques | Elles sont statiques : pas de nonce possible (D-032, D-087) | Aucun script d’un autre site sauf Turnstile, `script-src-attr 'none'`, aucun contenu d’utilisateur injecté en HTML, cookies `HttpOnly` |
-| Un administrateur peut modifier la table `partners` avec son jeton, sans journal | Aucun écran ne les gère encore | Réservé aux administrateurs ; rien de personnel dans la table. À fermer avec l’écran des partenaires |
 | Les photos ne sont pas sauvegardées automatiquement | Le stockage n’est pas dans la sauvegarde de la base | Copie manuelle mensuelle (`docs/BACKUP_RESTORE.md`, 6) |
 | Pas de restauration à un instant donné | Offre gratuite de Supabase | Sauvegarde chiffrée chaque nuit, une fois le dépôt redevenu privé |
 | Une adresse de photo notée avant une suspension reste ouverte | Le bucket public se lit par adresse | Supprimer la publication retire le fichier |
@@ -575,7 +576,9 @@ Seul le serveur écrit, avec la clé de service.
 
 **Public par nature :** le nom, l'adresse, la ville, le numéro de téléphone et la description d'une boutique ouverte. Le formulaire le dit avant l'envoi.
 
-**Pas fait :** à la fermeture d'une boutique, le fichier de son logo reste dans le stockage, sans être affiché, jusqu'à la suppression du compte. Le texte des pages légales sur les boutiques a été accepté par le porteur de projet le 2026-12-25 ; il reste provisoire, sans relecture juridique.
+À la fermeture d'une boutique, le fichier de son logo est effacé du bucket public, comme les photos de ses produits ; une correction arrivée pendant la fermeture n'en repose pas un. Une boutique suspendue par la modération ne se ferme pas, et garde le sien. Une boutique fermée avant le 2026-12-25 garde son fichier jusqu'à la suppression du compte.
+
+**Pas fait :** la relecture juridique du texte des pages légales sur les boutiques. Le porteur de projet l'a accepté le 2026-12-25 ; il reste provisoire.
 
 ## 23. Produits et contact du vendeur (Prompt 23)
 
@@ -614,3 +617,38 @@ Seul le serveur écrit, avec la clé de service.
 **Essais :** `tests/integration/admin/matrix.test.ts` construit la matrice rôle × porte à partir de `route-policy.ts` : une route, une action ou une zone réservée ajoutée sans scénario le fait échouer. `behaviors.test.ts` couvre la confirmation, l'argent, le journal et les réglages.
 
 **Limites :** la confirmation du mot de passe ne remplace pas une double authentification, qui n'est pas en place pour les comptes de l'administration. La vérification d'un vendeur est une appréciation de l'équipe, non une preuve d'identité.
+
+## 25. Audit de la version complète (Prompt 25)
+
+Audit du 25 décembre 2026, sur la branche `feature/24-final`, le Supabase local et le dépôt. Les réglages des services hébergés (Auth, SMTP, captcha, clés SasPay) n’ont pas été relus ici : ils restent dans `docs/RELEASE_CHECKLIST.md`.
+
+### 25.1. Ce qui a été vérifié
+
+| Contrôle | Comment | Résultat |
+|---|---|:-:|
+| Aucun secret dans l’historique Git | Motifs de `check-secrets.mjs` sur chaque ligne ajoutée, toutes branches : 171 commits, 1 101 chemins | ✅ aucun ; aucun fichier `.env` suivi ; adresses d’auteur en `noreply` |
+| Aucun secret dans le code | `npm run check:secrets` | ✅ |
+| Dépendances | `npm audit`, avec et sans les dépendances de développement | ✅ 0 vulnérabilité |
+| Routes et actions déclarées, avec limite de débit | `npm run check:routes` | ✅ 57 routes, 37 actions, 8 zones privées |
+| RLS | Catalogue de la base locale, puis `rls-guard.test.ts` et la matrice d’accès | ✅ 47 tables sur 47 |
+| Fonctions à droits élevés | Catalogue : `search_path` fixé | ✅ 55 sur 55 |
+| Buckets et politiques de stockage | Catalogue et `storage.test.ts`, étendu aux logos et aux photos de produits | ✅ 6 buckets, 4 politiques |
+| Webhook SasPay | Signature HMAC sur « horodatage.corps », 5 minutes de tolérance, comparaison à temps constant, refus sans secret | ✅ |
+| Réauthentification | Rôles, remboursement, suppressions, exports d’argent, réglages ; suppression de compte par mot de passe | ✅ conforme au Prompt 24 |
+| CSP et en-têtes | `src/lib/security/headers.ts`, `tests/e2e/security.spec.ts` | ✅ voir 18.3 pour `'unsafe-inline'` |
+| Journaux | Masque des secrets ; aucun `console` hors du journal, sauf le script de création du superadministrateur et l’avertissement de configuration en développement | ✅ |
+| Nouvelle route `GET /api/og/[kind]/[key]` | Entrée validée, limite de débit, données des seules vues publiques, aucune police ni image d’un autre serveur | ✅ |
+| Fichiers d’une boutique fermée | `shops.test.ts` : le logo est effacé du bucket public, comme les photos ; corrigé pendant cet audit | ✅ |
+| Base réelle (essais d’intégration) | Suite complète sur le Supabase local : les seuls échecs sont des délais dépassés sur un poste saturé ; les fichiers concernés, rejoués seuls, passent | ✅ |
+
+### 25.2. Risques résiduels
+
+| Risque | Pourquoi il reste | Ce qui le réduit |
+|---|---|---|
+| Pas de double authentification pour les comptes de l’équipe | Non construite | Mot de passe, anti-robot, limites d’essais, confirmation avant les gestes sensibles, journal. **À prévoir avant d’élargir l’équipe** |
+| `script-src 'unsafe-inline'` sur les pages statiques | Pas de nonce possible | `script-src-attr 'none'`, aucun contenu rendu en HTML, cookies `HttpOnly` |
+| La clé de chiffrement d’une conversation vient du serveur | Limite du chiffrement de bout en bout construit (20.5) | Dit dans la politique de confidentialité |
+| `development` publie en direct sur la production | `main` n’existe pas encore | `docs/RELEASE_CHECKLIST.md`, 6 |
+| Pas de préproduction ni de restauration à un instant donné | Offre gratuite de Supabase, un seul projet | Essais sur le build de production en local et en CI ; sauvegarde avant chaque migration |
+| Aucune sauvegarde automatique tant que le dépôt est public ; photos non sauvegardées | Choix temporaire (CI) ; le stockage n’est pas dans la sauvegarde de la base | Sauvegarde à la main ; copie mensuelle des photos (`docs/BACKUP_RESTORE.md`) |
+| Paiements réels non éprouvés | Compte marchand et clés Live pas encore en place | Essais avec un faux SasPay et en Sandbox ; montants et statuts revérifiés chez SasPay |

@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ClientMessages } from "@/components/layout/client-messages";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
+import { productSheetImageSizes } from "@/constants/products";
 import { Link } from "@/i18n/navigation";
 import { photoVariants } from "@/lib/gallery/images";
 import { formatPrice } from "@/lib/products/price";
@@ -20,7 +21,6 @@ type ProductScreenProps = {
   structuredData: string;
 };
 
-const photoSizes = "(min-width: 48rem) 36rem, 92vw";
 
 /** La fiche publique d'un produit : ses photos, son prix, sa description et de quoi joindre le vendeur. */
 export async function ProductScreen({ product, category, structuredData }: ProductScreenProps) {
@@ -52,7 +52,7 @@ export async function ProductScreen({ product, category, structuredData }: Produ
                   <MediaFrame
                     src={photo.thumbnail.src}
                     variants={photoVariants(photo)}
-                    sizes={photoSizes}
+                    sizes={productSheetImageSizes}
                     alt={t("photo", { name: product.name, number: index + 1 })}
                     ratio="4/3"
                     width={photo.width}

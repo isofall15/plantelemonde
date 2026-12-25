@@ -1,0 +1,2337 @@
+{
+  "common": {},
+  "nav": {
+    "home": "Início",
+    "plant": "Plantar uma árvore",
+    "plantShort": "Plantar",
+    "map": "Mapa",
+    "gallery": "Galeria",
+    "statistics": "Estatísticas",
+    "about": "Quem somos",
+    "partners": "Parceiros",
+    "contact": "Contacto",
+    "marketplace": "Marketplace",
+    "donate": "Doar",
+    "login": "Iniciar sessão",
+    "signup": "Registar-se",
+    "account": "Conta",
+    "legalNotice": "Menções legais",
+    "privacy": "Política de privacidade",
+    "news": "Notícias"
+  },
+  "saver": {
+    "label": "Poupança de dados",
+    "hint": "Fotografias mais leves, sem decorações nem animações."
+  },
+  "footer": {
+    "explore": "Descobrir",
+    "contact": "Contacte-nos",
+    "social": "Siga-nos"
+  },
+  "home": {
+    "slogan": "Juntos, reflorestemos o mundo 🌍",
+    "signature": "Uma árvore, um gesto, um futuro para o mundo.",
+    "map": {
+      "title": "As árvores no mapa",
+      "open": "Abrir o mapa",
+      "label": "Pré-visualização do mapa das árvores",
+      "subtitle": "Cada ponto é uma árvore, ou um grupo de árvores."
+    },
+    "hero": {
+      "lead": "Plante uma árvore, mostre-a e faça crescer a floresta connosco.",
+      "plant": "Plantar uma árvore agora",
+      "map": "Ver o mapa"
+    },
+    "counter": {
+      "title": "O contador mundial",
+      "subtitle": "Cada árvore contada foi verificada pela nossa equipa.",
+      "label": "{count, plural, one {árvore plantada} other {árvores plantadas}}",
+      "unavailable": "O contador não está disponível de momento."
+    },
+    "mission": {
+      "title": "A nossa missão",
+      "subtitle": "Três gestos simples.",
+      "plant": {
+        "title": "Plantar",
+        "text": "Ponha uma árvore na terra, em casa, na escola ou na aldeia."
+      },
+      "share": {
+        "title": "Partilhar",
+        "text": "Fotografe-a e mostre-a: um gesto leva a outros."
+      },
+      "protect": {
+        "title": "Proteger",
+        "text": "Regue-a e cuide dela: uma árvore conta quando cresce."
+      }
+    },
+    "figures": {
+      "title": "PlanteleMonde em números",
+      "subtitle": "Atualizado à medida que as árvores são aprovadas.",
+      "planters": "{count, plural, one {plantador} other {plantadores}}",
+      "countries": "{count, plural, one {país} other {países}}",
+      "week": "esta semana",
+      "unavailable": "Os números não estão disponíveis de momento."
+    },
+    "latest": {
+      "title": "As últimas árvores",
+      "subtitle": "As plantações aprovadas mais recentemente.",
+      "all": "Ver a galeria",
+      "emptyTitle": "As primeiras árvores chegam em breve",
+      "emptyText": "Seja dos primeiros a plantar uma."
+    },
+    "planters": {
+      "title": "Os plantadores",
+      "subtitle": "Mulheres e homens que reflorestam.",
+      "anonymous": "Um plantador",
+      "trees": "{count, plural, one {# árvore} other {# árvores}}",
+      "emptyTitle": "O seu rosto aqui",
+      "emptyText": "Plante uma árvore: o seu perfil aparecerá assim que for aprovada."
+    },
+    "partners": {
+      "title": "Os nossos parceiros",
+      "subtitle": "Reflorestam connosco.",
+      "all": "Ver os parceiros",
+      "emptyTitle": "Quer reflorestar connosco?",
+      "emptyText": "Associações, escolas, empresas: escrevam-nos.",
+      "write": "Escrever-nos"
+    },
+    "join": {
+      "title": "Junte-se à comunidade",
+      "text": "Basta uma conta para declarar as suas árvores e acompanhar a validação.",
+      "plant": "Plantar uma árvore"
+    }
+  },
+  "auth": {
+    "help": "Precisa de ajuda? Ligue-nos",
+    "listen": "Ouvir as instruções",
+    "stopListening": "Parar a leitura",
+    "fields": {
+      "lastName": "Apelido",
+      "firstName": "Nome(s) próprio(s)",
+      "email": "Endereço de e-mail",
+      "password": "Palavra-passe",
+      "newPassword": "Nova palavra-passe",
+      "confirmPassword": "A palavra-passe outra vez",
+      "code": "Código de 6 algarismos"
+    },
+    "passwordHint": "Pelo menos 8 caracteres, com letras e números.",
+    "showPassword": "Ver o que escrevo",
+    "hidePassword": "Esconder o que escrevo",
+    "strength": {
+      "weak": "Palavra-passe fraca",
+      "medium": "Palavra-passe razoável",
+      "strong": "Palavra-passe muito boa"
+    },
+    "validation": {
+      "required": "Preencha este campo.",
+      "nameInvalid": "Escreva com letras, sem números.",
+      "nameTooLong": "É demasiado comprido.",
+      "emailInvalid": "Este endereço não está completo. Exemplo: awa@exemplo.com",
+      "passwordTooShort": "São precisos pelo menos 8 caracteres.",
+      "passwordTooLong": "Esta palavra-passe é demasiado comprida.",
+      "passwordNeedsLetter": "Acrescente pelo menos uma letra.",
+      "passwordNeedsDigit": "Acrescente pelo menos um número.",
+      "passwordMismatch": "As duas palavras-passe não são iguais.",
+      "codeInvalid": "O código tem 6 algarismos."
+    },
+    "errors": {
+      "network": "Sem ligação. Nada se perdeu: tente novamente.",
+      "INVALID_CREDENTIALS": "E-mail ou palavra-passe incorretos.",
+      "INVALID_CODE": "Este código não funciona. Verifique os algarismos ou peça um novo código.",
+      "CAPTCHA_REQUIRED": "Espere pelo fim da verificação antirrobô e tente novamente.",
+      "ACCOUNT_SUSPENDED": "Esta conta está suspensa. Ligue-nos para falar sobre isso.",
+      "RATE_LIMITED": "Demasiadas tentativas. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+      "SERVICE_UNAVAILABLE": "O serviço não responde de momento. Tente novamente daqui a instantes.",
+      "generic": "Algo não funcionou. Recarregue a página e tente novamente.",
+      "outdated": "O sítio acabou de ser atualizado. Recarregue a página e recomece.",
+      "reload": "Recarregar a página"
+    },
+    "captcha": {
+      "label": "Verificação antirrobô",
+      "loadError": "A verificação antirrobô não carregou. Verifique a sua ligação.",
+      "retry": "Tentar novamente"
+    },
+    "signUp": {
+      "lead": "É gratuito.",
+      "speech": "Para criar a sua conta, escreva o seu apelido, o seu nome e o seu e-mail. Escolha uma palavra-passe com letras e números e escreva-a duas vezes. Depois carregue no botão verde: Criar a minha conta.",
+      "submit": "Criar a minha conta",
+      "haveAccount": "Já tenho uma conta"
+    },
+    "logIn": {
+      "lead": "É bom voltar a vê-lo.",
+      "speech": "Para entrar, escreva o seu e-mail e a sua palavra-passe e carregue no botão verde: Entrar. Se já não se lembra da palavra-passe, carregue em: Palavra-passe esquecida.",
+      "submit": "Entrar",
+      "forgot": "Palavra-passe esquecida",
+      "createAccount": "Criar uma conta",
+      "passwordChanged": "A sua palavra-passe foi alterada. Inicie sessão com a nova.",
+      "loggedOutEverywhere": "Terminou a sessão em todos os seus aparelhos. Inicie sessão para voltar.",
+      "accountDeleted": "A sua conta foi eliminada. Obrigado pelas árvores que plantou."
+    },
+    "verify": {
+      "lead": "Veja o seu e-mail.",
+      "speech": "Um código de seis algarismos chega ao seu e-mail. Abra o e-mail, encontre o código, escreva aqui os seis algarismos e carregue no botão verde: Verificar.",
+      "sentTo": "Se este endereço for novo, é enviado um código para {email}",
+      "notReceived": "Não recebeu nada? Veja no correio não solicitado. Talvez já tenha uma conta.",
+      "submit": "Verificar",
+      "resend": "Reenviar o código",
+      "resendIn": "Reenviar o código ({seconds} s)",
+      "resent": "Se este endereço espera um código, ele acabou de ser enviado.",
+      "missingEmail": "Não sabemos que endereço verificar. Inicie sessão para receber um código.",
+      "logIn": "Entrar"
+    },
+    "forgot": {
+      "lead": "Vamos enviar-lhe um código.",
+      "speech": "Escreva o seu e-mail e carregue no botão verde: Receber um código. Se este endereço tiver uma conta, chega um código de seis algarismos ao seu e-mail.",
+      "submit": "Receber um código",
+      "addressConfirmed": "O seu endereço está confirmado. Para terminar, escolha a sua palavra-passe: peça um código.",
+      "back": "Voltar ao início de sessão"
+    },
+    "reset": {
+      "lead": "O código e depois a nova palavra-passe.",
+      "speech": "Abra o e-mail e encontre o código de seis algarismos. Escreva o código aqui. Depois escolha uma nova palavra-passe, escreva-a duas vezes e carregue no botão verde: Alterar a minha palavra-passe.",
+      "sentTo": "Se {email} tiver uma conta, acabou de ser enviado um código.",
+      "submit": "Alterar a minha palavra-passe",
+      "newCode": "Pedir um novo código",
+      "missingEmail": "Comece por pedir um código.",
+      "askCode": "Receber um código"
+    },
+    "account": {
+      "menu": "A minha conta",
+      "dashboard": "O meu espaço",
+      "logOut": "Terminar sessão",
+      "logOutFailed": "Sem ligação: ainda tem a sessão iniciada. Tente novamente.",
+      "unsent": "Há árvores ou mensagens que ainda não foram enviadas. Perder-se-ão se terminar a sessão.",
+      "leave": "Terminar a sessão mesmo assim",
+      "stay": "Continuar ligado"
+    }
+  },
+  "plant": {
+    "listen": "Ouvir as instruções",
+    "stopListening": "Parar a leitura",
+    "next": "Seguinte",
+    "back": "Voltar",
+    "steps": {
+      "label": "Passos",
+      "completed": "concluído",
+      "progress": "Passo {current, number} de {total, number}: {name}",
+      "photo": "Foto",
+      "position": "Posição",
+      "tree": "Árvore",
+      "place": "Local",
+      "details": "Data",
+      "summary": "Envio"
+    },
+    "photo": {
+      "title": "Fotografe a sua árvore",
+      "instruction": "A árvore deve ver-se inteira.",
+      "speech": "Fotografe a sua árvore. Toque no botão com a máquina fotográfica, ou no botão com as imagens para escolher uma foto que já está no telemóvel. Depois toque em Seguinte.",
+      "take": "Tirar uma fotografia",
+      "choose": "Escolher uma fotografia",
+      "preparing": "A preparar a fotografia…",
+      "alt": "Fotografia da sua árvore",
+      "weight": "Antes: {before}. Depois: {after}."
+    },
+    "position": {
+      "title": "Onde está a sua árvore?",
+      "instruction": "Fique perto da árvore e toque no botão verde.",
+      "speech": "Onde está a sua árvore? Fique perto da árvore e toque no botão verde. Se o telemóvel lhe fizer uma pergunta, toque em Permitir. Depois toque em Seguinte.",
+      "permission": "O telemóvel vai perguntar se pode dizer onde está. Toque em «Permitir».",
+      "use": "Usar a minha posição",
+      "found": "Posição encontrada",
+      "accuracy": "Precisão de cerca de {meters, number} m.",
+      "denied": "O telemóvel não indica a posição",
+      "deniedHelp": "Permita a localização nas definições do navegador ou escreva-a em baixo.",
+      "timeout": "Está a demorar demasiado",
+      "timeoutHelp": "Vá para o exterior, ao ar livre, e toque outra vez no botão. Também pode escrever a posição.",
+      "unavailable": "Posição não encontrada",
+      "unavailableHelp": "Verifique se a localização do telemóvel está ligada ou escreva a posição.",
+      "manual": "Escrever ou corrigir a posição",
+      "latitude": "Latitude",
+      "latitudeHint": "Entre −90 e 90. Exemplo: 12,9234",
+      "longitude": "Longitude",
+      "longitudeHint": "Entre −180 e 180. Exemplo: -16,7432"
+    },
+    "tree": {
+      "title": "Que árvore plantou?",
+      "instruction": "Toque no nome da sua árvore.",
+      "speech": "Que árvore plantou? Toque no nome da sua árvore. Se não estiver na lista, toque em Outra e escreva o nome. Depois toque em Seguinte.",
+      "search": "Procurar uma árvore",
+      "list": "Tipos de árvores",
+      "none": "Nenhuma árvore tem esse nome. Toque em «Outra».",
+      "otherLabel": "O nome da sua árvore",
+      "loading": "A carregar a lista…"
+    },
+    "place": {
+      "title": "Em que país?",
+      "instruction": "Verifique o país. Pode acrescentar a cidade ou a aldeia.",
+      "speech": "Em que país está a sua árvore? Verifique o país. Também pode escrever o nome da cidade ou da aldeia. Depois toque em Seguinte.",
+      "country": "País",
+      "countryPlaceholder": "Escolher um país",
+      "continent": "Continente: {name}",
+      "city": "Cidade ou aldeia (opcional)",
+      "loading": "A carregar os países…"
+    },
+    "lists": {
+      "failed": "A lista não carregou",
+      "failedHelp": "Verifique a sua ligação e tente novamente.",
+      "retry": "Tentar novamente"
+    },
+    "details": {
+      "title": "Quando a plantou?",
+      "instruction": "Verifique a data. Pode acrescentar algumas palavras.",
+      "speech": "Quando plantou esta árvore? Se foi hoje, não mude nada. Pode acrescentar algumas palavras. Depois toque em Seguinte.",
+      "date": "Data da plantação",
+      "message": "A sua mensagem (opcional)",
+      "counter": "{count, number} / {max, number}"
+    },
+    "summary": {
+      "title": "Está tudo certo?",
+      "instruction": "Veja uma última vez e toque em «Plantar».",
+      "speech": "Veja uma última vez. Se estiver tudo certo, toque no botão grande Plantar. Para mudar alguma coisa, toque no lápis.",
+      "photo": "Foto",
+      "position": "Posição",
+      "accuracy": "com uma margem de {meters, number} m",
+      "tree": "Árvore",
+      "place": "Local",
+      "date": "Data",
+      "message": "Mensagem",
+      "planter": "Plantada por",
+      "edit": "Alterar: {item}",
+      "submit": "Plantar"
+    },
+    "errors": {
+      "photoRequired": "Acrescente uma fotografia da sua árvore.",
+      "photoTooHeavy": "Esta fotografia é demasiado pesada. Tire outra.",
+      "photoUnreadable": "Este ficheiro não é uma fotografia. Escolha uma fotografia.",
+      "positionRequired": "Toque em «Usar a minha posição» ou escreva a latitude e a longitude.",
+      "latitude": "A latitude é um número entre −90 e 90.",
+      "longitude": "A longitude é um número entre −180 e 180.",
+      "treeRequired": "Escolha uma árvore da lista.",
+      "otherTreeRequired": "Escreva o nome da sua árvore.",
+      "countryRequired": "Escolha o país.",
+      "tooLong": "É demasiado comprido. Escreva menos.",
+      "dateRequired": "Escolha a data.",
+      "dateInFuture": "Esse dia ainda não chegou. Escolha hoje ou uma data anterior.",
+      "dateTooOld": "Essa data é demasiado antiga: escolha um dia do último ano."
+    },
+    "failure": {
+      "network": "Sem rede",
+      "networkHelp": "Nada se perdeu. Toque em «Plantar» quando a rede voltar.",
+      "unavailable": "O sítio não responde",
+      "unavailableHelp": "Nada se perdeu. Tente novamente daqui a pouco.",
+      "unauthenticated": "Tem de iniciar sessão novamente",
+      "unauthenticatedHelp": "A sua árvore está guardada. Inicie sessão e volte aqui.",
+      "logIn": "Iniciar sessão",
+      "suspended": "A sua conta está suspensa",
+      "suspendedHelp": "Ligue-nos para saber mais.",
+      "rateLimited": "Já é muito por hoje",
+      "rateLimitedHelp": "Pode declarar {max, number} árvores por dia. A sua árvore está guardada, tente mais tarde.",
+      "photo": "A fotografia não foi aceite",
+      "photoHelp": "Escolha outra fotografia.",
+      "changePhoto": "Mudar a fotografia",
+      "invalid": "Há uma informação a corrigir",
+      "invalidHelp": "Nada se perdeu.",
+      "fix": "Corrigir",
+      "locked": "Esta árvore já não pode ser corrigida",
+      "lockedHelp": "Talvez já tenha sido analisada. Veja o estado em «As minhas árvores».",
+      "storage": "Não há espaço para guardar a árvore",
+      "storageHelp": "Envie primeiro as árvores guardadas neste telemóvel, quando a rede voltar. Depois toque em «Plantar»."
+    },
+    "done": {
+      "title": "Obrigado por esta árvore",
+      "pending": "A sua plantação aguarda verificação.",
+      "counted": "Só será contada depois de aprovada.",
+      "reference": "Número da sua plantação",
+      "speech": "Obrigado por esta árvore. A sua plantação aguarda verificação. Só será contada depois de aprovada. Pode plantar outra árvore ou ver as suas árvores.",
+      "queuedTitle": "A sua árvore está guardada",
+      "queued": "A sua árvore está guardada no telemóvel. Será enviada assim que a ligação voltar.",
+      "queuedSpeech": "A sua árvore está guardada no telemóvel. Será enviada assim que a ligação voltar.",
+      "again": "Plantar outra árvore",
+      "list": "Ver as minhas árvores"
+    },
+    "revise": {
+      "title": "Corrija e volte a enviar",
+      "instruction": "Toque no lápis ao lado do que é preciso mudar.",
+      "speech": "Esta é a sua árvore, tal como a declarou. Toque no lápis ao lado do que é preciso mudar. Quando estiver tudo certo, toque no botão verde: Voltar a enviar a minha árvore.",
+      "note": "O que a equipa lhe diz",
+      "submit": "Voltar a enviar a minha árvore"
+    }
+  },
+  "map": {
+    "heading": "Mapa mundial das árvores",
+    "approximate": "A posição das árvores é aproximada, com uma margem de 1 km, para proteger quem as planta.",
+    "label": "Mapa das árvores plantadas",
+    "zoomIn": "Aproximar",
+    "zoomOut": "Afastar",
+    "offline": "Sem ligação. O mapa mostra o que já estava carregado.",
+    "count": "{count, plural, =0 {Nenhuma árvore nesta zona} one {# árvore nesta zona} other {# árvores nesta zona}}",
+    "partial": "Só se mostram as {count} árvores mais recentes. Aproxime para ver as outras.",
+    "error": {
+      "title": "Não foi possível carregar as árvores",
+      "retry": "Tentar novamente"
+    },
+    "marker": {
+      "group": "{count, plural, one {# árvore aqui. Aproximar} other {# árvores aqui. Aproximar}}",
+      "tree": "Ver esta árvore",
+      "stack": "Ver as {count} árvores plantadas aqui"
+    },
+    "saver": {
+      "label": "Modo de poupança de dados",
+      "hint": "Mapa mais leve: sem fotografias, árvores agrupadas."
+    },
+    "filters": {
+      "title": "Filtros",
+      "active": "{count, plural, one {# filtro ativo} other {# filtros ativos}}",
+      "continent": "Continente",
+      "anyContinent": "Todos os continentes",
+      "country": "País",
+      "anyCountry": "Todos os países",
+      "tree": "Tipo de árvore",
+      "anyTree": "Todas as árvores",
+      "recent": "Plantadas nos últimos 30 dias",
+      "reset": "Limpar os filtros"
+    },
+    "search": {
+      "label": "Procurar um país, uma cidade ou um local",
+      "submit": "Procurar este local",
+      "locate": "Localizar-me",
+      "denied": "A localização está bloqueada. Permita-a no navegador ou procure uma cidade.",
+      "unavailable": "Não é possível encontrar a posição de momento. Procure antes uma cidade.",
+      "countries": "Países",
+      "cities": "Cidades onde há árvores plantadas",
+      "places": "Locais",
+      "none": "Nenhum local encontrado.",
+      "error": "A pesquisa não responde. Tente novamente daqui a instantes.",
+      "credit": "Locais: © os colaboradores do OpenStreetMap"
+    },
+    "tree": {
+      "other": "Árvore",
+      "loading": "A carregar a ficha…",
+      "error": "Não foi possível carregar esta ficha.",
+      "gone": "Esta árvore já não está no mapa.",
+      "close": "Fechar a ficha",
+      "photo": "Fotografia da árvore: {name}",
+      "planter": "Plantada por",
+      "anonymous": "Um plantador da PlanteleMonde",
+      "place": "Local",
+      "date": "Plantada em",
+      "message": "Mensagem",
+      "position": "Árvore {current} de {total}",
+      "previous": "Árvore anterior",
+      "next": "Árvore seguinte"
+    },
+    "latest": {
+      "title": "Últimas plantações da zona",
+      "empty": "Não há plantações para mostrar aqui."
+    }
+  },
+  "gallery": {
+    "heading": "Galeria das árvores",
+    "approved": "Só se mostram as árvores verificadas pela nossa equipa.",
+    "loading": "A carregar as árvores",
+    "offline": "Sem ligação. A galeria mostra o que já estava carregado.",
+    "unavailable": "A galeria não está disponível de momento. Tente novamente daqui a instantes.",
+    "pages": "Páginas da galeria",
+    "pageTitle": "Galeria, página {page}",
+    "card": {
+      "photo": "Fotografia da árvore: {tree}, {place}",
+      "anonymous": "Um plantador da PlanteleMonde",
+      "reactions": "{count, plural, one {# reação} other {# reações}}",
+      "comments": "{count, plural, one {# comentário} other {# comentários}}",
+      "open": "Ver a árvore"
+    },
+    "search": {
+      "label": "Procurar uma árvore, um país ou uma cidade",
+      "placeholder": "Baobá, Senegal, Diannah…",
+      "submit": "Procurar"
+    },
+    "filters": {
+      "title": "Filtros",
+      "active": "{count, plural, one {# filtro ativo} other {# filtros ativos}}",
+      "continent": "Continente",
+      "anyContinent": "Todos os continentes",
+      "country": "País",
+      "anyCountry": "Todos os países",
+      "tree": "Tipo de árvore",
+      "anyTree": "Todas as árvores",
+      "sort": "Ordenar por",
+      "newest": "Mais recentes",
+      "oldest": "Mais antigas",
+      "reset": "Limpar os filtros"
+    },
+    "more": {
+      "label": "Ver mais árvores",
+      "added": "{count, plural, one {# árvore a mais mostrada} other {# árvores a mais mostradas}}",
+      "previous": "Página anterior"
+    },
+    "error": {
+      "title": "Não foi possível carregar as árvores",
+      "retry": "Tentar novamente"
+    },
+    "empty": {
+      "none": {
+        "title": "As primeiras árvores chegam em breve",
+        "description": "Aparecerão aqui assim que a nossa equipa as tiver verificado."
+      },
+      "filtered": {
+        "title": "Nenhuma árvore corresponde",
+        "description": "Experimente outras palavras ou retire um filtro."
+      }
+    },
+    "tree": {
+      "back": "Voltar à galeria",
+      "title": "{tree}, {place}",
+      "description": "Uma árvore plantada em {place} a {date}, na PlanteleMonde.",
+      "plantedBy": "Plantada por"
+    }
+  },
+  "publicProfile": {
+    "anonymous": "Um plantador da PlanteleMonde",
+    "trees": "{count, plural, one {# árvore aprovada} other {# árvores aprovadas}}",
+    "joined": "Inscrito desde {date}",
+    "listTitle": "As árvores plantadas",
+    "back": "Voltar à galeria",
+    "noPhotos": {
+      "title": "As fotografias chegam em breve",
+      "description": "As árvores desta pessoa aparecerão aqui com a respetiva fotografia."
+    },
+    "unavailable": "As árvores desta pessoa não estão disponíveis de momento.",
+    "description": "{name} plantou {count, plural, one {# árvore} other {# árvores}} com a PlanteleMonde."
+  },
+  "stats": {
+    "approvedOnly": "Só se contam as plantações aprovadas",
+    "approvedOnlyDetail": "A nossa equipa verifica cada árvore antes de a somar a estes números.",
+    "keyFigures": "Números principais",
+    "trees": "{count, plural, one {árvore plantada} other {árvores plantadas}}",
+    "planters": "{count, plural, one {plantador} other {plantadores}}",
+    "week": "esta semana",
+    "countries": "{count, plural, one {país} other {países}}",
+    "evolution": {
+      "title": "Ao longo do tempo",
+      "legend": "Período",
+      "periods": {
+        "day": "30 dias",
+        "week": "12 semanas",
+        "month": "12 meses"
+      },
+      "charts": {
+        "day": "Árvores plantadas por dia, nos últimos 30 dias",
+        "week": "Árvores plantadas por semana, nas últimas 12 semanas",
+        "month": "Árvores plantadas por mês, nos últimos 12 meses"
+      },
+      "columns": {
+        "day": "Dia",
+        "week": "Semana de",
+        "month": "Mês",
+        "trees": "Árvores"
+      },
+      "total": "{count, plural, =0 {Nenhuma árvore neste período} one {{total} árvore neste período} other {{total} árvores neste período}}"
+    },
+    "byCountry": {
+      "title": "Por país",
+      "all": "Ver todos os países"
+    },
+    "continents": {
+      "title": "Por continente"
+    },
+    "species": {
+      "title": "Por espécie",
+      "rest": "Outras espécies"
+    },
+    "ranking": {
+      "title": "Árvores por país",
+      "description": "Classificação dos países pelo número de árvores plantadas e verificadas.",
+      "back": "Estatísticas",
+      "pages": "Páginas da classificação",
+      "position": "Página {page} de {pages}",
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "missing": {
+        "title": "Esta página da classificação não existe",
+        "action": "Voltar ao início"
+      }
+    },
+    "empty": {
+      "title": "Ainda nenhuma árvore contada",
+      "description": "Os números aparecerão aqui assim que uma primeira plantação for aprovada.",
+      "action": "Plantar uma árvore"
+    },
+    "unavailable": {
+      "title": "Os números não estão disponíveis de momento",
+      "description": "Volte daqui a alguns minutos."
+    }
+  },
+  "about": {
+    "title": "Quem somos",
+    "description": "Quem somos e porque reflorestamos.",
+    "lead": "Uma plataforma para plantar árvores em conjunto, em todo o mundo.",
+    "missionTitle": "A nossa missão",
+    "missionText": "Mobilizar pessoas do mundo inteiro em torno de um mesmo gesto: plantar árvores e preservá-las. Cada um pode declarar as árvores que planta, mostrá-las e participar numa reflorestação partilhada.",
+    "visionTitle": "A nossa visão",
+    "visionText": "Uma plataforma internacional acessível a todos, na cidade e no campo, mesmo com uma ligação muito fraca.",
+    "ambition": "A nossa ambição: pelo menos 10 000 000 de árvores plantadas e registadas até dezembro de 2027. É um objetivo, não um resultado alcançado.",
+    "goalsTitle": "Os nossos objetivos",
+    "goals": {
+      "record": "Registar as árvores plantadas em todo o mundo.",
+      "map": "Mostrá-las num mapa mundial.",
+      "count": "Contar as árvores verificadas, por país e por espécie.",
+      "honour": "Valorizar quem planta e as suas iniciativas.",
+      "community": "Reunir uma comunidade internacional de plantadores.",
+      "mobilise": "Mobilizar as escolas, as associações, as empresas e cada pessoa."
+    },
+    "commitmentsTitle": "Os nossos compromissos",
+    "commitments": {
+      "verified": "Só se contam as árvores verificadas pela nossa equipa.",
+      "position": "A posição exata das suas árvores nunca é publicada.",
+      "light": "Um sítio leve, que consome poucos dados."
+    },
+    "historyTitle": "A história do projeto",
+    "historyPending": "A história da PlanteleMonde será contada aqui em breve.",
+    "peopleTitle": "As pessoas que dão vida ao projeto",
+    "founderRole": "Fundador e diretor",
+    "referentRole": "Responsável ambiental",
+    "referentDetail": "Investigador de doutoramento",
+    "teamTitle": "A equipa",
+    "teamPending": "Os membros da equipa serão apresentados aqui em breve.",
+    "contactTitle": "Contacte-nos",
+    "write": "Escrever-nos",
+    "newsLink": "Ler as nossas notícias"
+  },
+  "pages": {
+    "comingSoon": "Esta página chega em breve.",
+    "plant": {
+      "title": "Plantar uma árvore",
+      "description": "Declare a árvore que plantou, em poucos gestos."
+    },
+    "map": {
+      "title": "Mapa",
+      "description": "As árvores plantadas com a PlanteleMonde, em todo o mundo."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "description": "As fotografias das árvores plantadas e das pessoas que as plantam."
+    },
+    "statistics": {
+      "title": "Estatísticas",
+      "description": "O número de árvores plantadas, por país e por espécie."
+    },
+    "partners": {
+      "title": "Parceiros",
+      "description": "As organizações que reflorestam connosco."
+    },
+    "contact": {
+      "title": "Contacto",
+      "description": "Escreva-nos ou ligue-nos."
+    },
+    "donate": {
+      "title": "Doar",
+      "description": "Apoie a plantação de árvores com a PlanteleMonde."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "description": "Produtos da natureza e da agricultura sustentável, propostos pelas lojas da PlanteleMonde."
+    },
+    "login": {
+      "title": "Iniciar sessão",
+      "description": "Inicie sessão na sua conta PlanteleMonde."
+    },
+    "signup": {
+      "title": "Registar-se",
+      "description": "Crie a sua conta PlanteleMonde."
+    },
+    "verification": {
+      "title": "Verificação",
+      "description": "Confirme o seu endereço de e-mail."
+    },
+    "forgotPassword": {
+      "title": "Palavra-passe esquecida",
+      "description": "Recupere o acesso à sua conta."
+    },
+    "resetPassword": {
+      "title": "Nova palavra-passe",
+      "description": "Escolha uma nova palavra-passe."
+    },
+    "legalNotice": {
+      "title": "Menções legais",
+      "description": "As menções legais da PlanteleMonde."
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "description": "Como a PlanteleMonde protege os seus dados."
+    },
+    "dashboard": {
+      "title": "O meu espaço",
+      "description": "As suas árvores, as suas mensagens e as suas definições."
+    },
+    "admin": {
+      "title": "Administração",
+      "description": "A gestão da PlanteleMonde, reservada à sua equipa."
+    },
+    "news": {
+      "title": "Notícias",
+      "description": "As novidades da PlanteleMonde e das suas plantações."
+    }
+  },
+  "partners": {
+    "lead": "As organizações, escolas e empresas que reflorestam connosco.",
+    "categories": {
+      "ngo": "ONG e associações",
+      "organisation": "Organizações e empresas",
+      "school": "Escolas e universidades"
+    },
+    "visit": "Visitar o sítio",
+    "newTab": "(abre num novo separador)",
+    "emptyCategory": "Ainda não há parceiros nesta categoria.",
+    "emptyTitle": "Os primeiros parceiros chegam em breve",
+    "emptyText": "Representa uma associação, uma escola ou uma empresa?",
+    "unavailable": "A lista de parceiros não está disponível de momento.",
+    "joinTitle": "Tornar-se parceiro",
+    "joinText": "Escreva-nos: responder-lhe-emos.",
+    "write": "Escrever-nos"
+  },
+  "contact": {
+    "lead": "Uma pergunta, uma ideia, uma parceria? Ligue-nos ou escreva-nos.",
+    "speech": "Para nos contactar, toque no botão verde para nos ligar. Também pode preencher o formulário com o seu nome, o seu e-mail, o assunto e a mensagem, e tocar em Enviar.",
+    "listen": "Ouvir",
+    "stopListening": "Parar a leitura",
+    "call": "Ligar-nos",
+    "detailsTitle": "Os nossos contactos",
+    "address": "Morada",
+    "phone": "Telefone",
+    "email": "E-mail",
+    "hoursTitle": "Horário",
+    "hoursPending": "O nosso horário será indicado aqui em breve.",
+    "socialTitle": "Redes sociais",
+    "formTitle": "Escreva-nos",
+    "fields": {
+      "fullName": "Nome completo",
+      "email": "Endereço de e-mail",
+      "subject": "Assunto",
+      "message": "Mensagem",
+      "homepage": "Não preencha este campo"
+    },
+    "messageHint": "{max} caracteres no máximo.",
+    "submit": "Enviar",
+    "sentTitle": "Mensagem enviada",
+    "sentText": "Obrigado. Responderemos para o endereço que indicou.",
+    "another": "Escrever outra mensagem",
+    "closed": "O formulário não está disponível de momento. Ligue-nos ou envie um e-mail.",
+    "validation": {
+      "required": "Este campo é obrigatório.",
+      "emailInvalid": "Este endereço de e-mail não está completo.",
+      "nameTooLong": "Este nome é demasiado comprido.",
+      "subjectTooLong": "Este assunto é demasiado comprido.",
+      "messageTooShort": "Escreva pelo menos {min} caracteres.",
+      "messageTooLong": "Esta mensagem é demasiado longa: {max} caracteres no máximo."
+    },
+    "errors": {
+      "network": "Sem ligação. A sua mensagem continua no ecrã: tente novamente.",
+      "captcha": "Espere pelo fim da verificação antirrobô e tente novamente.",
+      "rateLimited": "Demasiadas mensagens. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+      "generic": "A mensagem não foi enviada. O texto continua no ecrã: tente novamente ou ligue-nos.",
+      "outdated": "O sítio acabou de ser atualizado. Guarde uma cópia da mensagem e recarregue a página.",
+      "reload": "Recarregar a página"
+    }
+  },
+  "donate": {
+    "title": "Apoie a PlanteleMonde",
+    "lead": "Cada donativo ajuda-nos a financiar a plantação de árvores e o crescimento da nossa comunidade verde.",
+    "speech": "Apoie a PlanteleMonde. Cada donativo ajuda-nos a plantar árvores. Escolha um montante e um meio de pagamento, escreva o seu nome e o seu e-mail e carregue no botão Doar.",
+    "listen": "Ouvir",
+    "stopListening": "Parar a leitura",
+    "amount": "Escolha um montante ({currency})",
+    "custom": "Outro montante ({currency})",
+    "currency": {
+      "XOF": "francos CFA",
+      "USD": "dólares americanos"
+    },
+    "method": "Meio de pagamento",
+    "methods": {
+      "card": {
+        "name": "Cartão bancário",
+        "detail": "Visa, Mastercard"
+      },
+      "mobileMoney": {
+        "name": "Mobile Money",
+        "detail": "Wave, Orange, Free, MTN"
+      }
+    },
+    "donor": "Para o seu recibo",
+    "fields": {
+      "name": "O seu nome",
+      "email": "O seu e-mail"
+    },
+    "submit": "Doar {amount}",
+    "submitEmpty": "Doar",
+    "secure": "O pagamento é feito na página segura da SasPay. A PlanteleMonde nunca vê o seu cartão nem o seu código.",
+    "closed": "Os donativos em linha abrem em breve.",
+    "closedText": "Para nos ajudar desde já, ligue-nos.",
+    "call": "Ligar",
+    "validation": {
+      "required": "Este campo é obrigatório.",
+      "emailInvalid": "Este endereço de e-mail não é válido.",
+      "nameTooLong": "Este nome é demasiado comprido.",
+      "amountRange": "Escolha um montante entre {min} e {max}, sem casas decimais."
+    },
+    "errors": {
+      "network": "Sem ligação. O seu donativo não foi enviado: tente novamente quando a rede voltar.",
+      "captcha": "Confirme que não é um robô.",
+      "rateLimited": "Demasiadas tentativas. Tente novamente daqui a {minutes} min.",
+      "unavailable": "O pagamento está indisponível de momento. Tente mais tarde.",
+      "generic": "Ocorreu um erro. Tente novamente.",
+      "closed": "Esta função está fechada de momento."
+    },
+    "result": {
+      "pageTitle": "O seu donativo",
+      "pending": "Aguardamos a confirmação do pagamento…",
+      "slow": "A confirmação está a demorar mais do que o previsto. O recibo será enviado por e-mail assim que chegar.",
+      "succeeded": "Obrigado! O seu donativo está confirmado.",
+      "succeededText": "O recibo está a ser enviado por e-mail.",
+      "failed": "O pagamento não foi concluído.",
+      "failedText": "Não foi emitido nenhum recibo. Pode tentar novamente.",
+      "anomaly": "O seu pagamento tem de ser verificado.",
+      "anomalyText": "A nossa equipa vai analisá-lo e contactá-lo.",
+      "refunded": "Este donativo foi reembolsado.",
+      "unknown": "Esta ligação já não é válida.",
+      "receipt": "Ver o meu recibo",
+      "retry": "Tentar novamente",
+      "home": "Voltar ao início",
+      "description": "O estado do seu donativo à PlanteleMonde."
+    },
+    "receipt": {
+      "pageTitle": "Recibo de donativo",
+      "title": "Recibo de donativo",
+      "number": "Número",
+      "date": "Data",
+      "amount": "Montante",
+      "donor": "Doador",
+      "reference": "Referência",
+      "thanks": "Obrigado pelo seu donativo. Juntos, reflorestemos o mundo.",
+      "print": "Imprimir",
+      "description": "O recibo do seu donativo à PlanteleMonde."
+    }
+  },
+  "errors": {
+    "title": "Algo não funcionou",
+    "description": "Verifique a sua ligação e tente novamente.",
+    "retry": "Tentar novamente",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundDescription": "Esta página não existe ou mudou de endereço.",
+    "backHome": "Voltar ao início"
+  },
+  "a11y": {
+    "languageSwitcher": "Escolher a língua",
+    "skipToContent": "Saltar para o conteúdo",
+    "mainNavigation": "Navegação principal",
+    "quickNavigation": "Navegação rápida",
+    "footerNavigation": "Mapa do sítio",
+    "legalNavigation": "Informações legais",
+    "openMenu": "Abrir o menu",
+    "closeMenu": "Fechar o menu",
+    "menu": "Menu"
+  },
+  "validation": {},
+  "dashboard": {
+    "nav": {
+      "label": "O meu espaço",
+      "overview": "Início",
+      "trees": "As minhas árvores",
+      "settings": "Definições",
+      "messages": "Mensagens",
+      "donations": "Donativos",
+      "shops": "Lojas"
+    },
+    "listen": "Ouvir",
+    "stopListening": "Parar a escuta",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "failed": "Não funcionou. Verifique a sua ligação e tente novamente.",
+    "status": {
+      "pending": "Pendente",
+      "approved": "Aprovada",
+      "rejected": "Recusada",
+      "flagged": "Assinalada",
+      "correction": "A corrigir"
+    },
+    "counts": {
+      "title": "Como estão as minhas árvores",
+      "pending": "Pendentes",
+      "approved": "Aprovadas",
+      "rejected": "Recusadas",
+      "flagged": "Assinaladas"
+    },
+    "overview": {
+      "greeting": "Olá, {name}",
+      "greetingUnnamed": "Olá",
+      "plant": "Plantar uma árvore",
+      "latest": "As minhas últimas árvores",
+      "all": "Ver todas as minhas árvores",
+      "emptyTitle": "A sua primeira árvore espera por si",
+      "emptyDescription": "Plante uma árvore, fotografe-a e ela aparecerá aqui.",
+      "admin": "Administração"
+    },
+    "notifications": {
+      "title": "Notícias das minhas árvores",
+      "unread": "{count, plural, one {# novidade} other {# novidades}}",
+      "empty": "Nada de novo de momento.",
+      "approved": "A sua árvore foi aprovada. Obrigado!",
+      "rejected": "A sua árvore foi recusada.",
+      "correction": "É pedida uma correção para a sua árvore.",
+      "removed": "A moderação retirou uma das suas árvores. Eis o motivo:",
+      "new": "Novo",
+      "see": "Ver a árvore",
+      "markRead": "Marcar como lido",
+      "markAllRead": "Marcar tudo como lido",
+      "comment": "Alguém comentou a sua árvore.",
+      "reaction": "Alguém reagiu à sua árvore.",
+      "reportHandled": "A sua denúncia foi tratada. Obrigado.",
+      "warning": "A moderação interveio num dos seus conteúdos. Obrigado por respeitar os outros.",
+      "all": "Todas as novidades",
+      "older": "Ver as mais antigas",
+      "newest": "Voltar às mais recentes",
+      "pageTitle": "As minhas novidades",
+      "description": "Tudo o que aconteceu às suas árvores, mensagens e denúncias.",
+      "message": "Recebeu uma mensagem.",
+      "reply": "Ler e responder"
+    },
+    "trees": {
+      "title": "As minhas árvores",
+      "description": "Todas as árvores que declarou, com o respetivo estado.",
+      "filters": "Mostrar",
+      "all": "Todas",
+      "list": "Lista das minhas árvores",
+      "next": "Ver mais",
+      "first": "Voltar às mais recentes",
+      "emptyTitle": "Ainda não há árvores",
+      "emptyDescription": "As árvores que declarar aparecerão aqui.",
+      "emptyFilteredTitle": "Não há árvores aqui",
+      "emptyFilteredDescription": "Não tem nenhuma árvore nesse estado.",
+      "showAll": "Mostrar todas as minhas árvores",
+      "deleted": "A árvore foi eliminada.",
+      "photoAlt": "Fotografia da árvore: {tree}"
+    },
+    "tree": {
+      "title": "A minha árvore",
+      "description": "A fotografia, as informações e o estado.",
+      "back": "As minhas árvores",
+      "resent": "Obrigado. A sua árvore voltou para verificação.",
+      "pendingTitle": "A sua árvore aguarda análise",
+      "pendingText": "A nossa equipa vai verificá-la. A resposta aparecerá aqui.",
+      "approvedTitle": "A sua árvore foi aprovada",
+      "approvedText": "Conta entre as árvores plantadas. Obrigado!",
+      "rejectedTitle": "A sua árvore foi recusada",
+      "correctionTitle": "Há algo a corrigir",
+      "flaggedTitle": "A sua árvore está a ser verificada",
+      "flaggedText": "A nossa equipa está a ver com mais atenção. A resposta aparecerá aqui.",
+      "date": "Plantada em",
+      "place": "Local",
+      "message": "Mensagem",
+      "revise": "Corrigir e voltar a enviar",
+      "delete": "Eliminar esta árvore",
+      "deleteTitle": "Eliminar esta árvore?",
+      "deleteDescription": "A fotografia e as informações serão apagadas. Não será possível recuperá-las.",
+      "deleteConfirm": "Sim, eliminar",
+      "deleteFailed": "A árvore não foi eliminada. Verifique a sua ligação e tente novamente."
+    },
+    "revise": {
+      "title": "Corrigir a minha árvore",
+      "description": "Mude o que for preciso e volte a enviar a árvore."
+    },
+    "settings": {
+      "title": "Definições",
+      "description": "O seu perfil, a sua palavra-passe e a sua conta.",
+      "saved": "As definições foram guardadas."
+    },
+    "profile": {
+      "title": "O meu perfil",
+      "visibility": "Assim que uma das suas árvores for aprovada, o seu nome, a sua fotografia, a sua cidade e estas palavras podem ser vistos no sítio. O seu e-mail nunca é mostrado.",
+      "country": "País",
+      "noCountry": "Prefiro não dizer",
+      "city": "Cidade ou aldeia",
+      "bio": "Algumas palavras sobre mim",
+      "bioCounter": "{count} / {max}",
+      "language": "Língua preferida",
+      "save": "Guardar"
+    },
+    "avatar": {
+      "title": "A minha fotografia",
+      "alt": "A minha fotografia de perfil",
+      "choose": "Escolher uma fotografia",
+      "change": "Mudar de fotografia",
+      "remove": "Retirar a fotografia",
+      "sending": "A enviar a fotografia…",
+      "saved": "A sua fotografia foi guardada.",
+      "removed": "A sua fotografia foi retirada.",
+      "unreadable": "Esta imagem não pode ser usada. Experimente outra fotografia."
+    },
+    "password": {
+      "title": "Alterar a minha palavra-passe",
+      "current": "Palavra-passe atual",
+      "new": "Nova palavra-passe",
+      "confirm": "A nova outra vez",
+      "submit": "Alterar a palavra-passe",
+      "changed": "A palavra-passe foi alterada. Os seus outros aparelhos foram desligados.",
+      "wrong": "A palavra-passe atual não está correta."
+    },
+    "devices": {
+      "title": "Os meus aparelhos",
+      "description": "Perdeu o telemóvel ou iniciou sessão no aparelho de outra pessoa? Termine a sessão em todo o lado.",
+      "button": "Terminar a sessão em todo o lado",
+      "confirmTitle": "Terminar a sessão em todo o lado?",
+      "confirmDescription": "Precisará da palavra-passe para voltar, também neste telemóvel.",
+      "confirm": "Sim, terminar a sessão"
+    },
+    "account": {
+      "title": "Eliminar a minha conta",
+      "description": "Pode sair quando quiser e pedir que se apague o que lhe diz respeito.",
+      "button": "Eliminar a minha conta",
+      "confirmTitle": "Eliminar a sua conta?",
+      "erased": "Serão apagados: o seu nome, a sua fotografia, o seu e-mail, os seus comentários, as suas reações e as árvores não aprovadas.",
+      "kept": "As árvores aprovadas continuarão a ser contadas, com a fotografia, mas sem o seu nome, a sua mensagem, a sua cidade e a posição exata.",
+      "final": "Não será possível voltar atrás.",
+      "password": "A sua palavra-passe, para confirmar",
+      "confirm": "Eliminar para sempre",
+      "wrong": "Essa palavra-passe não está correta. Nada foi eliminado.",
+      "forbidden": "Esta conta não pode ser eliminada a partir daqui. Escreva-nos."
+    },
+    "security": {
+      "title": "Segurança"
+    },
+    "unsent": "Há árvores ou mensagens que este telemóvel ainda não enviou. Perder-se-ão.",
+    "outdated": "O sítio acabou de ser atualizado. Recarregue a página e recomece.",
+    "reload": "Recarregar a página",
+    "donations": {
+      "pageTitle": "Os meus donativos",
+      "description": "Os seus donativos à PlanteleMonde e os recibos.",
+      "title": "Os meus donativos",
+      "empty": "Ainda não fez nenhum donativo.",
+      "give": "Doar",
+      "receipt": "Ver o recibo",
+      "older": "Donativos mais antigos",
+      "newer": "Donativos mais recentes",
+      "status": {
+        "pending": "Pendente",
+        "succeeded": "Confirmado",
+        "failed": "Não concluído",
+        "anomaly": "Em verificação",
+        "refunded": "Reembolsado"
+      }
+    },
+    "shops": {
+      "pageTitle": "As minhas lojas",
+      "description": "As suas lojas na PlanteleMonde e a subscrição.",
+      "title": "As minhas lojas",
+      "empty": "Ainda não tem nenhuma loja.",
+      "open": "Abrir uma loja",
+      "price": "{price} por mês e por loja. Não há cobrança automática.",
+      "until": "Aberta até {date}",
+      "ended": "Subscrição terminada a {date}",
+      "manage": "Gerir",
+      "view": "Ver a página pública",
+      "back": "Todas as minhas lojas",
+      "newPageTitle": "Nova loja",
+      "newDescription": "Abrir uma loja na PlanteleMonde.",
+      "managePageTitle": "A minha loja",
+      "manageDescription": "Gerir a loja e a subscrição.",
+      "edit": "Informações da loja",
+      "create": "Criar a loja",
+      "save": "Guardar",
+      "saved": "As alterações foram guardadas.",
+      "conditions": {
+        "title": "Para abrir uma loja",
+        "tree": "Ter pelo menos uma árvore aprovada",
+        "plant": "Plantar uma árvore",
+        "waiting": "Uma árvore declarada conta assim que a nossa equipa a aprovar.",
+        "limit": "Atingiu o máximo de {max, number} lojas. Feche uma para abrir outra.",
+        "rules": "No máximo {max, number} lojas, e só uma por cidade."
+      },
+      "state": {
+        "draft": "Ainda não aberta",
+        "active": "Aberta",
+        "expiring": "Expira em breve",
+        "expired": "Subscrição expirada",
+        "moderated": "Suspensa",
+        "closed": "Fechada"
+      },
+      "alert": {
+        "draft": "Pague um mês de subscrição para que todos vejam a sua loja.",
+        "expiring": "A subscrição termina a {date}. Renove-a para continuar visível.",
+        "expired": "A sua loja já não está visível. Renove a subscrição para a reabrir: nada foi apagado.",
+        "moderated": "A nossa equipa suspendeu esta loja. Escreva-nos para saber mais.",
+        "closed": "Esta loja está fechada definitivamente."
+      },
+      "fields": {
+        "logo": "Logótipo da loja (opcional)",
+        "logoAlt": "Logótipo da loja",
+        "chooseLogo": "Escolher uma imagem",
+        "changeLogo": "Mudar a imagem",
+        "name": "Nome da loja",
+        "description": "O que vende",
+        "country": "País",
+        "countryChoose": "Escolha um país",
+        "city": "Cidade ou aldeia",
+        "address": "Morada ou ponto de referência",
+        "dialCode": "Indicativo",
+        "phone": "Telefone (WhatsApp)",
+        "phoneHint": "Este número, a morada e a descrição são visíveis para todos quando a loja está aberta."
+      },
+      "validation": {
+        "required": "Este campo é obrigatório.",
+        "tooShort": "Pelo menos {min, number} caracteres.",
+        "tooLong": "No máximo {max, number} caracteres.",
+        "phoneInvalid": "Este número não existe. Verifique o indicativo e os algarismos."
+      },
+      "errors": {
+        "logo": "Esta imagem não pode ser usada. Escolha outra.",
+        "network": "Sem ligação. Tente novamente quando a rede voltar.",
+        "treeRequired": "É preciso pelo menos uma árvore aprovada para abrir uma loja.",
+        "limit": "Já tem {max, number} lojas.",
+        "locality": "Já tem uma loja nesta cidade.",
+        "rateLimited": "Demasiadas tentativas. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+        "generic": "Não funcionou. Tente novamente.",
+        "closed": "Esta função está fechada de momento."
+      },
+      "subscription": {
+        "title": "Subscrição",
+        "price": "{price} por um mês, ou seja, {euros}.",
+        "manual": "Não há cobrança automática: paga quando decidir.",
+        "early": "Renovar antes do fim acrescenta um mês ao período em curso.",
+        "pay": "Pagar um mês",
+        "renew": "Renovar por um mês",
+        "soon": "As subscrições abrem em breve.",
+        "waiting": "Aguardamos a confirmação do pagamento…",
+        "slow": "A confirmação está a demorar mais do que o previsto. A loja abrirá assim que chegar.",
+        "succeeded": "Pagamento confirmado. Obrigado!",
+        "failed": "O pagamento não foi concluído. Pode tentar novamente.",
+        "review": "O seu pagamento tem de ser verificado. A nossa equipa vai analisá-lo e contactá-lo."
+      },
+      "history": {
+        "title": "Pagamentos",
+        "period": "De {start} a {end}",
+        "older": "Pagamentos mais antigos",
+        "newer": "Pagamentos mais recentes",
+        "status": {
+          "pending": "Pendente",
+          "active": "Pago",
+          "expired": "Pago",
+          "cancelled": "Não concluído"
+        }
+      },
+      "close": {
+        "button": "Fechar a loja",
+        "title": "Fechar definitivamente?",
+        "description": "A loja desaparece para todos. Não poderá ser reaberta e o mês pago não é reembolsado.",
+        "confirm": "Sim, fechá-la",
+        "cancel": "Cancelar",
+        "closeDialog": "Fechar a janela",
+        "failed": "Não foi possível fechar a loja. Tente novamente."
+      },
+      "products": "Gerir os produtos"
+    },
+    "products": {
+      "pageTitle": "Os meus produtos",
+      "description": "Os produtos da loja.",
+      "title": "Produtos de {shop}",
+      "back": "A minha loja",
+      "add": "Acrescentar um produto",
+      "count": "{count, number} de {max, number} produtos",
+      "limit": "Atingiu o máximo de {max, number} produtos. Retire um para acrescentar outro.",
+      "inactive": "A loja não está aberta: os produtos não estão visíveis e não pode acrescentá-los nem alterá-los.",
+      "empty": "Ainda não há produtos.",
+      "edit": "Alterar",
+      "view": "Ver",
+      "status": {
+        "published": "À venda",
+        "hidden": "Não visível",
+        "suspended": "Suspenso pela moderação",
+        "rejected": "Recusado pela moderação"
+      },
+      "conversations": "{count, plural, =0 {Nenhuma conversa} one {# conversa} other {# conversas}}",
+      "clicks": "{count, plural, =0 {Nenhum clique no WhatsApp} one {# clique no WhatsApp} other {# cliques no WhatsApp}}",
+      "anonymous": "Os cliques são contados sem saber quem clicou.",
+      "newPageTitle": "Novo produto",
+      "newDescription": "Acrescentar um produto à loja.",
+      "editPageTitle": "Alterar o produto",
+      "editDescription": "Corrigir um produto da loja.",
+      "create": "Publicar o produto",
+      "save": "Guardar",
+      "fields": {
+        "photos": "Fotografias (2 no máximo)",
+        "photoAlt": "Fotografia {number} do produto",
+        "addPhoto": "Acrescentar uma fotografia",
+        "removePhoto": "Retirar a fotografia {number}",
+        "preparing": "A preparar a fotografia…",
+        "name": "Nome do produto",
+        "price": "Preço",
+        "currency": "Moeda",
+        "category": "Categoria",
+        "categoryChoose": "Escolha uma categoria",
+        "description": "Descrição",
+        "country": "País",
+        "countryChoose": "Escolha um país",
+        "city": "Cidade ou aldeia",
+        "dialCode": "Indicativo",
+        "phone": "Número de WhatsApp",
+        "phoneHint": "Este número é visível para todos na ficha do produto.",
+        "rules": "Comprometo-me a propor apenas produtos ligados à natureza, à agricultura sustentável e ao ambiente."
+      },
+      "validation": {
+        "required": "Este campo é obrigatório.",
+        "tooShort": "Pelo menos {min, number} caracteres.",
+        "tooLong": "No máximo {max, number} caracteres.",
+        "phoneInvalid": "Este número não existe. Verifique o indicativo e os algarismos.",
+        "priceInvalid": "Escreva um preço, por exemplo 2500.",
+        "priceDecimals": "Esta moeda não tem cêntimos.",
+        "rulesRequired": "Assinale esta caixa para publicar."
+      },
+      "errors": {
+        "photo": "Esta fotografia não pode ser usada. Escolha outra.",
+        "network": "Sem ligação. Tente novamente quando a rede voltar.",
+        "limit": "A loja já tem {max, number} produtos.",
+        "inactive": "A loja não está aberta. Renove a subscrição.",
+        "rateLimited": "Demasiadas tentativas. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+        "generic": "Não funcionou. Tente novamente."
+      },
+      "remove": {
+        "button": "Retirar",
+        "title": "Retirar este produto?",
+        "description": "Desaparece para todos, com as fotografias.",
+        "confirm": "Sim, retirá-lo",
+        "cancel": "Cancelar",
+        "closeDialog": "Fechar a janela",
+        "failed": "Não foi possível retirar o produto. Tente novamente."
+      }
+    }
+  },
+  "admin": {
+    "nav": {
+      "label": "Administração",
+      "overview": "Painel",
+      "trees": "Árvores",
+      "accounts": "Contas",
+      "reports": "Denúncias",
+      "comments": "Comentários",
+      "gallery": "Galeria",
+      "shops": "Lojas",
+      "products": "Produtos",
+      "content": "Conteúdos",
+      "finances": "Finanças",
+      "journal": "Registo",
+      "settings": "Definições"
+    },
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "errors": {
+      "required": "Este campo é necessário.",
+      "tooLong": "Este texto é demasiado longo.",
+      "confirm": "Assinale a caixa para confirmar.",
+      "conflict": "Algo mudou entretanto, ou já está feito. Recarregue a página.",
+      "forbidden": "Não tem permissão para fazer isto.",
+      "notFound": "Isto já não existe.",
+      "failed": "Não funcionou. Verifique a sua ligação e tente novamente.",
+      "reload": "Recarregar a página",
+      "outdated": "O sítio acabou de ser atualizado. Recarregue a página e recomece.",
+      "password": "Essa palavra-passe não está correta.",
+      "tooMany": "Demasiadas tentativas. Aguarde alguns minutos.",
+      "invalid": "Verifique os campos."
+    },
+    "overview": {
+      "trees": "As declarações",
+      "review": "Analisar as declarações pendentes",
+      "community": "A comunidade",
+      "users": "Contas",
+      "countries": "Países representados",
+      "latest": "Últimas ações",
+      "latestEmpty": "Ainda nenhuma ação.",
+      "someone": "Uma conta eliminada",
+      "actions": {
+        "plantation_approve": "{name} aprovou uma árvore",
+        "plantation_reject": "{name} recusou uma árvore",
+        "plantation_request_correction": "{name} pediu uma correção",
+        "plantation_flag": "{name} assinalou uma árvore",
+        "plantation_remove": "{name} eliminou uma publicação",
+        "account_suspend": "{name} suspendeu uma conta",
+        "account_reactivate": "{name} reativou uma conta",
+        "role_grant": "{name} atribuiu uma função",
+        "role_revoke": "{name} retirou uma função",
+        "report_hidden": "{name} ocultou um conteúdo denunciado",
+        "report_removed": "{name} eliminou um conteúdo denunciado",
+        "report_warned": "{name} advertiu o autor de um conteúdo",
+        "report_dismissed": "{name} arquivou uma denúncia",
+        "comment_hide": "{name} ocultou um comentário",
+        "comment_restore": "{name} repôs um comentário",
+        "comment_remove": "{name} eliminou um comentário",
+        "gallery_hide": "{name} ocultou uma fotografia",
+        "gallery_show": "{name} voltou a mostrar uma fotografia",
+        "shop_suspend": "{name} suspendeu uma loja",
+        "shop_restore": "{name} restabeleceu uma loja",
+        "shop_verify": "{name} verificou um vendedor",
+        "product_suspend": "{name} suspendeu um produto",
+        "product_restore": "{name} restabeleceu um produto",
+        "product_reject": "{name} retirou um produto",
+        "article_create": "{name} criou um artigo",
+        "article_update": "{name} alterou um artigo",
+        "partner_create": "{name} acrescentou um parceiro",
+        "page_update": "{name} alterou uma página",
+        "category_update": "{name} alterou uma categoria",
+        "refund_record": "{name} registou um reembolso",
+        "setting_update": "{name} mudou uma definição",
+        "export_plantations": "{name} exportou as árvores",
+        "export_donations": "{name} exportou os donativos",
+        "export_subscriptions": "{name} exportou as subscrições",
+        "export_transactions": "{name} exportou os pagamentos"
+      },
+      "planters": "Plantadores",
+      "shops": "Lojas",
+      "business": "Donativos e subscrições",
+      "subscriptions": "Subscrições ativas",
+      "donations": "Donativos confirmados",
+      "totals": "Montante dos donativos confirmados"
+    },
+    "queue": {
+      "title": "Árvores declaradas",
+      "description": "As árvores declaradas, por verificar ou já tratadas.",
+      "tabs": {
+        "label": "Estado das declarações",
+        "pending": "Pendentes",
+        "flagged": "Assinaladas",
+        "approved": "Aprovadas",
+        "rejected": "Recusadas"
+      },
+      "filters": {
+        "title": "Filtrar",
+        "country": "País",
+        "anyCountry": "Todos os países",
+        "tree": "Tipo de árvore",
+        "anyTree": "Todas as árvores",
+        "verify": "Apenas as localizações a verificar",
+        "apply": "Aplicar",
+        "clear": "Limpar os filtros",
+        "city": "Cidade",
+        "from": "Declarada a partir de",
+        "to": "Até",
+        "onePlanter": "As declarações de uma só pessoa."
+      },
+      "list": "Lista das declarações",
+      "declared": "Declarada a {date}",
+      "needsCheck": "Localização a verificar",
+      "photoAlt": "Fotografia da declaração: {tree}",
+      "emptyTitle": "Nada a tratar aqui",
+      "emptyDescription": "Nenhuma declaração corresponde de momento.",
+      "next": "Ver mais",
+      "first": "Voltar ao início",
+      "done": {
+        "approve": "A árvore foi aprovada. A pessoa foi avisada.",
+        "reject": "A árvore foi recusada. A pessoa foi avisada.",
+        "request_correction": "O pedido de correção foi enviado.",
+        "flag": "A árvore foi assinalada.",
+        "remove": "A publicação foi eliminada. A pessoa foi avisada."
+      }
+    },
+    "review": {
+      "title": "Declaração",
+      "description": "A fotografia, a posição e a decisão a tomar.",
+      "back": "Voltar à lista",
+      "neighbours": "Outras declarações da lista",
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "keys": "No teclado, as setas esquerda e direita passam de uma declaração para outra.",
+      "photoAlt": "Fotografia da declaração: {tree}",
+      "openPhoto": "Abrir a fotografia em grande",
+      "noPhoto": "Ainda sem fotografia",
+      "details": "Informações",
+      "plantedOn": "Plantada em",
+      "declaredAt": "Declarada em",
+      "place": "Local",
+      "message": "Mensagem da pessoa",
+      "note": "Nota de moderação",
+      "position": {
+        "title": "Posição exata",
+        "private": "Visível apenas para a equipa. Não a comunique.",
+        "coordinates": "Coordenadas",
+        "source": "Origem",
+        "gps": "GPS do telemóvel",
+        "manual": "Colocada à mão",
+        "accuracy": "Precisão",
+        "meters": "cerca de {value} m",
+        "showMap": "Ver no mapa",
+        "mapLabel": "Mapa da posição declarada",
+        "mapHint": "O mapa vem do OpenStreetMap, que verá que zona é mostrada.",
+        "loading": "A carregar o mapa…"
+      },
+      "reasons": {
+        "title": "A verificar",
+        "country_mismatch": "A posição não está no país declarado.",
+        "country_unknown": "A posição não calha em nenhum país conhecido.",
+        "photo_location_mismatch": "A fotografia foi tirada longe da posição declarada."
+      },
+      "planter": {
+        "title": "Quem plantou",
+        "unnamed": "Sem nome",
+        "deleted": "Esta conta foi eliminada.",
+        "memberSince": "Conta criada a {date}",
+        "approvedTrees": "{count, plural, =0 {Nenhuma árvore aprovada} one {# árvore aprovada} other {# árvores aprovadas}}",
+        "suspended": "Conta suspensa",
+        "account": "Ver a conta",
+        "trees": "Ver as árvores aprovadas desta pessoa"
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Nenhuma alteração desde a declaração.",
+        "planter": "Alterada pela pessoa que plantou",
+        "staff": "Alterada por {name}",
+        "staffUnnamed": "Alterada pela equipa",
+        "unknown": "Alterada",
+        "changed": "O que mudou: {fields}",
+        "was": "Estado anterior: {status}",
+        "fields": {
+          "tree": "tipo de árvore",
+          "country": "país",
+          "city": "cidade",
+          "position": "posição",
+          "date": "data",
+          "message": "mensagem",
+          "status": "estado",
+          "note": "nota de moderação",
+          "photo": "fotografia"
+        }
+      },
+      "actions": {
+        "title": "Decisão",
+        "ownTree": "É a sua árvore: outra pessoa tem de a aprovar.",
+        "needsPhoto": "Sem fotografia, esta árvore não pode ser aprovada.",
+        "approve": "Aprovar",
+        "reject": "Recusar",
+        "correction": "Pedir uma correção",
+        "flag": "Assinalar",
+        "remove": "Eliminar a publicação",
+        "rejectTitle": "Recusar esta árvore",
+        "rejectDescription": "A pessoa lerá este motivo no seu espaço.",
+        "reasonLabel": "Motivo",
+        "correctionTitle": "Pedir uma correção",
+        "correctionDescription": "A pessoa lerá esta mensagem, corrigirá e voltará a enviar a árvore.",
+        "messageLabel": "Mensagem",
+        "flagTitle": "Assinalar esta árvore",
+        "flagDescription": "Sai da fila de espera para ser analisada com mais atenção. A pessoa não recebe nenhuma mensagem.",
+        "flagLabel": "Nota (opcional)",
+        "removeTitle": "Eliminar esta publicação",
+        "removeDescription": "A árvore e as fotografias serão apagadas para sempre. A pessoa lerá este motivo.",
+        "removeConfirm": "Confirmo que esta publicação é fraudulenta",
+        "removeSubmit": "Eliminar para sempre",
+        "send": "Enviar"
+      }
+    },
+    "accounts": {
+      "title": "Contas",
+      "description": "Encontrar uma pessoa inscrita, ver a conta, suspendê-la ou mudar as suas funções.",
+      "search": "Procurar",
+      "searchLabel": "Nome ou endereço de e-mail completo",
+      "list": "Lista das contas",
+      "emptyTitle": "Nenhuma conta encontrada",
+      "emptyDescription": "Experimente outro nome ou o endereço de e-mail completo.",
+      "unnamed": "Sem nome",
+      "status": {
+        "active": "Ativa",
+        "suspended": "Suspensa"
+      },
+      "approvedTrees": "{count, plural, =0 {Nenhuma árvore aprovada} one {# árvore aprovada} other {# árvores aprovadas}}",
+      "memberSince": "Conta criada a {date}",
+      "next": "Ver mais",
+      "first": "Voltar ao início",
+      "clear": "Ver todas as contas"
+    },
+    "account": {
+      "title": "Conta",
+      "description": "As informações desta conta, o estado e as funções.",
+      "back": "Voltar às contas",
+      "details": "Informações",
+      "email": "Endereço de e-mail",
+      "noEmail": "Sem endereço",
+      "place": "Local",
+      "bio": "Apresentação",
+      "memberSince": "Conta criada em",
+      "approvedTrees": "Árvores aprovadas",
+      "self": "É a sua conta.",
+      "status": {
+        "title": "Estado da conta",
+        "reasonLabel": "Motivo, guardado no registo",
+        "locked": "Não pode suspender nem reativar esta conta.",
+        "suspend": "Suspender esta conta",
+        "suspendTitle": "Suspender esta conta",
+        "suspendDescription": "A pessoa é desligada de imediato e não pode fazer mais nada. O nome e as fotografias deixam de ser mostrados. As árvores aprovadas continuam a ser contadas.",
+        "suspendSubmit": "Suspender",
+        "suspended": "A conta está suspensa.",
+        "reactivate": "Reativar esta conta",
+        "reactivateTitle": "Reativar esta conta",
+        "reactivateDescription": "A pessoa poderá iniciar sessão e voltar a plantar.",
+        "reactivateSubmit": "Reativar",
+        "reactivated": "A conta está novamente ativa."
+      },
+      "roles": {
+        "title": "Funções",
+        "names": {
+          "user": "Pessoa inscrita",
+          "planter": "Plantador",
+          "seller": "Vendedor",
+          "moderator": "Moderação",
+          "admin": "Administração",
+          "superadmin": "Superadministração"
+        },
+        "can": {
+          "moderator": "Aprovar, recusar, assinalar e eliminar as declarações de árvores.",
+          "admin": "Tudo o que a moderação faz, mais suspender contas e nomear moderadores.",
+          "superadmin": "Tudo, incluindo nomear administradores e outros superadministradores."
+        },
+        "grant": "Atribuir esta função",
+        "revoke": "Retirar esta função",
+        "grantTitle": "Atribuir a função «{role}»?",
+        "revokeTitle": "Retirar a função «{role}»?",
+        "revokeSelf": "Compreendo que estou a retirar esta função à minha própria conta",
+        "confirm": "Confirmar",
+        "granted": "A função foi atribuída.",
+        "revoked": "A função foi retirada.",
+        "locked": "Não pode mudar nenhuma função desta conta.",
+        "lastSuperadmin": "Esta função não foi retirada: tem de ficar pelo menos um superadministrador, ou a conta mudou entretanto."
+      }
+    },
+    "reports": {
+      "title": "Denúncias",
+      "description": "Os conteúdos denunciados, por tratar.",
+      "empty": "Nenhuma denúncia a tratar.",
+      "count": "{count, plural, one {# denúncia} other {# denúncias}}",
+      "since": "Desde {date}",
+      "types": {
+        "comment": "Comentário",
+        "plantation": "Árvore",
+        "profile": "Perfil",
+        "message": "Mensagem privada",
+        "product": "Produto"
+      },
+      "by": "Escrito por {name}",
+      "owner": "Plantada por {name}",
+      "nobody": "uma pessoa sem nome",
+      "gone": "Este conteúdo já não existe.",
+      "hidden": "Este conteúdo já não está visível.",
+      "see": "Ver em contexto",
+      "open": "Abrir a ficha",
+      "hide": "Ocultar",
+      "remove": "Eliminar",
+      "warn": "Advertir",
+      "dismiss": "Arquivar sem seguimento",
+      "hideHelp": "O conteúdo deixa de ser mostrado ao público. O autor é advertido.",
+      "removeHelp": "O conteúdo é eliminado. O autor é advertido. Não é possível anular.",
+      "warnHelp": "O conteúdo continua em linha. O autor recebe uma advertência.",
+      "dismissHelp": "A denúncia é fechada sem mudar nada.",
+      "reason": "Motivo enviado ao plantador",
+      "confirmRemove": "Confirmo a eliminação definitiva",
+      "older": "Ver as denúncias seguintes",
+      "first": "Voltar ao início",
+      "messageOnly": "Só esta mensagem é visível: o resto da conversa continua privado.",
+      "unreadable": "A chave entregue com esta denúncia não abre esta mensagem.",
+      "seller": "Vendido por {name}",
+      "views": {
+        "open": "Por tratar",
+        "handled": "Tratadas"
+      },
+      "handledOn": "Tratada a {date}",
+      "handledBy": "por {name}",
+      "handledEmpty": "Nenhuma denúncia tratada.",
+      "resolutions": {
+        "hidden": "Conteúdo ocultado",
+        "removed": "Conteúdo eliminado",
+        "warned": "Autor advertido",
+        "dismissed": "Arquivada sem seguimento"
+      }
+    },
+    "reauth": {
+      "title": "Para continuar, confirme com a sua palavra-passe.",
+      "password": "A sua palavra-passe"
+    },
+    "form": {
+      "invalid": "Verifique este campo.",
+      "next": "Ver mais"
+    },
+    "exports": {
+      "from": "De",
+      "to": "A",
+      "button": "Exportar (CSV)",
+      "title": "Exportar os dados",
+      "description": "O ficheiro contém dados pessoais: guarde-o em local seguro. Esta exportação fica no registo."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "description": "Ocultar ou mostrar as fotografias das árvores publicadas.",
+      "tabs": {
+        "visible": "Visíveis",
+        "masquee": "Ocultas"
+      },
+      "empty": "Nenhuma fotografia aqui.",
+      "declared": "Declarada a {date}",
+      "hide": "Ocultar a fotografia",
+      "show": "Mostrar a fotografia",
+      "hideTitle": "Ocultar esta fotografia?",
+      "showTitle": "Voltar a mostrar esta fotografia?",
+      "hideDescription": "A árvore continua a ser contada e no mapa: só a fotografia deixa de ser mostrada.",
+      "reason": "Motivo"
+    },
+    "comments": {
+      "title": "Comentários",
+      "description": "Ocultar, repor ou eliminar os comentários.",
+      "tabs": {
+        "visible": "Visíveis",
+        "hidden": "Ocultos",
+        "deleted": "Eliminados"
+      },
+      "empty": "Nenhum comentário aqui.",
+      "nobody": "Conta eliminada",
+      "see": "Ver a árvore",
+      "hide": "Ocultar",
+      "restore": "Repor",
+      "delete": "Eliminar",
+      "hideTitle": "Ocultar este comentário?",
+      "restoreTitle": "Repor este comentário?",
+      "deleteTitle": "Eliminar este comentário?",
+      "deleteDescription": "A pessoa será avisada. A eliminação é definitiva.",
+      "reason": "Motivo"
+    },
+    "shops": {
+      "title": "Lojas",
+      "description": "Controlar, suspender e verificar as lojas.",
+      "tabs": {
+        "all": "Todas",
+        "draft": "Rascunhos",
+        "active": "Abertas",
+        "suspended": "Suspensas",
+        "closed": "Fechadas"
+      },
+      "status": {
+        "draft": "Rascunho",
+        "active": "Aberta",
+        "suspended": "Suspensa",
+        "closed": "Fechada"
+      },
+      "verified": "Vendedor verificado",
+      "moderated": "Suspensa pela moderação",
+      "unpaid": "Suspensa por falta de subscrição",
+      "owner": "Proprietário: {name}",
+      "nobody": "conta eliminada",
+      "see": "Ver a loja",
+      "empty": "Nenhuma loja aqui.",
+      "suspend": "Suspender",
+      "restore": "Restabelecer",
+      "verify": "Verificar o vendedor",
+      "unverify": "Retirar a verificação",
+      "suspendTitle": "Suspender esta loja?",
+      "suspendDescription": "A loja e os seus produtos desaparecem do sítio.",
+      "restoreTitle": "Restabelecer esta loja?",
+      "verifyTitle": "Marcar este vendedor como verificado?",
+      "verifyDescription": "A menção «Vendedor verificado» aparece na loja. Desaparece se a loja mudar de nome ou de morada.",
+      "unverifyTitle": "Retirar a verificação?",
+      "reason": "Motivo"
+    },
+    "products": {
+      "title": "Produtos",
+      "description": "Controlar os produtos do marketplace.",
+      "tabs": {
+        "published": "Em linha",
+        "suspended": "Suspensos",
+        "rejected": "Retirados"
+      },
+      "shop": "Loja: {name}",
+      "see": "Ver o produto",
+      "empty": "Nenhum produto aqui.",
+      "suspend": "Suspender",
+      "restore": "Voltar a pôr em linha",
+      "reject": "Retirar",
+      "suspendTitle": "Suspender este produto?",
+      "restoreTitle": "Voltar a pôr este produto em linha?",
+      "rejectTitle": "Retirar este produto?",
+      "rejectDescription": "O produto não conforme é retirado definitivamente e as fotografias são apagadas.",
+      "reason": "Motivo"
+    },
+    "content": {
+      "title": "Conteúdos",
+      "description": "As notícias, os parceiros, a equipa, as páginas e as categorias.",
+      "articles": {
+        "title": "Notícias",
+        "description": "Escrever e publicar as notícias.",
+        "text": "Escrever e publicar",
+        "new": "Novo artigo",
+        "empty": "Ainda não há artigos.",
+        "draft": "Rascunho",
+        "published": "Publicado",
+        "updated": "Alterado a {date}",
+        "edit": "Alterar",
+        "see": "Ver no sítio",
+        "back": "Todos os artigos",
+        "save": "Guardar",
+        "saved": "Artigo guardado.",
+        "delete": "Eliminar o artigo",
+        "deleteTitle": "Eliminar este artigo?",
+        "deleteDescription": "O artigo desaparece do sítio definitivamente.",
+        "reason": "Motivo",
+        "fields": {
+          "titleFr": "Título (francês)",
+          "slug": "Endereço do artigo",
+          "slugHint": "Letras minúsculas, algarismos e hífenes, por exemplo: epoca-das-chuvas",
+          "summaryFr": "Resumo (francês)",
+          "bodyFr": "Texto (francês)",
+          "bodyHint": "Uma linha em branco separa os parágrafos. «## » no início de uma linha cria um título e «- » uma lista.",
+          "titleEn": "Título (inglês, opcional)",
+          "summaryEn": "Resumo (inglês, opcional)",
+          "bodyEn": "Texto (inglês, opcional)",
+          "status": "Estado"
+        }
+      },
+      "partners": {
+        "title": "Parceiros",
+        "description": "Acrescentar, alterar e ordenar os parceiros.",
+        "text": "As organizações que reflorestam connosco",
+        "add": "Acrescentar um parceiro",
+        "edit": "Alterar",
+        "save": "Guardar",
+        "saved": "Parceiro guardado.",
+        "active": "Visível",
+        "inactive": "Desativado",
+        "logo": "Escolher o logótipo",
+        "logoFailed": "Não foi possível enviar este logótipo.",
+        "empty": "Ainda não há parceiros.",
+        "categories": {
+          "ngo": "ONG e associações",
+          "organisation": "Organizações e empresas",
+          "school": "Escolas e universidades"
+        },
+        "fields": {
+          "name": "Nome",
+          "category": "Categoria",
+          "descriptionFr": "Apresentação (francês)",
+          "descriptionEn": "Apresentação (inglês, opcional)",
+          "website": "Sítio web (opcional)",
+          "position": "Ordem",
+          "positionHint": "Os números mais pequenos primeiro.",
+          "active": "Mostrar no sítio"
+        }
+      },
+      "team": {
+        "title": "Equipa",
+        "description": "As pessoas apresentadas na página «Quem somos».",
+        "text": "A página «Quem somos»",
+        "add": "Acrescentar uma pessoa",
+        "edit": "Alterar",
+        "save": "Guardar",
+        "saved": "Ficha guardada.",
+        "active": "Visível",
+        "inactive": "Oculta",
+        "empty": "Ninguém de momento.",
+        "delete": "Eliminar",
+        "deleteTitle": "Eliminar esta ficha?",
+        "reason": "Motivo",
+        "fields": {
+          "name": "Nome",
+          "roleFr": "Função (francês)",
+          "roleEn": "Função (inglês, opcional)",
+          "bioFr": "Algumas palavras (francês, opcional)",
+          "bioEn": "Algumas palavras (inglês, opcional)",
+          "position": "Ordem",
+          "positionHint": "Os números mais pequenos primeiro.",
+          "active": "Mostrar no sítio"
+        }
+      },
+      "pages": {
+        "title": "Páginas",
+        "description": "As passagens alteráveis das páginas públicas.",
+        "text": "História e horário",
+        "save": "Guardar",
+        "saved": "Passagem guardada.",
+        "sections": {
+          "history": "A nossa história (página «Quem somos»)",
+          "hours": "Horário (página «Contacto»)"
+        },
+        "fields": {
+          "bodyFr": "Texto (francês)",
+          "bodyEn": "Texto (inglês, opcional)",
+          "hint": "Uma linha em branco separa os parágrafos e «- » cria uma lista. Um texto francês vazio retira a passagem."
+        }
+      },
+      "categories": {
+        "title": "Categorias",
+        "description": "Os nomes e a disponibilidade das categorias de produtos.",
+        "text": "Uma categoria fechada deixa de poder ser escolhida; os produtos mantêm-na.",
+        "open": "Aberta",
+        "closed": "Fechada",
+        "edit": "Alterar",
+        "save": "Guardar",
+        "saved": "Categoria guardada.",
+        "fields": {
+          "nameFr": "Nome (francês)",
+          "nameEn": "Nome (inglês)",
+          "active": "Propor esta categoria"
+        }
+      }
+    },
+    "finances": {
+      "title": "Finanças",
+      "description": "Os donativos, as subscrições e os pagamentos.",
+      "empty": "Nada de momento.",
+      "views": {
+        "dons": "Donativos",
+        "abonnements": "Subscrições",
+        "paiements": "Pagamentos",
+        "anomalies": "Anomalias",
+        "remboursements": "Reembolsos"
+      },
+      "status": {
+        "pending": "Pendente",
+        "succeeded": "Bem-sucedido",
+        "failed": "Falhado",
+        "cancelled": "Anulado",
+        "refunded": "Reembolsado",
+        "anomaly": "Anomalia",
+        "active": "Ativo",
+        "expired": "Expirado"
+      },
+      "refund": {
+        "title": "Registar um reembolso",
+        "text": "Faça primeiro o reembolso no prestador de pagamentos: este sítio não envia nada.",
+        "amount": "Montante reembolsado",
+        "reference": "Referência do prestador",
+        "referenceHint": "O número dado pelo prestador.",
+        "reason": "Motivo",
+        "submit": "Guardar o reembolso",
+        "done": "Reembolso guardado."
+      }
+    },
+    "journal": {
+      "title": "Registo",
+      "description": "Quem fez o quê e quando.",
+      "empty": "Nenhuma linha para esta pesquisa.",
+      "nobody": "Sem conta",
+      "older": "Mais antigas",
+      "filters": {
+        "action": "Ação",
+        "all": "Todas",
+        "actor": "Pessoa (endereço de e-mail)",
+        "from": "De",
+        "to": "A",
+        "submit": "Procurar"
+      },
+      "categories": {
+        "access": "Acesso",
+        "account": "Contas",
+        "moderation": "Moderação",
+        "content": "Conteúdos",
+        "marketplace": "Marketplace",
+        "finance": "Finanças",
+        "settings": "Definições",
+        "export": "Exportações"
+      },
+      "actions": {
+        "admin_login": "Início de sessão de um membro da equipa",
+        "admin_access_denied": "Acesso à administração recusado",
+        "admin_confirm_identity": "Palavra-passe confirmada",
+        "profile_update": "Perfil alterado",
+        "account_delete": "Conta eliminada",
+        "account_suspend": "Conta suspensa",
+        "account_reactivate": "Conta reativada",
+        "role_grant": "Função atribuída",
+        "role_revoke": "Função retirada",
+        "contact_send": "Mensagem de contacto enviada",
+        "plantation_approve": "Árvore aprovada",
+        "plantation_reject": "Árvore recusada",
+        "plantation_request_correction": "Correção pedida",
+        "plantation_flag": "Árvore assinalada",
+        "plantation_remove": "Publicação eliminada",
+        "plantation_delete": "Declaração eliminada pelo autor",
+        "report_hidden": "Denúncia: conteúdo ocultado",
+        "report_removed": "Denúncia: conteúdo eliminado",
+        "report_warned": "Denúncia: autor advertido",
+        "report_dismissed": "Denúncia arquivada",
+        "report_message_viewed": "Mensagem denunciada consultada",
+        "comment_delete": "Comentário eliminado pelo autor",
+        "comment_hide": "Comentário ocultado",
+        "comment_restore": "Comentário reposto",
+        "comment_remove": "Comentário eliminado pela equipa",
+        "gallery_hide": "Fotografia ocultada",
+        "gallery_show": "Fotografia novamente visível",
+        "article_create": "Artigo criado",
+        "article_update": "Artigo alterado",
+        "article_delete": "Artigo eliminado",
+        "team_create": "Ficha de equipa criada",
+        "team_update": "Ficha de equipa alterada",
+        "team_delete": "Ficha de equipa eliminada",
+        "partner_create": "Parceiro acrescentado",
+        "partner_update": "Parceiro alterado",
+        "partner_logo": "Logótipo de parceiro mudado",
+        "page_update": "Página alterada",
+        "category_update": "Categoria alterada",
+        "shop_created": "Loja criada",
+        "shop_updated": "Loja alterada",
+        "shop_closed": "Loja fechada",
+        "shop_suspend": "Loja suspensa",
+        "shop_restore": "Loja restabelecida",
+        "shop_verify": "Vendedor verificado",
+        "shop_unverify": "Verificação retirada",
+        "product_created": "Produto criado",
+        "product_updated": "Produto alterado",
+        "product_deleted": "Produto eliminado pelo vendedor",
+        "product_suspend": "Produto suspenso",
+        "product_restore": "Produto novamente em linha",
+        "product_reject": "Produto retirado",
+        "donation_created": "Donativo iniciado",
+        "subscription_created": "Subscrição iniciada",
+        "payment_unknown_transaction": "Pagamento desconhecido recebido",
+        "refund_record": "Reembolso registado",
+        "setting_update": "Definição mudada",
+        "export_plantations": "Exportação de árvores",
+        "export_donations": "Exportação de donativos",
+        "export_subscriptions": "Exportação de subscrições",
+        "export_transactions": "Exportação de pagamentos",
+        "auth_password_change": "Palavra-passe mudada",
+        "auth_password_reset": "Palavra-passe reposta",
+        "auth_sessions_revoke": "Sessões terminadas",
+        "auth_signup_confirmed": "Inscrição confirmada",
+        "auth_signup_password_discarded": "Inscrição não confirmada: palavra-passe descartada",
+        "messaging_key_created": "Chave de mensagens criada",
+        "messaging_key_replaced": "Chave de mensagens substituída",
+        "donation_succeeded": "Donativo: pagamento confirmado",
+        "donation_failed": "Donativo: pagamento falhado",
+        "donation_anomaly": "Donativo: anomalia",
+        "donation_duplicate_payment": "Donativo: segundo pagamento",
+        "donation_closed_shop": "Donativo: loja fechada",
+        "donation_ignored": "Donativo: pagamento ignorado",
+        "subscription_succeeded": "Subscrição: pagamento confirmado",
+        "subscription_failed": "Subscrição: pagamento falhado",
+        "subscription_anomaly": "Subscrição: anomalia",
+        "subscription_duplicate_payment": "Subscrição: segundo pagamento",
+        "subscription_closed_shop": "Subscrição: loja fechada",
+        "subscription_ignored": "Subscrição: pagamento ignorado"
+      }
+    },
+    "settings": {
+      "title": "Definições",
+      "description": "Abrir ou fechar funções do sítio.",
+      "text": "Cada alteração fica no registo.",
+      "switches": {
+        "donations_open": "Receber donativos",
+        "shops_open": "Abrir lojas e subscrever",
+        "comments_open": "Escrever comentários",
+        "messaging_open": "Enviar mensagens"
+      },
+      "dailyLimit": "Árvores por dia e por pessoa",
+      "dailyHint": "Entre {min} e {max}.",
+      "save": "Guardar",
+      "saved": "Definição guardada."
+    }
+  },
+  "marketplace": {
+    "shop": {
+      "call": "Ligar",
+      "whatsapp": "Escrever no WhatsApp",
+      "whatsappMessage": "Olá, vi a sua loja «{shop}» na PlanteleMonde.",
+      "contact": "Contactar a loja",
+      "logoAlt": "Logótipo de {shop}",
+      "productsTitle": "Produtos",
+      "noProducts": "Ainda não há produtos.",
+      "chat": "Contactar por chat"
+    },
+    "list": {
+      "heading": "Marketplace",
+      "intro": "Produtos das lojas dos plantadores, para comprar diretamente a eles.",
+      "rules": "Só são permitidos produtos ligados à natureza, à agricultura sustentável e ao ambiente.",
+      "myShops": "As minhas lojas",
+      "unavailable": "A lista está indisponível de momento. Tente novamente daqui a instantes.",
+      "offline": "Sem ligação, a pesquisa não funciona.",
+      "loading": "A procurar…",
+      "empty": {
+        "none": {
+          "title": "Ainda não há produtos",
+          "description": "As primeiras lojas estão a preparar os produtos."
+        },
+        "filtered": {
+          "title": "Nenhum produto encontrado",
+          "description": "Experimente com menos filtros."
+        }
+      },
+      "error": {
+        "title": "Não foi possível carregar a lista.",
+        "retry": "Tentar novamente"
+      },
+      "more": {
+        "label": "Ver mais",
+        "added": "{count, plural, one {# produto a mais mostrado} other {# produtos a mais mostrados}}"
+      }
+    },
+    "filters": {
+      "title": "Filtros",
+      "active": "{count, plural, one {# filtro ativo} other {# filtros ativos}}",
+      "search": {
+        "label": "Procurar um produto",
+        "placeholder": "Composto, sementes, óleo…",
+        "submit": "Procurar"
+      },
+      "category": "Categoria",
+      "anyCategory": "Todas as categorias",
+      "country": "País",
+      "anyCountry": "Todos os países",
+      "city": "Cidade ou aldeia",
+      "currency": "Moeda",
+      "min": "Preço mínimo",
+      "max": "Preço máximo",
+      "priceNote": "Os preços comparam-se numa só moeda de cada vez.",
+      "apply": "Aplicar",
+      "sort": "Ordenar por",
+      "sorts": {
+        "new": "Mais recentes",
+        "old": "Mais antigos",
+        "price_asc": "Preço crescente",
+        "price_desc": "Preço decrescente"
+      },
+      "reset": "Limpar os filtros"
+    },
+    "card": {
+      "photo": "Fotografia: {name}"
+    },
+    "product": {
+      "back": "Voltar ao marketplace",
+      "photo": "Fotografia {number}: {name}",
+      "category": "Categoria:",
+      "location": "Local:",
+      "shop": "Loja: {shop}"
+    },
+    "contact": {
+      "title": "Contactar o vendedor",
+      "whatsapp": "Contactar pelo WhatsApp",
+      "whatsappMessage": "Olá, estou interessado em «{product}», que vi em «{shop}» na PlanteleMonde.",
+      "chat": "Contactar por chat",
+      "report": "Denunciar este produto",
+      "reportLogin": "Inicie sessão para denunciar este produto."
+    }
+  },
+  "legal": {
+    "draft": "Versão provisória, em validação.",
+    "updated": "Última atualização: {date}",
+    "pending": "Por completar.",
+    "notice": {
+      "publisherTitle": "Editor do sítio",
+      "publisherText": "PlanteleMonde, plataforma de plantação de árvores e de reflorestação participativa.",
+      "directorTitle": "Responsável",
+      "directorText": "Ismaila FALL, fundador e diretor.",
+      "registrationTitle": "Forma jurídica e número de registo",
+      "hostingTitle": "Alojamento",
+      "hostingText": "O sítio é alojado pela Vercel Inc. (vercel.com). A base de dados, as contas e as fotografias são alojadas pela Supabase (supabase.com).",
+      "contentTitle": "Conteúdos e fotografias",
+      "contentText": "O nome, o logótipo e os textos do sítio pertencem à PlanteleMonde. As fotografias e as mensagens continuam a ser dos autores, que as publicam no sítio ao declarar uma árvore. Os logótipos, as fotografias e os textos das lojas e dos produtos continuam a ser dos vendedores.",
+      "marketTitle": "Lojas e produtos",
+      "marketSellers": "As lojas e os produtos são publicados pelos vendedores, que respondem pelo que propõem e pelas informações que apresentam.",
+      "marketSales": "A PlanteleMonde não vende estes produtos. O sítio não recebe nenhum pagamento entre comprador e vendedor nem organiza encomendas ou entregas: a venda é acertada diretamente entre ambos.",
+      "marketSubscription": "Uma loja é visível enquanto a subscrição estiver paga: {price} por mês e por loja, pago adiantado na SasPay, sem cobrança automática. Fechar uma loja não dá direito ao reembolso do mês pago.",
+      "marketModeration": "A nossa equipa pode suspender uma loja ou retirar um produto. Para denunciar um produto, inicie sessão e use «Denunciar este produto» na ficha, ou escreva-nos.",
+      "reportTitle": "Denunciar um conteúdo",
+      "reportText": "Para pedir a retirada de uma fotografia ou de um texto, escreva-nos.",
+      "creditsTitle": "Créditos",
+      "creditsText": "Mapa de fundo: © os colaboradores do OpenStreetMap. Tipo de letra: Poppins."
+    },
+    "privacy": {
+      "controllerTitle": "Quem é responsável pelos seus dados",
+      "controllerText": "PlanteleMonde. Para qualquer questão, escreva-nos.",
+      "collectTitle": "O que recolhemos",
+      "collect": {
+        "account": "A sua conta: nome, apelido, e-mail e palavra-passe (guardada de forma que ninguém a possa ler); se os acrescentar, país, cidade, apresentação e fotografia.",
+        "trees": "As suas árvores: espécie, data, fotografias, mensagem, local e posição GPS. As informações ocultas nas fotografias são apagadas.",
+        "social": "As suas trocas: os seus comentários, as suas reações, as suas mensagens privadas cifradas e as chaves que as protegem, as suas denúncias e as novidades que lhe são enviadas.",
+        "contact": "O formulário de contacto: nome, e-mail, assunto e mensagem.",
+        "technical": "A segurança: uma impressão digital cifrada do seu endereço IP, nunca o próprio endereço, para limitar os abusos.",
+        "donations": "Os seus donativos: nome, e-mail, montante, data e meio de pagamento. O número de telefone ou de cartão só é introduzido na SasPay: não o guardamos.",
+        "shops": "As suas lojas e produtos: o que introduz (nome, morada, cidade, país, telefone, descrição, logótipo, preço, categoria, fotografias, número de WhatsApp) e os pagamentos da subscrição (montante, data, meio de pagamento). As informações ocultas nas imagens são apagadas."
+      },
+      "publicTitle": "O que é público",
+      "publicText": "Depois de uma árvore aprovada, a fotografia, a mensagem, o local arredondado e o seu nome são visíveis para todos, assim como o seu perfil (fotografia, cidade, apresentação). Os seus comentários são públicos, com o nome e a fotografia; as reações só aparecem como um número. As mensagens privadas são cifradas de ponta a ponta: guardamos apenas uma versão ilegível, e só as duas pessoas da conversa as podem ler. Se uma delas denunciar uma mensagem, a moderação lê apenas essa mensagem, e a consulta fica registada. As mensagens enviadas antes da ativação da cifragem não estão cifradas. A posição exata, o e-mail e a palavra-passe nunca são publicados.",
+      "publicShopsText": "Uma loja aberta mostra a todos o nome, a morada, a cidade, o país, o telefone, a descrição e o logótipo. Um produto à venda mostra o nome, o preço, a categoria, a descrição, as fotografias, a cidade, o país e o número de WhatsApp indicado pelo vendedor.",
+      "publicContactText": "Os cliques no botão WhatsApp são contados por produto, sem nada que diga quem clicou. Quando escreve a um vendedor pelo chat, cada um vê o nome e a fotografia do outro, as mensagens são cifradas como as restantes e guardamos o produto ou a loja de que fala. Os botões Ligar e WhatsApp levam-no para fora do sítio: o que se segue passa-se com o seu operador ou no WhatsApp.",
+      "cookiesTitle": "Cookies e memória do telemóvel",
+      "cookiesText": "O sítio só usa o que precisa: a ligação à sua conta, a língua e o modo de poupança de dados que escolher, e os seus rascunhos, as mensagens por enviar e a chave que abre as mensagens, guardados no telemóvel. Não há publicidade nem medição de audiências.",
+      "servicesTitle": "Os serviços que nos ajudam",
+      "services": {
+        "vercel": "Vercel: alojamento do sítio.",
+        "supabase": "Supabase: base de dados, contas e fotografias.",
+        "cloudflare": "Cloudflare Turnstile: verificação antirrobô dos formulários.",
+        "resend": "Resend: envio de e-mails.",
+        "osm": "OpenStreetMap: fundo do mapa. Recebe o seu endereço IP quando o mapa é mostrado.",
+        "saspay": "SasPay: pagamento dos donativos e das subscrições das lojas. Recebe o seu nome, o seu e-mail e o montante."
+      },
+      "durationTitle": "Durante quanto tempo",
+      "durationText": "Os dados de uma conta são guardados enquanto ela existir. As mensagens de contacto são guardadas o tempo de tratar o pedido. É mantido um registo das ações sensíveis, por segurança. Os donativos, os recibos e os pagamentos de subscrição são guardados para a contabilidade, mesmo depois de eliminada uma conta.",
+      "durationShopsText": "Uma loja cuja subscrição terminou deixa de estar visível, mas nada é apagado. Um produto que retirar perde o nome, a descrição, o número de WhatsApp e as fotografias. Fechar uma loja retira-a do sítio e apaga os produtos; as outras informações deixam de ser mostradas.",
+      "rightsTitle": "Os seus direitos",
+      "rightsText": "Pode consultar, corrigir ou eliminar os seus dados. A conta elimina-se nas definições, de imediato: as árvores aprovadas continuam a ser contadas, sem o seu nome, e os seus comentários e reações são apagados, bem como as conversas privadas, para as duas pessoas. As suas lojas são fechadas: o nome, a morada, o telefone, a descrição e o logótipo são apagados, com os produtos e as fotografias. Para qualquer outro pedido, escreva-nos. Pode também recorrer à Comissão de Proteção de Dados Pessoais (CDP) do Senegal."
+    }
+  },
+  "offline": {
+    "banner": "Sem ligação. Pode continuar: o que não puder ser enviado fica guardado no telemóvel.",
+    "update": {
+      "title": "Há uma nova versão pronta",
+      "button": "Atualizar",
+      "later": "Mais tarde"
+    },
+    "install": {
+      "title": "Guarde a PlanteleMonde no telemóvel",
+      "description": "Um ícone para a abrir com um só gesto, mesmo com pouca rede.",
+      "button": "Instalar a aplicação",
+      "later": "Não, obrigado",
+      "ios": "Toque em «Partilhar» e depois em «Adicionar ao ecrã principal»."
+    },
+    "sync": {
+      "pending": "{count, plural, one {# árvore por enviar} other {# árvores por enviar}}",
+      "sending": "A enviar…",
+      "needsLogin": "Inicie sessão novamente para enviar as suas árvores",
+      "problem": "Não foi possível enviar uma árvore",
+      "see": "Ver",
+      "logIn": "Iniciar sessão",
+      "messages": "{count, plural, one {# mensagem por enviar} other {# mensagens por enviar}}"
+    },
+    "list": {
+      "title": "Guardadas neste telemóvel",
+      "description": "Estas árvores ainda não foram enviadas.",
+      "other": "Árvore",
+      "status": {
+        "pending": "Pendente",
+        "sending": "A enviar",
+        "needsLogin": "Iniciar sessão novamente",
+        "rejected": "A corrigir",
+        "abandoned": "Envio parado"
+      },
+      "help": {
+        "needsLogin": "Inicie sessão com a mesma conta: a árvore é enviada sozinha.",
+        "invalid": "Uma informação foi recusada. Elimine esta árvore e declare-a de novo.",
+        "photo": "A fotografia foi recusada. Elimine esta árvore e tire outra fotografia.",
+        "suspended": "A sua conta está suspensa: a árvore não pode ser enviada.",
+        "abandoned": "Demasiadas tentativas sem resposta. Toque em «Tentar novamente» quando a rede estiver boa."
+      },
+      "retry": "Tentar novamente",
+      "delete": "Eliminar",
+      "confirmTitle": "Eliminar esta árvore?",
+      "confirmDescription": "Ainda não foi enviada: a fotografia e as informações perder-se-ão.",
+      "confirm": "Eliminar definitivamente",
+      "cancel": "Guardar",
+      "lowStorage": "A memória do telemóvel está quase cheia. Envie as árvores assim que puder.",
+      "photo": "Fotografia da árvore por enviar"
+    },
+    "page": {
+      "title": "Sem ligação",
+      "description": "Esta página não está guardada no telemóvel. Voltará com a rede.",
+      "retry": "Tentar novamente",
+      "plant": "Plantar uma árvore sem rede",
+      "seen": "As páginas já vistas continuam legíveis:",
+      "home": "Início",
+      "gallery": "Galeria",
+      "map": "Mapa",
+      "statistics": "Números"
+    },
+    "planter": {
+      "title": "Plantar uma árvore",
+      "description": "Sem rede, a árvore fica guardada no telemóvel e é enviada mais tarde.",
+      "needsLogin": "Primeiro inicie sessão",
+      "needsLoginHelp": "Quando a rede voltar, inicie sessão uma vez. Depois poderá plantar mesmo sem rede.",
+      "home": "Voltar ao início"
+    }
+  },
+  "seo": {
+    "shareShop": "Loja",
+    "homeTitle": "Juntos, reflorestemos o mundo",
+    "imageAlt": "PlanteleMonde: juntos, reflorestemos o mundo",
+    "galleryPageDescription": "As fotografias das árvores plantadas com a PlanteleMonde, página {page}.",
+    "rankingPageTitle": "{title}, página {page}",
+    "rankingPageDescription": "{description} Página {page}."
+  },
+  "social": {
+    "loginPrompt": "Inicie sessão para reagir, comentar ou denunciar.",
+    "login": "Iniciar sessão",
+    "reactions": {
+      "title": "Reações",
+      "encouragement": "Força",
+      "bravo": "Bravo",
+      "seedling": "Semente",
+      "heart": "Gosto"
+    },
+    "comments": {
+      "title": "{count, plural, =0 {Comentários} one {# comentário} other {# comentários}}",
+      "show": "Ver os comentários",
+      "more": "Ver mais comentários",
+      "retry": "Tentar novamente",
+      "loading": "A carregar os comentários",
+      "empty": "Seja a primeira pessoa a escrever umas palavras.",
+      "delete": "Eliminar",
+      "deleteConfirm": "Eliminar este comentário?",
+      "confirm": "Sim, eliminar",
+      "cancel": "Cancelar",
+      "deleted": "Comentário eliminado.",
+      "anonymous": "Um plantador da PlanteleMonde"
+    },
+    "form": {
+      "label": "O seu comentário",
+      "placeholder": "Umas palavras de incentivo…",
+      "submit": "Publicar",
+      "remaining": "{count, plural, one {# carácter restante} other {# caracteres restantes}}",
+      "captcha": "Confirme que não é um robô e publique."
+    },
+    "report": {
+      "tree": "Denunciar esta árvore",
+      "comment": "Denunciar",
+      "title": "Porque está a denunciar?",
+      "close": "Fechar",
+      "spam": "Publicidade",
+      "insult": "Insulto",
+      "fake": "Falso",
+      "shocking": "Chocante",
+      "other": "Outro",
+      "sent": "Obrigado. A nossa equipa vai analisar."
+    },
+    "errors": {
+      "network": "Sem ligação. Tente novamente.",
+      "rateLimited": "Demasiados envios. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+      "banned": "Este texto contém uma palavra proibida. Mude-a.",
+      "duplicate": "Já enviou este comentário.",
+      "suspended": "A sua conta não permite esta ação.",
+      "session": "Inicie sessão novamente e tente outra vez.",
+      "notFound": "Este conteúdo já não está publicado.",
+      "generic": "O envio não funcionou. Tente novamente.",
+      "closed": "Esta função está fechada de momento."
+    },
+    "bell": {
+      "title": "Notificações",
+      "unread": "Não lidas:"
+    }
+  },
+  "messaging": {
+    "title": "As minhas mensagens",
+    "description": "As suas conversas privadas com outros plantadores.",
+    "archivedTitle": "Mensagens arquivadas",
+    "empty": "Ainda não há mensagens.",
+    "emptyHint": "Para escrever a alguém: abra a galeria, toque no nome e depois em «Enviar uma mensagem».",
+    "gallery": "Ver a galeria",
+    "archivedEmpty": "Nenhuma conversa arquivada.",
+    "archived": "Arquivadas",
+    "inbox": "Voltar às mensagens",
+    "more": "Ver mais",
+    "unread": "{count, plural, one {# não lida} other {# não lidas}}",
+    "you": "Você: {content}",
+    "removed": "Mensagem retirada",
+    "anonymous": "Um plantador da PlanteleMonde",
+    "thread": {
+      "title": "Conversa com {name}",
+      "older": "Ver as mensagens anteriores",
+      "log": "Mensagens",
+      "mine": "Você",
+      "empty": "Escreva a sua primeira mensagem.",
+      "announce": "Nova mensagem de {name}: {content}",
+      "queued": "A aguardar envio",
+      "refused": "Não enviada",
+      "discard": "Descartar",
+      "link": "Esta mensagem contém um endereço. Abra-o apenas se conhecer a pessoa.",
+      "report": "Denunciar esta mensagem",
+      "options": "Opções",
+      "archive": "Arquivar",
+      "unarchive": "Tirar do arquivo",
+      "delete": "Eliminar",
+      "deleteConfirm": "Eliminar esta conversa do seu lado? A outra pessoa mantém-na.",
+      "confirmDelete": "Sim, eliminar",
+      "cancel": "Cancelar",
+      "block": "Bloquear",
+      "unblock": "Desbloquear",
+      "blockConfirm": "Bloquear esta pessoa? Deixarão de poder escrever um ao outro.",
+      "confirmBlock": "Sim, bloquear",
+      "reportPerson": "Denunciar a pessoa",
+      "close": "Fechar",
+      "blockedByMe": "Bloqueou esta pessoa.",
+      "blockedMe": "Já não pode escrever a esta pessoa.",
+      "inactive": "Já não é possível contactar esta pessoa.",
+      "muted": "As suas mensagens estão em pausa depois de várias denúncias. A nossa equipa vai analisar.",
+      "failed": "Não funcionou. Tente novamente.",
+      "noKey": "As mensagens desta pessoa ainda não estão ativas. Ficarão na próxima visita ao seu espaço.",
+      "reportNote": "O texto desta mensagem será enviado à moderação."
+    },
+    "input": {
+      "label": "A sua mensagem",
+      "placeholder": "Escreva aqui…",
+      "send": "Enviar",
+      "remaining": "{count, plural, one {# carácter restante} other {# caracteres restantes}}"
+    },
+    "errors": {
+      "queued": "Sem rede: a mensagem será enviada mais tarde.",
+      "network": "Sem ligação. Tente novamente.",
+      "queueFull": "Há demasiadas mensagens à espera. Volte a ter rede.",
+      "slow": "Demasiadas mensagens. Tente novamente daqui a {minutes, plural, one {# minuto} other {# minutos}}.",
+      "daily": "Atingiu o limite do dia. Tente amanhã.",
+      "newLimit": "Abriu muitas conversas hoje. Tente amanhã.",
+      "login": "Inicie sessão novamente e tente outra vez.",
+      "muted": "As suas mensagens estão em pausa depois de várias denúncias.",
+      "blocked": "Não pode escrever a esta pessoa.",
+      "gone": "Já não é possível contactar esta pessoa.",
+      "other": "O envio não funcionou. Tente novamente.",
+      "noKey": "As mensagens desta pessoa ainda não estão ativas.",
+      "locked": "Introduza primeiro o seu código de recuperação.",
+      "self": "É a sua própria loja.",
+      "closed": "Esta função está fechada de momento."
+    },
+    "new": {
+      "button": "Enviar uma mensagem",
+      "title": "Escrever a {name}",
+      "close": "Fechar",
+      "loginPrompt": "Inicie sessão para escrever.",
+      "login": "Iniciar sessão",
+      "setup": "Abrir as minhas mensagens",
+      "encrypted": "Cifrado de ponta a ponta: ninguém além de si e de {name} o pode ler."
+    },
+    "encryption": {
+      "notice": "Mensagens cifradas de ponta a ponta: só as duas pessoas da conversa as podem ler. Uma mensagem denunciada é enviada à moderação.",
+      "preview": "Mensagem cifrada",
+      "unreadable": "Mensagem ilegível neste aparelho",
+      "legacy": "As mensagens enviadas antes da ativação da cifragem não estão cifradas.",
+      "keyChanged": "A chave de segurança de {name} mudou. Acontece quando uma pessoa muda de telemóvel sem o código de recuperação."
+    },
+    "code": {
+      "title": "As suas mensagens são cifradas de ponta a ponta",
+      "lead": "Só você e a pessoa a quem escreve as podem ler, nem sequer a equipa da PlanteleMonde. Só uma mensagem denunciada é mostrada à moderação.",
+      "explain": "Este é o seu código de recuperação. Fotografe-o ou copie-o: volta a abrir as mensagens noutro telemóvel. Ninguém lho pode voltar a dar.",
+      "label": "O seu código de recuperação",
+      "copy": "Copiar o código",
+      "copied": "Código copiado",
+      "done": "Guardei o meu código",
+      "close": "Fechar",
+      "failed": "Impossível de momento. Verifique a sua ligação.",
+      "listen": "Ouvir",
+      "stopListening": "Parar a leitura"
+    },
+    "unlock": {
+      "title": "Introduza o seu código de recuperação",
+      "explain": "Volta a abrir as suas mensagens neste aparelho. Foi mostrado na primeira vez que abriu as mensagens, no primeiro aparelho.",
+      "label": "Código de recuperação (24 algarismos)",
+      "submit": "Abrir as minhas mensagens",
+      "wrong": "Esse código não está certo. Verifique os algarismos.",
+      "failed": "Impossível de momento. Verifique a sua ligação.",
+      "lost": "Já não tenho o meu código",
+      "lostExplain": "Será criado um novo código. As mensagens antigas ficarão ilegíveis para sempre.",
+      "restart": "Criar um novo código",
+      "cancel": "Cancelar",
+      "listen": "Ouvir",
+      "stopListening": "Parar a leitura"
+    },
+    "about": {
+      "product": "Sobre o produto: {name}",
+      "shop": "Sobre a loja: {name}",
+      "productGone": "Sobre um produto retirado",
+      "shopGone": "Sobre uma loja fechada"
+    }
+  },
+  "news": {
+    "title": "Notícias",
+    "lead": "As novidades das nossas plantações.",
+    "empty": "Ainda não há notícias.",
+    "unavailable": "As notícias não estão disponíveis de momento.",
+    "pages": "Páginas das notícias",
+    "newer": "Mais recentes",
+    "older": "Mais antigas",
+    "all": "Todas as notícias",
+    "pageTitle": "Notícias, página {page}"
+  }
+}

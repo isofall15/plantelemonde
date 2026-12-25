@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
 import { performanceBudget as budget } from "../src/constants/performance-budget.ts";
+import { readLocales } from "./locales.mjs";
 
 export const BUDGET_BYTES = budget.initialScriptBytes;
 
@@ -132,6 +133,8 @@ export function checkBundle(measures, dependencies, withLeaflet = [], { withAdmi
   return errors;
 }
 
+const publicPage = new RegExp(`^(?:${readLocales().served.join("|")})(?:/.*)?\\.html$`);
+
 /** Les pages publiques que `next build` a prérendues, avec leur HTML. */
 function builtPages(root) {
   const app = join(root, ".next", "server", "app");
@@ -141,7 +144,7 @@ function builtPages(root) {
     readdirSync(app, { recursive: true })
       .map((name) => String(name).replaceAll("\\", "/"))
       // Le styleguide n'existe pas en production.
-      .filter((name) => /^(?:fr|en)(?:\/.*)?\.html$/.test(name) && !/^(?:fr|en)\/styleguide\b/.test(name))
+      .filter((name) => publicPage.test(name) && !/^[a-z]{2}\/styleguide\b/.test(name))
       .map((name) => ({ name: `/${name.replace(/\.html$/, "")}`, html: readFileSync(join(app, name), "utf8") }))
   );
 }

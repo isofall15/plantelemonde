@@ -26,8 +26,19 @@ describe("images de l'habillage des pages", () => {
     const css = readFileSync(path("src/styles/globals.css"), "utf8");
     const urls = [...css.matchAll(/url\((\/[^)]+)\)/g)].map((match) => match[1]);
 
-    expect(urls.sort()).toEqual(["/images/decor/feuillage.svg", "/images/decor/paysage.svg"]);
+    expect(urls.sort()).toEqual(["/images/decor/paysage.svg"]);
     for (const url of urls) expect(existsSync(path(`public${url}`)), url).toBe(true);
+  });
+
+  // Chargé après coup, le feuillage décoratif devenait le « plus grand élément affiché » des pages
+  // courtes, une à deux secondes après leur texte : il voyage donc avec la feuille de style.
+  it("le feuillage est écrit dans globals.css, identique à son fichier", () => {
+    const css = readFileSync(path("src/styles/globals.css"), "utf8");
+    const inline = [...css.matchAll(/url\("data:image\/svg\+xml,([^"]+)"\)/g)].map((match) => match[1]!);
+    const file = readFileSync(path("public/images/decor/feuillage.svg"), "utf8").trim();
+
+    expect(inline).toHaveLength(1);
+    expect(decodeURIComponent(inline[0]!).replaceAll("'", '"')).toBe(file);
   });
 });
 

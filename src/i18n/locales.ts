@@ -1,11 +1,28 @@
-// Langues prioritaires (cahier des charges, section 13.1). Elles sont validées et servies.
-export const locales = ["fr", "en"] as const;
+// Les scripts Node (scripts/locales.mjs) lisent les trois listes ci-dessous telles qu'elles sont
+// écrites : des codes en toutes lettres, sans calcul.
 
-// Langues à l'essai : servies seulement par un build qui les active (voir routing.ts).
-// Leurs traductions peuvent être incomplètes, les clés manquantes sont prises en français.
-export const previewLocales = ["ar"] as const;
+// Langues prioritaires (cahier des charges, section 13.1). Elles sont validées.
+const validatedLocales = ["fr", "en"] as const;
 
-export type Locale = (typeof locales)[number] | (typeof previewLocales)[number];
+// Brouillons : traductions complètes, à faire relire par un locuteur natif (docs/DECISIONS.md).
+export const draftLocales = ["es", "pt", "ar"] as const;
+
+// LA constante à changer une fois une traduction relue, par exemple ["es"]. La langue est alors
+// servie partout : adresses, sélecteur, hreflang, plan du site, hors ligne.
+const releasedDrafts = [] as const satisfies readonly (typeof draftLocales)[number][];
+
+/** Langues servies en production. */
+export const locales = [...validatedLocales, ...releasedDrafts] as const;
+
+/** Toutes les langues dont un fichier de messages existe : ce qu'une requête a le droit de nommer. */
+export const allLocales = [...validatedLocales, ...draftLocales] as const;
+
+export type Locale = (typeof allLocales)[number];
+
+/** Brouillons pas encore publiés : servis seulement par un build d'essai (voir routing.ts). */
+export const previewLocales: readonly Locale[] = draftLocales.filter(
+  (locale) => !(releasedDrafts as readonly Locale[]).includes(locale),
+);
 
 export const defaultLocale = "fr" satisfies Locale;
 
@@ -16,5 +33,5 @@ export function getDirection(locale: Locale): "ltr" | "rtl" {
 }
 
 export function isPreviewLocale(locale: Locale): boolean {
-  return (previewLocales as readonly Locale[]).includes(locale);
+  return previewLocales.includes(locale);
 }

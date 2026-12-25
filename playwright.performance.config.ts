@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 import base, { appServer } from "./playwright.config";
+import { localSupabase } from "./tests/e2e/helpers/session";
 
 const port = 3200;
 const baseURL = `http://localhost:${port}`;
@@ -21,6 +22,7 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: false,
     timeout: 240_000,
-    env: { ...appServer.env, NEXT_PUBLIC_SITE_URL: baseURL },
+    // L'adresse de la base locale sert au ménage des données de démonstration.
+    env: { ...appServer.env, NEXT_PUBLIC_SITE_URL: baseURL, SUPABASE_DB_URL: localSupabase()?.dbUrl ?? "" },
   },
 });

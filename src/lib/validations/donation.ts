@@ -6,7 +6,7 @@
 import { z } from "zod";
 
 import { donationLimits } from "@/constants/limits";
-import { locales, previewLocales } from "@/i18n/locales";
+import { allLocales } from "@/i18n/locales";
 import { chosenAmount, isAllowedAmount } from "@/lib/payments/donation-amount";
 import { offeredMethods } from "@/lib/payments/money";
 import { sanitizeText } from "@/lib/security/sanitize";
@@ -47,7 +47,7 @@ export const donationRequestSchema = donorSchema
     method: z.enum(["mobileMoney", "card"]).refine((method) => offeredMethods.includes(method)),
     /** En unités entières de la devise du moyen choisi. */
     amount: z.number().int().positive(),
-    locale: z.enum([...locales, ...previewLocales]),
+    locale: z.enum(allLocales),
     captchaToken: z.string().max(2048).optional(),
   })
   .strict()

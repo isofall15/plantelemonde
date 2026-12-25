@@ -46,19 +46,21 @@ La catégorie « PWA » n’existe plus dans Lighthouse : voir D-080.
 
 ## 3. Budgets
 
+Colonne « Mesuré » : état du 25 décembre 2026 (Prompt 25), sur ce poste sauf mention.
+
 | Ce qui est limité | Limite | Mesuré | Vérifié par |
 |---|---|---|---|
-| JavaScript initial d’une page publique, hors socle React et Next.js (gzip) | 100 Ko | 95,2 Ko au plus (connexion) | `npm run check:bundle` |
+| JavaScript initial d’une page publique, hors socle React et Next.js (gzip) | 100 Ko | 99,2 Ko au plus (connexion, 68 pages) | `npm run check:bundle` |
 | Bibliothèque de carte, à la demande (gzip) | 52 Ko | 45,8 Ko | `check:bundle` |
-| Feuille de style (gzip) | 12 Ko | 9 Ko | `check:bundle` |
+| Feuille de style (gzip) | 12 Ko | 9,7 Ko | `check:bundle` |
 | Polices préchargées | 1 fichier, 10 Ko | 1, 8 Ko | `check:bundle` |
 | Carte, graphiques ou administration sur une page publique sans rapport | aucun | aucun | `check:bundle` |
-| LCP, accueil | 2,5 s | 2,0 s sur le poste, 1,4 s en CI | `npm run test:perf` |
-| LCP, galerie (voir ci-dessous) | 2,5 s | 2,4 à 2,6 s sur le poste, 1,9 s en CI | `test:perf` |
-| CLS | 0,1 | 0,00 à 0,03 | `test:perf` |
-| Poids total de l’accueil, images comprises | 300 Ko | 278 Ko | `test:perf` |
-| Poids de la première page de galerie | 500 Ko (450 en économie de données) | 433 Ko (431) | `test:perf` |
-| Première étape de « Planter » affichée | 12 s | 9 à 10,7 s | `test:perf` |
+| LCP, accueil | 2,5 s | 2,4 s sur le poste (poste chargé), 1,4 s en CI | `npm run test:perf` |
+| LCP, galerie (voir ci-dessous) | 2,5 s | 2,9 à 3,0 s sur le poste (poste chargé), 2,0 s en CI | `test:perf` |
+| CLS | 0,1 | 0,00 à 0,03 (39 pages) | `test:perf` |
+| Poids total de l’accueil, images comprises | 300 Ko | 286 Ko | `test:perf` |
+| Poids de la première page de galerie | 500 Ko (450 en économie de données) | 437 Ko | `test:perf` |
+| Première étape de « Planter » affichée | 12 s | 9,5 à 12,6 s sur le poste (deux essais sur trois sous 12 s) | `test:perf` |
 | Lighthouse : performance, carte à part | 0,8 (carte 0,5) | 0,85 à 0,97 (carte 0,66) | `npm run test:lighthouse` |
 | Lighthouse : accessibilité, bonnes pratiques, SEO | 0,95, 0,9, 0,9 | 0,97 au moins, 0,96, 1 | `test:lighthouse` |
 
@@ -66,16 +68,73 @@ La catégorie « PWA » n’existe plus dans Lighthouse : voir D-080.
 
 ## 4. Ce qui n’est pas atteint
 
-- **Galerie, LCP < 2,5 s, sur ce poste seulement :** la CI le tient avec de la marge (1,9 s), mais sur le poste de développement les mesures vont de 2,2 à 3,2 s (médianes autour de 2,5 s) : `test:perf` peut y échouer. Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
-- **Connexion, LCP :** 2,5 s avant, 3,8 s après, alors que le premier affichage est plus tôt (2,1 s contre 2,5 s). L’élément mesuré est le feuillage décoratif d’arrière-plan (350 octets), qui arrive désormais après les polices. Page hors budget.
+- **Galerie, LCP < 2,5 s, sur ce poste seulement :** la CI le tient avec de la marge (1,9 à 2,0 s), mais sur le poste de développement les mesures vont de 2,2 à 3,4 s selon la charge (médiane de 3,0 s le 25 décembre, poste chargé) : `test:perf` peut y échouer, avec le même poids de page qu’en CI. Le temps est celui de l’arrivée de la première photo, en concurrence avec la page, la feuille de style, les polices et les scripts. La CI garde un garde-fou à 3 s.
+- **« Planter », délai de 12 s, sur ce poste :** un essai sur trois le dépasse (12,6 s) quand le poste est chargé, pour le même poids de page qu’en ligne.
 - **« Planter » :** l’assistant n’existe que dans le navigateur, où se trouve son brouillon ; il attend donc 260 Ko de scripts, dont 31 Ko de validation (Zod) et 14 Ko de gestion de formulaire. Les alléger demande de revoir les validations partagées avec le serveur.
 - **Carte, Lighthouse 0,66 :** Leaflet occupe le processeur au moment d’afficher la carte.
 
-## 5. Base de données
+## 5. Toutes les pages (Prompt 25)
+
+Une mesure par page, en « 3G lente », compte et données de démonstration, base neuve. L’espace personnel et l’administration sont mesurés connectés. Ce poste est environ deux fois plus lent que la CI.
+
+| Page | Total (Ko) | JS (Ko) | Images (Ko) | LCP (s) | CLS |
+|---|---|---|---|---|---|
+| /fr | 286 | 201 | 23 | 3,3 | 0 |
+| /fr/galerie | 437 | 205 | 161 | 3,6 | 0 |
+| /fr/carte | 284 | 213 | 6 | 2,5 | 0 |
+| /fr/statistiques | 276 | 198 | 9 | 2,8 | 0 |
+| /fr/a-propos | 279 | 198 | 23 | 2,6 | 0,001 |
+| /fr/partenaires | 261 | 198 | 9 | 2,8 | 0 |
+| /fr/contact | 321 | 250 | 6 | 2,8 | 0 |
+| /fr/connexion | 322 | 251 | 6 | 1,8 | 0 |
+| /fr/inscription | 322 | 251 | 6 | 2,5 | 0 |
+| /fr/mot-de-passe-oublie | 321 | 251 | 6 | 2,0 | 0 |
+| /fr/actualites | 255 | 196 | 6 | 2,2 | 0 |
+| /fr/actualites/[adresse] | 256 | 196 | 6 | 2,2 | 0 |
+| /fr/marketplace | 302 | 204 | 32 | 2,7 | 0 |
+| /fr/don | 290 | 218 | 6 | 2,5 | 0 |
+| /fr/mentions-legales | 257 | 196 | 6 | 2,2 | 0 |
+| /fr/politique-de-confidentialite | 258 | 196 | 6 | 2,3 | 0 |
+| /en | 311 | 201 | 49 | 2,7 | 0,001 |
+| /fr/galerie/arbre/[id] | 294 | 204 | 32 | 2,9 | 0 |
+| /fr/profil/[id] | 401 | 203 | 136 | 3,2 | 0 |
+| /fr/boutique/[id] | 286 | 198 | 32 | 2,2 | 0 |
+| /fr/marketplace/[id] | 288 | 200 | 32 | 2,5 | 0 |
+| /fr/planter | 332 | 267 | 6 | 2,1 | 0 |
+| /fr/dashboard | 268 | 200 | 6 | 2,3 | 0 |
+| /fr/dashboard/plantations | 264 | 200 | 6 | 2,2 | 0 |
+| /fr/dashboard/messages | 266 | 201 | 6 | 2,5 | 0 |
+| /fr/dashboard/notifications | 267 | 200 | 6 | 2,4 | 0 |
+| /fr/dashboard/boutiques | 260 | 198 | 6 | 2,8 | 0 |
+| /fr/dashboard/parametres | 355 | 270 | 6 | 3,1 | 0 |
+| /fr/dashboard/dons | 259 | 198 | 6 | 2,1 | 0 |
+| /fr/admin | 261 | 196 | 6 | 2,4 | 0 |
+| /fr/admin/plantations | 306 | 215 | 6 | 2,2 | 0 |
+| /fr/admin/boutiques | 321 | 249 | 6 | 2,0 | 0,003 |
+| /fr/admin/produits | 347 | 249 | 32 | 2,7 | 0 |
+| /fr/admin/utilisateurs | 270 | 196 | 6 | 1,9 | 0 |
+| /fr/admin/contenus/actualites | 288 | 216 | 6 | 2,1 | 0 |
+| /fr/admin/finances | 296 | 216 | 6 | 2,1 | 0 |
+| /fr/admin/journal | 274 | 198 | 6 | 2,1 | 0 |
+| /fr/admin/parametres | 296 | 216 | 6 | 2,1 | 0 |
+
+**Corrigé à cette occasion :**
+
+| Défaut | Avant | Après |
+|---|---|---|
+| Fiches d’un arbre et d’un produit : photo de 960 px sur un téléphone (la galerie prenait déjà 480 px) | LCP 8,6 s, 110 Ko d’image | 2,5 à 2,9 s, 32 Ko |
+| Boutique et marketplace : même photo de 960 px pour chaque carte | 110 Ko par photo | 32 Ko |
+| Pages courtes (connexion, mot de passe oublié, espace personnel, administration) : le feuillage décoratif, chargé à part, devenait le plus grand élément, une à deux secondes après le texte | connexion 3,5 s, administration 3,3 à 3,6 s | 1,8 s, 1,9 à 2,7 s |
+
+Le feuillage est désormais écrit dans la feuille de style (environ 400 octets compressés). Un essai vérifie qu’il reste identique à son fichier ; un autre, qu’un téléphone ne demande aucune photo de 960 px sur les fiches, la boutique et le marketplace.
+
+**Au-dessus de 2,5 s sur ce poste, sans budget propre :** accueil en mesure isolée, galerie, statistiques, à propos, partenaires, contact, fiches d’arbre et de profil, marketplace, paramètres. Leur poids est celui des autres pages. La CI est environ deux fois plus rapide que ce poste : sur la version précédente, les pages qu’elle mesurait déjà y étaient entre 1,4 et 2,0 s, sauf la connexion et l’espace personnel (3,0 à 3,2 s), que la correction du feuillage vise.
+
+## 6. Base de données
 
 Avec 50 000 arbres (`EXPLAIN ANALYZE`, transaction annulée) : galerie 5 ms, derniers arbres 6 ms, carte d’une région 24 ms, recherche de ville 15 ms, statistiques 1 à 4 ms, espace personnel et file de modération moins de 1 ms, carte du monde entier 483 ms. Cette dernière relit tous les arbres, un index n’y changerait rien, et sa réponse est gardée 60 s. Aucune migration.
 
-## 6. Refaire les mesures
+## 7. Refaire les mesures
 
 Avec le Supabase local démarré :
 

@@ -27,6 +27,9 @@ export const galleryLimits = {
 // (≈ 100 Ko). Voir docs/PERFORMANCE.md.
 export const cardImageSizes = "(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, 150px";
 
+/** La photo d'une fiche d'arbre, seule dans sa colonne : même choix sur téléphone. */
+export const sheetImageSizes = "(min-width: 768px) 672px, 150px";
+
 /**
  * Poids que la première page de la galerie ne doit pas dépasser en images, au chargement et sans
  * défiler, en octets. Une photo miniature pèse de 30 à 60 Ko : de quoi en charger une dizaine.

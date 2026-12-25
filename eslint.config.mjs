@@ -26,6 +26,19 @@ const forbiddenClasses = [
     pattern: classStart + String.raw`rounded(?:-[a-z]{1,2})?-\[`,
     message: "Rayon arbitraire interdit : utilisez rounded-sm, -md, -lg, -xl ou -full.",
   },
+  // Écriture de droite à gauche : le début et la fin, jamais la gauche et la droite.
+  {
+    pattern: classStart + String.raw`-?(?:ml|mr|pl|pr|left|right|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-[\w\[\d]`,
+    message: "Classe physique interdite : utilisez ms-, me-, ps-, pe-, start- ou end-.",
+  },
+  {
+    pattern: classStart + String.raw`(?:text|float|clear)-(?:left|right)(?![\w-])`,
+    message: "Classe physique interdite : utilisez text-start, text-end, float-start ou float-end.",
+  },
+  {
+    pattern: classStart + String.raw`(?:rounded|border)-(?:l|r|tl|tr|bl|br)(?![a-z])`,
+    message: "Classe physique interdite : utilisez rounded-s, -e, -ss, -se ou border-s, border-e.",
+  },
 ];
 
 // Une classe peut apparaître dans une chaîne simple ou dans un gabarit de chaîne.
@@ -110,6 +123,13 @@ const eslintConfig = defineConfig([
     rules: {
       "no-restricted-syntax": ["error", ...classRestrictions, ...styleRestrictions],
       "@next/next/no-img-element": "off",
+    },
+  },
+  {
+    // Le dessin d'une image de partage (next/og) : Satori ne lit que des styles en ligne et <img>.
+    files: ["src/lib/seo/share-card.tsx"],
+    rules: {
+      "no-restricted-syntax": ["error", ...classRestrictions],
     },
   },
   {

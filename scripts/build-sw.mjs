@@ -10,23 +10,32 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { builtLocales, readLocales } from "./locales.mjs";
+
+// Les adresses anglaises de routing.ts ; les autres langues gardent le nom du dossier.
+const englishPaths = { "/hors-ligne": "/offline", "/hors-ligne/planter": "/offline/plant" };
+
 /** Pages publiques et sans aucune donnée, prêtes dès l'installation. `file` : le HTML du build. */
-export const offlinePages = [
-  { url: "/fr/hors-ligne", file: "fr/hors-ligne.html" },
-  { url: "/en/offline", file: "en/hors-ligne.html" },
-  { url: "/fr/hors-ligne/planter", file: "fr/hors-ligne/planter.html" },
-  { url: "/en/offline/plant", file: "en/hors-ligne/planter.html" },
-];
+export const offlinePagesFor = (locales) =>
+  Object.entries(englishPaths).flatMap(([path, english]) =>
+    locales.map((locale) => ({
+      url: `/${locale}${locale === "en" ? english : path}`,
+      file: `${locale}${path}.html`,
+    })),
+  );
+
+export const offlinePages = offlinePagesFor(readLocales().served);
+
+/** Le manifeste d'installation d'une langue. */
+const manifestOf = (locale) => (locale === "fr" ? "/manifest.json" : `/manifest.${locale}.json`);
 
 export const publicAssets = [
-  "/manifest.json",
-  "/manifest.en.json",
+  ...readLocales().served.map(manifestOf),
   "/icons/icon-192.png",
   "/logos/globe-96.webp",
   "/logos/globe-160.webp",
   "/logos/globe-240.webp",
   // Les décors de fond, demandés par la feuille de style.
-  "/images/decor/feuillage.svg",
   "/images/decor/paysage.svg",
 ];
 
@@ -77,7 +86,8 @@ function pageFile(root, file) {
 }
 
 export function precacheEntries(root) {
-  const html = offlinePages.map(({ file, url }) => {
+  const pages = offlinePagesFor(builtLocales());
+  const html = pages.map(({ file, url }) => {
     const path = pageFile(root, file);
     if (!path) throw new Error(`${url} n'est pas préparée à l'avance (${file} absent du build)`);
     return readFileSync(path, "utf8");
@@ -92,7 +102,7 @@ export function precacheEntries(root) {
   if (!assets.some((url) => url.endsWith(".js"))) throw new Error("aucun script trouvé pour les pages hors ligne");
 
   return [
-    ...offlinePages.map(({ url }, index) => ({ url, revision: revisionOf(html[index]) })),
+    ...pages.map(({ url }, index) => ({ url, revision: revisionOf(html[index]) })),
     ...publicAssets.map((url) => ({ url, revision: revisionOf(readFileSync(join(root, "public", url))) })),
     // Leur nom change avec leur contenu : pas besoin de révision.
     ...assets.map((url) => ({ url, revision: null })),
@@ -122,7 +132,7 @@ async function main() {
       "self.__SW_MANIFEST": JSON.stringify(entries),
       "process.env.NODE_ENV": '"production"',
       "process.env.NEXT_PUBLIC_SUPABASE_URL": env("NEXT_PUBLIC_SUPABASE_URL"),
-      "process.env.NEXT_PUBLIC_I18N_PREVIEW_AR": env("NEXT_PUBLIC_I18N_PREVIEW_AR"),
+      "process.env.NEXT_PUBLIC_I18N_PREVIEW_DRAFTS": env("NEXT_PUBLIC_I18N_PREVIEW_DRAFTS"),
     },
   });
   const size = readFileSync(join(root, "public", "sw.js")).byteLength;

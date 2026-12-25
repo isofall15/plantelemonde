@@ -166,10 +166,10 @@ function Row({ item, search }: { item: QueueItem; search: QueueSearch }) {
           ratio="1/1"
           width={96}
           height={96}
-          className="w-24 shrink-0 rounded-md"
+          className="w-24 shrink-0"
         />
       ) : (
-        <span aria-hidden className="flex size-24 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+        <span aria-hidden className="flex size-24 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
           <TreeDeciduous className="size-10" />
         </span>
       )}

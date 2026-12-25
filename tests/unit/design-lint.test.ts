@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readdirSync, readFileSync } from "node:fs";
+
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
@@ -69,6 +71,27 @@ describe("règles ESLint du design system", { timeout: 60_000 }, () => {
     expect(await violations(withClass(classes))).toEqual([]);
   });
 
+  it.each(["ml-2", "md:pr-4", "-left-1", "right-0", "pl-[3px]", "text-right", "md:text-left", "rounded-tl-md", "border-l", "float-right"])(
+    "détecte la classe physique %s, qui ne suit pas le sens d'écriture",
+    async (classes) => {
+      expect(await violations(withClass(classes))).toHaveLength(1);
+    },
+  );
+
+  it.each(["ms-2 pe-4", "start-0 end-2", "text-start", "rounded-ss-md border-s", "border-red-500 rounded-lg", "inset-inline-0"])(
+    "accepte la classe logique %s",
+    async (classes) => {
+      expect(await violations(withClass(classes))).toEqual([]);
+    },
+  );
+
+  it("aucune feuille de style ne place par la gauche ou la droite", () => {
+    const physical = /(?:^|[\s;{])(?:(?:margin|padding|border)-(?:left|right)[\w-]*|left|right)\s*:|text-align\s*:\s*(?:left|right)/m;
+    for (const file of readdirSync("src/styles").filter((name) => name.endsWith(".css"))) {
+      expect(readFileSync(`src/styles/${file}`, "utf8"), file).not.toMatch(physical);
+    }
+  });
+
   it("détecte une balise img directe", async () => {
     const code = 'export const Fixture = () => <img src="/a.webp" alt="Un baobab" />;\n';
     const found = await violations(code);
@@ -96,5 +119,21 @@ describe("règles ESLint du design system", { timeout: 60_000 }, () => {
 
   it("continue d'interdire les tailles arbitraires dans MediaFrame", async () => {
     expect(await violations(withClass("text-[17px]"), "src/components/ui/media-frame.tsx")).toHaveLength(1);
+  });
+});
+
+// docs/DESIGN.md, 4 : toutes les images ont le même rayon, celui de MediaFrame. Seule exception,
+// `rounded-none` : au bord d’une carte, c’est la carte qui arrondit.
+describe("rayons des images", () => {
+  it("aucun appel à MediaFrame ne change son rayon", () => {
+    const changed = readdirSync("src", { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".tsx"))
+      .flatMap((file) =>
+        (readFileSync(`src/${file}`, "utf8").match(/<MediaFrame\b[\s\S]*?\/>/g) ?? [])
+          .filter((call) => /className="[^"]*\brounded(?!-none\b)/.test(call))
+          .map(() => file.replaceAll("\\", "/")),
+      );
+
+    expect(changed).toEqual([]);
   });
 });

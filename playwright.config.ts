@@ -28,7 +28,7 @@ export const appServer = {
     // La page /styleguide est absente d'un build de production sans ce drapeau.
     STYLEGUIDE_ENABLED: "1",
     // Fixé, pour tester les langues réellement servies en production, sans l'arabe.
-    NEXT_PUBLIC_I18N_PREVIEW_AR: "",
+    NEXT_PUBLIC_I18N_PREVIEW_DRAFTS: "",
     NEXT_PUBLIC_SITE_URL: baseURL,
     // Port du Supabase local de ce projet (supabase/config.toml).
     NEXT_PUBLIC_SUPABASE_URL: supabase?.url ?? "http://127.0.0.1:57321",
@@ -49,7 +49,8 @@ export const appServer = {
   },
 };
 
-const contentAdmin = "**/admin-content.spec.ts";
+// Essais qui publient sur les pages publiques (articles, boutiques) : ils ne passent qu'après les autres.
+const contentAdmin = ["**/admin-content.spec.ts", "**/accessibility.spec.ts"];
 
 /** Les trois tailles d'écran, que les essais de droite à gauche reprennent sans les exclusions. */
 export const screens = [
@@ -79,7 +80,7 @@ export default defineConfig({
     launchOptions: { args: ["--host-resolver-rules=MAP tile.openstreetmap.org ~NOTFOUND"] },
   },
   projects: [
-    ...screens.map((project) => ({ ...project, testIgnore: ["**/rtl/**", contentAdmin] })),
+    ...screens.map((project) => ({ ...project, testIgnore: ["**/rtl/**", ...contentAdmin] })),
     // Ce que l'administration publie ou retire se voit sur les pages publiques : ces essais passent
     // après tous les autres, pour ne rien changer sous leurs yeux.
     {

@@ -17,7 +17,9 @@ import {
 const PENDING = "plantation-pending";
 const PUBLIC = "plantation-public";
 const AVATARS = "avatars";
-const buckets = [PENDING, PUBLIC, AVATARS];
+// Logos et photos montrés par les pages publiques : seul le serveur les écrit, après les avoir ré-encodés.
+const SERVER_ONLY = ["partner-logos", "shop-logos", "product-photos"] as const;
+const buckets = [PENDING, PUBLIC, AVATARS, ...SERVER_ONLY];
 
 let alice: Actor;
 let bob: Actor;
@@ -65,6 +67,9 @@ describe("réglages des buckets", () => {
     [PENDING, false, 2_097_152, ["image/avif", "image/jpeg", "image/png", "image/webp"]],
     [PUBLIC, true, 2_097_152, ["image/webp"]],
     [AVATARS, true, 524_288, ["image/jpeg", "image/png", "image/webp"]],
+    ["partner-logos", true, 524_288, ["image/jpeg", "image/png", "image/webp"]],
+    ["shop-logos", true, 524_288, ["image/webp"]],
+    ["product-photos", true, 1_048_576, ["image/webp"]],
   ])("%s", async (bucket, isPublic, limit, types) => {
     const { data, error } = await service.storage.getBucket(bucket);
     expect(error).toBeNull();
@@ -212,6 +217,46 @@ describe(PUBLIC, () => {
       await client.storage.from(PUBLIC).remove([published]);
     }
     expect(await contentOf(PUBLIC, published)).toBe("photo approuvée");
+  });
+});
+
+describe.each(SERVER_ONLY)("%s", (bucket) => {
+  let file: string;
+
+  beforeAll(async () => {
+    file = `${alice.id}/${name()}`;
+    const { error } = await upload(service, bucket, file, image("image contrôlée"));
+    expect(error).toBeNull();
+  });
+
+  it("se lit sans compte, par son adresse publique", async () => {
+    const response = await fetch(`${apiUrl}/storage/v1/object/public/${bucket}/${file}`);
+    expect(response.status).toBe(200);
+  });
+
+  it("la liste des fichiers d'une personne n'est ouverte à personne", async () => {
+    for (const client of [anonClient(), alice.client, bob.client]) {
+      expect((await client.storage.from(bucket).list(alice.id)).data ?? []).toEqual([]);
+    }
+  });
+
+  it.each([
+    ["un visiteur", () => anonClient()],
+    ["la personne nommée par le dossier", () => alice.client],
+    ["un administrateur", () => admin.client],
+  ])("seul le serveur écrit : %s est refusé", async (_label, client) => {
+    const target = `${alice.id}/${name()}`;
+    const { error } = await upload(client(), bucket, target);
+    expect(error).not.toBeNull();
+    expect(await contentOf(bucket, target)).toBeNull();
+  });
+
+  it("personne d'autre que le serveur ne remplace ni ne supprime", async () => {
+    for (const client of [anonClient(), alice.client, admin.client]) {
+      await upload(client, bucket, file, image("usurpée"), true);
+      await client.storage.from(bucket).remove([file]);
+    }
+    expect(await contentOf(bucket, file)).toBe("image contrôlée");
   });
 });
 

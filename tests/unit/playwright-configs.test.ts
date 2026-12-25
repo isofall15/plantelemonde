@@ -35,5 +35,9 @@ describe("configurations Playwright", () => {
     const published = tests.filter((line) => line.includes("admin-content.spec.ts"));
     expect(published.length).toBeGreaterThan(0);
     expect(published.filter((line) => !line.includes("[contenus]"))).toEqual([]);
+    // L'audit d'accessibilité publie lui aussi des actualités et une boutique d'essai.
+    const audited = tests.filter((line) => line.includes("accessibility.spec.ts"));
+    expect(audited.length).toBeGreaterThan(0);
+    expect(audited.filter((line) => !line.includes("[contenus]"))).toEqual([]);
   });
 });

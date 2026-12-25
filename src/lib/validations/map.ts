@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { continentCodes, mapLimits } from "@/constants/map";
-import { locales, previewLocales } from "@/i18n/locales";
+import { allLocales } from "@/i18n/locales";
 import type { Box } from "@/lib/map/types";
 import { sanitizeText } from "@/lib/security/sanitize";
 
@@ -80,5 +80,5 @@ export const citySearchQuerySchema = z.strictObject({ q: searchText });
 
 export const placeSearchQuerySchema = z.strictObject({
   q: searchText,
-  locale: z.enum([...locales, ...previewLocales]),
+  locale: z.enum(allLocales),
 });

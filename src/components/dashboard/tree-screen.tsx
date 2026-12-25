@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Fact } from "@/components/ui/fact";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { SpeakButton } from "@/components/ui/speak-button";
+import { sheetImageSizes } from "@/constants/gallery";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatDate } from "@/lib/utils/format";
@@ -83,7 +84,7 @@ export function TreeScreen({ plantation, resent }: TreeScreenProps) {
             { src: photo.thumbnailUrl, width: 480 },
             { src: photo.mediumUrl, width: 960 },
           ]}
-          sizes="(min-width: 768px) 42rem, 90vw"
+          sizes={sheetImageSizes}
           alt={t("trees.photoAlt", { tree: plantation.tree })}
           ratio="4/3"
           width={photo.width}

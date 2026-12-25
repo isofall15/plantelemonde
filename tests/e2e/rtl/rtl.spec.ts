@@ -4,7 +4,6 @@ import { openHydrated } from "../helpers/i18n";
 
 import ar from "../../../src/i18n/messages/ar.json" with { type: "json" };
 import en from "../../../src/i18n/messages/en.json" with { type: "json" };
-import fr from "../../../src/i18n/messages/fr.json" with { type: "json" };
 
 test("/ar s'affiche en arabe, de droite à gauche", async ({ page }) => {
   const response = await page.goto("/ar");
@@ -17,11 +16,27 @@ test("/ar s'affiche en arabe, de droite à gauche", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: ar.a11y.languageSwitcher })).toBeVisible();
 });
 
-test("une clé absente de ar.json s'affiche en français", async ({ page }) => {
+// Le repli sur le français d'une clé absente reste essayé par tests/unit/messages.test.ts : le
+// brouillon arabe est désormais complet.
+test("une page intérieure s'affiche en arabe", async ({ page }) => {
   await page.goto("/ar/a-propos");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.about.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ar.about.title);
 });
+
+for (const locale of ["es", "pt"] as const) {
+  test(`le brouillon ${locale} est servi par le build d'essai, de gauche à droite`, async ({ page }) => {
+    const response = await page.goto(`/${locale}`);
+
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
 
 test("un navigateur en arabe est conduit vers /ar", async ({ request, baseURL }) => {
   const response = await request.get("/", { maxRedirects: 0, headers: { "accept-language": "ar" } });
@@ -71,7 +86,8 @@ test.describe("mise en page", () => {
       }),
     );
 
-    expect(boxes).toHaveLength(3);
+    // fr, en, es, pt et ar dans ce build d'essai.
+    expect(boxes).toHaveLength(5);
     const width = page.viewportSize()?.width ?? 0;
     for (const [index, box] of boxes.entries()) {
       expect(box.left).toBeGreaterThanOrEqual(0);

@@ -402,6 +402,31 @@ describe("withApi", () => {
     });
   });
 
+  describe("réponse qui n'est pas du JSON (une image)", () => {
+    const image = () => new Response("png", { headers: { "content-type": "image/png", "cache-control": "public, max-age=60" } });
+    const get = () => new Request("http://localhost:3000/api/public");
+
+    it("est rendue telle quelle, avec l'identifiant de requête, après les contrôles", async () => {
+      const response = await api({ route: "GET /api/public" }, async () => ({ data: null, response: image() }))(get(), context());
+
+      expect(calls).toEqual(["rate-limit"]);
+      expect(response.headers.get("content-type")).toBe("image/png");
+      expect(response.headers.get("cache-control")).toBe("public, max-age=60");
+      expect(response.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+      expect(await response.text()).toBe("png");
+    });
+
+    it("n'est pas produite quand la limite de débit refuse", async () => {
+      enforceRateLimit.mockRejectedValue(new AppError("RATE_LIMITED"));
+      const handler = vi.fn(async () => ({ data: null, response: image() }));
+
+      const response = await api({ route: "GET /api/public" }, handler)(get(), context());
+
+      expect(response.status).toBe(429);
+      expect(handler).not.toHaveBeenCalled();
+    });
+  });
+
   describe("audit", () => {
     const audit = { action: "tree.decide" as AuditAction, entity: "plantation" };
 

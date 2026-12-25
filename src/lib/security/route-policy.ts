@@ -79,6 +79,10 @@ export const apiRoutes = {
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
 
+  // Les images montrées quand un lien est partagé : dessinées à partir de ce que la page publique
+  // dit déjà. Les réseaux sociaux les lisent sans compte, puis les gardent.
+  "GET /api/og/[kind]/[key]": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
+
   // Réseau social. Les limites valent aussi par adresse IP, partagée par les abonnés d'un même
   // opérateur mobile. Les plafonds par personne et par heure sont en base (add_comment, file_report).
   "GET /api/comments": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
