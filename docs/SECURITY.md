@@ -575,7 +575,7 @@ Seul le serveur écrit, avec la clé de service.
 
 **Public par nature :** le nom, l'adresse, la ville, le numéro de téléphone et la description d'une boutique ouverte. Le formulaire le dit avant l'envoi.
 
-**Pas fait :** les pages légales et la politique de confidentialité ne parlent pas encore des boutiques ; à compléter et à faire accepter par le porteur de projet avant d'ouvrir les abonnements en Live.
+**Pas fait :** à la fermeture d'une boutique, le fichier de son logo reste dans le stockage, sans être affiché, jusqu'à la suppression du compte. Le texte des pages légales sur les boutiques, écrit le 2026-12-25, reste à faire accepter par le porteur de projet avant d'ouvrir les abonnements en Live.
 
 ## 23. Produits et contact du vendeur (Prompt 23)
 
@@ -596,4 +596,4 @@ Seul le serveur écrit, avec la clé de service.
 
 **Limites :** le nombre de clics WhatsApp vient d'une route publique, bornée à 60 appels par dix minutes et par adresse : un vendeur ne doit pas y lire plus qu'un ordre de grandeur. Le filtrage des produits interdits repose sur l'engagement du vendeur, les signalements et la modération.
 
-**Pas fait :** les pages légales et la politique de confidentialité ne parlent pas encore des boutiques ni des produits.
+**Pages légales :** les mentions légales et la politique de confidentialité parlent des boutiques et des produits depuis le 2026-12-25 ; texte à faire accepter par le porteur de projet.

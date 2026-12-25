@@ -1580,7 +1580,12 @@
       "hostingTitle": "Hosting",
       "hostingText": "The site is hosted by Vercel Inc. (vercel.com). The database, accounts and photos are hosted by Supabase (supabase.com).",
       "contentTitle": "Content and photos",
-      "contentText": "The name, logo and texts of the site belong to PlanteleMonde. Photos and messages remain their authors’, who publish them on the site by recording a tree.",
+      "contentText": "The name, logo and texts of the site belong to PlanteleMonde. Photos and messages remain their authors’, who publish them on the site by recording a tree. The logos, photos and texts of shops and products remain their sellers’.",
+      "marketTitle": "Shops and products",
+      "marketSellers": "Shops and products are published by their sellers, who are responsible for what they offer and for the information they display.",
+      "marketSales": "PlanteleMonde does not sell these products. The site takes no payment between buyer and seller and arranges neither orders nor delivery: the sale is settled directly between them.",
+      "marketSubscription": "A shop is visible while its subscription is paid: {price} per month per shop, paid in advance on SasPay, with no automatic charge. Closing a shop does not refund the month already paid.",
+      "marketModeration": "Our team may suspend a shop or remove a product. To report a product, sign in and use “Report this product” on its page, or write to us.",
       "reportTitle": "Report content",
       "reportText": "To have a photo or a text removed, write to us.",
       "creditsTitle": "Credits",
@@ -1596,10 +1601,13 @@
         "social": "Your exchanges: your comments, your reactions, your encrypted private messages and the keys that protect them, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse.",
-        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay's page: we do not keep it."
+        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay's page: we do not keep it.",
+        "shops": "Your shops and products: what you type (name, address, city, country, phone, description, logo, price, category, photos, WhatsApp number) and your subscription payments (amount, date, payment method). The hidden information in your images is erased."
       },
       "publicTitle": "What is public",
       "publicText": "Once a tree is approved, its photo, message, approximate place and your name are visible to everyone, as is your profile (photo, city, introduction). Your comments are public, with your name and photo; your reactions only show as a number. Private messages are end-to-end encrypted: we only keep an unreadable version of them, and only the two people in the conversation read them. If one of them reports a message, moderators read that single message, and that access is logged. Messages sent before encryption was turned on are not encrypted. The exact position, email address and password are never published.",
+      "publicShopsText": "An open shop shows everyone its name, address, city, country, phone number, description and logo. A product on sale shows its name, price, category, description, photos, city, country and the WhatsApp number given by the seller.",
+      "publicContactText": "Clicks on the WhatsApp button are counted per product, with nothing that says who clicked. When you write to a seller through the chat, each of you sees the other’s name and photo, messages are encrypted like any other, and we keep which product or shop you are talking about. The Call and WhatsApp buttons take you off the site: what follows happens with your phone operator or on WhatsApp.",
       "cookiesTitle": "Cookies and phone memory",
       "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, your messages waiting to be sent and the key that opens your messages, kept on your phone. There is no advertising and no audience tracking.",
       "servicesTitle": "The services that help us",
@@ -1609,12 +1617,13 @@
         "cloudflare": "Cloudflare Turnstile: anti-robot check on forms.",
         "resend": "Resend: email delivery.",
         "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown.",
-        "saspay": "SasPay: donation payments. It receives your name, email address and the amount."
+        "saspay": "SasPay: donation and shop subscription payments. It receives your name, email address and the amount."
       },
       "durationTitle": "For how long",
-      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security. Donations and their receipts are kept for accounting, even after an account is deleted.",
+      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security. Donations, their receipts and subscription payments are kept for accounting, even after an account is deleted.",
+      "durationShopsText": "A shop whose subscription has ended is no longer visible, but nothing is erased. A product you remove loses its name, description, WhatsApp number and photos. Closing a shop takes it off the site and erases its products; its other information is no longer displayed.",
       "rightsTitle": "Your rights",
-      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased, as are your private conversations, for both people. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
+      "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased, as are your private conversations, for both people. Your shops are closed: their name, address, phone number, description and logo are erased, along with your products and their photos. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."
     }
   },
   "offline": {
