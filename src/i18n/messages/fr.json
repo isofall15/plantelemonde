@@ -1580,7 +1580,12 @@
       "hostingTitle": "Hébergement",
       "hostingText": "Le site est hébergé par Vercel Inc. (vercel.com). La base de données, les comptes et les photos sont hébergés par Supabase (supabase.com).",
       "contentTitle": "Contenus et photos",
-      "contentText": "Le nom, le logo et les textes du site appartiennent à PlanteleMonde. Les photos et les messages restent ceux de leurs auteurs, qui les publient sur le site en déclarant un arbre.",
+      "contentText": "Le nom, le logo et les textes du site appartiennent à PlanteleMonde. Les photos et les messages restent ceux de leurs auteurs, qui les publient sur le site en déclarant un arbre. Les logos, les photos et les textes des boutiques et des produits restent ceux de leurs vendeurs.",
+      "marketTitle": "Boutiques et produits",
+      "marketSellers": "Les boutiques et les produits sont publiés par leurs vendeurs, qui répondent de ce qu’ils proposent et des informations qu’ils affichent.",
+      "marketSales": "PlanteleMonde ne vend pas ces produits. Le site n’encaisse aucun paiement entre acheteur et vendeur et n’organise ni commande ni livraison : la vente se règle directement entre eux.",
+      "marketSubscription": "Une boutique est visible tant que son abonnement est payé : {price} par mois et par boutique, payé d’avance chez SasPay, sans prélèvement automatique. Fermer une boutique ne donne pas droit au remboursement du mois payé.",
+      "marketModeration": "Notre équipe peut suspendre une boutique ou retirer un produit. Pour signaler un produit, connectez-vous et utilisez « Signaler ce produit » sur sa fiche, ou écrivez-nous.",
       "reportTitle": "Signaler un contenu",
       "reportText": "Pour faire retirer une photo ou un texte, écrivez-nous.",
       "creditsTitle": "Crédits",
@@ -1596,10 +1601,13 @@
         "social": "Vos échanges : vos commentaires, vos réactions, vos messages privés chiffrés et les clés qui les protègent, vos signalements et les nouvelles qui vous sont adressées.",
         "contact": "Le formulaire de contact : nom, adresse e-mail, sujet et message.",
         "technical": "La sécurité : une empreinte chiffrée de votre adresse IP, jamais l’adresse elle-même, pour limiter les abus.",
-        "donations": "Vos dons : nom, adresse e-mail, montant, date et moyen de paiement. Le numéro de téléphone ou de carte n’est saisi que chez SasPay : nous ne le gardons pas."
+        "donations": "Vos dons : nom, adresse e-mail, montant, date et moyen de paiement. Le numéro de téléphone ou de carte n’est saisi que chez SasPay : nous ne le gardons pas.",
+        "shops": "Vos boutiques et vos produits : ce que vous saisissez (nom, adresse, ville, pays, téléphone, description, logo, prix, catégorie, photos, numéro WhatsApp) et vos paiements d’abonnement (montant, date, moyen de paiement). Les informations cachées dans vos images sont effacées."
       },
       "publicTitle": "Ce qui est public",
       "publicText": "Une fois un arbre approuvé, sa photo, son message, son lieu arrondi et votre nom sont visibles par tous, ainsi que votre profil (photo, ville, présentation). Vos commentaires sont publics, avec votre nom et votre photo ; vos réactions ne s’affichent que comme un nombre. Les messages privés sont chiffrés de bout en bout : nous n’en gardons qu’une version illisible, et seules les deux personnes de la conversation les lisent. Si l’une d’elles signale un message, la modération lit ce seul message, et cette consultation est notée. Les messages envoyés avant l’activation du chiffrement ne sont pas chiffrés. La position exacte, l’adresse e-mail et le mot de passe ne sont jamais publiés.",
+      "publicShopsText": "Une boutique ouverte montre à tout le monde son nom, son adresse, sa ville, son pays, son téléphone, sa description et son logo. Un produit en vente montre son nom, son prix, sa catégorie, sa description, ses photos, sa ville, son pays et le numéro WhatsApp donné par le vendeur.",
+      "publicContactText": "Les clics sur le bouton WhatsApp sont comptés par produit, sans rien qui dise qui a cliqué. Quand vous écrivez à un vendeur par le chat, chacun voit le nom et la photo de l’autre, les messages sont chiffrés comme les autres, et nous gardons le produit ou la boutique dont vous parlez. Les boutons Appeler et WhatsApp vous font sortir du site : la suite se passe chez votre opérateur ou chez WhatsApp.",
       "cookiesTitle": "Cookies et mémoire du téléphone",
       "cookiesText": "Le site n’utilise que ce qui lui est nécessaire : la connexion à votre compte, la langue et le mode économie de données que vous choisissez, et vos brouillons, vos messages en attente d’envoi et la clé qui ouvre vos messages, gardés sur votre téléphone. Il n’y a ni publicité ni mesure d’audience.",
       "servicesTitle": "Les services qui nous aident",
@@ -1609,12 +1617,13 @@
         "cloudflare": "Cloudflare Turnstile : vérification anti-robot des formulaires.",
         "resend": "Resend : envoi des e-mails.",
         "osm": "OpenStreetMap : fond de la carte. Votre adresse IP lui est transmise quand la carte s’affiche.",
-        "saspay": "SasPay : paiement des dons. Il reçoit votre nom, votre adresse e-mail et le montant."
+        "saspay": "SasPay : paiement des dons et des abonnements des boutiques. Il reçoit votre nom, votre adresse e-mail et le montant."
       },
       "durationTitle": "Combien de temps",
-      "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité. Les dons et leurs reçus sont gardés pour la comptabilité, même après la suppression d’un compte.",
+      "durationText": "Les données d’un compte sont gardées tant qu’il existe. Les messages de contact sont gardés le temps de traiter votre demande. Un journal des actions sensibles est conservé pour la sécurité. Les dons, leurs reçus et les paiements d’abonnement sont gardés pour la comptabilité, même après la suppression d’un compte.",
+      "durationShopsText": "Une boutique dont l’abonnement est fini n’est plus visible, mais rien n’est effacé. Un produit que vous retirez perd son nom, sa description, son numéro WhatsApp et ses photos. Fermer une boutique la retire du site et efface ses produits ; ses autres informations ne sont plus affichées.",
       "rightsTitle": "Vos droits",
-      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés, ainsi que vos conversations privées, pour les deux personnes. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
+      "rightsText": "Vous pouvez consulter, corriger ou supprimer vos données. La suppression du compte se fait dans vos réglages et elle est immédiate : vos arbres approuvés restent comptés, sans votre nom, et vos commentaires et réactions sont effacés, ainsi que vos conversations privées, pour les deux personnes. Vos boutiques sont fermées : leur nom, leur adresse, leur téléphone, leur description et leur logo sont effacés, avec vos produits et leurs photos. Pour toute autre demande, écrivez-nous. Vous pouvez aussi saisir la Commission de protection des données personnelles (CDP) du Sénégal."
     }
   },
   "offline": {

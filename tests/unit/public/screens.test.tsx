@@ -11,6 +11,8 @@ import { LegalNoticeScreen } from "@/components/legal/legal-notice-screen";
 import { PrivacyScreen } from "@/components/legal/privacy-screen";
 import { PartnersScreen } from "@/components/partners/partners-screen";
 import { homeFixture, partnersFixture } from "@/components/ui/styleguide/public-fixture";
+import { subscriptionPrice } from "@/constants/shops";
+import { formatMoney } from "@/lib/payments/money";
 
 import { messages, renderWithIntl } from "../helpers/render-with-intl";
 
@@ -202,7 +204,7 @@ describe("contact", () => {
 
 describe("pages légales", () => {
   it.each([
-    ["mentions légales", <LegalNoticeScreen key="a" />, fr.pages.legalNotice.title, 7],
+    ["mentions légales", <LegalNoticeScreen key="a" />, fr.pages.legalNotice.title, 8],
     ["confidentialité", <PrivacyScreen key="b" />, fr.pages.privacy.title, 7],
   ])("%s : une version provisoire annoncée, une section par sujet", (_, page, title, sections) => {
     renderWithIntl(page);
@@ -210,5 +212,32 @@ describe("pages légales", () => {
     expect(headings(1)).toEqual([title]);
     expect(headings(2)).toHaveLength(sections);
     expect(screen.getByText(fr.legal.draft)).toBeInTheDocument();
+  });
+
+  it("les mentions légales disent le rôle du site dans la marketplace", () => {
+    const { container } = renderWithIntl(<LegalNoticeScreen />);
+    const price = formatMoney(subscriptionPrice.amountMinor, subscriptionPrice.currency, "fr");
+
+    expect(headings(2)).toContain(fr.legal.notice.marketTitle);
+    // Le texte brut, pour que les espaces insécables soient comparées telles qu'écrites.
+    expect(container.textContent).toContain(fr.legal.notice.marketSales);
+    expect(container.textContent).toContain(fr.marketplace.list.rules);
+    // Le prix vient de la constante : le texte ne peut pas annoncer un autre montant.
+    expect(container.textContent).toContain(fr.legal.notice.marketSubscription.replace("{price}", price));
+  });
+
+  it("la confidentialité dit ce que les boutiques et les produits montrent et deviennent", () => {
+    const { container } = renderWithIntl(<PrivacyScreen />);
+
+    for (const text of [
+      fr.legal.privacy.collect.shops,
+      fr.legal.privacy.publicShopsText,
+      fr.legal.privacy.publicContactText,
+      fr.legal.privacy.durationShopsText,
+      fr.legal.privacy.services.saspay,
+    ]) {
+      expect(container.textContent).toContain(text);
+    }
+    expect(fr.legal.privacy.services.saspay).toContain("abonnements");
   });
 });
