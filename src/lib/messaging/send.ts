@@ -72,6 +72,7 @@ export function refusalOf(code: string, fields: readonly string[] = []): Messagi
   if (fields.includes("messaging.blocked")) return "blocked";
   // Le vendeur qui écrit sous son propre produit.
   if (fields.includes("messaging.self")) return "self";
+  if (code === "FEATURE_CLOSED") return "closed";
   if (code === "NOT_FOUND") return "gone";
   return "other";
 }

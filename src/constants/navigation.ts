@@ -33,6 +33,7 @@ export const quickNavigation = [
 export const secondaryNavigation = [
   { key: "statistics", href: "/statistiques" },
   { key: "about", href: "/a-propos" },
+  { key: "news", href: "/actualites" },
   { key: "partners", href: "/partenaires" },
   { key: "contact", href: "/contact" },
   { key: "marketplace", href: "/marketplace", feature: "marketplace" },

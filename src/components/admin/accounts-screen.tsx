@@ -86,7 +86,7 @@ export function AccountsScreen({ page, search }: AccountsScreenProps) {
   const query = search.q ? { q: search.q } : {};
 
   return (
-    <AdminShell current="accounts" accounts title={t("title")}>
+    <AdminShell current="accounts" admin title={t("title")}>
       <SearchForm search={search} />
 
       {page.items.length > 0 ? (

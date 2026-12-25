@@ -99,6 +99,7 @@ export function ShopForm({ countries, initial, shopId, currentLogo = null }: Sho
     const { code, retryAfterSeconds = 60 } = problem;
     if (code === "network") return t("errors.network");
     if (code === "TREE_REQUIRED") return t("errors.treeRequired");
+    if (code === "FEATURE_CLOSED") return t("errors.closed");
     if (code === "SHOP_LIMIT") return t("errors.limit", { max: shopLimits.perUser });
     if (code === "SHOP_LOCALITY_TAKEN") return t("errors.locality");
     if (code === "PAYLOAD_TOO_LARGE" || code === "UNSUPPORTED_MEDIA_TYPE" || problem.fields?.includes("photo")) {

@@ -205,6 +205,13 @@ function Planter({ planter, accounts }: { planter: ReviewDetails["planter"]; acc
           )}
           <p className="text-body text-dark">{t("approvedTrees", { count: planter.approvedTrees })}</p>
           <p className="text-caption text-gray">{t("memberSince", { date: formatDate(planter.memberSince, locale) })}</p>
+          <Link
+            href={{ pathname: "/admin/plantations", query: { statut: "approved", planteur: planter.id } }}
+            prefetch={false}
+            className={cn(buttonVariants({ variant: "secondary" }), "px-4")}
+          >
+            {t("trees")}
+          </Link>
           {accounts && (
             <Link
               href={{ pathname: "/admin/utilisateurs/[id]", params: { id: planter.id } }}
@@ -279,7 +286,7 @@ export function ReviewScreen({ details, search, neighbours, accounts }: ReviewSc
   const query = queueQuery(search);
 
   return (
-    <AdminShell current="trees" accounts={accounts} wide title={details.tree}>
+    <AdminShell current="trees" admin={accounts} wide title={details.tree}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={{ pathname: "/admin/plantations", query }} prefetch={false} className={cn(buttonVariants({ variant: "ghost" }), "px-3")}>
           <ArrowLeft aria-hidden className="size-5 shrink-0 rtl:rotate-180" />

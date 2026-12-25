@@ -2,13 +2,23 @@
 
 import { withAction } from "@/lib/security/action-handler";
 import { accountStatusSchema, removePlantationSchema, roleChangeSchema } from "@/lib/validations/admin";
+import { confirmIdentitySchema } from "@/lib/validations/admin-tools";
 import { resolveReportSchema } from "@/lib/validations/social";
 
 import { grantRole, reactivateAccount, revokeRole, suspendAccount } from "./accounts";
+import { assertRecentAuth, confirmIdentity } from "./reauth";
 import { removePlantation } from "./remove";
 import { resolveReport } from "./reports";
 
 // Les quatre décisions de modération passent par POST /api/plantations/[id]/moderation. Ici : le reste.
+
+export const confirmIdentityAction = withAction(
+  { action: "admin.confirmIdentity", schema: confirmIdentitySchema },
+  async ({ user, input, headers }) => {
+    await confirmIdentity(user, input.password, headers);
+    return { data: null };
+  },
+);
 
 export const removePlantationAction = withAction(
   { action: "admin.removePlantation", schema: removePlantationSchema },
@@ -21,6 +31,7 @@ export const removePlantationAction = withAction(
 export const resolveReportAction = withAction(
   { action: "admin.resolveReport", schema: resolveReportSchema },
   async ({ user, input, headers }) => {
+    if (input.action === "removed") await assertRecentAuth(user);
     await resolveReport(user, input, headers);
     return { data: null };
   },

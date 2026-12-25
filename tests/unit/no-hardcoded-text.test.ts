@@ -80,5 +80,7 @@ describe("code source de l'application", () => {
     );
 
     expect(findings).toEqual([]);
-  });
+    // Tous les composants sont lus et analysés : sous la couverture, avec la suite entière en
+    // parallèle, cela dépasse les cinq secondes accordées par défaut.
+  }, 30_000);
 });

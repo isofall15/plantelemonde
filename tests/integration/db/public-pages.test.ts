@@ -79,19 +79,20 @@ describe("partners", () => {
     for (const client of [member.client, moderator.client]) {
       expectPermissionDenied((await client.from("partners").insert(added)).error);
       const changed = await client.from("partners").update({ name: `${marker} pris` }).eq("name", `${marker} actif`).select();
-      expect(changed.data).toEqual([]);
+      expectPermissionDenied(changed.error);
       const removed = await client.from("partners").delete().eq("name", `${marker} actif`).select();
-      expect(removed.data).toEqual([]);
+      expectPermissionDenied(removed.error);
     }
     expect(await sql("select 1 from public.partners where name = $1", [`${marker} actif`])).toHaveLength(1);
   });
 
-  it("l'administration ajoute, change et supprime", async () => {
-    expect((await admin.client.from("partners").insert(added)).error).toBeNull();
-    const changed = await admin.client.from("partners").update({ position: 3 }).eq("name", added.name).select("position");
-    expect(changed.data).toEqual([{ position: 3 }]);
-    const removed = await admin.client.from("partners").delete().eq("name", added.name).select("name");
-    expect(removed.data).toEqual([{ name: added.name }]);
+  // Depuis le Prompt 24, l'administration passe par le serveur, qui inscrit chaque geste au journal
+  // (tests/integration/admin/behaviors.test.ts) : sa session de navigateur n'écrit plus.
+  it("l'administration n'écrit pas non plus depuis son navigateur", async () => {
+    expectPermissionDenied((await admin.client.from("partners").insert(added)).error);
+    expectPermissionDenied((await admin.client.from("partners").update({ position: 3 }).eq("name", `${marker} actif`)).error);
+    expectPermissionDenied((await admin.client.from("partners").delete().eq("name", `${marker} actif`)).error);
+    expect(await sql("select 1 from public.partners where name = $1", [`${marker} actif`])).toHaveLength(1);
   });
 
   it("la base refuse un site qui n'est pas en http et une description sans français", async () => {

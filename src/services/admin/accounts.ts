@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { AuditAction } from "@/constants/audit";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 
@@ -206,7 +207,7 @@ async function setStatus(
   actor: CurrentUser,
   input: AccountStatusInput,
   headers: Headers,
-  change: { from: Status; to: Status; action: string },
+  change: { from: Status; to: Status; action: AuditAction },
 ): Promise<void> {
   assertAdmin(actor);
 

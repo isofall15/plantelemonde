@@ -16,7 +16,8 @@ const disabled = new Set<string>(features.marketplace ? [] : ["/marketplace", "/
 // numérotée de la galerie demande assez d'arbres, et /profil seul renvoie vers la galerie. Chacune
 // a ses tests dans gallery.spec.ts ; la fiche d'un arbre, dans social.spec.ts ; un reçu de don demande
 // un lien signé (donations.spec.ts) ; la page d'une boutique, une boutique ouverte (shops.spec.ts) ;
-// la fiche d'un produit, un produit en vente (marketplace.spec.ts).
+// la fiche d'un produit, un produit en vente (marketplace.spec.ts) ; un article ou une page suivante
+// des actualités, assez d'articles (admin-content.spec.ts).
 const dynamic = new Set([
   "/profil",
   "/profil/[id]",
@@ -25,6 +26,8 @@ const dynamic = new Set([
   "/don/recu",
   "/boutique/[id]",
   "/marketplace/[id]",
+  "/actualites/[slug]",
+  "/actualites/page/[page]",
 ]);
 
 // Pages réservées aux personnes connectées (src/lib/security/route-policy.ts).

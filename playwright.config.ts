@@ -49,6 +49,8 @@ export const appServer = {
   },
 };
 
+const contentAdmin = "**/admin-content.spec.ts";
+
 export default defineConfig({
   testDir: "tests/e2e",
   // Les tests RTL demandent un autre build : voir playwright.rtl.config.ts.
@@ -70,17 +72,18 @@ export default defineConfig({
     launchOptions: { args: ["--host-resolver-rules=MAP tile.openstreetmap.org ~NOTFOUND"] },
   },
   projects: [
+    ...[
+      { name: "mobile", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
+      { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true } },
+      { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    ].map((project) => ({ ...project, testIgnore: ["**/rtl/**", contentAdmin] })),
+    // Ce que l'administration publie ou retire se voit sur les pages publiques : ces essais passent
+    // après tous les autres, pour ne rien changer sous leurs yeux.
     {
-      name: "mobile",
+      name: "contenus",
+      testMatch: contentAdmin,
+      dependencies: ["mobile", "tablet", "desktop"],
       use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } },
-    },
-    {
-      name: "tablet",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true },
-    },
-    {
-      name: "desktop",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } },
     },
   ],
   webServer: [

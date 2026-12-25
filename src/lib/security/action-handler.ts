@@ -4,8 +4,10 @@ import { headers as requestHeaders } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import type { AuditAction } from "@/constants/audit";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { requireUser } from "@/lib/auth/guards";
+import { assertRecentAuth } from "@/services/admin/reauth";
 
 import { recordAudit } from "./audit";
 import { requireRoleFor } from "./denied";
@@ -32,7 +34,7 @@ type ActionOptions<K, S extends z.ZodType> = {
   action: K;
   /** Obligatoire : les arguments d'une action serveur viennent du navigateur. */
   schema: S;
-  audit?: { action: string; entity: string };
+  audit?: { action: AuditAction; entity: string };
 };
 
 type UserFor<P> = P extends { auth: "user" } ? CurrentUser : null;
@@ -79,6 +81,7 @@ export function createWithAction<R extends Record<string, ActionPolicy>>(registr
         let user: CurrentUser | null = null;
         if (policy.auth === "user") {
           user = policy.roles ? await requireRoleFor(policy.roles, name, headers) : await requireUser();
+          if (policy.recentAuth) await assertRecentAuth(user);
         }
 
         await enforceRateLimit(policy.rateLimit, { scope: name, headers, userId: user?.id ?? null });

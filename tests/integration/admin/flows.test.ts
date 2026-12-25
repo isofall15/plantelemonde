@@ -13,14 +13,14 @@ import {
   revokeRole,
   suspendAccount,
 } from "@/services/admin/accounts";
-import { removePlantationAction, revokeRoleAction } from "@/services/admin/actions";
+import { confirmIdentityAction, removePlantationAction, revokeRoleAction } from "@/services/admin/actions";
 import { getAdminOverview } from "@/services/admin/overview";
 import { listQueue, queueNeighbours } from "@/services/admin/queue";
 import { getReviewDetails } from "@/services/admin/review";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { listModerationNotifications } from "@/services/dashboard/notifications";
 
-import { anonClient, cleanup, closePool, insertPlantation, sql, treeTypeId, type AppRole } from "../db/helpers/db";
+import { anonClient, cleanup, closePool, insertPlantation, PASSWORD, sql, treeTypeId, type AppRole } from "../db/helpers/db";
 import { drift } from "../db/helpers/drift";
 import {
   auditOf,
@@ -101,6 +101,11 @@ beforeAll(async () => {
     person(["admin"]),
     person(["superadmin"]),
   ]);
+  // Les gestes sensibles redemandent le mot de passe (matrix.test.ts le vérifie) : ici, il est donné.
+  for (const who of [moderator, admin, superadmin]) {
+    requestAs(incoming, who);
+    expect(await confirmIdentityAction({ password: PASSWORD })).toMatchObject({ ok: true });
+  }
   await sql("select public.rebuild_stats()");
 });
 
@@ -336,6 +341,7 @@ describe("se retirer un rôle", () => {
   it("demande une confirmation", async () => {
     const self = await person(["superadmin", "moderator"]);
     requestAs(incoming, self);
+    expect(await confirmIdentityAction({ password: PASSWORD })).toMatchObject({ ok: true });
 
     const refused = await revokeRoleAction({ id: self.id, role: "moderator" });
     expect(refused).toMatchObject({ ok: false, error: { code: "VALIDATION_FAILED", fields: ["confirm_self"] } });

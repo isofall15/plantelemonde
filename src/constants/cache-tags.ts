@@ -13,4 +13,6 @@ export const cacheTags = {
   shops: "shops",
   /** Liste publique et fiches des produits (elles portent aussi l'étiquette des boutiques). */
   products: "products",
+  /** Actualités, équipe et passages modifiables des pages publiques. */
+  content: "content",
 } as const;

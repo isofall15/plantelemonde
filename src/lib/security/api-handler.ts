@@ -5,9 +5,11 @@ import { createHash } from "node:crypto";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import type { AuditAction } from "@/constants/audit";
 import { OWNER_HEADER } from "@/constants/offline";
 import type { CurrentUser } from "@/lib/auth/current-user";
 import { requireUser } from "@/lib/auth/guards";
+import { assertRecentAuth } from "@/services/admin/reauth";
 
 import { recordAudit } from "./audit";
 import { isScheduledCall } from "./cron";
@@ -71,7 +73,7 @@ type ApiOptions<K, S extends Schemas, F> = {
    */
   upload?: F;
   /** À renseigner pour toute action sensible. */
-  audit?: { action: string; entity: string };
+  audit?: { action: AuditAction; entity: string };
   /** Obligatoire sur une route `auth: "webhook"`, à la place de la session. */
   verifySignature?: (rawBody: string, headers: Headers) => boolean | Promise<boolean>;
 };
@@ -188,6 +190,7 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
         let rawBody: string | undefined;
         if (policy.auth === "user") {
           user = policy.roles ? await requireRoleFor(policy.roles, route, request.headers) : await requireUser();
+          if (policy.recentAuth) await assertRecentAuth(user);
           // Un envoi gardé hors ligne dit à qui il appartient. L'en-tête ne choisit jamais le compte :
           // il permet seulement de refuser de l'attribuer à un autre.
           const owner = request.headers.get(OWNER_HEADER);

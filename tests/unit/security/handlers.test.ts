@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import type { AuditAction } from "@/constants/audit";
 import { createWithAction, withAction } from "@/lib/security/action-handler";
 import { createWithApi, withApi } from "@/lib/security/api-handler";
 import { AppError } from "@/lib/security/errors";
@@ -402,7 +403,7 @@ describe("withApi", () => {
   });
 
   describe("audit", () => {
-    const audit = { action: "tree.decide", entity: "plantation" };
+    const audit = { action: "tree.decide" as AuditAction, entity: "plantation" };
 
     it("inscrit l'action réussie au journal", async () => {
       const audited = api({ route: "POST /api/trees/[id]", audit }, async () => ({ data: null, entityId: "42" }));
@@ -594,7 +595,7 @@ describe("withAction", () => {
   });
 
   it("inscrit l'action réussie au journal", async () => {
-    const audit = { action: "profile.update", entity: "profile" };
+    const audit = { action: "profile.update", entity: "profile" } as const;
     const audited = action({ action: "profile.update", schema, audit }, async () => ({ data: null, entityId: "awa" }));
 
     await audited({ ville: "Diannah" });
@@ -603,7 +604,7 @@ describe("withAction", () => {
   });
 
   it("sans objet ni personne, inscrit des valeurs vides", async () => {
-    const audit = { action: "contact.send", entity: "contact" };
+    const audit = { action: "contact.send", entity: "contact" } as const;
     const audited = action({ action: "contact.send", schema, audit }, async () => ({ data: null }));
 
     await audited({ ville: "Diannah" });

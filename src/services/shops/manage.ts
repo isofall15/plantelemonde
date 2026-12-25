@@ -17,6 +17,7 @@ import { refreshPublicProducts } from "@/services/products/refresh";
 
 import { storeLogo } from "./logo";
 import { refreshPublicShops } from "./refresh";
+import { assertOpen } from "@/services/settings/read";
 
 function columns(input: ShopRequest) {
   const phone = toE164(input.dialCode, input.phone);
@@ -39,6 +40,7 @@ export async function createShop(
   headers: Headers,
 ): Promise<{ id: string }> {
   const values = columns(input);
+  await assertOpen("shops.open");
   const supabase = await createServerSupabase();
 
   const opening = await supabase.rpc("can_open_shop", { p_user_id: user.id });

@@ -16,6 +16,7 @@ import { createPublicSupabase } from "@/lib/supabase/public";
 import type { CommentBody } from "@/lib/validations/social";
 
 import { assertSocialEnabled, fromSocialDatabase } from "./errors";
+import { assertOpen } from "@/services/settings/read";
 
 const rowSchema = z.object({
   items: z.array(
@@ -84,6 +85,7 @@ async function isSuspicious(userId: string, content: string): Promise<boolean> {
  */
 export async function addComment(user: CurrentUser, input: CommentBody, headers: Headers): Promise<{ id: string }> {
   assertSocialEnabled();
+  await assertOpen("comments.open");
 
   if (await isSuspicious(user.id, input.content)) {
     const verdict = input.captcha_token

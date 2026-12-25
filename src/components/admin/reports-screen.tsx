@@ -10,9 +10,11 @@ import { MediaFrame } from "@/components/ui/media-frame";
 import { reportActions, type ReportAction } from "@/constants/social";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/utils/format";
-import type { ReportGroup, ReportQueue, ReportedContent } from "@/services/admin/reports";
+import type { Page } from "@/services/admin/list";
+import type { HandledReport, ReportGroup, ReportQueue, ReportedContent } from "@/services/admin/reports";
 
 import { AdminShell } from "./admin-shell";
+import { FilterTabs, RecordCard, RecordList } from "./list-parts";
 import { ReportActions } from "./report-actions";
 
 const typeIcons = {
@@ -128,6 +130,58 @@ type ReportsScreenProps = {
   admin: boolean;
 };
 
+const reportsPath = "/admin/signalements" as const;
+
+function Views({ handled }: { handled: boolean }) {
+  const t = useTranslations("admin.reports");
+  return (
+    <FilterTabs
+      label={t("title")}
+      items={[
+        { href: reportsPath, text: t("views.open"), active: !handled },
+        { href: { pathname: reportsPath, query: { vue: "traites" } }, text: t("views.handled"), active: handled },
+      ]}
+    />
+  );
+}
+
+/** Les signalements traités : la décision, sa date et qui l'a prise. */
+export function HandledReportsScreen({ page, admin }: { page: Page<HandledReport>; admin: boolean }) {
+  const t = useTranslations("admin.reports");
+  const reasons = useTranslations("social.report");
+  const locale = useLocale();
+
+  return (
+    <AdminShell title={t("title")} current="reports" admin={admin}>
+      <Views handled />
+      <RecordList
+        empty={t("handledEmpty")}
+        count={page.items.length}
+        next={page.nextCursor ? { pathname: reportsPath, query: { vue: "traites", suite: page.nextCursor } } : null}
+      >
+        {page.items.map((report) => (
+          <RecordCard
+            key={report.id}
+            title={report.resolution ? t(`resolutions.${report.resolution}`) : t("resolutions.dismissed")}
+            badges={
+              <Badge variant="info" icon={typeIcons[report.targetType]}>
+                {t(`types.${report.targetType}`)}
+              </Badge>
+            }
+            lines={[
+              reasons(report.reason),
+              [
+                t("handledOn", { date: formatDate(report.handledAt, locale) }),
+                report.handledBy ? t("handledBy", { name: report.handledBy }) : "",
+              ].join(" "),
+            ]}
+          />
+        ))}
+      </RecordList>
+    </AdminShell>
+  );
+}
+
 /** La file des signalements à traiter, les plus anciens d'abord. */
 export function ReportsScreen({ queue, later, admin }: ReportsScreenProps) {
   const t = useTranslations("admin.reports");
@@ -135,7 +189,8 @@ export function ReportsScreen({ queue, later, admin }: ReportsScreenProps) {
   const locale = useLocale();
 
   return (
-    <AdminShell title={t("title")} current="reports" accounts={admin}>
+    <AdminShell title={t("title")} current="reports" admin={admin}>
+      <Views handled={false} />
       {queue.items.length === 0 ? (
         <EmptyState icon={FlagOff} title={t("empty")} />
       ) : (

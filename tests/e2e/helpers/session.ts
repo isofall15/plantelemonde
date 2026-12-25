@@ -11,7 +11,7 @@ const accounts = {
   user: "utilisateur@plantelemonde.test",
   moderator: "moderateur@plantelemonde.test",
 };
-const PASSWORD = "Arbre2026test";
+export const PASSWORD = "Arbre2026test";
 
 export type Account = keyof typeof accounts;
 

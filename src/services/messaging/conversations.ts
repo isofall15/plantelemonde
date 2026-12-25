@@ -18,6 +18,7 @@ import type { BlockBody, StartConversationBody } from "@/lib/validations/messagi
 
 import { assertMessagingEnabled, fromMessagingDatabase } from "./errors";
 import { sealedSchema } from "./sealed";
+import { assertOpen } from "@/services/settings/read";
 
 const viewSchema = z.object({
   id: z.uuid(),
@@ -111,6 +112,7 @@ export async function viewConversation(id: string): Promise<ConversationView> {
 
 export async function startConversation(user: CurrentUser, recipientId: string): Promise<{ id: string }> {
   assertMessagingEnabled();
+  await assertOpen("messaging.open");
   const { data, error } = await createAdminSupabase().rpc("start_conversation", {
     p_actor_id: user.id,
     p_other_id: recipientId,
@@ -135,6 +137,7 @@ async function startConversationAbout(
   about: Exclude<StartConversationBody, { recipient_id: string }>,
 ): Promise<{ id: string }> {
   assertMessagingEnabled();
+  await assertOpen("messaging.open");
   const subject = await subjectOf(about);
   const admin = createAdminSupabase();
   const open = await admin.from("public_shops").select("id").eq("id", subject.shopId).maybeSingle();

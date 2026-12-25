@@ -29,6 +29,14 @@ function filtered<const Columns extends string>(supabase: Client, columns: Colum
   if (search.pays) query = query.eq("country_code", search.pays);
   if (search.arbre !== undefined) query = query.eq("tree_type_id", search.arbre);
   if (search.verifier) query = query.not("review_reasons", "eq", "{}");
+  if (search.depuis) query = query.gte("declared_at", `${search.depuis}T00:00:00Z`);
+  // La fin de la période est comprise : on s'arrête avant le lendemain.
+  if (search.jusqua) {
+    query = query.lt("declared_at", new Date(Date.parse(`${search.jusqua}T00:00:00Z`) + 86_400_000).toISOString());
+  }
+  // Les caractères qui ont un sens dans un motif sont pris pour eux-mêmes.
+  if (search.ville) query = query.ilike("city", `%${search.ville.replace(/[\\%_]/g, "\\$&")}%`);
+  if (search.planteur) query = query.eq("user_id", search.planteur);
   return query;
 }
 

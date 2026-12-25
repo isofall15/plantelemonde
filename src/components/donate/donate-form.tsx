@@ -99,6 +99,7 @@ export function DonateForm() {
     if (code === "CAPTCHA_REQUIRED") return t("errors.captcha");
     if (code === "RATE_LIMITED") return t("errors.rateLimited", { minutes: Math.max(1, Math.ceil(retryAfterSeconds / 60)) });
     if (code === "SERVICE_UNAVAILABLE") return t("errors.unavailable");
+    if (code === "FEATURE_CLOSED") return t("errors.closed");
     return t("errors.generic");
   };
 

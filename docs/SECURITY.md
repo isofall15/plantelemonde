@@ -597,3 +597,20 @@ Seul le serveur écrit, avec la clé de service.
 **Limites :** le nombre de clics WhatsApp vient d'une route publique, bornée à 60 appels par dix minutes et par adresse : un vendeur ne doit pas y lire plus qu'un ordre de grandeur. Le filtrage des produits interdits repose sur l'engagement du vendeur, les signalements et la modération.
 
 **Pages légales :** les mentions légales et la politique de confidentialité parlent des boutiques et des produits ; texte accepté par le porteur de projet le 2026-12-25, toujours provisoire.
+
+## 24. Administration complète (Prompt 24)
+
+| Règle | Où elle est appliquée |
+|---|---|
+| Chaque page, route et action revérifie identité et rôle | `route-policy.ts` (`withAction`, `withApi`, `guardPage`), puis chaque service (`requireAdmin`, `requireStaff`), puis la RLS et les fonctions SQL |
+| Gestes sensibles : mot de passe confirmé, dix minutes, par session | `recentAuth` dans `route-policy.ts`, `assertRecentAuth` ; table `admin_confirmations` sans accès navigateur |
+| Aucune donnée d'argent pour la modération | RLS des dons, paiements, abonnements et remboursements ; services et tableau de bord |
+| Une action sensible, une entrée d'audit ; journal immuable | `recordAudit`, registre `src/constants/audit.ts` ; aucun droit de modifier ni d'effacer |
+| Contenu rédigé sans HTML | Blocs contrôlés par Zod et par la base (`is_localized_blocks`), rendus par React |
+| Logos des partenaires | Contrôlés, ré-encodés sans métadonnées, déposés par le serveur |
+| Exports | Bornés, journalisés, formules de tableur neutralisées, sans position exacte |
+| Réglages | Liste fermée, contrôlée par la base |
+
+**Essais :** `tests/integration/admin/matrix.test.ts` construit la matrice rôle × porte à partir de `route-policy.ts` : une route, une action ou une zone réservée ajoutée sans scénario le fait échouer. `behaviors.test.ts` couvre la confirmation, l'argent, le journal et les réglages.
+
+**Limites :** la confirmation du mot de passe ne remplace pas une double authentification, qui n'est pas en place pour les comptes de l'administration. La vérification d'un vendeur est une appréciation de l'équipe, non une preuve d'identité.

@@ -19,6 +19,7 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 import type { DonationRequest } from "@/lib/validations/donation";
 import { assertHuman } from "@/services/auth/limits";
 import { consumeRateLimit } from "@/services/security/rate-limit-store";
+import { assertOpen } from "@/services/settings/read";
 
 /** La page de don n'ouvre son formulaire que si SasPay est correctement configuré. */
 export const donationsOpen = (): boolean => getSaspayConfig() !== null;
@@ -49,6 +50,8 @@ export async function createDonation(
     donationLimits.perEmail,
   );
   if (!verdict.allowed) throw new AppError("RATE_LIMITED", { retryAfterSeconds: verdict.retryAfterSeconds });
+  // L'administration peut suspendre les dons sans redéploiement.
+  await assertOpen("donations.open");
 
   const admin = createAdminSupabase();
   const txRef = newReference();

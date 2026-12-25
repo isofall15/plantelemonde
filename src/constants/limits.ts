@@ -43,6 +43,12 @@ export const adminLimits = {
   /** Lignes par page, dans la file de modération comme dans la liste des comptes. */
   pageSize: 20,
   latestActions: 10,
+  /** Durée pendant laquelle un mot de passe confirmé permet les actions sensibles. */
+  confirmationSeconds: 10 * 60,
+  /** Lignes au plus dans un export CSV. */
+  exportRows: 1000,
+  /** Durée du cache des chiffres du tableau de bord. */
+  figuresSeconds: 60,
 } as const;
 
 /** Ce que la vue d'ensemble de l'espace personnel montre au plus. */

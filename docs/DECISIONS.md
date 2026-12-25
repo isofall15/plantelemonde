@@ -932,3 +932,50 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** le formulaire de don ne charge la bibliothèque de validation que lorsque la personne le touche, au plus tard à l'envoi. Le calcul du montant, affiché d'emblée, est dans `src/lib/payments/donation-amount.ts`, sans dépendance. Si le chargement échoue, le formulaire dit qu'il n'y a pas de connexion.
 - **Justification :** `/don` était à quelques octets du plafond de 100 Ko ; les adresses ajoutées par la marketplace, embarquées dans toutes les pages, l'ont dépassé en CI. La validation pèse environ 31 Ko compressés et ne sert qu'à l'envoi ; le serveur revalide tout.
 
+## D-126 — Administration : qui peut quoi
+
+- **Date :** 2026-12-25
+- **Décision :** la modération garde ce qui se modère (arbres, signalements, commentaires, galerie, boutiques, produits). Les comptes, les contenus, les finances, le journal, les réglages et la vérification d'un vendeur sont réservés aux administrateurs. Aucun rôle financier n'est créé.
+- **Justification :** « aucune donnée financière dans les listes accessibles aux modérateurs ». Un rôle de plus demanderait l'accord du porteur de projet, et personne ne le réclame aujourd'hui.
+
+## D-127 — Mot de passe redemandé pour les gestes sensibles
+
+- **Date :** 2026-12-25
+- **Décision :** changement de rôle, suppression, remboursement, réglage et export financier exigent un mot de passe confirmé depuis moins de dix minutes, pour la session en cours (`admin_confirmations`, que seul le serveur lit et écrit). La vérification se fait dans une session à part, aussitôt fermée ; les essais sont limités.
+- **Justification :** une session volée ou un téléphone prêté ne suffisent pas à détruire ni à donner des droits.
+
+## D-128 — Contenu rédigé : des blocs, jamais de HTML
+
+- **Date :** 2026-12-25
+- **Décision :** articles et passages des pages sont saisis en texte simple (`# titre`, `- liste`), enregistrés en blocs (titre, paragraphe, liste) et rendus par des composants. Les passages modifiables sont une liste fermée : l'histoire (« À propos ») et les horaires (« Contact »).
+- **Justification :** sans HTML interprété, pas de XSS par le contenu.
+
+## D-129 — Partenaires : plus d'écriture depuis le navigateur
+
+- **Date :** 2026-12-25
+- **Décision :** les politiques qui laissaient un administrateur écrire `partners` avec sa session sont retirées. Tout passe par le serveur.
+- **Justification :** chaque geste doit laisser exactement une trace au journal ; une écriture directe n'en laissait aucune. Les essais qui attendaient cette écriture attendent maintenant un refus.
+
+## D-130 — Exports et journal
+
+- **Date :** 2026-12-25
+- **Décision :** les exports CSV (plantations, dons, abonnements, transactions) sont bornés à mille lignes, filtrables par période, neutralisent les formules de tableur et s'inscrivent au journal. L'export des plantations ne porte ni position exacte ni planteur. Le journal se consulte et se filtre ; il ne se modifie pas.
+- **Justification :** un fichier sorti du site ne doit contenir que le nécessaire, et on doit savoir qui l'a sorti.
+
+## D-131 — Remboursements : une note, pas un paiement
+
+- **Date :** 2026-12-25
+- **Décision :** le site n'envoie aucun argent. Un remboursement fait chez SasPay est noté à la main, avec sa référence et son motif ; la note ne dépasse jamais le montant reçu et ne se modifie pas. Un don remboursé en entier passe à « remboursé ».
+- **Justification :** le prompt demande un « enregistrement manuel ».
+
+## D-132 — Réglages sans redéploiement
+
+- **Date :** 2026-12-25
+- **Décision :** liste fermée dans `app_settings` : ouverture des dons, des boutiques, des commentaires et de la messagerie, et nombre d'arbres déclarables par personne et par jour. La base refuse toute autre clé. Le serveur garde les valeurs trente secondes et reste ouvert si la base ne répond pas.
+- **Justification :** fermer vite une fonction en cas d'abus, sans redéployer. Les indicateurs de fonctionnalités du code (`features`) restent dans le code.
+
+## D-133 — Les essais qui publient passent en dernier
+
+- **Date :** 2026-12-25
+- **Décision :** `tests/e2e/admin-content.spec.ts` est un projet Playwright à part (« contenus »), lancé après les trois tailles d'écran.
+- **Justification :** il ajoute des articles, des partenaires et des boutiques que les captures et les essais des pages publiques verraient au passage.

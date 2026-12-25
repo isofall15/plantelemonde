@@ -1,8 +1,9 @@
-import { CircleCheck, Feather, Mail, MapPin, ShieldCheck } from "lucide-react";
+import { CircleCheck, Feather, Mail, MapPin, Newspaper, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { ContactDetails } from "@/components/contact/contact-details";
+import { Blocks } from "@/components/content/blocks";
 import { PartnersStrip } from "@/components/home/partners-strip";
 import { PageSection } from "@/components/layout/page-section";
 import { SiteLogo } from "@/components/layout/site-logo";
@@ -12,7 +13,9 @@ import { Card } from "@/components/ui/card";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { PEOPLE } from "@/constants/site";
 import { Link } from "@/i18n/navigation";
+import type { Block } from "@/lib/content/blocks";
 import type { Partner } from "@/lib/partners/types";
+import type { TeamEntry } from "@/services/content/read";
 
 const goals = ["record", "map", "count", "honour", "community", "mobilise"] as const;
 
@@ -45,7 +48,14 @@ function Pending({ text }: { text: string }) {
   );
 }
 
-export function AboutScreen({ partners }: { partners: readonly Partner[] | null }) {
+type AboutScreenProps = {
+  partners: readonly Partner[] | null;
+  /** Rédigés par l'administration ; vides, la page dit qu'ils arrivent. */
+  history?: readonly Block[];
+  team?: readonly TeamEntry[];
+};
+
+export function AboutScreen({ partners, history = [], team = [] }: AboutScreenProps) {
   const t = useTranslations("about");
 
   return (
@@ -96,7 +106,13 @@ export function AboutScreen({ partners }: { partners: readonly Partner[] | null 
         </PageSection>
 
         <PageSection id="histoire" title={t("historyTitle")}>
-          <Pending text={t("historyPending")} />
+          {history.length > 0 ? (
+            <Card className="w-full max-w-2xl">
+              <Blocks blocks={history} />
+            </Card>
+          ) : (
+            <Pending text={t("historyPending")} />
+          )}
         </PageSection>
 
         <PageSection id="personnes" title={t("peopleTitle")}>
@@ -117,8 +133,30 @@ export function AboutScreen({ partners }: { partners: readonly Partner[] | null 
         </PageSection>
 
         <PageSection id="equipe" title={t("teamTitle")}>
-          <Pending text={t("teamPending")} />
+          {team.length > 0 ? (
+            <ul className="grid w-full max-w-3xl gap-6 sm:grid-cols-2">
+              {team.map((member) => (
+                <li key={member.id}>
+                  <Card className="flex h-full flex-col items-center gap-3 text-center">
+                    <span aria-hidden>
+                      <Avatar name={member.name} size={96} />
+                    </span>
+                    <h3 className="text-h3 break-words">{member.name}</h3>
+                    <p className="text-button text-primary">{member.role}</p>
+                    {member.bio && <p className="text-caption text-gray">{member.bio}</p>}
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Pending text={t("teamPending")} />
+          )}
         </PageSection>
+
+        <Link href="/actualites" prefetch={false} className={buttonVariants({ variant: "secondary" })}>
+          <Newspaper aria-hidden className="size-5 shrink-0" />
+          {t("newsLink")}
+        </Link>
 
         <PartnersStrip partners={partners} />
 

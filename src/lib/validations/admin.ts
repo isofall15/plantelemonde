@@ -28,6 +28,11 @@ export const queueSearchSchema = z.object({
   pays: optional(z.string().regex(/^[A-Z]{2}$/)),
   arbre: optional(z.coerce.number<string>().int().min(1).max(32_767)),
   verifier: optional(z.literal("1")),
+  depuis: optional(z.iso.date()),
+  jusqua: optional(z.iso.date()),
+  ville: optional(z.string().trim().min(1).max(100)),
+  /** Les déclarations d'une personne, depuis sa fiche : son identifiant, jamais son adresse. */
+  planteur: optional(z.uuid()),
   suite: cursor,
 });
 

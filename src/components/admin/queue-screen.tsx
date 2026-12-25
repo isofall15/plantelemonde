@@ -2,12 +2,14 @@ import { ArrowLeft, ArrowRight, CalendarDays, ListFilter, MapPin, TreeDeciduous,
 import { useLocale, useTranslations } from "next-intl";
 
 import { placeOf } from "@/components/dashboard/plantation-card";
+import { ClientMessages } from "@/components/layout/client-messages";
 import { StatusBadge, statusLooks } from "@/components/dashboard/status";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MediaFrame } from "@/components/ui/media-frame";
 import { Select } from "@/components/ui/select";
@@ -20,6 +22,7 @@ import type { QueueItem, QueuePage } from "@/services/admin/queue";
 import type { CountryOption, TreeTypeOption } from "@/services/plantations/reference-lists";
 
 import { AdminShell } from "./admin-shell";
+import { ExportButton } from "./export-button";
 import { queueQuery } from "./queue-query";
 
 const list = "/admin/plantations";
@@ -62,7 +65,9 @@ type FiltersProps = {
 function Filters({ search, countries, treeTypes }: FiltersProps) {
   const t = useTranslations("admin.queue.filters");
   const locale = useLocale() as Locale;
-  const active = search.pays !== undefined || search.arbre !== undefined || search.verifier !== undefined;
+  const active = [search.pays, search.arbre, search.verifier, search.depuis, search.jusqua, search.ville, search.planteur].some(
+    (value) => value !== undefined,
+  );
 
   return (
     <details open={active} className="rounded-lg border border-border bg-surface shadow-card">
@@ -78,6 +83,12 @@ function Filters({ search, countries, treeTypes }: FiltersProps) {
         className="flex flex-col gap-4 border-t border-border p-4"
       >
         {search.statut !== "pending" && <input type="hidden" name="statut" value={search.statut} />}
+        {search.planteur && (
+          <>
+            <input type="hidden" name="planteur" value={search.planteur} />
+            <Alert variant="info" title={t("onePlanter")} />
+          </>
+        )}
         <div className="flex flex-col gap-2">
           <Label htmlFor="filtre-pays">{t("country")}</Label>
           <Select id="filtre-pays" name="pays" defaultValue={search.pays ?? ""}>
@@ -99,6 +110,20 @@ function Filters({ search, countries, treeTypes }: FiltersProps) {
               </option>
             ))}
           </Select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="filtre-ville">{t("city")}</Label>
+          <Input id="filtre-ville" type="search" name="ville" defaultValue={search.ville ?? ""} maxLength={100} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="filtre-depuis">{t("from")}</Label>
+            <Input id="filtre-depuis" type="date" name="depuis" defaultValue={search.depuis ?? ""} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="filtre-jusqua">{t("to")}</Label>
+            <Input id="filtre-jusqua" type="date" name="jusqua" defaultValue={search.jusqua ?? ""} />
+          </div>
         </div>
         <label className="flex min-h-12 cursor-pointer items-center gap-3 text-body">
           <input type="checkbox" name="verifier" value="1" defaultChecked={search.verifier === "1"} className="size-7 shrink-0 accent-primary" />
@@ -184,11 +209,16 @@ export function QueueScreen({ page, search, countries, treeTypes, done, accounts
   const query = queueQuery(search);
 
   return (
-    <AdminShell current="trees" accounts={accounts} title={t("title")}>
+    <AdminShell current="trees" admin={accounts} title={t("title")}>
       {done && <Alert variant="success" title={t(`done.${done}`)} />}
 
       <Tabs search={search} />
       <Filters search={search} countries={countries} treeTypes={treeTypes} />
+      {accounts && (
+        <ClientMessages namespaces={["admin"]}>
+          <ExportButton kind="plantations" />
+        </ClientMessages>
+      )}
 
       {page.items.length > 0 ? (
         <>

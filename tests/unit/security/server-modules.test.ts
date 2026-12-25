@@ -2,6 +2,7 @@
 // Adresse IP, limitation de débit, journal d'audit et Turnstile, sans base ni réseau.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { AuditAction } from "@/constants/audit";
 import { recordAudit } from "@/lib/security/audit";
 import { clientIpHash, getClientIp, networkOf } from "@/lib/security/ip";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
@@ -239,7 +240,7 @@ describe("journal d'audit", () => {
   it("sans objet ni métadonnées, enregistre des valeurs vides", async () => {
     insert.mockResolvedValue({ error: null });
 
-    await recordAudit({ action: "session.end", entity: "session", actorId: null, headers: new Headers() });
+    await recordAudit({ action: "session.end" as AuditAction, entity: "session", actorId: null, headers: new Headers() });
 
     expect(insert).toHaveBeenCalledWith(expect.objectContaining({ entity_id: null, actor_id: null, metadata: {} }));
   });

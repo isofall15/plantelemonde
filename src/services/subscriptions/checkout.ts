@@ -16,6 +16,7 @@ import { AppError } from "@/lib/security/errors";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { fromDatabase } from "@/services/plantations/errors";
+import { assertOpen } from "@/services/settings/read";
 
 /** Les abonnements n'ouvrent que si SasPay est correctement configuré. */
 export const subscriptionsOpen = (): boolean => getSaspayConfig() !== null;
@@ -56,6 +57,7 @@ export async function startSubscription(
 ): Promise<{ checkoutUrl: string }> {
   if (!config) throw new AppError("SERVICE_UNAVAILABLE", { message: "abonnements fermés : SasPay n'est pas configuré" });
   if (!user.email) throw new AppError("FORBIDDEN", { message: "compte sans adresse e-mail" });
+  await assertOpen("shops.open");
   const shop = await payableShop(user, shopId);
 
   const admin = createAdminSupabase();

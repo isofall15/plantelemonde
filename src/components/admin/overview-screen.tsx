@@ -1,17 +1,29 @@
 import {
   ArrowRight,
+  BadgeCheck,
   Ban,
   Check,
   CircleCheck,
+  Download,
+  Eye,
   EyeOff,
   Flag,
   Globe,
+  HandCoins,
+  Handshake,
+  Newspaper,
   PencilLine,
+  ScrollText,
+  Settings,
   ShieldAlert,
+  Sprout,
+  Store,
+  Tag,
   Trash2,
   UserCheck,
   UserCog,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -21,6 +33,7 @@ import { statusLooks } from "@/components/dashboard/status";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
+import { formatMoney } from "@/lib/payments/money";
 import { cn } from "@/lib/utils/cn";
 import { formatDate, formatNumber } from "@/lib/utils/format";
 import type { ActionKind, AdminOverview, LatestAction } from "@/services/admin/overview";
@@ -77,7 +90,9 @@ function Trees({ counts }: { counts: AdminOverview["trees"] }) {
   );
 }
 
-function Community({ users, countries, accounts }: { users: number; countries: number; accounts: boolean }) {
+type CommunityProps = Pick<AdminOverview, "users" | "planters" | "countries" | "shops"> & { accounts: boolean };
+
+function Community({ users, planters, countries, shops, accounts }: CommunityProps) {
   const t = useTranslations("admin.overview");
   const circle = "bg-primary-soft text-primary";
   const people = <TileBody icon={Users} circle={circle} value={users} label={t("users")} />;
@@ -87,7 +102,7 @@ function Community({ users, countries, accounts }: { users: number; countries: n
       <h2 id="communaute" className="text-h3">
         {t("community")}
       </h2>
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <li className="flex" data-tile="users">
           {accounts ? (
             <Link
@@ -101,12 +116,66 @@ function Community({ users, countries, accounts }: { users: number; countries: n
             <div className={tileClasses}>{people}</div>
           )}
         </li>
+        <li className="flex" data-tile="planters">
+          <div className={tileClasses}>
+            <TileBody icon={Sprout} circle={circle} value={planters} label={t("planters")} />
+          </div>
+        </li>
         <li className="flex" data-tile="countries">
           <div className={tileClasses}>
             <TileBody icon={Globe} circle={circle} value={countries} label={t("countries")} />
           </div>
         </li>
+        <li className="flex" data-tile="shops">
+          <Link href="/admin/boutiques" prefetch={false} className={cn(tileClasses, "no-underline transition-colors hover:border-primary")}>
+            <TileBody icon={Store} circle={circle} value={shops} label={t("shops")} />
+          </Link>
+        </li>
       </ul>
+    </section>
+  );
+}
+
+/** Abonnements et dons : pour les administrateurs seulement. */
+function Business({ figures }: { figures: NonNullable<AdminOverview["business"]> }) {
+  const t = useTranslations("admin.overview");
+  const locale = useLocale();
+  const circle = "bg-accent-soft text-dark";
+
+  return (
+    <section aria-labelledby="dons" className="flex flex-col gap-3">
+      <h2 id="dons" className="text-h3">
+        {t("business")}
+      </h2>
+      <ul className="grid grid-cols-2 gap-2">
+        <li className="flex" data-tile="subscriptions">
+          <Link
+            href={{ pathname: "/admin/finances", query: { vue: "abonnements" } }}
+            prefetch={false}
+            className={cn(tileClasses, "no-underline transition-colors hover:border-primary")}
+          >
+            <TileBody icon={BadgeCheck} circle={circle} value={figures.activeSubscriptions} label={t("subscriptions")} />
+          </Link>
+        </li>
+        <li className="flex" data-tile="donations">
+          <Link href="/admin/finances" prefetch={false} className={cn(tileClasses, "no-underline transition-colors hover:border-primary")}>
+            <TileBody icon={HandCoins} circle={circle} value={figures.donations} label={t("donations")} />
+          </Link>
+        </li>
+      </ul>
+      {figures.totals.length > 0 && (
+        <Card className="px-4 py-2" data-totals>
+          <h3 className="py-2 text-button">{t("totals")}</h3>
+          <ul className="flex flex-col divide-y divide-border">
+            {figures.totals.map(([currency, minor]) => (
+              <li key={currency} className="flex justify-between gap-3 py-2 text-body">
+                <span>{currency}</span>
+                <span className="text-button">{formatMoney(minor, currency, locale)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </section>
   );
 }
@@ -117,14 +186,36 @@ const actionIcons: Record<ActionKind, LucideIcon> = {
   plantation_request_correction: PencilLine,
   plantation_flag: Flag,
   plantation_remove: Trash2,
-  account_suspend: Ban,
-  account_reactivate: UserCheck,
-  role_grant: UserCog,
-  role_revoke: UserCog,
   report_hidden: EyeOff,
   report_removed: Trash2,
   report_warned: ShieldAlert,
   report_dismissed: Check,
+  comment_hide: EyeOff,
+  comment_restore: Eye,
+  comment_remove: Trash2,
+  gallery_hide: EyeOff,
+  gallery_show: Eye,
+  shop_suspend: Ban,
+  shop_restore: Store,
+  product_suspend: Ban,
+  product_restore: Check,
+  product_reject: Trash2,
+  account_suspend: Ban,
+  account_reactivate: UserCheck,
+  role_grant: UserCog,
+  role_revoke: UserCog,
+  shop_verify: BadgeCheck,
+  article_create: Newspaper,
+  article_update: Newspaper,
+  partner_create: Handshake,
+  page_update: ScrollText,
+  category_update: Tag,
+  refund_record: Wallet,
+  setting_update: Settings,
+  export_plantations: Download,
+  export_donations: Download,
+  export_subscriptions: Download,
+  export_transactions: Download,
 };
 
 function Latest({ actions }: { actions: readonly LatestAction[] }) {
@@ -177,9 +268,16 @@ export function OverviewScreen({ overview, accounts }: OverviewScreenProps) {
   const pages = useTranslations("pages");
 
   return (
-    <AdminShell current="overview" accounts={accounts} title={pages("admin.title")}>
+    <AdminShell current="overview" admin={accounts} title={pages("admin.title")}>
       <Trees counts={overview.trees} />
-      <Community users={overview.users} countries={overview.countries} accounts={accounts} />
+      <Community
+        users={overview.users}
+        planters={overview.planters}
+        countries={overview.countries}
+        shops={overview.shops}
+        accounts={accounts}
+      />
+      {overview.business && <Business figures={overview.business} />}
       <Latest actions={overview.latest} />
     </AdminShell>
   );

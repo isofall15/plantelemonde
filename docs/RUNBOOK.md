@@ -165,7 +165,7 @@ La page publique suit en une minute au plus.
 
 **Un produit signalé** arrive dans **Administration > Signalements**. « Masquer » le suspend (il reste chez le vendeur, invisible du public) ; « Supprimer » le refuse et efface ses photos ; « Avertir » prévient seulement ; « Classer sans suite » ferme le signalement.
 
-**Rétablir un produit suspendu** (l'écran viendra au Prompt 24). Dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui du produit (dans l'adresse de sa fiche) :
+**Rétablir un produit suspendu :** **Administration > Produits**. À défaut, dans l'éditeur SQL de Supabase, avec l'identifiant d'un modérateur ou d'un administrateur, et celui du produit (dans l'adresse de sa fiche) :
 
 ```sql
 select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', false);  -- rétablir
@@ -175,3 +175,17 @@ select public.moderate_product('ID-DE-LA-PERSONNE', 'ID-DU-PRODUIT', true);   --
 **Un vendeur ne voit plus ses produits en ligne :** son abonnement a expiré (section 12). Ils reviennent dès qu'il paie.
 
 **Retirer la marketplace du site :** `features.marketplace` à `false` dans `src/constants/features.ts`, puis redéployer. Les données restent en base.
+
+## 14. L'administration
+
+**Mise en ligne du Prompt 24 :** appliquer d'abord la migration `20261225090000_administration_complete.sql` à la production, après une sauvegarde (`docs/BACKUP_RESTORE.md`), puis fusionner.
+
+**Fermer une fonction tout de suite** (abus, panne chez un prestataire) : **Administration > Réglages** : dons, boutiques, commentaires, messagerie. L'effet est visible en trente secondes au plus, sans redéploiement.
+
+**Rétablir un produit ou une boutique suspendus :** **Administration > Produits** ou **Boutiques**.
+
+**Savoir qui a fait quoi :** **Administration > Journal**, par action, par adresse de la personne et par date.
+
+**Noter un remboursement :** faites-le d'abord chez SasPay, puis **Administration > Finances > Paiements** (ou **Anomalies**) avec la référence donnée par le prestataire.
+
+**« Confirmez avec votre mot de passe » revient sans cesse :** la confirmation vaut dix minutes et pour le seul navigateur où elle a été faite. Après plusieurs essais ratés, attendre quinze minutes.

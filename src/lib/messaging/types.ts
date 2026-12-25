@@ -79,4 +79,4 @@ export type OwnKey = { keyId: string; publicKey: string; vault: Vault; confirmed
  * Pourquoi un envoi ou une ouverture est refusé. `gone` : la personne n'est plus joignable ;
  * `noKey` : elle n'a pas encore activé sa messagerie.
  */
-export type MessagingRefusal = "muted" | "blocked" | "gone" | "noKey" | "self" | "other";
+export type MessagingRefusal = "muted" | "blocked" | "gone" | "noKey" | "self" | "closed" | "other";
