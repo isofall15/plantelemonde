@@ -51,6 +51,13 @@ export const appServer = {
 
 const contentAdmin = "**/admin-content.spec.ts";
 
+/** Les trois tailles d'écran, que les essais de droite à gauche reprennent sans les exclusions. */
+export const screens = [
+  { name: "mobile", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
+  { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true } },
+  { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+];
+
 export default defineConfig({
   testDir: "tests/e2e",
   // Les tests RTL demandent un autre build : voir playwright.rtl.config.ts.
@@ -72,11 +79,7 @@ export default defineConfig({
     launchOptions: { args: ["--host-resolver-rules=MAP tile.openstreetmap.org ~NOTFOUND"] },
   },
   projects: [
-    ...[
-      { name: "mobile", use: { ...devices["Pixel 5"], viewport: { width: 375, height: 812 } } },
-      { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 }, hasTouch: true } },
-      { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    ].map((project) => ({ ...project, testIgnore: ["**/rtl/**", contentAdmin] })),
+    ...screens.map((project) => ({ ...project, testIgnore: ["**/rtl/**", contentAdmin] })),
     // Ce que l'administration publie ou retire se voit sur les pages publiques : ces essais passent
     // après tous les autres, pour ne rien changer sous leurs yeux.
     {
