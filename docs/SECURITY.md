@@ -575,7 +575,9 @@ Seul le serveur écrit, avec la clé de service.
 
 **Public par nature :** le nom, l'adresse, la ville, le numéro de téléphone et la description d'une boutique ouverte. Le formulaire le dit avant l'envoi.
 
-**Pas fait :** à la fermeture d'une boutique, le fichier de son logo reste dans le stockage, sans être affiché, jusqu'à la suppression du compte. Le texte des pages légales sur les boutiques a été accepté par le porteur de projet le 2026-12-25 ; il reste provisoire, sans relecture juridique.
+À la fermeture d'une boutique, le fichier de son logo est effacé du bucket public, comme les photos de ses produits ; une correction arrivée pendant la fermeture n'en repose pas un. Une boutique suspendue par la modération ne se ferme pas, et garde le sien. Une boutique fermée avant le 2026-12-25 garde son fichier jusqu'à la suppression du compte.
+
+**Pas fait :** la relecture juridique du texte des pages légales sur les boutiques. Le porteur de projet l'a accepté le 2026-12-25 ; il reste provisoire.
 
 ## 23. Produits et contact du vendeur (Prompt 23)
 

@@ -13,6 +13,8 @@ import { PATCH as updateRoute } from "@/app/api/shops/[id]/route";
 import { GET as stateRoute, POST as payRoute } from "@/app/api/shops/[id]/subscription/route";
 import { POST as createRoute } from "@/app/api/shops/route";
 import { POST as webhookRoute } from "@/app/api/webhooks/saspay/route";
+import { processLogo } from "@/lib/images/process";
+import { storeLogo } from "@/services/shops/logo";
 
 import { anonClient, cleanup, closePool, createActor, insertPlantation, sql, type Actor } from "../db/helpers/db";
 import { sessionOf, type Cookie } from "../db/helpers/session";
@@ -358,6 +360,48 @@ describe("fermer une boutique", () => {
     expect((await close(seller, id)).status).toBe(404);
     expect((await pay(seller, id)).status).toBe(403);
     expect(await actions(id)).toContain("shop.closed");
+  });
+
+  /** Une boutique neuve, avec son logo déposé par la vraie route. */
+  async function withLogo() {
+    const seller = await person();
+    const answer = await create(seller, values(), await picture());
+    expect(answer.status).toBe(201);
+    const path = (await shopRow(answer.data.id)).logo_path!;
+    expect(await logos(seller.id)).toEqual([path]);
+    return { seller, id: answer.data.id, path };
+  }
+
+  it("efface le fichier de son logo, qui ne resservira pas", async () => {
+    const { seller, id, path } = await withLogo();
+
+    expect((await close(seller, id)).status).toBe(200);
+
+    expect((await shopRow(id)).logo_path).toBeNull();
+    expect(await logos(seller.id)).toEqual([]);
+    const file = await fetch(`${config.apiUrl}/storage/v1/object/public/shop-logos/${path}?apres=fermeture`);
+    expect(file.ok).toBe(false);
+  });
+
+  it("ne garde pas un logo arrivé pendant la fermeture", async () => {
+    const { seller, id } = await withLogo();
+    expect((await close(seller, id)).status).toBe(200);
+
+    // Une correction partie avant la fermeture, dont le logo arrive après.
+    await expect(storeLogo(seller.id, id, await processLogo(await picture()))).rejects.toMatchObject({ code: "NOT_FOUND" });
+
+    expect((await shopRow(id)).logo_path).toBeNull();
+    expect(await logos(seller.id)).toEqual([]);
+  });
+
+  it("laisse son logo à une boutique suspendue par la modération, qui ne se ferme pas", async () => {
+    const { seller, id, path } = await withLogo();
+    await sql("update public.shops set status = 'suspended', suspension_reason = 'moderation' where id = $1", [id]);
+
+    expect((await close(seller, id)).status).toBe(404);
+
+    expect((await shopRow(id)).logo_path).toBe(path);
+    expect(await logos(seller.id)).toEqual([path]);
   });
 });
 
