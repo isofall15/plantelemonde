@@ -28,8 +28,6 @@ export const staticPages = {
   "/politique-de-confidentialite": { title: "pages.privacy.title", description: "pages.privacy.description", sitemap: true },
   "/don": { title: "pages.donate.title", description: "pages.donate.description", sitemap: true },
   "/marketplace": { title: "pages.marketplace.title", description: "pages.marketplace.description", sitemap: true },
-  // Pages encore provisoires : elles rejoindront le plan du site avec leur vrai contenu.
-  "/boutique": { title: "pages.shop.title", description: "pages.shop.description", sitemap: false },
   "/mot-de-passe-oublie": { title: "pages.forgotPassword.title", description: "pages.forgotPassword.description", sitemap: false },
   // L'adresse de ces deux pages porte l'adresse e-mail de la personne.
   "/verification": { title: "pages.verification.title", description: "pages.verification.description", sitemap: false, index: false },
@@ -61,10 +59,21 @@ export const closedAreas = ["/dashboard", "/admin"] as const;
 
 /** Profils par fichier du plan du site : PostgREST ne rend pas plus de 1000 lignes à la fois. */
 export const SITEMAP_PROFILES_PER_FILE = 1000;
+// Boutiques et produits : un fichier en porte au plus autant de chacun.
+export const SITEMAP_CATALOGUE_PER_FILE = 1000;
+// Les actualités les plus récentes ; les plus anciennes restent atteintes par leurs pages numérotées.
+export const SITEMAP_ARTICLES = 1000;
 
 /** Image montrée quand une adresse du site est partagée. Une par langue : elle porte le slogan. */
 export const shareImage = { width: 1200, height: 630 } as const;
 export const shareImagePath = (locale: string): `/${string}` => `/images/partage-${locale === "en" ? "en" : "fr"}.jpg`;
 
+/** Les pages sans photo à montrer, dont l'image de partage est dessinée à la demande. */
+export const shareCardKinds = ["article", "shop"] as const;
+export type ShareCardKind = (typeof shareCardKinds)[number];
+
+export const shareCardPath = (kind: ShareCardKind, key: string, locale: string): `/${string}` =>
+  `/api/og/${kind}/${key}?lang=${locale}`;
+
 /** Code de langue attendu par Open Graph. */
-export const openGraphLocales: Record<string, string> = { fr: "fr_FR", en: "en_US", ar: "ar_AR" };
+export const openGraphLocales: Record<string, string> = { fr: "fr_FR", en: "en_US", es: "es_ES", pt: "pt_PT", ar: "ar_AR" };

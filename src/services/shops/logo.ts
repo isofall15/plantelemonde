@@ -60,7 +60,8 @@ export async function storeLogo(ownerId: string, shopId: string, image: Buffer):
     .neq("status", "closed")
     .select("id");
   const error = previous.error ?? written.error;
-  if (error || !written.data?.length) {
+  // Une liste vide : la boutique est fermée (ou n’est pas à cette personne), rien n’a été écrit.
+  if (error || written.data?.length === 0) {
     await removeLogo(path);
     throw error ? fromDatabase(error) : new AppError("NOT_FOUND", { message: "aucune boutique où poser ce logo" });
   }

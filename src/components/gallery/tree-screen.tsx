@@ -5,6 +5,7 @@ import { ClientMessages } from "@/components/layout/client-messages";
 import { TreeSocial } from "@/components/plantations/tree-social";
 import { Avatar } from "@/components/ui/avatar";
 import { MediaFrame } from "@/components/ui/media-frame";
+import { sheetImageSizes } from "@/constants/gallery";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
 import { photoVariants } from "@/lib/gallery/images";
@@ -37,7 +38,7 @@ export async function TreeScreen({ tree }: { tree: GalleryCard }) {
             <MediaFrame
               src={tree.photo.medium.src}
               variants={photoVariants(tree.photo)}
-              sizes="(min-width: 768px) 672px, 100vw"
+              sizes={sheetImageSizes}
               alt={gallery("photo", { tree: tree.tree, place })}
               ratio="4/3"
               width={tree.photo.width}

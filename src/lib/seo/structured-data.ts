@@ -2,6 +2,7 @@
 
 import { CONTACT, SITE_NAME, SOCIAL_LINKS } from "@/constants/site";
 import type { Locale } from "@/i18n/locales";
+import { truncateText } from "@/lib/gallery/text";
 
 import { assetUrl, pageUrl, siteOrigin } from "./urls";
 
@@ -36,6 +37,35 @@ export function websiteData(locale: Locale) {
     url: pageUrl(locale, "/"),
     inLanguage: locale,
     publisher: { "@id": organizationId() },
+  };
+}
+
+type ArticleContext = {
+  url: string;
+  headline: string;
+  description: string;
+  /** Date et heure de publication, telles que la base les donne. */
+  publishedAt: string;
+  image: string;
+  locale: Locale;
+};
+
+/** Une actualité : écrite et publiée par PlanteleMonde. */
+export function articleData({ url, headline, description, publishedAt, image, locale }: ArticleContext) {
+  const publisher = { "@type": "Organization", "@id": organizationId(), name: SITE_NAME, url: siteOrigin() };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    // Au-delà de 110 caractères, les moteurs ignorent le titre.
+    headline: truncateText(headline, 110),
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: publishedAt,
+    inLanguage: locale,
+    image: [image],
+    author: publisher,
+    publisher: { ...publisher, logo: { "@type": "ImageObject", url: assetUrl("/icons/icon-512.png") } },
   };
 }
 

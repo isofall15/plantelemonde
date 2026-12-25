@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 import base, { appServer, screens } from "./playwright.config";
 
 // Tests de l'écriture de droite à gauche (`npm run test:e2e:rtl`).
-// L'arabe n'est pas validé : il n'est activé que dans le build lancé ici.
+// es, pt et ar sont des brouillons non relus : ils ne sont activés que dans le build lancé ici.
 const port = 3101;
 const baseURL = `http://localhost:${port}`;
 
@@ -21,7 +21,7 @@ export default defineConfig({
     env: {
       ...appServer.env,
       NEXT_PUBLIC_SITE_URL: baseURL,
-      NEXT_PUBLIC_I18N_PREVIEW_AR: "1",
+      NEXT_PUBLIC_I18N_PREVIEW_DRAFTS: "1",
     },
   },
 });

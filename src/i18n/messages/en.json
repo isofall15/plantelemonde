@@ -200,7 +200,7 @@
       "dashboard": "My space",
       "logOut": "Log me out",
       "logOutFailed": "No connection: you are still logged in. Try again.",
-      "unsent": "Some trees or messages have not been sent yet. They will be lost if you sign out.",
+      "unsent": "Some trees or messages have not been sent yet. They will be lost if you log out.",
       "leave": "Log out anyway",
       "stay": "Stay logged in"
     }
@@ -631,10 +631,6 @@
       "title": "Marketplace",
       "description": "Nature and sustainable farming products, offered by PlanteleMonde shops."
     },
-    "shop": {
-      "title": "Shop",
-      "description": "PlanteleMonde partner shops."
-    },
     "login": {
       "title": "Log in",
       "description": "Log in to your PlanteleMonde account."
@@ -767,7 +763,7 @@
     },
     "submit": "Donate {amount}",
     "submitEmpty": "Donate",
-    "secure": "Payment happens on SasPay's secure page. PlanteleMonde never sees your card or your code.",
+    "secure": "Payment happens on SasPay’s secure page. PlanteleMonde never sees your card or your code.",
     "closed": "Online donations are opening soon.",
     "closedText": "To help us right now, give us a call.",
     "call": "Call",
@@ -810,7 +806,7 @@
       "amount": "Amount",
       "donor": "Donor",
       "reference": "Reference",
-      "thanks": "Thank you for your donation. Together, let us reforest the world.",
+      "thanks": "Thank you for your donation. Together, let’s reforest the world.",
       "print": "Print",
       "description": "The receipt for your donation to PlanteleMonde."
     }
@@ -1830,7 +1826,7 @@
         "export": "Exports"
       },
       "actions": {
-        "admin_login": "Team member signed in",
+        "admin_login": "Team member logged in",
         "admin_access_denied": "Administration access refused",
         "admin_confirm_identity": "Password confirmed",
         "profile_update": "Profile edited",
@@ -2029,7 +2025,7 @@
       "marketSellers": "Shops and products are published by their sellers, who are responsible for what they offer and for the information they display.",
       "marketSales": "PlanteleMonde does not sell these products. The site takes no payment between buyer and seller and arranges neither orders nor delivery: the sale is settled directly between them.",
       "marketSubscription": "A shop is visible while its subscription is paid: {price} per month per shop, paid in advance on SasPay, with no automatic charge. Closing a shop does not refund the month already paid.",
-      "marketModeration": "Our team may suspend a shop or remove a product. To report a product, sign in and use “Report this product” on its page, or write to us.",
+      "marketModeration": "Our team may suspend a shop or remove a product. To report a product, log in and use “Report this product” on its page, or write to us.",
       "reportTitle": "Report content",
       "reportText": "To have a photo or a text removed, write to us.",
       "creditsTitle": "Credits",
@@ -2045,7 +2041,7 @@
         "social": "Your exchanges: your comments, your reactions, your encrypted private messages and the keys that protect them, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse.",
-        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay's page: we do not keep it.",
+        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay’s page: we do not keep it.",
         "shops": "Your shops and products: what you type (name, address, city, country, phone, description, logo, price, category, photos, WhatsApp number) and your subscription payments (amount, date, payment method). The hidden information in your images is erased."
       },
       "publicTitle": "What is public",
@@ -2140,6 +2136,7 @@
     }
   },
   "seo": {
+    "shareShop": "Shop",
     "homeTitle": "Together, let’s reforest the world",
     "imageAlt": "PlanteleMonde: together, let’s reforest the world",
     "galleryPageDescription": "Photos of the trees planted with PlanteleMonde, page {page}.",
@@ -2266,7 +2263,7 @@
       "slow": "Too many messages. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "daily": "You have reached today’s limit. Try again tomorrow.",
       "newLimit": "You have started many conversations today. Try again tomorrow.",
-      "login": "Sign in again, then retry.",
+      "login": "Log in again, then retry.",
       "muted": "Your messaging is paused after several reports.",
       "blocked": "You cannot write to this person.",
       "gone": "This person can no longer be reached.",
@@ -2280,8 +2277,8 @@
       "button": "Send a message",
       "title": "Write to {name}",
       "close": "Close",
-      "loginPrompt": "Sign in to write.",
-      "login": "Sign in",
+      "loginPrompt": "Log in to write.",
+      "login": "Log in",
       "setup": "Open my messages",
       "encrypted": "End-to-end encrypted: no one but you and {name} can read it."
     },

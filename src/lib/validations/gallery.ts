@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { galleryLimits } from "@/constants/gallery";
-import { locales, previewLocales } from "@/i18n/locales";
+import { allLocales } from "@/i18n/locales";
 import { sanitizeText } from "@/lib/security/sanitize";
 
 import { mapFilterFields } from "./map";
@@ -28,7 +28,7 @@ export const galleryQuerySchema = z.strictObject({
   sort: z.enum(["new", "old"]).optional(),
   planter: z.uuid().optional(),
   cursor: cursor.optional(),
-  locale: z.enum([...locales, ...previewLocales]),
+  locale: z.enum(allLocales),
 });
 
 export type GalleryQuery = z.output<typeof galleryQuerySchema>;

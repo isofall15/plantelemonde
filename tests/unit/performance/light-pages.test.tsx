@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { StatisticsSkeleton } from "@/components/statistics/statistics-skeleton";
-import { cardImageSizes } from "@/constants/gallery";
+import { cardImageSizes, sheetImageSizes } from "@/constants/gallery";
+import { productImageSizes, productSheetImageSizes } from "@/constants/products";
 import { Link } from "@/i18n/navigation";
 import { headerRules } from "@/lib/security/headers";
 
@@ -30,8 +31,8 @@ vi.mock("next-intl/navigation", () => ({
 }));
 
 /** La largeur que le navigateur cherche, en pixels du fichier, pour un téléphone donné. */
-const wanted = (screenWidth: number, density: number) => {
-  const last = cardImageSizes.split(", ").at(-1)!;
+const wanted = (screenWidth: number, density: number, sizes: string = cardImageSizes) => {
+  const last = sizes.split(", ").at(-1)!;
   const size = last.endsWith("vw") ? (screenWidth * Number.parseFloat(last)) / 100 : Number.parseFloat(last);
   return size * density;
 };
@@ -60,6 +61,17 @@ describe("photos de la galerie sur téléphone", () => {
     [412, 2.625],
   ])("écran de %d px, densité %d : la petite version (480 px) suffit", (width, density) => {
     expect(wanted(width, density)).toBeLessThanOrEqual(480);
+  });
+});
+
+describe("photos des produits et des fiches sur téléphone", () => {
+  it.each([
+    ["grille des produits", productImageSizes],
+    ["fiche d’un produit", productSheetImageSizes],
+    ["fiche d’un arbre", sheetImageSizes],
+  ])("%s : la petite version (480 px) suffit", (_name, sizes) => {
+    expect(sizes).toEqual(expect.any(String));
+    expect(wanted(412, 2.625, sizes)).toBeLessThanOrEqual(480);
   });
 });
 

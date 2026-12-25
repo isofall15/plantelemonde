@@ -62,4 +62,8 @@ export type ProductSort = (typeof productSorts)[number];
 export const CATEGORY_COUNT = 16;
 
 /** La grille : une colonne sur téléphone, puis deux, trois et quatre. */
-export const productImageSizes = "(min-width: 80rem) 18rem, (min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 92vw";
+// Sur téléphone, la largeur annoncée est plus petite que l'image, comme pour la galerie
+// (`cardImageSizes`) : le navigateur prend la photo de 480 px au lieu de celle de 960 px.
+export const productImageSizes = "(min-width: 80rem) 18rem, (min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 150px";
+/** Les photos de la fiche d'un produit. */
+export const productSheetImageSizes = "(min-width: 48rem) 36rem, 150px";

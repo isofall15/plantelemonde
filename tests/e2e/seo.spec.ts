@@ -134,6 +134,8 @@ test.describe("plan du site et robots.txt", () => {
     const sitemaps = [...text.matchAll(/^Sitemap: (.+)$/gm)].map((match) => match[1]!.trim());
     expect(sitemaps).toContain(`${baseURL}/sitemap.xml`);
     expect(sitemaps).toContain(`${baseURL}/profils/sitemap/0.xml`);
+    expect(sitemaps).toContain(`${baseURL}/catalogue/sitemap/0.xml`);
+    expect(text).toContain("Allow: /api/og/");
     for (const url of sitemaps) {
       const file = await request.get(url);
       expect(file.status(), url).toBe(200);
@@ -155,6 +157,17 @@ test.describe("plan du site et robots.txt", () => {
 
     for (const url of urls) expect((await request.get(url, { maxRedirects: 0 })).status(), url).toBe(200);
   });
+});
+
+test.describe("liste des boutiques", () => {
+  for (const [from, to] of [["/fr/boutique", "/fr/marketplace"], ["/en/shop", "/en/marketplace"]] as const) {
+    test(`${from} renvoie pour de bon vers ${to}`, async ({ request, baseURL }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(308);
+      expect(new URL(response.headers().location ?? "", baseURL).pathname).toBe(to);
+    });
+  }
 });
 
 test.describe("données structurées", () => {

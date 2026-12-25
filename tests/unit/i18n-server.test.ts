@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ClientMessages } from "@/components/layout/client-messages";
 import fr from "@/i18n/messages/fr.json";
+import { previewLocales } from "@/i18n/locales";
 import { initLocale, layoutLocale } from "@/i18n/server";
 
 const setRequestLocale = vi.hoisted(() => vi.fn());
@@ -10,6 +11,7 @@ const setRequestLocale = vi.hoisted(() => vi.fn());
 vi.mock("next-intl/server", () => ({
   setRequestLocale,
   getMessages: async () => fr,
+  getRequestConfig: (config: unknown) => config,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -28,7 +30,8 @@ describe("initLocale", () => {
     expect(setRequestLocale).toHaveBeenCalledWith(locale);
   });
 
-  it.each(["de", "ar", "FR", ""])("refuse %j par une page introuvable", async (locale) => {
+  // Les brouillons non publiés sont refusés comme une langue inconnue.
+  it.each(["de", ...previewLocales, "FR", ""])("refuse %j par une page introuvable", async (locale) => {
     await expect(initLocale(Promise.resolve({ locale }))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(setRequestLocale).not.toHaveBeenCalled();
   });
@@ -59,5 +62,29 @@ describe("ClientMessages", () => {
     }>;
 
     expect(element.props.messages).toEqual({ a11y: fr.a11y });
+  });
+});
+
+// Une traduction en préparation peut être en retard d'une clé : la page ne doit pas montrer son nom.
+describe("messages d'une langue en préparation", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.doUnmock("@/i18n/messages/ar.json");
+    vi.resetModules();
+  });
+
+  it("prennent en français ce qui leur manque", async () => {
+    vi.stubEnv("NEXT_PUBLIC_I18N_PREVIEW_DRAFTS", "1");
+    vi.resetModules();
+    vi.doMock("@/i18n/messages/ar.json", () => ({ default: { about: { title: "من نحن" } } }));
+    const request = (await import("@/i18n/request")).default as unknown as (args: {
+      requestLocale: Promise<string>;
+    }) => Promise<{ locale: string; messages: typeof fr }>;
+
+    const served = await request({ requestLocale: Promise.resolve("ar") });
+
+    expect(served.locale).toBe("ar");
+    expect(served.messages.about.title).toBe("من نحن");
+    expect(served.messages.home).toEqual(fr.home);
   });
 });

@@ -15,6 +15,7 @@ import {
   referencesIn,
 } from "../../../scripts/build-sw.mjs";
 import { colors } from "@/constants/color-pairs";
+import { locales } from "@/i18n/locales";
 import { localizedPath } from "@/lib/auth/private-paths";
 import { contentSecurityPolicy, headerRules, serviceWorkerCsp } from "@/lib/security/headers";
 
@@ -128,7 +129,7 @@ describe("liste installée d'avance", () => {
   it("vise les adresses localisées des deux pages", () => {
     expect(offlinePages.map((page) => page.url)).toEqual(
       (["/hors-ligne", "/hors-ligne/planter"] as const).flatMap((path) =>
-        (["fr", "en"] as const).map((locale) => localizedPath(path, locale)),
+        locales.map((locale) => localizedPath(path, locale)),
       ),
     );
   });

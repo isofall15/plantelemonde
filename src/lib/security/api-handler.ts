@@ -60,6 +60,11 @@ export type ApiResult = {
    * Le navigateur, lui, redemande à chaque fois. Sans effet hors d'un GET public.
    */
   sharedCache?: { seconds: number; staleSeconds: number };
+  /**
+   * Une réponse qui n'est pas du JSON (une image), rendue telle quelle. Tous les contrôles
+   * précédents se sont appliqués ; `data`, `status` et les réglages de cache sont alors ignorés.
+   */
+  response?: Response;
 };
 
 type ApiOptions<K, S extends Schemas, F> = {
@@ -248,7 +253,13 @@ export function createWithApi<R extends Record<string, ApiPolicy>>(registry: R) 
           });
         }
 
-        // 8. Réponse. Une lecture publique gardée en cache porte l'empreinte de ses données : si le
+        // 8. Réponse. Une image porte ses propres en-têtes ; il ne lui manque que l'identifiant.
+        if (result.response) {
+          result.response.headers.set("X-Request-Id", requestId);
+          return result.response;
+        }
+
+        // Une lecture publique gardée en cache porte l'empreinte de ses données : si le
         // navigateur les a déjà, rien n'est renvoyé.
         const cache = cacheHeaders(result, policy, method);
         const status = result.status ?? 200;

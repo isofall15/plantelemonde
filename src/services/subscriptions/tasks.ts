@@ -29,14 +29,14 @@ export type Reminder = {
 
 const texts = {
   fr: {
-    subject: (shop: string) => `Votre boutique « ${shop} » : abonnement à renouveler`,
+    subject: (shop: string) => `Votre boutique «\u00a0${shop}\u00a0»\u00a0: abonnement à renouveler`,
     lines: (d: { shop: string; date: string; price: string; link: string }) => [
       "Bonjour,",
       "",
-      `L’abonnement de votre boutique « ${d.shop} » se termine le ${d.date}.`,
+      `L’abonnement de votre boutique «\u00a0${d.shop}\u00a0» se termine le ${d.date}.`,
       "Sans renouvellement, la boutique ne sera plus visible. Rien n’est effacé, et rien n’est prélevé automatiquement.",
       "",
-      `Renouveler pour un mois (${d.price}) :`,
+      `Renouveler pour un mois (${d.price})\u00a0:`,
       d.link,
       "",
       "Ensemble, reboisons le monde 🌍",
@@ -53,7 +53,7 @@ const texts = {
       `Renew for one month (${d.price}):`,
       d.link,
       "",
-      "Together, let us reforest the world 🌍",
+      "Together, let’s reforest the world 🌍",
     ],
   },
 } as const;

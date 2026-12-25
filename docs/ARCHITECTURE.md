@@ -222,4 +222,20 @@ Règles d'usage :
 - **Nouvelle page :** ranger le dossier sous son nom français, puis déclarer ses URL dans `pathnames`. Un test échoue si un dossier public n'y figure pas.
 - **Îlot client qui traduit :** l'envelopper dans `ClientMessages` avec la liste de ses espaces de noms. Le layout racine n'envoie aucun message au navigateur.
 - **Clé de traduction :** espace de noms écrit en toutes lettres dans `getTranslations("…")` ou `useTranslations("…")`, sans quoi `check:i18n` ne peut pas suivre son usage.
-- **Nouvelle langue :** ajouter son fichier de messages et ses URL dans `pathnames`, l'essayer d'abord dans `previewLocales`, puis la passer dans `locales` et dans `completeLocales` (`scripts/check-i18n.mjs`) une fois relue.
+- **Publier un brouillon relu (es, pt, ar) :** l'ajouter à `releasedDrafts` (`src/i18n/locales.ts`). Rien d'autre n'est à changer (D-135).
+- **Nouvelle langue :** ajouter son code à `draftLocales`, son fichier de messages complet, son manifeste `public/manifest.<code>.json`, ses trois textes dans `critical-messages.json` et son code Open Graph (`src/constants/seo.ts`), puis la publier comme ci-dessus.
+
+## 7. Référencement et partage
+
+| Quoi | Où |
+|---|---|
+| Titres, descriptions, canonical, hreflang, Open Graph | `src/lib/seo/metadata.ts` ; réglages dans `src/constants/seo.ts` |
+| Données structurées (`Organization`, `Article`, `Product` + `Offer`, `Person`, `BreadcrumbList`) | `src/lib/seo/structured-data.ts`, `src/lib/products/`, `src/lib/gallery/` |
+| Plan du site : pages et actualités, `/profils/sitemap/<n>.xml`, `/catalogue/sitemap/<n>.xml` | `src/services/seo/sitemap.ts` |
+| Image de partage des pages sans photo (PNG dessiné à la demande, gardé un jour) | `GET /api/og/<article\|shop>/<clé>` : `src/services/seo/share-card.ts`, `src/lib/seo/share-card.tsx` |
+
+Une page privée, d’administration ou personnelle porte `noindex` et ne figure dans aucun plan du site (D-137).
+
+## 8. Surveillance
+
+Journaux structurés d’une ligne (`src/lib/security/logger.ts`, secrets masqués) lus dans Vercel > Logs ; contrôle quotidien du site en ligne par `.github/workflows/monitoring.yml`, en lecture seule. Voir `docs/RELEASE_CHECKLIST.md`, section 8.

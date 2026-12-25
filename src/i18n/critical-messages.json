@@ -8,5 +8,20 @@
     "title": "Something went wrong",
     "description": "Check your connection, then try again.",
     "retry": "Try again"
+  },
+  "es": {
+    "title": "Algo no ha funcionado",
+    "description": "Compruebe su conexión y vuelva a intentarlo.",
+    "retry": "Reintentar"
+  },
+  "pt": {
+    "title": "Algo não funcionou",
+    "description": "Verifique a sua ligação e tente novamente.",
+    "retry": "Tentar novamente"
+  },
+  "ar": {
+    "title": "حدث خلل ما",
+    "description": "تحقق من اتصالك ثم أعد المحاولة.",
+    "retry": "أعد المحاولة"
   }
 }

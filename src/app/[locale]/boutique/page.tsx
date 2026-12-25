@@ -1,7 +1,13 @@
-import { definePlaceholderPage } from "@/components/layout/placeholder-page";
+import { notFound } from "next/navigation";
 
-// Page d'attente : les boutiques sont construites au Prompt 22.
-const { Page, generateMetadata } = definePlaceholderPage("shop");
+import { features } from "@/constants/features";
+import { permanentRedirect } from "@/i18n/navigation";
+import { initLocale } from "@/i18n/server";
 
-export { generateMetadata };
-export default Page;
+// Il n'y a pas d'annuaire des boutiques : les produits de toutes les boutiques sont dans la
+// marketplace, et chaque boutique a sa page, /boutique/[id].
+export default async function ShopIndexPage({ params }: PageProps<"/[locale]/boutique">) {
+  const locale = await initLocale(params);
+  if (!features.marketplace) notFound();
+  permanentRedirect({ href: "/marketplace", locale });
+}

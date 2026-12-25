@@ -18,16 +18,18 @@ export type PageSeo = {
   description: string;
   /** Une image propre à la page. Sans elle, l'image de partage du site. */
   image?: string;
+  /** Sa taille, quand elle est connue : les réseaux l'affichent alors dès le premier partage. */
+  imageSize?: { width: number; height: number };
   type?: "website" | "profile";
 };
 
 export async function pageMetadata(locale: Locale, page: PageSeo): Promise<Metadata> {
-  const { href, title, description, image, type = "website" } = page;
+  const { href, title, description, image, imageSize, type = "website" } = page;
   const t = await getTranslations({ locale, namespace: "seo" });
   const url = pageUrl(locale, href);
   const heading = typeof title === "string" ? title : title.absolute;
   const images = image
-    ? [{ url: image, alt: heading }]
+    ? [{ url: image, alt: heading, ...imageSize }]
     : [{ url: assetUrl(shareImagePath(locale)), alt: t("imageAlt"), ...shareImage }];
 
   return {
