@@ -74,6 +74,7 @@ Dans *Project Settings > Environment Variables*, chaque valeur pour **un seul** 
 - [ ] Tâche planifiée : *Settings > Cron Jobs* montre `/api/cron/subscriptions`, tous les jours à 8 h UTC (`vercel.json`) ; le dernier passage a réussi.
 - [x] Protéger `main` et `development` : fusion par demande de fusion, CI verte exigée, ni poussée forcée ni suppression. Posé le 2026-12-26 : règle « Protection de main » (*Settings > Rules*), trois contrôles de la CI exigés, aucune approbation, aucune exception. Un contrôle exigé porte le nom exact de la tâche : un nom inconnu bloque toute fusion.
 - [ ] Dépôt repassé en privé (à partir du 1er janvier 2027), secrets de sauvegarde posés (`docs/BACKUP_RESTORE.md`, 2). La sauvegarde ne part pas tant que le dépôt est public. **Sur GitHub gratuit, la règle de protection cesse alors d’agir** : prendre GitHub Pro, ou s’en remettre à la discipline (`CLAUDE.md`, 12).
+- [ ] Offre Vercel à décider : Pro couvre l’usage commercial et permet une seconde personne (`docs/RUNBOOK.md`, 1).
 
 ## 6. La publication
 
