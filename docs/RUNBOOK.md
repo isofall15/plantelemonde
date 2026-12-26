@@ -6,12 +6,12 @@ Public : plantelemonde@gmail.com, +221 77 133 14 82.
 
 | Rôle | Responsable | Ce qu'il décide et fait |
 |---|---|---|
-| Responsable du site (superadministrateur) | *à nommer* | Publication, rôles, suspensions d'administrateurs, restauration d'une sauvegarde, dépenses |
-| Responsable technique | *à nommer* | Vercel, Supabase, Cloudflare, Resend, domaine, sauvegardes, journaux |
-| Modération (au moins deux personnes) | *à nommer* | File des déclarations, retrait des publications frauduleuses, réponse aux planteurs |
-| Messages de contact | *à nommer* | Lecture de `contact_messages`, réponse sous quelques jours |
+| Responsable du site (superadministrateur) | Ismaila FALL | Publication, rôles, suspensions d'administrateurs, restauration d'une sauvegarde, dépenses |
+| Responsable technique | Ismaila FALL | Vercel, Supabase, Cloudflare, Resend, domaine, sauvegardes, journaux |
+| Modération (au moins deux personnes) | Ismaila FALL, Ibrahima FALL | File des déclarations, retrait des publications frauduleuses, réponse aux planteurs |
+| Messages de contact | Ismaila FALL | Lecture de `contact_messages`, réponse sous quelques jours |
 
-Les accès (Vercel, Supabase, GitHub, registraire, Cloudflare, Resend) sont à **deux personnes au moins**, avec la double authentification, et leurs codes de secours dans un gestionnaire de mots de passe.
+Les accès (Vercel, Supabase, GitHub, registraire, Cloudflare, Resend) sont à **deux personnes au moins**, avec la double authentification, et leurs codes de secours dans un gestionnaire de mots de passe. Seconde personne : **Ibrahima FALL** ; au 26 décembre 2026, ses accès restent à ouvrir. Chez Vercel, une seconde personne demande l’offre Pro, et le nom de domaine y est rattaché.
 
 ## 2. Par où commencer
 
