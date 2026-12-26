@@ -4,12 +4,12 @@ Rien n’est publié tant que tous les contrôles ne sont pas verts, et rien n�
 
 ## 1. État au 25 décembre 2026
 
-- Vercel publie **`development`** sur www.plantelemonde.com, relié au projet Supabase de production, avec Turnstile et Resend réels. **Fusionner dans `development`, c’est donc publier.**
-- La branche `main` n’existe pas encore sur GitHub (section 6).
+- Vercel publie **`main`** sur www.plantelemonde.com, relié au projet Supabase de production, avec Turnstile et Resend réels. **Fusionner dans `development` ne publie plus** : on publie par une demande de fusion de `development` vers `main`.
+- La version complète (Prompt 25) a été publiée le 25 décembre à 23 h 30 UTC (PR 42, `6921ea4`).
 - Il n’y a pas de projet Supabase de préproduction : les aperçus Vercel gardent des valeurs factices. La « préproduction » est donc le build de production joué en local et en CI (`npm run test:e2e`), tant que le second projet n’est pas créé.
 - Les migrations jusqu’à `20261225090000` sont appliquées en production. La version 2026-12-25 n’en ajoute aucune.
 - Premier superadministrateur : créé le 2026-12-22.
-- Suite de fumée : 8 essais sur 8 réussis sur le build de production local, parcours complet compris, et 8 sur 8 en lecture seule sur www.plantelemonde.com, version en ligne avant cette publication.
+- Suite de fumée : 8 essais sur 8 réussis sur le build de production local, parcours complet compris, et 8 sur 8 en lecture seule sur www.plantelemonde.com après la publication.
 
 Cible, quand un projet de préproduction existera :
 
@@ -77,14 +77,16 @@ Dans *Project Settings > Environment Variables*, chaque valeur pour **un seul** 
 
 ## 6. La publication
 
-1. [ ] **Créer `main` sur GitHub** depuis l’état de `development` qui précède la version (bouton *Branches > New branch*), **puis** *Vercel > Settings > Environments > Production > Branch Tracking* : `main`. On ne pousse rien sur `main` depuis un ordinateur.
-2. [ ] `npm run verify`, `npm run test:e2e` et `npm run test:e2e:rtl` verts sur la branche de travail.
-3. [ ] Demande de fusion vers `development` : CI verte, relecture, fusion (avec `main` créée, elle ne publie plus).
-4. [ ] Préproduction : suite de fumée (section 7), essai à la main sur un téléphone (inscription avec une vraie adresse, plantation, validation, compteur).
-5. [ ] Demande de fusion de `development` vers `main`. **Accord explicite exigé.**
-6. [ ] Juste avant la fusion : sauvegarde de la production, puis `npx supabase db push --remote=<ref de production>` si la version porte des migrations.
-7. [ ] Fusion : Vercel publie.
-8. [ ] Suite de fumée **en lecture seule** sur la production (section 7), sans créer de données.
+Les cases disent où en est la publication du 25 décembre 2026. L’étape 1 est faite une fois pour toutes ; les étapes 2 à 8 recommencent à chaque publication.
+
+1. [x] **Créer `main` sur GitHub** depuis l’état de `development` qui précède la version (bouton *Branches > New branch*), **puis** *Vercel > Settings > Environments > Production > Branch Tracking* : `main`. On ne pousse rien sur `main` depuis un ordinateur. Vercel refuse ce réglage tant que la branche n’a aucun déploiement : d’abord *Deployments* > menu **⋯** > *Create Deployment* > `main`.
+2. [x] `npm run verify`, `npm run test:e2e` et `npm run test:e2e:rtl` verts sur la branche de travail.
+3. [x] Demande de fusion vers `development` : CI verte, relecture, fusion (avec `main` créée, elle ne publie plus).
+4. [ ] Préproduction : suite de fumée (section 7), essai à la main sur un téléphone (inscription avec une vraie adresse, plantation, validation, compteur). *Le 25 décembre : fumée jouée sur le build de production local ; l’essai sur téléphone reste à faire.*
+5. [x] Demande de fusion de `development` vers `main`. **Accord explicite exigé.**
+6. [x] Juste avant la fusion : sauvegarde de la production, puis `npx supabase db push --remote=<ref de production>` si la version porte des migrations.
+7. [x] Fusion : Vercel publie.
+8. [x] Suite de fumée **en lecture seule** sur la production (section 7), sans créer de données.
 9. [ ] Essai réel d’une restauration de la sauvegarde de production dans un projet neuf, consigné dans `docs/BACKUP_RESTORE.md`.
 
 ## 7. La suite de fumée
