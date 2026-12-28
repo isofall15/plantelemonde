@@ -1024,3 +1024,13 @@ Format : date, contexte, décision, justification, source.
 - **Constat (mesuré en « 3G lente ») :** les fiches d’un arbre et d’un produit, la boutique et le marketplace demandaient la photo de 960 px sur un téléphone (LCP 8,6 s sur les fiches), alors que la galerie s’en tient à 480 px (D-085). Sur les pages courtes, le feuillage décoratif, chargé après la feuille de style, devenait le plus grand élément, une à deux secondes après le texte.
 - **Décision :** même règle que la galerie pour ces pages ; le feuillage est écrit en `data:` dans `globals.css`, identique à `public/images/decor/feuillage.svg` (vérifié par un essai), et n’est plus installé d’avance par le Service Worker.
 - **Contrepartie :** sur un écran dense, ces photos sont un peu moins nettes ; la feuille de style grossit d’environ 400 octets compressés.
+
+## D-140 — Statistiques de visite : un compteur à soi, sans cookie
+
+- **Date :** 2026-12-28
+- **Demande :** voir la fréquentation du site dans l’administration.
+- **Décision :** le site compte lui-même ses pages publiques. Une table `visit_counts` ne garde que des totaux par jour (pages vues, visites, visiteurs, provenance, pays, type d’appareil) ; aucune adresse IP, aucun identifiant, aucune ligne par visiteur. La page « Visites » (`/admin/frequentation`) est réservée aux administrateurs.
+- **Comment :** le navigateur envoie à `POST /api/visits` le chemin, deux oui/non (première page de la visite, première visite du jour) et le nom du site d’origine. Le serveur ne retient que des noms de listes fermées (`src/constants/visits.ts`) : les fiches d’un même genre sont réunies. La visite se retient dans `sessionStorage`, le jour dans `localStorage`. Espace personnel, administration, robots, `Do Not Track` et `Global Privacy Control` ne sont pas comptés.
+- **Ce qui change par rapport à D-072 :** le site mesure désormais son audience. Toujours ni cookie non essentiel ni bandeau ; la politique de confidentialité le décrit, dans les cinq langues.
+- **Écarté :** Google Analytics (cookies, bandeau, données chez un tiers, script lourd) ; Vercel Web Analytics (les chiffres restent chez Vercel, pas dans l’administration du site).
+- **Limites :** les chiffres sont des ordres de grandeur. Un visiteur est un appareil par jour ; un envoi peut être imité (limité à 600 par 10 minutes et par adresse) ; les liens ouverts depuis une application (WhatsApp, SMS) arrivent sans origine et comptent comme « direct ».

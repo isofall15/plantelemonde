@@ -8,6 +8,7 @@ import { Header } from "@/components/layout/header";
 import { NoScriptStyles } from "@/components/layout/no-script-styles";
 import { PwaShell } from "@/components/layout/pwa-shell";
 import { SkipLink } from "@/components/layout/skip-link";
+import { VisitBeacon } from "@/components/layout/visit-beacon";
 import { colors } from "@/constants/color-pairs";
 import { SHELL_MESSAGES } from "@/constants/offline";
 import { openGraphLocales, shareImage, shareImagePath } from "@/constants/seo";
@@ -79,6 +80,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
               <Footer />
             </ClientMessages>
             <BottomNav />
+            <VisitBeacon />
           </div>
         </NextIntlClientProvider>
       </body>

@@ -1,4 +1,5 @@
 import {
+  ChartColumn,
   Flag,
   Images,
   LayoutDashboard,
@@ -32,6 +33,7 @@ const sections = [
   { id: "accounts", href: "/admin/utilisateurs", icon: Users, admin: true },
   { id: "content", href: "/admin/contenus", icon: Newspaper, admin: true },
   { id: "finances", href: "/admin/finances", icon: Wallet, admin: true },
+  { id: "visits", href: "/admin/frequentation", icon: ChartColumn, admin: true },
   { id: "journal", href: "/admin/journal", icon: ScrollText, admin: true },
   { id: "settings", href: "/admin/parametres", icon: Settings, admin: true },
 ] as const;

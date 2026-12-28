@@ -1216,6 +1216,7 @@
       "products": "Products",
       "content": "Content",
       "finances": "Finance",
+      "visits": "Visits",
       "journal": "Audit log",
       "settings": "Settings"
     },
@@ -1921,6 +1922,67 @@
       "dailyHint": "Between {min} and {max}.",
       "save": "Save",
       "saved": "Setting saved."
+    },
+    "visits": {
+      "title": "Site visits",
+      "description": "How many people visit the site, which pages, and where they come from.",
+      "periodLabel": "Period",
+      "period": "{days} days",
+      "visitors": "Visitors",
+      "visits": "Visits",
+      "views": "Page views",
+      "empty": "No visits counted for this period.",
+      "daily": "Visitors per day",
+      "dailyChart": "Number of visitors per day",
+      "day": "Day",
+      "note": "Counted without cookies or IP addresses: only totals are kept. A visitor is a device counted once a day.",
+      "pages": {
+        "title": "Most viewed pages",
+        "home": "Home",
+        "plant": "Plant a tree",
+        "map": "Map",
+        "gallery": "Gallery",
+        "tree": "Tree page",
+        "statistics": "Statistics",
+        "about": "About",
+        "news": "News",
+        "article": "News article",
+        "partners": "Partners",
+        "contact": "Contact",
+        "donate": "Donate",
+        "marketplace": "Marketplace",
+        "product": "Product page",
+        "shop": "Shop",
+        "profile": "Planter profile",
+        "signup": "Sign up",
+        "login": "Log in",
+        "legal": "Legal notice",
+        "privacy": "Privacy"
+      },
+      "sources": {
+        "title": "Where visits come from",
+        "direct": "Direct or app (WhatsApp, SMS…)",
+        "google": "Google",
+        "bing": "Bing",
+        "search": "Other search engine",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp (web)",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "linkedin": "LinkedIn",
+        "other": "Other site"
+      },
+      "countries": {
+        "title": "Countries",
+        "unknown": "Unknown country"
+      },
+      "devices": {
+        "title": "Devices",
+        "phone": "Phone or tablet",
+        "computer": "Computer"
+      }
     }
   },
   "marketplace": {
@@ -2049,7 +2111,7 @@
       "publicShopsText": "An open shop shows everyone its name, address, city, country, phone number, description and logo. A product on sale shows its name, price, category, description, photos, city, country and the WhatsApp number given by the seller.",
       "publicContactText": "Clicks on the WhatsApp button are counted per product, with nothing that says who clicked. When you write to a seller through the chat, each of you sees the other’s name and photo, messages are encrypted like any other, and we keep which product or shop you are talking about. The Call and WhatsApp buttons take you off the site: what follows happens with your phone operator or on WhatsApp.",
       "cookiesTitle": "Cookies and phone memory",
-      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, your messages waiting to be sent and the key that opens your messages, kept on your phone. There is no advertising and no audience tracking.",
+      "cookiesText": "The site only uses what it needs: your login, the language and data saver mode you choose, and your drafts, your messages waiting to be sent and the key that opens your messages, kept on your phone. There is no advertising. The site counts its own visits, without cookies, without keeping your IP address and without any outside service: only daily totals are kept (page views, country, device type, origin). To count you only once a day, the date of your visit is stored on your device. If your browser asks not to be tracked, nothing is counted.",
       "servicesTitle": "The services that help us",
       "services": {
         "vercel": "Vercel: hosting of the site.",

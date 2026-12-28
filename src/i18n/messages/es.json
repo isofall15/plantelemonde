@@ -1216,6 +1216,7 @@
       "products": "Productos",
       "content": "Contenidos",
       "finances": "Finanzas",
+      "visits": "Visitas",
       "journal": "Registro",
       "settings": "Ajustes"
     },
@@ -1921,6 +1922,67 @@
       "dailyHint": "Entre {min} y {max}.",
       "save": "Guardar",
       "saved": "Ajuste guardado."
+    },
+    "visits": {
+      "title": "Visitas del sitio",
+      "description": "Cuántas personas visitan el sitio, qué páginas y de dónde vienen.",
+      "periodLabel": "Periodo",
+      "period": "{days} días",
+      "visitors": "Visitantes",
+      "visits": "Visitas",
+      "views": "Páginas vistas",
+      "empty": "No hay visitas contadas en este periodo.",
+      "daily": "Visitantes por día",
+      "dailyChart": "Número de visitantes por día",
+      "day": "Día",
+      "note": "Recuento sin cookies ni direcciones IP: solo se guardan totales. Un visitante es un aparato contado una vez al día.",
+      "pages": {
+        "title": "Páginas más vistas",
+        "home": "Inicio",
+        "plant": "Plantar un árbol",
+        "map": "Mapa",
+        "gallery": "Galería",
+        "tree": "Ficha de un árbol",
+        "statistics": "Estadísticas",
+        "about": "Quiénes somos",
+        "news": "Actualidad",
+        "article": "Una noticia",
+        "partners": "Socios",
+        "contact": "Contacto",
+        "donate": "Donar",
+        "marketplace": "Marketplace",
+        "product": "Ficha de un producto",
+        "shop": "Tienda",
+        "profile": "Perfil de un plantador",
+        "signup": "Registro",
+        "login": "Conexión",
+        "legal": "Aviso legal",
+        "privacy": "Privacidad"
+      },
+      "sources": {
+        "title": "De dónde vienen las visitas",
+        "direct": "Directo o aplicación (WhatsApp, SMS…)",
+        "google": "Google",
+        "bing": "Bing",
+        "search": "Otro buscador",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp (web)",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "linkedin": "LinkedIn",
+        "other": "Otro sitio"
+      },
+      "countries": {
+        "title": "Países",
+        "unknown": "País desconocido"
+      },
+      "devices": {
+        "title": "Aparatos",
+        "phone": "Teléfono o tableta",
+        "computer": "Ordenador"
+      }
     }
   },
   "marketplace": {
@@ -2049,7 +2111,7 @@
       "publicShopsText": "Una tienda abierta muestra a todos su nombre, su dirección, su ciudad, su país, su teléfono, su descripción y su logotipo. Un producto en venta muestra su nombre, su precio, su categoría, su descripción, sus fotos, su ciudad, su país y el número de WhatsApp dado por el vendedor.",
       "publicContactText": "Los clics en el botón de WhatsApp se cuentan por producto, sin nada que diga quién ha hecho clic. Cuando escribe a un vendedor por el chat, cada uno ve el nombre y la foto del otro, los mensajes se cifran como los demás y guardamos de qué producto o tienda habla. Los botones Llamar y WhatsApp le sacan del sitio: lo que sigue ocurre con su operador o en WhatsApp.",
       "cookiesTitle": "Cookies y memoria del teléfono",
-      "cookiesText": "El sitio solo usa lo que necesita: la conexión a su cuenta, el idioma y el modo de ahorro de datos que elija, y sus borradores, sus mensajes pendientes de envío y la clave que abre sus mensajes, guardados en su teléfono. No hay publicidad ni medición de audiencia.",
+      "cookiesText": "El sitio solo usa lo que necesita: la conexión a su cuenta, el idioma y el modo de ahorro de datos que elija, y sus borradores, sus mensajes pendientes de envío y la clave que abre sus mensajes, guardados en su teléfono. No hay publicidad. El sitio cuenta él mismo sus visitas, sin cookies, sin guardar su dirección IP y sin servicios externos: solo conserva totales por día (páginas vistas, país, tipo de aparato, procedencia). Para contarle una sola vez al día, la fecha de su visita se anota en su aparato. Si su navegador pide que no le sigan, no se cuenta nada.",
       "servicesTitle": "Los servicios que nos ayudan",
       "services": {
         "vercel": "Vercel: alojamiento del sitio.",
