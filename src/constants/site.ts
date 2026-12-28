@@ -37,5 +37,5 @@ export const PEOPLE = [
 
 // Date de la dernière mise à jour des pages légales.
 export const LEGAL_UPDATED = "2026-12-25";
-/** La politique de confidentialité, avec les boutiques et les produits. */
-export const PRIVACY_UPDATED = "2026-12-25";
+/** La politique de confidentialité, avec le comptage des visites. */
+export const PRIVACY_UPDATED = "2026-12-28";

@@ -93,6 +93,7 @@ export const routing = defineRouting({
     "/admin/contenus/pages": { fr: "/admin/contenus/pages", en: "/admin/content/pages" },
     "/admin/contenus/categories": { fr: "/admin/contenus/categories", en: "/admin/content/categories" },
     "/admin/finances": "/admin/finances",
+    "/admin/frequentation": { fr: "/admin/frequentation", en: "/admin/traffic" },
     "/admin/journal": { fr: "/admin/journal", en: "/admin/audit-log" },
     "/admin/parametres": { fr: "/admin/parametres", en: "/admin/settings" },
     "/admin/utilisateurs": { fr: "/admin/utilisateurs", en: "/admin/users" },

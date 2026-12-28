@@ -1152,7 +1152,14 @@ function adminToolCases(): Case[] {
     );
   };
 
-  type Table = "articles" | "team_members" | "page_sections" | "refunds" | "app_settings" | "admin_confirmations";
+  type Table =
+    | "articles"
+    | "team_members"
+    | "page_sections"
+    | "refunds"
+    | "app_settings"
+    | "admin_confirmations"
+    | "visit_counts";
 
   /** Les quatre opérations : `readers` lisent, personne n'écrit. */
   function tableCases(
@@ -1230,6 +1237,16 @@ function adminToolCases(): Case[] {
       { amount_minor: 1 },
     ),
     ...tableCases("app_settings", "key", () => "comments.open", setting, nobody, () => ({ key: "shops.open", value: false }), { value: false }),
+    // Totaux de visite : le serveur seul les lit, après avoir vérifié le rôle.
+    ...tableCases(
+      "visit_counts",
+      "key",
+      () => "matrice",
+      () => sql("insert into public.visit_counts (day, metric, key, total) values ('1999-01-01', 'view', 'matrice', 1) on conflict do nothing"),
+      nobody,
+      () => ({ day: "1999-01-02", metric: "view", key: "matrice", total: 1 }),
+      { total: 99 },
+    ),
     ...tableCases("admin_confirmations", "session_id", () => session, confirmation, nobody, () => ({ user_id: owner.id, session_id: "99999999-2222-4333-8444-555555555555" }), { confirmed_at: "2030-01-01T00:00:00Z" }),
   ];
 }
@@ -1762,6 +1779,7 @@ afterAll(async () => {
   await sql("delete from public.continents where code = 'ZX'");
   await sql("delete from public.countries where code = 'ZY'");
   await sql("delete from public.tree_types where slug = 'matrix-test'");
+  await sql("delete from public.visit_counts where key = 'matrice'");
   await sql("delete from public.rate_limits where key like 'matrice:%'");
   await sql("delete from public.partners where name = 'matrice-partenaire'");
   await sql("delete from public.contact_messages where email = 'matrice-contact@plantelemonde.test'");

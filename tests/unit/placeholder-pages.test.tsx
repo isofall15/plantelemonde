@@ -153,6 +153,7 @@ describe("pages provisoires", () => {
       "/admin/contenus/pages",
       "/admin/contenus/categories",
       "/admin/finances",
+      "/admin/frequentation",
       "/admin/journal",
       "/admin/parametres",
       // Les actualités publiées par l'administration.

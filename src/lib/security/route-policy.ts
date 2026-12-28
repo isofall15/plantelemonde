@@ -79,6 +79,10 @@ export const apiRoutes = {
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
 
+  // Une page vue, signalée par le navigateur (D-140). La limite, par adresse IP, est large : elle est
+  // partagée par les abonnés d'un même opérateur mobile.
+  "POST /api/visits": { auth: "public", rateLimit: { max: 3000, windowSeconds: 600 } },
+
   // Les images montrées quand un lien est partagé : dessinées à partir de ce que la page publique
   // dit déjà. Les réseaux sociaux les lisent sans compte, puis les gardent.
   "GET /api/og/[kind]/[key]": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
@@ -273,6 +277,7 @@ export const privateAreas = {
   "/admin/utilisateurs": { auth: "user", roles: adminRoles },
   "/admin/contenus": { auth: "user", roles: adminRoles },
   "/admin/finances": { auth: "user", roles: adminRoles },
+  "/admin/frequentation": { auth: "user", roles: adminRoles },
   "/admin/journal": { auth: "user", roles: adminRoles },
   "/admin/parametres": { auth: "user", roles: adminRoles },
   "/admin": { auth: "user", roles: staffRoles },

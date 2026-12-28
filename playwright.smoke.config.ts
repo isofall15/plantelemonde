@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     ...devices["Pixel 5"],
     baseURL,
+    // « bot » : la surveillance quotidienne n'entre pas dans les statistiques de visite.
+    userAgent: `${devices["Pixel 5"].userAgent} PlanteleMonde-monitoring-bot`,
     trace: "retain-on-failure",
     serviceWorkers: "block",
   },
