@@ -1,12 +1,19 @@
 // À appeler dans le navigateur après une déconnexion : sur un téléphone partagé, la personne
 // suivante ne doit rien retrouver. Le choix de la langue (cookie) n'est pas touché.
 
+import { VISIT_SESSION_KEY } from "@/constants/visits";
+
 const OWN_PREFIX = "ptm";
 
 export async function clearLocalData(): Promise<void> {
   // Chaque étape est indépendante : un stockage refusé par le navigateur n'empêche pas les autres.
   const steps: (() => unknown)[] = [
-    () => window.sessionStorage.clear(),
+    () => {
+      // La visite en cours reste la même visite : son repère ne dit rien de la personne.
+      const visit = window.sessionStorage.getItem(VISIT_SESSION_KEY);
+      window.sessionStorage.clear();
+      if (visit) window.sessionStorage.setItem(VISIT_SESSION_KEY, visit);
+    },
     () => {
       for (const key of Object.keys(window.localStorage)) {
         if (key.startsWith(OWN_PREFIX)) window.localStorage.removeItem(key);

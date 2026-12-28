@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { VisitsScreen } from "@/components/admin/visits-screen";
 import { VisitBeacon } from "@/components/layout/visit-beacon";
+import { clearLocalData } from "@/lib/auth/local-data";
 import { sendVisit } from "@/lib/visits/beacon";
 import type { VisitStatistics } from "@/services/admin/visits";
 
@@ -49,8 +50,17 @@ describe("le signalement d'une page vue", () => {
     ]);
   });
 
+  // La déconnexion recharge la page d'accueil : le même téléphone ne doit pas être compté deux fois.
+  it("après une déconnexion, ne recompte ni la visite ni la personne", async () => {
+    sendVisit("/fr");
+    await clearLocalData();
+    sendVisit("/fr");
+
+    expect(sent()[1]).toMatchObject({ visit: false, visitor: false });
+  });
+
   it("recompte la personne le lendemain", () => {
-    localStorage.setItem("ptm-visit-day", "2000-01-01");
+    localStorage.setItem("visit:day", "2000-01-01");
     sendVisit("/fr");
     expect(sent()[0]).toMatchObject({ visitor: true, from: "" });
   });
