@@ -1042,3 +1042,12 @@ Format : date, contexte, décision, justification, source.
 - **Décision :** `count_visit` efface, au début d’une visite, les compteurs de plus de sept jours (la plus longue fenêtre que `check_rate_limit` accepte) et, après une heure, ceux de `POST /api/visits`. Un blocage en cours est gardé. La politique de confidentialité le dit.
 - **Écarté :** la tâche planifiée de Vercel, qui ne tourne que si `CRON_SECRET` est réglé ; `pg_cron`, une extension de plus pour trois lignes.
 - **Limite :** sans aucune visite, rien n’est effacé. Une ligne effacée à l’instant exact où sa clé revient vaut un refus isolé, non enregistré.
+
+## D-142 — Le podium des trois meilleurs planteurs
+
+- **Date :** 2026-12-28
+- **Demande :** sur la page des statistiques, un podium inspiré d’une image (trois cylindres, couronnes de laurier), aux couleurs de la charte, avec la photo de chacun à la place des chiffres sur les marches, le prénom, le nom et le nombre d’arbres, à jour tout seul.
+- **Décision :** le podium reprend `featured_planters` (les comptes actifs qui ont des arbres approuvés) : rien de nouveau n’est publié, la politique de confidentialité annonce déjà ces données, et la base de production ne change pas. Les ex æquo partagent leur rang, leur médaille et la hauteur de leur marche ; entre eux, l’ordre est stable mais sans signification (identifiant). Les places sans planteur restent visibles, « libres ».
+- **Mise à jour :** la page est revalidée par les étiquettes `map` et `statistics`. Ouverte, elle relit `GET /api/statistics/podium` chaque minute et ne se redessine que si le classement a changé. Mesuré en local : un nouveau premier apparaît sans recharger en 3 minutes environ, chaque cache servant une dernière fois l’ancienne version.
+- **Couleurs :** deux variantes, `silver` et `bronze`, pour ce seul usage. Tout est dessiné en CSS et en SVG : aucune image à charger, hors les photos de profil.
+- **Écarté :** un départage par ancienneté, qui demandait une migration de la base ; à décider si beaucoup de planteurs restent à égalité.

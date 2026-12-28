@@ -9,12 +9,14 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
+import type { PodiumPlanter } from "@/lib/statistics/podium";
 import { formatNumber } from "@/lib/utils/format";
 import type { StatisticsView } from "@/services/statistics/read";
 
 import { AnimatedCounter } from "./animated-counter";
 import { BarList, type BarItem } from "./bar-list";
 import { Evolution } from "./evolution";
+import { Podium } from "./podium";
 import { StatCard } from "./stat-card";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -37,7 +39,9 @@ function ApprovedOnly() {
   );
 }
 
-function Figures({ statistics, live }: { statistics: StatisticsView; live: boolean }) {
+type FiguresProps = { statistics: StatisticsView; podium: PodiumPlanter[] | null; live: boolean };
+
+function Figures({ statistics, podium, live }: FiguresProps) {
   const t = useTranslations("stats");
   const locale = useLocale();
   const { summary } = statistics;
@@ -70,6 +74,8 @@ function Figures({ statistics, live }: { statistics: StatisticsView; live: boole
           <StatCard icon={Globe} value={formatNumber(summary.countries, locale)} label={t("countries", { count: summary.countries })} />
         </dl>
       </section>
+
+      {podium && <Podium planters={podium} live={live} />}
 
       <Section id="evolution" title={t("evolution.title")}>
         <Evolution series={statistics.series} />
@@ -142,12 +148,14 @@ function Nothing({ unavailable }: { unavailable: boolean }) {
 type StatisticsScreenProps = {
   /** `null` : les chiffres n'ont pas pu être lus. Ce n'est pas la même chose que zéro arbre. */
   statistics: StatisticsView | null;
-  /** Le compteur se tient à jour tant que la page est ouverte. */
+  /** Les trois premiers planteurs ; `null` : pas de podium. */
+  podium?: PodiumPlanter[] | null;
+  /** Le compteur et le podium se tiennent à jour tant que la page est ouverte. */
   live?: boolean;
 };
 
 /** La page des statistiques officielles. */
-export function StatisticsScreen({ statistics, live = false }: StatisticsScreenProps) {
+export function StatisticsScreen({ statistics, podium = null, live = false }: StatisticsScreenProps) {
   const pages = useTranslations("pages");
 
   return (
@@ -162,7 +170,7 @@ export function StatisticsScreen({ statistics, live = false }: StatisticsScreenP
           <h1 className="text-h1">{pages("statistics.title")}</h1>
         </div>
         {statistics && statistics.summary.trees > 0 ? (
-          <Figures statistics={statistics} live={live} />
+          <Figures statistics={statistics} podium={podium} live={live} />
         ) : (
           <Nothing unavailable={statistics === null} />
         )}

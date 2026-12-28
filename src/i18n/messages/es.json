@@ -538,6 +538,16 @@
       "title": "Por especie",
       "rest": "Otras especies"
     },
+    "podium": {
+      "title": "El podio de los plantadores",
+      "subtitle": "Las tres personas con más árboles aprobados.",
+      "place": "Puesto",
+      "trees": "{count, plural, one {{total} árbol} other {{total} árboles}}",
+      "free": "Puesto libre",
+      "freeHint": "Le está esperando",
+      "anonymous": "Plantador",
+      "join": "Plante un árbol"
+    },
     "ranking": {
       "title": "Árboles por país",
       "description": "Clasificación de los países según el número de árboles plantados y verificados.",

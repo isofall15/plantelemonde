@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { StatisticsScreen } from "@/components/statistics/statistics-screen";
+import { podiumFixture } from "@/components/ui/styleguide/podium-fixture";
 import { statisticsFixture } from "@/components/ui/styleguide/statistics-fixture";
 import { initLocale } from "@/i18n/server";
 import { isStyleguideEnabled } from "@/lib/utils/styleguide";
@@ -16,5 +17,5 @@ export default async function StatisticsPreviewPage({ params }: PageProps<"/[loc
   if (!isStyleguideEnabled(process.env)) notFound();
   await initLocale(params);
 
-  return <StatisticsScreen statistics={statisticsFixture} />;
+  return <StatisticsScreen statistics={statisticsFixture} podium={podiumFixture} />;
 }

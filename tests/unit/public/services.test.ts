@@ -49,7 +49,7 @@ vi.mock("@/services/auth/limits", () => ({ assertHuman: human }));
 
 const { getPartners, PARTNERS_REVALIDATE_SECONDS } = await import("@/services/partners/read");
 const { getLatestPlantations, LATEST_PLANTATIONS } = await import("@/services/gallery/read");
-const { getFeaturedPlanters, FEATURED_PLANTERS } = await import("@/services/profile/public");
+const { getFeaturedPlanters, getPodium, FEATURED_PLANTERS } = await import("@/services/profile/public");
 const { sendContactMessage, contactEmailLimit } = await import("@/services/contact/send");
 const { getEmailProvider } = await import("@/lib/email");
 
@@ -170,9 +170,17 @@ describe("accueil", () => {
     expect(rpc).toHaveBeenCalledWith("featured_planters", { how_many: FEATURED_PLANTERS });
   });
 
+  it("demande au plus trois planteurs pour le podium", async () => {
+    rpc.mockResolvedValue({ data: [{ id, first_name: "Awa", last_name: "Diatta", avatar_path: null, trees: 3 }], error: null });
+
+    expect(await getPodium()).toEqual([{ id, name: "Awa Diatta", avatar: null, trees: 3 }]);
+    expect(rpc).toHaveBeenCalledWith("featured_planters", { how_many: 3 });
+  });
+
   it.each([
     ["les derniers arbres", () => getLatestPlantations("fr")],
     ["les planteurs", () => getFeaturedPlanters()],
+    ["le podium", () => getPodium()],
   ])("refuse une réponse illisible pour %s", async (_, read) => {
     rpc.mockResolvedValue({ data: [{ surprise: true }], error: null });
     await expect(read()).rejects.toMatchObject({ code: "INTERNAL" });

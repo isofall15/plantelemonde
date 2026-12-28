@@ -8,6 +8,7 @@ import * as StatisticsPage from "@/app/[locale]/statistiques/page";
 import StatisticsPreviewPage from "@/app/[locale]/styleguide/statistiques/page";
 import { CountriesScreen } from "@/components/statistics/countries-screen";
 import { StatisticsScreen } from "@/components/statistics/statistics-screen";
+import { podiumFixture } from "@/components/ui/styleguide/podium-fixture";
 import { statisticsFixture } from "@/components/ui/styleguide/statistics-fixture";
 import { rankingPageSchema } from "@/lib/validations/statistics";
 
@@ -16,8 +17,10 @@ import { seoFields } from "../helpers/seo";
 
 const getStatistics = vi.hoisted(() => vi.fn());
 const getCountryRanking = vi.hoisted(() => vi.fn());
+const getPodium = vi.hoisted(() => vi.fn());
 
 vi.mock("@/services/statistics/read", () => ({ getStatistics, getCountryRanking }));
+vi.mock("@/services/profile/public", () => ({ getPodium }));
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 vi.mock("next/navigation", () => ({
   // Lus au chargement par next-intl (src/i18n/pathname.ts, pour les adresses canoniques).
@@ -55,12 +58,13 @@ describe("/statistiques", () => {
 
   it.each(["fr", "en"] as const)("affiche les statistiques lues en %s, avec un compteur tenu à jour", async (locale) => {
     getStatistics.mockResolvedValue(statisticsFixture);
+    getPodium.mockResolvedValue(podiumFixture);
 
     const element = (await StatisticsPage.default(props(locale))) as ReactElement;
 
     expect(getStatistics).toHaveBeenCalledExactlyOnceWith(locale);
     expect(element.type).toBe(StatisticsScreen);
-    expect(element.props).toEqual({ statistics: statisticsFixture, live: true });
+    expect(element.props).toEqual({ statistics: statisticsFixture, podium: podiumFixture, live: true });
   });
 });
 
@@ -137,7 +141,7 @@ describe("aperçu avec des chiffres fixes", () => {
 
     const element = (await StatisticsPreviewPage(props("fr"))) as ReactElement;
 
-    expect(element.props).toEqual({ statistics: statisticsFixture });
+    expect(element.props).toEqual({ statistics: statisticsFixture, podium: podiumFixture });
     expect(getStatistics).not.toHaveBeenCalled();
   });
 });

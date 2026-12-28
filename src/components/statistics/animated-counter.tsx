@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { usePolledData } from "@/hooks/use-polled-data";
 import { DATA_SAVER_ATTRIBUTE } from "@/lib/utils/data-saver";
 import { formatNumber } from "@/lib/utils/format";
 
 const DURATION_MS = 1500;
-const REFRESH_MS = 60_000;
 
 /** D'où part la montée : un peu sous le chiffre réel, jamais de zéro. */
 const startOf = (value: number) => Math.max(Math.min(1, value), value - Math.ceil(value * 0.08));
@@ -63,23 +63,10 @@ export function AnimatedCounter({ value, locale, source }: AnimatedCounterProps)
     };
   }, [visible, target]);
 
-  useEffect(() => {
-    if (!source) return;
-    const refresh = async () => {
-      if (document.visibilityState !== "visible" || !navigator.onLine) return;
-      try {
-        const response = await fetch(source);
-        if (!response.ok) return;
-        const body = (await response.json()) as { data?: { trees?: unknown } };
-        const trees = body.data?.trees;
-        if (typeof trees === "number" && Number.isSafeInteger(trees) && trees >= 0) setTarget(trees);
-      } catch {
-        // Sans réseau, le dernier chiffre reçu reste affiché.
-      }
-    };
-    const timer = setInterval(refresh, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [source]);
+  usePolledData(source, (data) => {
+    const trees = (data as { trees?: unknown } | null | undefined)?.trees;
+    if (typeof trees === "number" && Number.isSafeInteger(trees) && trees >= 0) setTarget(trees);
+  });
 
   const final = formatNumber(target, locale);
   return (
