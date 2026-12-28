@@ -1,5 +1,5 @@
--- Statistiques de visite (docs/DECISIONS.md, D-140). Des totaux par jour, et rien d'autre : aucune
--- adresse IP, aucun identifiant, aucune ligne par visiteur. Le serveur seul écrit et lit.
+-- Statistiques de visite (docs/DECISIONS.md, D-140). Des totaux par jour : aucune adresse IP, aucun
+-- identifiant, aucune ligne par visiteur. Le serveur seul écrit et lit.
 
 create table if not exists public.visit_counts (
   day date not null,
@@ -30,6 +30,14 @@ language sql
 security definer
 set search_path = ''
 as $$
+  -- La limite de débit note une empreinte de l'adresse à chaque appel. Pour le compteur, elle
+  -- touche tous les visiteurs : les empreintes de plus d'une heure sont effacées au passage.
+  delete from public.rate_limits
+   where p_visit
+     and window_start < now() - interval '1 hour'
+     and key like 'POST /api/visits|%'
+     and (blocked_until is null or blocked_until < now());
+
   insert into public.visit_counts (day, metric, key, total)
   select (now() at time zone 'utc')::date, counted.metric, counted.key, 1
     from (

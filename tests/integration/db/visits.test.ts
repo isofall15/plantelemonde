@@ -64,6 +64,38 @@ describe("statistiques de visite", () => {
     expect(await summary(10)).toEqual({ days: [], shares: [] });
   });
 
+  it("efface les empreintes anti-abus du compteur après une heure, et elles seules", async () => {
+    // Des clés propres à cet essai : d'autres essais écrivent la même table.
+    const clean = () => sql("delete from public.rate_limits where key like '%essai-purge%'");
+    const entry = (route: string, name: string, age: string, blocked: string | null = null) =>
+      sql(
+        `insert into public.rate_limits (key, window_start, counter, blocked_until)
+         values ($1, now() - $2::interval, 1, now() + $3::interval)`,
+        [`POST /api/${route}|ip:essai-purge-${name}`, age, blocked],
+      );
+    const kept = async () =>
+      (await sql<{ key: string }>("select key from public.rate_limits where key like '%essai-purge%' order by key")).map(
+        (row) => row.key,
+      );
+
+    await clean();
+    await entry("visits", "vieille", "2 hours");
+    await entry("visits", "recente", "5 minutes");
+    await entry("visits", "bloquee", "2 hours", "1 hour");
+    await entry("autre", "vieille", "2 hours");
+
+    await count("home", false, false);
+    expect(await kept()).toHaveLength(4);
+
+    await count("home", true, false);
+    expect(await kept()).toEqual([
+      "POST /api/autre|ip:essai-purge-vieille",
+      "POST /api/visits|ip:essai-purge-bloquee",
+      "POST /api/visits|ip:essai-purge-recente",
+    ]);
+    await clean();
+  });
+
   it.each(["anon", "authenticated"])("%s ne peut ni compter, ni lire, ni résumer", async (role) => {
     const [rights] = await sql<Record<string, boolean>>(
       `select has_table_privilege($1, 'public.visit_counts', 'SELECT') as lit,
