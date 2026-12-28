@@ -53,6 +53,8 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 **Statistiques de visite (en ligne le 28 décembre 2026)** : page « Visites » dans l’administration (visiteurs, visites, pages vues, courbe, pages, provenance, pays, appareils), comptage sans cookie ni adresse IP (D-140). Les compteurs anti-abus, jusque-là jamais effacés, partent désormais après sept jours (D-141). La politique de confidentialité est mise à jour, **texte accepté par le porteur de projet**. Mise en ligne : sauvegarde de la production, migration `20261227100000_statistiques_de_visite.sql`, puis publication (pull requests 46 à 48). Une première demande de publication (47) a été retenue par un essai : la page rechargée après une déconnexion réécrivait la date de visite, et le téléphone était compté deux fois ; la déconnexion garde désormais ces repères (pull request 48). Vérifié en ligne (essais de fumée en lecture, une visite enregistrée) ; **le porteur de projet voit ses chiffres** dans l’administration.
 
+**Podium des planteurs (28 décembre 2026, `feature/podium-planteurs`)** : sur la page des statistiques, les trois premiers planteurs avec photo, nom et nombre d’arbres, à jour tout seul (D-142). Pas de migration. Le compteur d’arbres lit désormais aussi les réponses refusées. Attend la relecture du porteur de projet avant publication.
+
 ## Questions ouvertes
 
 À retirer d'ici une fois tranchées, et à consigner dans `docs/DECISIONS.md`.

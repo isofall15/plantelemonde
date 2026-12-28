@@ -12,6 +12,7 @@ import { AVATAR_BUCKET } from "@/constants/storage";
 import type { Locale } from "@/i18n/locales";
 import { fullName } from "@/lib/gallery/cards";
 import type { FeaturedPlanter, PublicProfile } from "@/lib/gallery/types";
+import { PODIUM_SIZE, type PodiumPlanter } from "@/lib/statistics/podium";
 import { AppError } from "@/lib/security/errors";
 import { createPublicSupabase } from "@/lib/supabase/public";
 import { countryName } from "@/lib/utils/format";
@@ -93,9 +94,9 @@ const featuredSchema = z.array(
   }),
 );
 
-async function readFeatured(): Promise<z.output<typeof featuredSchema>> {
+async function readFeatured(howMany: number): Promise<z.output<typeof featuredSchema>> {
   const { data, error } = await createPublicSupabase()
-    .rpc("featured_planters", { how_many: FEATURED_PLANTERS })
+    .rpc("featured_planters", { how_many: howMany })
     .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
   if (error) throw new AppError("INTERNAL", { cause: error });
   const result = featuredSchema.safeParse(data);
@@ -103,20 +104,32 @@ async function readFeatured(): Promise<z.output<typeof featuredSchema>> {
   return result.data;
 }
 
-const readCachedFeatured = unstable_cache(readFeatured, ["profile:featured"], {
+const readCachedFeatured = unstable_cache(() => readFeatured(FEATURED_PLANTERS), ["profile:featured"], {
   tags: [cacheTags.map],
   revalidate: GALLERY_REVALIDATE_SECONDS,
+});
+
+// Les mêmes étiquettes que la carte et les statistiques : une modération les revalide.
+const readCachedPodium = unstable_cache(() => readFeatured(PODIUM_SIZE), ["statistics:podium"], {
+  tags: [cacheTags.map, cacheTags.statistics],
+  revalidate: GALLERY_REVALIDATE_SECONDS,
+});
+
+const toPlanter = (row: z.output<typeof featuredSchema>[number]) => ({
+  id: row.id,
+  name: fullName(row.first_name, row.last_name),
+  avatar: avatarUrl(row.avatar_path),
+  trees: row.trees,
 });
 
 /** Les planteurs de l'accueil, ou `null` si la base était injoignable au build. */
 export async function getFeaturedPlanters(): Promise<FeaturedPlanter[] | null> {
   const rows = await orNullWhileBuilding(readCachedFeatured);
-  return (
-    rows?.map((row) => ({
-      id: row.id,
-      name: fullName(row.first_name, row.last_name),
-      avatar: avatarUrl(row.avatar_path),
-      trees: row.trees,
-    })) ?? null
-  );
+  return rows?.map(toPlanter) ?? null;
+}
+
+/** Les trois premiers planteurs, du premier au troisième, ou `null` si la base était injoignable au build. */
+export async function getPodium(): Promise<PodiumPlanter[] | null> {
+  const rows = await orNullWhileBuilding(readCachedPodium);
+  return rows?.map(toPlanter) ?? null;
 }

@@ -219,6 +219,16 @@ describe("relecture", () => {
     expect(shown(container)).toBe("10");
   });
 
+  // Un refus a un contenu : tant qu'il n'est pas lu, le navigateur garde la requête ouverte.
+  it("lit la réponse jusqu'au bout, même refusée", async () => {
+    const refused = new Response('{"error":{"code":"RATE_LIMITED"}}', { status: 429 });
+    fetchMock.mockResolvedValue(refused);
+    render(<AnimatedCounter value={10} locale="en" source={source} />);
+    await minute();
+
+    expect(refused.bodyUsed).toBe(true);
+  });
+
   it("arrête de demander quand le compteur disparaît", async () => {
     fetchMock.mockResolvedValue(answer(11));
     const { unmount } = render(<AnimatedCounter value={10} locale="en" source={source} />);

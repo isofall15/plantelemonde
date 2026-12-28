@@ -52,7 +52,9 @@ test.describe("la page publique", () => {
     await page.goto(preview, { waitUntil: "networkidle" });
 
     expect(requests.length).toBeGreaterThan(0);
-    expect(requests.filter((url) => /\/rest\/v1|supabase|:57321|plantations/i.test(url))).toEqual([]);
+    // Seules les photos de profil publiques viennent du stockage : le podium les montre.
+    const data = requests.filter((url) => !url.includes("/storage/v1/object/public/avatars/"));
+    expect(data.filter((url) => /\/rest\/v1|supabase|:57321|plantations/i.test(url))).toEqual([]);
   });
 
   for (const path of ["/fr/statistiques", "/en/statistics", "/fr/statistiques/pays/1", "/en/statistics/countries/1"]) {
@@ -84,6 +86,38 @@ test.describe("les chiffres clés", () => {
     const response = await request.post("/api/statistics/summary", { data: { trees: 1_000_000 } });
 
     expect(response.status()).toBe(405);
+  });
+});
+
+test.describe("le podium des planteurs", () => {
+  test("met le premier au milieu, sur la marche la plus haute, sans défaut d'accessibilité", async ({ page }) => {
+    await page.goto(preview);
+    const podium = page.getByRole("list", { name: stats.podium.title });
+    const places = podium.getByRole("listitem");
+    await expect(places).toHaveCount(3);
+    await expect(places.first()).toContainText("Aminata Diallo");
+    await podium.scrollIntoViewIfNeeded();
+
+    const [first, second, third] = await Promise.all(
+      [0, 1, 2].map(async (index) => (await places.nth(index).locator(".podium-block").boundingBox())!),
+    );
+    expect(second!.x).toBeLessThan(first!.x);
+    expect(first!.x).toBeLessThan(third!.x);
+    expect(first!.height).toBeGreaterThan(second!.height);
+    expect(second!.height).toBeGreaterThan(third!.height);
+    await expectSoundScreen(page);
+  });
+
+  test("est servi sans compte, gardé par le CDN, avec les seules données publiques", async ({ request }) => {
+    test.skip(!localSupabase(), "Supabase local requis : npm run db:start");
+
+    const response = await request.get("/api/statistics/podium");
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=300");
+    const { data } = (await response.json()) as { data: Record<string, unknown>[] };
+    expect(data.length).toBeLessThanOrEqual(3);
+    for (const planter of data) expect(Object.keys(planter).sort()).toEqual(["avatar", "id", "name", "trees"]);
   });
 });
 

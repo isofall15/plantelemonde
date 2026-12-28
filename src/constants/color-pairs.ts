@@ -30,6 +30,8 @@ export const derivedColors = {
   "accent-soft": "#FEF3DC",
   "error-soft": "#FDECEC",
   "success-soft": "#E9F5EE",
+  silver: "#BCCAC3",
+  bronze: "#C7864F",
 } as const;
 
 export const colors = { ...officialColors, ...derivedColors } as const;
@@ -51,6 +53,9 @@ export type ColorPair = {
 };
 
 export const colorPairs: readonly ColorPair[] = [
+  // Podium des planteurs
+  { foreground: "dark", background: "silver", kind: "text", usage: "Rang du deuxième sur le podium" },
+  { foreground: "dark", background: "bronze", kind: "text", usage: "Rang du troisième sur le podium" },
   // Texte courant
   { foreground: "dark", background: "background", kind: "text", usage: "Texte principal sur la page" },
   { foreground: "dark", background: "surface", kind: "text", usage: "Texte principal sur une carte" },
