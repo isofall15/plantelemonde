@@ -64,6 +64,10 @@ export type VisitPeriod = (typeof visitPeriods)[number];
 export const VISIT_RANKING_SIZE = 10;
 
 export const VISIT_ENDPOINT = "/api/visits";
-/** Mémoire du navigateur : une visite en cours, et le dernier jour compté sur cet appareil. */
-export const VISIT_SESSION_KEY = "ptm-visit";
-export const VISIT_DAY_KEY = "ptm-visit-day";
+/**
+ * Mémoire du navigateur : une visite en cours, et le dernier jour compté sur cet appareil.
+ * Sans le préfixe « ptm » : ces repères concernent le téléphone, la déconnexion ne les efface pas,
+ * sans quoi il serait compté une seconde fois.
+ */
+export const VISIT_SESSION_KEY = "visit:open";
+export const VISIT_DAY_KEY = "visit:day";
