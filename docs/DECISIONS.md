@@ -1033,7 +1033,7 @@ Format : date, contexte, décision, justification, source.
 - **Comment :** le navigateur envoie à `POST /api/visits` le chemin, deux oui/non (première page de la visite, première visite du jour) et le nom du site d’origine. Le serveur ne retient que des noms de listes fermées (`src/constants/visits.ts`) : les fiches d’un même genre sont réunies. La visite se retient dans `sessionStorage`, le jour dans `localStorage`. Espace personnel, administration, robots, `Do Not Track` et `Global Privacy Control` ne sont pas comptés.
 - **Ce qui change par rapport à D-072 :** le site mesure désormais son audience. Toujours ni cookie non essentiel ni bandeau ; la politique de confidentialité le décrit, dans les cinq langues.
 - **Écarté :** Google Analytics (cookies, bandeau, données chez un tiers, script lourd) ; Vercel Web Analytics (les chiffres restent chez Vercel, pas dans l’administration du site).
-- **Limites :** les chiffres sont des ordres de grandeur. Un visiteur est un appareil par jour ; un envoi peut être imité (limité à 600 par 10 minutes et par adresse) ; les liens ouverts depuis une application (WhatsApp, SMS) arrivent sans origine et comptent comme « direct ».
+- **Limites :** les chiffres sont des ordres de grandeur. Un visiteur est un appareil par jour ; un envoi peut être imité (limité à 3 000 par 10 minutes et par adresse : sur un réseau mobile, beaucoup de personnes partagent une adresse) ; les liens ouverts depuis une application (WhatsApp, SMS) arrivent sans origine et comptent comme « direct ».
 
 ## D-141 — Effacement des compteurs anti-abus
 

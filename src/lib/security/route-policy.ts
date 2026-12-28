@@ -81,7 +81,7 @@ export const apiRoutes = {
 
   // Une page vue, signalée par le navigateur (D-140). La limite, par adresse IP, est large : elle est
   // partagée par les abonnés d'un même opérateur mobile.
-  "POST /api/visits": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
+  "POST /api/visits": { auth: "public", rateLimit: { max: 3000, windowSeconds: 600 } },
 
   // Les images montrées quand un lien est partagé : dessinées à partir de ce que la page publique
   // dit déjà. Les réseaux sociaux les lisent sans compte, puis les gardent.

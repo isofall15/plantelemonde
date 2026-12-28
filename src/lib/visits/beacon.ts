@@ -41,5 +41,8 @@ export function sendVisit(pathname: string): void {
     keepalive: true,
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ path: pathname, visit, visitor, from: visit ? hostOf(document.referrer) : "" }),
-  }).catch(() => undefined);
+  })
+    // Un refus (429) a un contenu : tant qu'il n'est pas lu, le navigateur garde la requête ouverte.
+    .then((response) => response.arrayBuffer())
+    .catch(() => undefined);
 }

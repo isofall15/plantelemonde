@@ -83,6 +83,14 @@ describe("le signalement d'une page vue", () => {
     await Promise.resolve();
   });
 
+  // Une réponse refusée a un contenu : tant qu'il n'est pas lu, le navigateur garde la requête ouverte.
+  it("lit la réponse jusqu'au bout, même refusée", async () => {
+    const refused = new Response('{"error":{"code":"RATE_LIMITED"}}', { status: 429 });
+    request.mockResolvedValueOnce(refused);
+    sendVisit("/fr");
+    await vi.waitFor(() => expect(refused.bodyUsed).toBe(true));
+  });
+
   it("part à l'arrivée et à chaque changement de page", () => {
     const { rerender } = render(<VisitBeacon />);
     pathname.value = "/fr/galerie";
