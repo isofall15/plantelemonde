@@ -43,6 +43,8 @@ Elles n'existent que pour atteindre WCAG AA là où la couleur officielle ne suf
 | `accent-soft` | `#FEF3DC` | Fond d'avertissement | `dark` dessus : **13,50:1** |
 | `error-soft` | `#FDECEC` | Fond d'erreur | `error-text` dessus : **4,79:1** ; `dark` dessus : **13,02:1** |
 | `success-soft` | `#E9F5EE` | Fond de succès | `success-text` dessus : **6,01:1** ; `dark` dessus : **13,28:1** |
+| `silver` | `#BCCAC3` | Podium des planteurs seul : deuxième place (couronne, disque du rang) | `dark` dessus : **8,7:1** |
+| `bronze` | `#C7864F` | Podium des planteurs seul : troisième place | `dark` dessus : **4,9:1** |
 
 ### Paires autorisées
 

@@ -78,6 +78,8 @@ export const apiRoutes = {
 
   // Chiffres clés du compteur mondial, relus chaque minute par la page des statistiques.
   "GET /api/statistics/summary": { auth: "public", rateLimit: { max: 300, windowSeconds: 600 } },
+  // Relu chaque minute par la page ouverte : beaucoup de téléphones partagent une adresse.
+  "GET /api/statistics/podium": { auth: "public", rateLimit: { max: 600, windowSeconds: 600 } },
 
   // Une page vue, signalée par le navigateur (D-140). La limite, par adresse IP, est large : elle est
   // partagée par les abonnés d'un même opérateur mobile.

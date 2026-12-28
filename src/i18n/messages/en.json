@@ -538,6 +538,16 @@
       "title": "By species",
       "rest": "Other species"
     },
+    "podium": {
+      "title": "Planters’ podium",
+      "subtitle": "The three people with the most approved trees.",
+      "place": "Place",
+      "trees": "{count, plural, one {{total} tree} other {{total} trees}}",
+      "free": "Free spot",
+      "freeHint": "It is waiting for you",
+      "anonymous": "Planter",
+      "join": "Plant a tree"
+    },
     "ranking": {
       "title": "Trees by country",
       "description": "Countries ranked by the number of verified trees planted.",

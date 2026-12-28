@@ -538,6 +538,16 @@
       "title": "حسب النوع",
       "rest": "أنواع أخرى"
     },
+    "podium": {
+      "title": "منصة تتويج الغارسين",
+      "subtitle": "الأشخاص الثلاثة أصحاب أكبر عدد من الأشجار المعتمدة.",
+      "place": "المرتبة",
+      "trees": "{count, plural, zero {{total} شجرة} one {{total} شجرة} two {{total} شجرتان} few {{total} أشجار} many {{total} شجرة} other {{total} شجرة}}",
+      "free": "مكان شاغر",
+      "freeHint": "إنه في انتظارك",
+      "anonymous": "غارس",
+      "join": "اغرس شجرة"
+    },
     "ranking": {
       "title": "الأشجار حسب البلد",
       "description": "ترتيب البلدان حسب عدد الأشجار المغروسة والمتحقق منها.",
