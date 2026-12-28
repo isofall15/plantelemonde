@@ -205,3 +205,9 @@ La surveillance s'arrête d'elle-même après soixante jours sans aucun commit :
 - **Plan du site :** `/sitemap.xml` pour les pages, les actualités et les planteurs ; `/catalogue/sitemap/0.xml` pour les boutiques et les produits en ligne. `/robots.txt` cite les deux. Ils sont recalculés chaque heure : une boutique ou un produit suspendu en sort de lui-même.
 - **Image de partage :** `/api/og/article/<adresse de l'actualité>` ou `/api/og/shop/<identifiant>`. Un titre en écriture non latine reçoit l'image générale du site. Les réseaux sociaux gardent une image en mémoire plusieurs jours.
 - **Une page privée trouvée dans un moteur :** ne doit pas arriver. Noter son adresse, demander sa suppression dans la console du moteur, et corriger avant toute autre chose.
+
+## 17. La page « Visites » reste vide ou paraît fausse
+
+- **Vide après la mise en ligne :** vérifier que la migration `20261227100000_statistiques_de_visite.sql` est appliquée à la base de production, puis ouvrir une page publique et recharger **Administration > Visites**. Les visites d’avant la mise en ligne n’existent pas.
+- **Ses propres essais ne comptent pas :** un navigateur qui demande de ne pas être suivi, l’administration et l’espace personnel ne sont pas comptés. Une page rechargée compte une page vue, mais pas un nouveau visiteur le même jour.
+- **Chiffres gonflés d’un coup :** chercher `POST /api/visits` dans les journaux de Vercel. Les totaux d’un jour s’effacent dans l’éditeur SQL : `delete from public.visit_counts where day = 'AAAA-MM-JJ';`

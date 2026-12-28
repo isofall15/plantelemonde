@@ -1413,6 +1413,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"visit_counts": {
+                  Row: {
+                    "day": string,"key": string,"metric": string,"total": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"key": string,"metric": string,"total"?: number
+                  }
+                  Update: {
+                    "day"?: string,"key"?: string,"metric"?: string,"total"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -1555,6 +1569,9 @@ isOneToOne: false
                            },
 "conversation_view":
 { Args: { "p_conversation_id": string }; Returns: Json
+                           },
+"count_visit":
+{ Args: { "p_country": string,"p_device": string,"p_page": string,"p_source": string,"p_visit": boolean,"p_visitor": boolean }; Returns: undefined
                            },
 "count_whatsapp_click":
 { Args: { "p_product_id": string }; Returns: undefined
@@ -1705,6 +1722,9 @@ isOneToOne: false
                            },
 "user_id_by_email":
 { Args: { "p_email": string }; Returns: string
+                           },
+"visit_summary":
+{ Args: { "p_from": string,"p_limit": number }; Returns: Json
                            }
           }
           Enums: {

@@ -652,3 +652,15 @@ Audit du 25 décembre 2026, sur la branche `feature/24-final`, le Supabase local
 | Pas de préproduction ni de restauration à un instant donné | Offre gratuite de Supabase, un seul projet | Essais sur le build de production en local et en CI ; sauvegarde avant chaque migration |
 | Aucune sauvegarde automatique tant que le dépôt est public ; photos non sauvegardées | Choix temporaire (CI) ; le stockage n’est pas dans la sauvegarde de la base | Sauvegarde à la main ; copie mensuelle des photos (`docs/BACKUP_RESTORE.md`) |
 | Paiements réels non éprouvés | Compte marchand et clés Live pas encore en place | Essais avec un faux SasPay et en Sandbox ; montants et statuts revérifiés chez SasPay |
+
+## 26. Statistiques de visite (D-140)
+
+| Sujet | Règle | Vérifié par |
+|---|---|---|
+| Données gardées | Des totaux par jour : aucune adresse IP, aucun identifiant, aucune recherche, aucune ligne par visiteur | `tests/integration/db/visits.test.ts` |
+| Compteurs anti-abus | La limite de débit note des empreintes HMAC d’adresses (`rate_limits`). Effacés à la visite suivante : après une heure pour `POST /api/visits`, après sept jours pour tout le reste ; un blocage en cours est gardé (D-141) | `visits.test.ts` |
+| Qui écrit | `POST /api/visits`, public, corps validé strictement, limité à 3 000 appels par 10 minutes et par adresse ; la base n’est touchée que par `count_visit`, réservée au serveur | `tests/unit/visits/`, `visits.test.ts` |
+| Qui lit | La page `/admin/frequentation` : administrateurs actifs seulement, rôle revérifié dans la mise en page, la page et le service | `tests/unit/visits/services.test.ts`, `tests/e2e/visits.spec.ts` |
+| Refus du suivi | `Do Not Track` et `Global Privacy Control` : rien n’est envoyé | `tests/unit/visits/browser.test.tsx` |
+
+**Risque résiduel :** la route est publique, quelqu’un peut gonfler les chiffres dans la limite de débit. Ces chiffres n’ouvrent aucun droit et ne servent à aucun paiement. La table ne grossit que de quelques dizaines de lignes par jour : pas de purge.

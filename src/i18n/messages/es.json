@@ -1216,6 +1216,7 @@
       "products": "Productos",
       "content": "Contenidos",
       "finances": "Finanzas",
+      "visits": "Visitas",
       "journal": "Registro",
       "settings": "Ajustes"
     },
@@ -1921,6 +1922,67 @@
       "dailyHint": "Entre {min} y {max}.",
       "save": "Guardar",
       "saved": "Ajuste guardado."
+    },
+    "visits": {
+      "title": "Visitas del sitio",
+      "description": "Cuántas personas visitan el sitio, qué páginas y de dónde vienen.",
+      "periodLabel": "Periodo",
+      "period": "{days} días",
+      "visitors": "Visitantes",
+      "visits": "Visitas",
+      "views": "Páginas vistas",
+      "empty": "No hay visitas contadas en este periodo.",
+      "daily": "Visitantes por día",
+      "dailyChart": "Número de visitantes por día",
+      "day": "Día",
+      "note": "Recuento sin cookies ni direcciones IP: solo se guardan totales. Un visitante es un aparato contado una vez al día.",
+      "pages": {
+        "title": "Páginas más vistas",
+        "home": "Inicio",
+        "plant": "Plantar un árbol",
+        "map": "Mapa",
+        "gallery": "Galería",
+        "tree": "Ficha de un árbol",
+        "statistics": "Estadísticas",
+        "about": "Quiénes somos",
+        "news": "Actualidad",
+        "article": "Una noticia",
+        "partners": "Socios",
+        "contact": "Contacto",
+        "donate": "Donar",
+        "marketplace": "Marketplace",
+        "product": "Ficha de un producto",
+        "shop": "Tienda",
+        "profile": "Perfil de un plantador",
+        "signup": "Registro",
+        "login": "Conexión",
+        "legal": "Aviso legal",
+        "privacy": "Privacidad"
+      },
+      "sources": {
+        "title": "De dónde vienen las visitas",
+        "direct": "Directo o aplicación (WhatsApp, SMS…)",
+        "google": "Google",
+        "bing": "Bing",
+        "search": "Otro buscador",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp (web)",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "linkedin": "LinkedIn",
+        "other": "Otro sitio"
+      },
+      "countries": {
+        "title": "Países",
+        "unknown": "País desconocido"
+      },
+      "devices": {
+        "title": "Aparatos",
+        "phone": "Teléfono o tableta",
+        "computer": "Ordenador"
+      }
     }
   },
   "marketplace": {
@@ -2049,7 +2111,7 @@
       "publicShopsText": "Una tienda abierta muestra a todos su nombre, su dirección, su ciudad, su país, su teléfono, su descripción y su logotipo. Un producto en venta muestra su nombre, su precio, su categoría, su descripción, sus fotos, su ciudad, su país y el número de WhatsApp dado por el vendedor.",
       "publicContactText": "Los clics en el botón de WhatsApp se cuentan por producto, sin nada que diga quién ha hecho clic. Cuando escribe a un vendedor por el chat, cada uno ve el nombre y la foto del otro, los mensajes se cifran como los demás y guardamos de qué producto o tienda habla. Los botones Llamar y WhatsApp le sacan del sitio: lo que sigue ocurre con su operador o en WhatsApp.",
       "cookiesTitle": "Cookies y memoria del teléfono",
-      "cookiesText": "El sitio solo usa lo que necesita: la conexión a su cuenta, el idioma y el modo de ahorro de datos que elija, y sus borradores, sus mensajes pendientes de envío y la clave que abre sus mensajes, guardados en su teléfono. No hay publicidad ni medición de audiencia.",
+      "cookiesText": "El sitio solo usa lo que necesita: la conexión a su cuenta, el idioma y el modo de ahorro de datos que elija, y sus borradores, sus mensajes pendientes de envío y la clave que abre sus mensajes, guardados en su teléfono. No hay publicidad. El sitio cuenta él mismo sus visitas, sin cookies y sin servicios externos. Solo conserva totales por día (páginas vistas, país, tipo de aparato, procedencia), nunca su dirección IP. Contra los abusos, se anota aparte una huella ilegible de esa dirección, que luego se borra, por lo general al cabo de una hora. Para contarle una sola vez al día, la fecha de su visita se anota en su aparato. Si su navegador pide que no le sigan, no se cuenta nada.",
       "servicesTitle": "Los servicios que nos ayudan",
       "services": {
         "vercel": "Vercel: alojamiento del sitio.",
@@ -2060,7 +2122,7 @@
         "saspay": "SasPay: pago de las donaciones y de las suscripciones de las tiendas. Recibe su nombre, su correo electrónico y el importe."
       },
       "durationTitle": "Durante cuánto tiempo",
-      "durationText": "Los datos de una cuenta se guardan mientras exista. Los mensajes de contacto se guardan el tiempo de tratar su solicitud. Se conserva un registro de las acciones sensibles por seguridad. Las donaciones, sus recibos y los pagos de suscripción se guardan para la contabilidad, incluso después de eliminar una cuenta.",
+      "durationText": "Los datos de una cuenta se guardan mientras exista. Los mensajes de contacto se guardan el tiempo de tratar su solicitud. Se conserva un registro de las acciones sensibles por seguridad. Las donaciones, sus recibos y los pagos de suscripción se guardan para la contabilidad, incluso después de eliminar una cuenta. Contra los abusos, el sitio cuenta los intentos por dirección IP, dirección de correo (en una forma ilegible) o cuenta; estos contadores se borran al cabo de una semana aproximadamente.",
       "durationShopsText": "Una tienda cuya suscripción ha terminado deja de ser visible, pero no se borra nada. Un producto que usted retira pierde su nombre, su descripción, su número de WhatsApp y sus fotos. Cerrar una tienda la retira del sitio y borra sus productos; el resto de su información deja de mostrarse.",
       "rightsTitle": "Sus derechos",
       "rightsText": "Puede consultar, corregir o eliminar sus datos. La cuenta se elimina en sus ajustes y es inmediato: sus árboles aprobados siguen contando, sin su nombre, y sus comentarios y reacciones se borran, así como sus conversaciones privadas, para las dos personas. Sus tiendas se cierran: su nombre, su dirección, su teléfono, su descripción y su logotipo se borran, junto con sus productos y sus fotos. Para cualquier otra solicitud, escríbanos. También puede acudir a la Comisión de Protección de Datos Personales (CDP) de Senegal."

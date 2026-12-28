@@ -1216,6 +1216,7 @@
       "products": "Produtos",
       "content": "Conteúdos",
       "finances": "Finanças",
+      "visits": "Visitas",
       "journal": "Registo",
       "settings": "Definições"
     },
@@ -1921,6 +1922,67 @@
       "dailyHint": "Entre {min} e {max}.",
       "save": "Guardar",
       "saved": "Definição guardada."
+    },
+    "visits": {
+      "title": "Visitas do sítio",
+      "description": "Quantas pessoas visitam o sítio, que páginas e de onde vêm.",
+      "periodLabel": "Período",
+      "period": "{days} dias",
+      "visitors": "Visitantes",
+      "visits": "Visitas",
+      "views": "Páginas vistas",
+      "empty": "Nenhuma visita contada neste período.",
+      "daily": "Visitantes por dia",
+      "dailyChart": "Número de visitantes por dia",
+      "day": "Dia",
+      "note": "Contagem sem cookies nem endereços IP: só se guardam totais. Um visitante é um aparelho contado uma vez por dia.",
+      "pages": {
+        "title": "Páginas mais vistas",
+        "home": "Início",
+        "plant": "Plantar uma árvore",
+        "map": "Mapa",
+        "gallery": "Galeria",
+        "tree": "Ficha de uma árvore",
+        "statistics": "Estatísticas",
+        "about": "Sobre",
+        "news": "Notícias",
+        "article": "Uma notícia",
+        "partners": "Parceiros",
+        "contact": "Contacto",
+        "donate": "Doar",
+        "marketplace": "Marketplace",
+        "product": "Ficha de um produto",
+        "shop": "Loja",
+        "profile": "Perfil de um plantador",
+        "signup": "Registo",
+        "login": "Ligação",
+        "legal": "Menções legais",
+        "privacy": "Privacidade"
+      },
+      "sources": {
+        "title": "De onde vêm as visitas",
+        "direct": "Direto ou aplicação (WhatsApp, SMS…)",
+        "google": "Google",
+        "bing": "Bing",
+        "search": "Outro motor de pesquisa",
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "whatsapp": "WhatsApp (web)",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "x": "X (Twitter)",
+        "linkedin": "LinkedIn",
+        "other": "Outro sítio"
+      },
+      "countries": {
+        "title": "Países",
+        "unknown": "País desconhecido"
+      },
+      "devices": {
+        "title": "Aparelhos",
+        "phone": "Telemóvel ou tablet",
+        "computer": "Computador"
+      }
     }
   },
   "marketplace": {
@@ -2049,7 +2111,7 @@
       "publicShopsText": "Uma loja aberta mostra a todos o nome, a morada, a cidade, o país, o telefone, a descrição e o logótipo. Um produto à venda mostra o nome, o preço, a categoria, a descrição, as fotografias, a cidade, o país e o número de WhatsApp indicado pelo vendedor.",
       "publicContactText": "Os cliques no botão WhatsApp são contados por produto, sem nada que diga quem clicou. Quando escreve a um vendedor pelo chat, cada um vê o nome e a fotografia do outro, as mensagens são cifradas como as restantes e guardamos o produto ou a loja de que fala. Os botões Ligar e WhatsApp levam-no para fora do sítio: o que se segue passa-se com o seu operador ou no WhatsApp.",
       "cookiesTitle": "Cookies e memória do telemóvel",
-      "cookiesText": "O sítio só usa o que precisa: a ligação à sua conta, a língua e o modo de poupança de dados que escolher, e os seus rascunhos, as mensagens por enviar e a chave que abre as mensagens, guardados no telemóvel. Não há publicidade nem medição de audiências.",
+      "cookiesText": "O sítio só usa o que precisa: a ligação à sua conta, a língua e o modo de poupança de dados que escolher, e os seus rascunhos, as mensagens por enviar e a chave que abre as mensagens, guardados no telemóvel. Não há publicidade. O próprio sítio conta as visitas, sem cookies e sem serviços externos. Conserva apenas totais por dia (páginas vistas, país, tipo de aparelho, origem), nunca o seu endereço IP. Contra os abusos, é anotada à parte uma impressão ilegível desse endereço, depois apagada, em geral ao fim de uma hora. Para o contar só uma vez por dia, a data da sua visita fica anotada no seu aparelho. Se o seu navegador pedir para não ser seguido, nada é contado.",
       "servicesTitle": "Os serviços que nos ajudam",
       "services": {
         "vercel": "Vercel: alojamento do sítio.",
@@ -2060,7 +2122,7 @@
         "saspay": "SasPay: pagamento dos donativos e das subscrições das lojas. Recebe o seu nome, o seu e-mail e o montante."
       },
       "durationTitle": "Durante quanto tempo",
-      "durationText": "Os dados de uma conta são guardados enquanto ela existir. As mensagens de contacto são guardadas o tempo de tratar o pedido. É mantido um registo das ações sensíveis, por segurança. Os donativos, os recibos e os pagamentos de subscrição são guardados para a contabilidade, mesmo depois de eliminada uma conta.",
+      "durationText": "Os dados de uma conta são guardados enquanto ela existir. As mensagens de contacto são guardadas o tempo de tratar o pedido. É mantido um registo das ações sensíveis, por segurança. Os donativos, os recibos e os pagamentos de subscrição são guardados para a contabilidade, mesmo depois de eliminada uma conta. Contra os abusos, o sítio conta as tentativas por endereço IP, endereço de e-mail (numa forma ilegível) ou conta; estes contadores são apagados ao fim de cerca de uma semana.",
       "durationShopsText": "Uma loja cuja subscrição terminou deixa de estar visível, mas nada é apagado. Um produto que retirar perde o nome, a descrição, o número de WhatsApp e as fotografias. Fechar uma loja retira-a do sítio e apaga os produtos; as outras informações deixam de ser mostradas.",
       "rightsTitle": "Os seus direitos",
       "rightsText": "Pode consultar, corrigir ou eliminar os seus dados. A conta elimina-se nas definições, de imediato: as árvores aprovadas continuam a ser contadas, sem o seu nome, e os seus comentários e reações são apagados, bem como as conversas privadas, para as duas pessoas. As suas lojas são fechadas: o nome, a morada, o telefone, a descrição e o logótipo são apagados, com os produtos e as fotografias. Para qualquer outro pedido, escreva-nos. Pode também recorrer à Comissão de Proteção de Dados Pessoais (CDP) do Senegal."
