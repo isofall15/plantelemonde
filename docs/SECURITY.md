@@ -658,7 +658,7 @@ Audit du 25 décembre 2026, sur la branche `feature/24-final`, le Supabase local
 | Sujet | Règle | Vérifié par |
 |---|---|---|
 | Données gardées | Des totaux par jour : aucune adresse IP, aucun identifiant, aucune recherche, aucune ligne par visiteur | `tests/integration/db/visits.test.ts` |
-| Empreintes anti-abus | La limite de débit note une empreinte HMAC de l’adresse (`rate_limits`) ; pour `POST /api/visits`, elle est effacée après une heure, à la visite suivante | `visits.test.ts` |
+| Compteurs anti-abus | La limite de débit note des empreintes HMAC d’adresses (`rate_limits`). Effacés à la visite suivante : après une heure pour `POST /api/visits`, après sept jours pour tout le reste ; un blocage en cours est gardé (D-141) | `visits.test.ts` |
 | Qui écrit | `POST /api/visits`, public, corps validé strictement, limité à 600 appels par 10 minutes et par adresse ; la base n’est touchée que par `count_visit`, réservée au serveur | `tests/unit/visits/`, `visits.test.ts` |
 | Qui lit | La page `/admin/frequentation` : administrateurs actifs seulement, rôle revérifié dans la mise en page, la page et le service | `tests/unit/visits/services.test.ts`, `tests/e2e/visits.spec.ts` |
 | Refus du suivi | `Do Not Track` et `Global Privacy Control` : rien n’est envoyé | `tests/unit/visits/browser.test.tsx` |

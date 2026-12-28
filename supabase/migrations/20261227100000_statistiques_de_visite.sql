@@ -30,12 +30,15 @@ language sql
 security definer
 set search_path = ''
 as $$
-  -- La limite de débit note une empreinte de l'adresse à chaque appel. Pour le compteur, elle
-  -- touche tous les visiteurs : les empreintes de plus d'une heure sont effacées au passage.
+  -- Ménage de la limite de débit, au début d'une visite (D-141) : une tâche planifiée dépendrait
+  -- d'un secret réglé chez l'hébergeur. Les compteurs de cette route, qui touchent tous les
+  -- visiteurs, partent après une heure ; les autres après sept jours, la plus longue fenêtre
+  -- qu'accepte `check_rate_limit` : aucune limite n'est raccourcie, un blocage en cours est gardé.
+  -- Une ligne effacée à l'instant où sa clé revient vaut un seul refus, qui n'est pas enregistré.
   delete from public.rate_limits
    where p_visit
      and window_start < now() - interval '1 hour'
-     and key like 'POST /api/visits|%'
+     and (key like 'POST /api/visits|%' or window_start < now() - interval '7 days')
      and (blocked_until is null or blocked_until < now());
 
   insert into public.visit_counts (day, metric, key, total)

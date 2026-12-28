@@ -1034,3 +1034,11 @@ Format : date, contexte, décision, justification, source.
 - **Ce qui change par rapport à D-072 :** le site mesure désormais son audience. Toujours ni cookie non essentiel ni bandeau ; la politique de confidentialité le décrit, dans les cinq langues.
 - **Écarté :** Google Analytics (cookies, bandeau, données chez un tiers, script lourd) ; Vercel Web Analytics (les chiffres restent chez Vercel, pas dans l’administration du site).
 - **Limites :** les chiffres sont des ordres de grandeur. Un visiteur est un appareil par jour ; un envoi peut être imité (limité à 600 par 10 minutes et par adresse) ; les liens ouverts depuis une application (WhatsApp, SMS) arrivent sans origine et comptent comme « direct ».
+
+## D-141 — Effacement des compteurs anti-abus
+
+- **Date :** 2026-12-28
+- **Constat :** la table `rate_limits` garde des empreintes d’adresses IP et d’e-mail, et des identifiants de compte ; rien ne les effaçait.
+- **Décision :** `count_visit` efface, au début d’une visite, les compteurs de plus de sept jours (la plus longue fenêtre que `check_rate_limit` accepte) et, après une heure, ceux de `POST /api/visits`. Un blocage en cours est gardé. La politique de confidentialité le dit.
+- **Écarté :** la tâche planifiée de Vercel, qui ne tourne que si `CRON_SECRET` est réglé ; `pg_cron`, une extension de plus pour trois lignes.
+- **Limite :** sans aucune visite, rien n’est effacé. Une ligne effacée à l’instant exact où sa clé revient vaut un refus isolé, non enregistré.
