@@ -1,10 +1,11 @@
-import { CircleCheck, CircleX, Clock, HeartHandshake, Receipt, RotateCcw, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleX, Clock, Receipt, RotateCcw, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SponsorIcon } from "@/components/ui/sponsor-icon";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/payments/money";
 import type { DonationPage, DonationStatus } from "@/services/payments/read";
@@ -25,8 +26,8 @@ export function DonationsScreen({ donations, page }: { donations: DonationPage; 
   const locale = useLocale();
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const give = (
-    <Link href="/don" prefetch={false} className={buttonVariants({ variant: "accent", size: "lg" })}>
-      <HeartHandshake aria-hidden className="size-6 shrink-0" />
+    <Link href="/sponsoring" prefetch={false} className={buttonVariants({ variant: "accent", size: "lg" })}>
+      <SponsorIcon aria-hidden className="size-6 shrink-0" />
       {t("give")}
     </Link>
   );
@@ -35,7 +36,7 @@ export function DonationsScreen({ donations, page }: { donations: DonationPage; 
     <DashboardShell title={t("title")} current="donations">
       {donations.items.length === 0 ? (
         <Card>
-          <EmptyState icon={HeartHandshake} title={t("empty")} action={give} />
+          <EmptyState icon={SponsorIcon} title={t("empty")} action={give} />
         </Card>
       ) : (
         <>
@@ -54,7 +55,7 @@ export function DonationsScreen({ donations, page }: { donations: DonationPage; 
                     <p className="text-caption text-gray">{date.format(new Date(donation.createdAt))}</p>
                     {donation.receipt && (
                       <Link
-                        href={{ pathname: "/don/recu", query: { ref: donation.txRef } }}
+                        href={{ pathname: "/sponsoring/recu", query: { ref: donation.txRef } }}
                         prefetch={false}
                         className={buttonVariants({ variant: "secondary" })}
                       >
@@ -69,12 +70,12 @@ export function DonationsScreen({ donations, page }: { donations: DonationPage; 
           </ul>
           <div className="flex flex-wrap justify-center gap-3">
             {page > 1 && (
-              <Link href={{ pathname: "/dashboard/dons", query: page > 2 ? { page: String(page - 1) } : {} }} prefetch={false} className={buttonVariants({ variant: "ghost" })}>
+              <Link href={{ pathname: "/dashboard/sponsoring", query: page > 2 ? { page: String(page - 1) } : {} }} prefetch={false} className={buttonVariants({ variant: "ghost" })}>
                 {t("newer")}
               </Link>
             )}
             {donations.hasMore && (
-              <Link href={{ pathname: "/dashboard/dons", query: { page: String(page + 1) } }} prefetch={false} className={buttonVariants({ variant: "ghost" })}>
+              <Link href={{ pathname: "/dashboard/sponsoring", query: { page: String(page + 1) } }} prefetch={false} className={buttonVariants({ variant: "ghost" })}>
                 {t("older")}
               </Link>
             )}

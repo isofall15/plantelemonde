@@ -78,7 +78,7 @@ Si beaucoup de personnes sont bloquées en même temps, l'envoi est refusé côt
 
 ## 6. Un paiement bloqué
 
-Tant que les clés SasPay ne sont pas posées, la page « Faire un don » dit que les dons ouvrent bientôt : toute demande d'argent faite par le site est alors fausse. Mise en service : `docs/PAYMENTS.md`, section 3.
+Tant que les clés SasPay ne sont pas posées, la page « Sponsoriser un arbre » dit que le sponsoring ouvre bientôt : toute demande d'argent faite par le site est alors fausse. Mise en service : `docs/PAYMENTS.md`, section 3.
 
 **Retrouver le don.** Demander la référence `DON-…` (elle est dans l'adresse de retour et sur le reçu), puis, dans l'éditeur SQL de Supabase :
 

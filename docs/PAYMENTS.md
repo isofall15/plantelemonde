@@ -43,7 +43,7 @@ SasPay ne renvoie la personne vers le site qu'**après un succès**. Après un �
 
 ## 3. Mettre en service
 
-La page de don affiche « Les dons en ligne ouvrent bientôt » tant que les clés manquent.
+La page de don affiche « Le sponsoring en ligne ouvre bientôt » tant que les clés manquent.
 
 ### 3.1. Essais (bac à sable, sans argent)
 
@@ -63,7 +63,7 @@ L'essai se fait **sur l'ordinateur de développement** : les préversions Vercel
 | `SASPAY_WEBHOOK_SECRET` | un texte quelconque, puisqu'aucun webhook n'arrive |
 | `SASPAY_API_URL` | vide (le bac à sable est la valeur par défaut) |
 
-4. `npm run dev`, ouvrir <http://localhost:3000/fr/don> et faire un don d'essai. Le dernier chiffre du numéro de téléphone décide : `0` succès, `1` échec, `2` solde insuffisant, `9` reste en attente.
+4. `npm run dev`, ouvrir <http://localhost:3000/fr/sponsoring> et faire un essai. Le dernier chiffre du numéro de téléphone décide : `0` succès, `1` échec, `2` solde insuffisant, `9` reste en attente.
 
 SasPay accepte l'adresse de retour en `localhost` (essayé le 2026-12-24).
 

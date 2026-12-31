@@ -36,8 +36,8 @@ function hidingClasses(element: Element, root: Element) {
 }
 
 describe.each([
-  ["fr", "/fr/don", "/fr/connexion", "/fr/inscription"],
-  ["en", "/en/donate", "/en/login", "/en/signup"],
+  ["fr", "/fr/sponsoring", "/fr/connexion", "/fr/inscription"],
+  ["en", "/en/sponsor", "/en/login", "/en/signup"],
 ] as const)("Header en %s", (locale, donateHref, loginHref, signupHref) => {
   const t = messages[locale];
 

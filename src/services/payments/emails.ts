@@ -29,7 +29,7 @@ const texts = {
     lines: (d: { name: string; number: string; date: string; amount: string; ref: string; link: string }) => [
       `Bonjour ${d.name},`,
       "",
-      "Merci pour votre don à PlanteleMonde. Voici votre reçu électronique.",
+      "Merci pour votre sponsoring à PlanteleMonde. Voici votre reçu électronique.",
       "",
       `Reçu n°\u00a0: ${d.number}`,
       `Date\u00a0: ${d.date}`,
@@ -39,7 +39,7 @@ const texts = {
       "Voir et imprimer votre reçu (lien valable 30\u00a0jours)\u00a0:",
       d.link,
       "",
-      "Votre don nous aide à financer la plantation d’arbres et le développement de notre communauté verte.",
+      "Votre sponsoring nous aide à financer la plantation d’arbres et le développement de notre communauté verte.",
       "",
       "Ensemble, reboisons le monde 🌍",
     ],
@@ -49,7 +49,7 @@ const texts = {
     lines: (d: { name: string; number: string; date: string; amount: string; ref: string; link: string }) => [
       `Hello ${d.name},`,
       "",
-      "Thank you for your donation to PlanteleMonde. Here is your electronic receipt.",
+      "Thank you for your sponsorship of PlanteleMonde. Here is your electronic receipt.",
       "",
       `Receipt no.: ${d.number}`,
       `Date: ${d.date}`,
@@ -59,7 +59,7 @@ const texts = {
       "View and print your receipt (link valid for 30 days):",
       d.link,
       "",
-      "Your donation helps us fund tree planting and grow our green community.",
+      "Your sponsorship helps us fund tree planting and grow our green community.",
       "",
       "Together, let’s reforest the world 🌍",
     ],
@@ -79,7 +79,7 @@ export function receiptEmail(details: ReceiptDetails): Email {
         date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(details.issuedAt)),
         amount: formatMoney(details.amountMinor, details.currency, locale),
         ref: details.txRef,
-        link: donationLink("/don/recu", locale, details.txRef),
+        link: donationLink("/sponsoring/recu", locale, details.txRef),
       })
       .join("\n"),
   );
@@ -141,7 +141,7 @@ export async function sendReceipt(donationId: string, provider: EmailProvider | 
 
 /** Ce qui distingue l'alerte d'un don de celle d'un abonnement. */
 const alertTexts = {
-  donation: { tag: "[Dons]", consequence: "Aucun reçu n’a été émis pour ce paiement." },
+  donation: { tag: "[Sponsoring]", consequence: "Aucun reçu n’a été émis pour ce paiement." },
   subscription: { tag: "[Boutiques]", consequence: "Aucun mois n’a été ajouté pour ce paiement." },
 } as const;
 

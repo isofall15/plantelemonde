@@ -49,7 +49,7 @@ export const legalNavigation = [
   { key: "privacy", href: "/politique-de-confidentialite" },
 ] as const satisfies readonly NavigationEntry[];
 
-export const DONATE_HREF = "/don";
+export const DONATE_HREF = "/sponsoring";
 
 /** Ancre du contenu principal, visée par le lien d'évitement. Chaque page la porte sur son `<main>`. */
 export const MAIN_CONTENT_ID = "contenu";

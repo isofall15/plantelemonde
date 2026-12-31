@@ -1,10 +1,10 @@
 // Les pages des dons : leurs métadonnées, ce qu'elles lisent de l'adresse, et qui peut les voir.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as DonationsPage from "@/app/[locale]/(dashboard)/dashboard/dons/page";
-import * as DonatePage from "@/app/[locale]/don/page";
-import * as ReceiptPage from "@/app/[locale]/don/recu/page";
-import * as ReturnPage from "@/app/[locale]/don/retour/page";
+import * as DonationsPage from "@/app/[locale]/(dashboard)/dashboard/sponsoring/page";
+import * as DonatePage from "@/app/[locale]/sponsoring/page";
+import * as ReceiptPage from "@/app/[locale]/sponsoring/recu/page";
+import * as ReturnPage from "@/app/[locale]/sponsoring/retour/page";
 
 import { messages } from "../helpers/render-with-intl";
 import { seoFields } from "../helpers/seo";
@@ -69,7 +69,7 @@ describe("la page de don", () => {
     expect(await DonatePage.generateMetadata(props(locale) as never)).toEqual({
       title,
       description,
-      ...seoFields({ locale, paths: { fr: "/fr/don", en: "/en/donate" }, title, description }),
+      ...seoFields({ locale, paths: { fr: "/fr/sponsoring", en: "/en/sponsor" }, title, description }),
     });
   });
 

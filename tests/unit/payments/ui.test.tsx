@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 const amounts = () => within(screen.getByRole("group", { name: /Choisissez un montant/ })).getAllByRole("radio");
-const submitButton = () => screen.getByRole("button", { name: /Faire un don/ });
+const submitButton = () => screen.getByRole("button", { name: /Sponsoriser un arbre/ });
 
 async function filled() {
   const user = userEvent.setup();
@@ -106,7 +106,7 @@ describe("la page de don", () => {
     renderWithIntl(<DonateScreen open={false} />);
 
     expect(screen.getByText(t.closed)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Faire un don/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sponsoriser un arbre/ })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: t.call })).toHaveAttribute("href", "tel:+221771331482");
   });
 });
@@ -118,7 +118,7 @@ describe("le formulaire de don", () => {
     expect(screen.getByRole("radio", { name: /Carte bancaire/ })).toBeChecked();
     expect(amounts()).toHaveLength(5);
     expect(amounts()[2]).toBeChecked();
-    expect(plain(submitButton().textContent ?? "")).toBe("Faire un don de 25 $US");
+    expect(plain(submitButton().textContent ?? "")).toBe("Sponsoriser un arbre : 25 $US");
     expect(screen.queryByText(/PayPal/i)).not.toBeInTheDocument();
   });
 
@@ -130,7 +130,7 @@ describe("le formulaire de don", () => {
     await user.click(screen.getByRole("radio", { name: /Mobile Money/ }));
 
     expect(screen.getByLabelText(/Autre montant/)).toHaveValue("");
-    expect(plain(submitButton().textContent ?? "")).toBe("Faire un don de 10 000 F CFA");
+    expect(plain(submitButton().textContent ?? "")).toBe("Sponsoriser un arbre : 10 000 F CFA");
   });
 
   it("préfère le montant saisi au bouton, jusqu'à ce qu'on rechoisisse un bouton", async () => {
@@ -139,11 +139,11 @@ describe("le formulaire de don", () => {
     await user.type(screen.getByLabelText(/Autre montant/), "40");
 
     expect(amounts().every((radio) => !(radio as HTMLInputElement).checked)).toBe(true);
-    expect(plain(submitButton().textContent ?? "")).toBe("Faire un don de 40 $US");
+    expect(plain(submitButton().textContent ?? "")).toBe("Sponsoriser un arbre : 40 $US");
 
     await user.click(amounts()[0]!);
     expect(screen.getByLabelText(/Autre montant/)).toHaveValue("");
-    expect(plain(submitButton().textContent ?? "")).toBe("Faire un don de 5 $US");
+    expect(plain(submitButton().textContent ?? "")).toBe("Sponsoriser un arbre : 5 $US");
   });
 
   it("envoie le choix au serveur, puis mène à la page de paiement qu'il rend", async () => {
@@ -264,7 +264,7 @@ describe("la page de retour", () => {
 
     expect(api.mock.calls[0]![0]).toBe(`/api/donations/status?ref=${ref}&t=jeton-signe`);
     expect(screen.getByRole("status")).toHaveTextContent(plain(t.result.succeeded));
-    expect(screen.getByRole("link", { name: t.result.receipt })).toHaveAttribute("href", `/don/recu?ref=${ref}&t=jeton-signe`);
+    expect(screen.getByRole("link", { name: t.result.receipt })).toHaveAttribute("href", `/sponsoring/recu?ref=${ref}&t=jeton-signe`);
 
     await tick();
     expect(api).toHaveBeenCalledTimes(2);
@@ -342,7 +342,7 @@ describe("mes dons", () => {
     render({ items: [], hasMore: false });
 
     expect(screen.getByText(plain(space.empty.replace("'", "’")))).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: space.give })).toHaveAttribute("href", "/don");
+    expect(screen.getByRole("link", { name: space.give })).toHaveAttribute("href", "/sponsoring");
   });
 
   it("montre l'état de chaque don, et un reçu seulement pour les dons confirmés", () => {
@@ -359,13 +359,13 @@ describe("mes dons", () => {
 
     for (const label of Object.values(space.status)) expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: space.receipt })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: space.receipt })).toHaveAttribute("href", "/don/recu?ref=DON-AAAAAAAAAAAAAAAA");
+    expect(screen.getByRole("link", { name: space.receipt })).toHaveAttribute("href", "/sponsoring/recu?ref=DON-AAAAAAAAAAAAAAAA");
     expect(screen.queryByRole("link", { name: space.older })).not.toBeInTheDocument();
   });
 
   it.each([
-    [2, "/dashboard/dons?", "/dashboard/dons?page=3"],
-    [3, "/dashboard/dons?page=2", "/dashboard/dons?page=4"],
+    [2, "/dashboard/sponsoring?", "/dashboard/sponsoring?page=3"],
+    [3, "/dashboard/sponsoring?page=2", "/dashboard/sponsoring?page=4"],
   ])("page %i : va vers les dons plus récents et plus anciens", (page, newer, older) => {
     render({ items: [view()], hasMore: true }, page);
 

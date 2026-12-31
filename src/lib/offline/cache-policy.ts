@@ -50,7 +50,7 @@ const PUBLIC_PAGES = [
   "/a-propos",
   "/partenaires",
   "/contact",
-  "/don",
+  "/sponsoring",
   "/marketplace",
   "/boutique",
   "/mentions-legales",

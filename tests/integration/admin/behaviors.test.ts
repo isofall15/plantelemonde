@@ -243,7 +243,7 @@ describe("argent : administrateurs seulement", () => {
       expect(data ?? [], table).toEqual([]);
     }
     requestAs(incoming, moderator);
-    await expect(listFinances(userOf(moderator, "moderator"), { vue: "dons" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(listFinances(userOf(moderator, "moderator"), { vue: "sponsoring" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(await content.recordRefundAction(refund("1", "M-1"))).toMatchObject({ error: { code: "FORBIDDEN" } });
   });
 

@@ -24,7 +24,7 @@ Valeurs du cahier des charges (section 14.2). **Elles ne se modifient jamais** ;
 | Surface | `surface` | `#FFFFFF` | Cartes, champs, modales ; texte sur fond `primary` |
 | Text Dark | `dark` | `#1A2B22` | Texte principal |
 | Text Gray | `gray` | `#4A5568` | Texte secondaire |
-| Accent | `accent` | `#F0A500` | **Fond uniquement**, avec du texte `dark` (« Faire un don ») |
+| Accent | `accent` | `#F0A500` | **Fond uniquement**, avec du texte `dark` (« Sponsoriser un arbre ») |
 | Border | `border` | `#C0D9CB` | Bordures et séparateurs |
 | Error | `error` | `#E53E3E` | Bordure d'un champ ou d'un bloc en erreur |
 | Success | `success` | `#38A169` | Bordure ou icône de succès |
@@ -60,7 +60,7 @@ Seuils WCAG 2.1 AA : 4,5:1 pour le texte, 3:1 pour les grands textes et les comp
 | `primary` | `surface` | 5,35 | 4,5 | Lien sur une carte, bouton secondaire |
 | `surface` | `primary` | 5,35 | 4,5 | Bouton principal |
 | `surface` | `primary-dark` | 7,49 | 4,5 | Bouton principal au survol |
-| `dark` | `accent` | 7,14 | 4,5 | Bouton « Faire un don » |
+| `dark` | `accent` | 7,14 | 4,5 | Bouton « Sponsoriser un arbre » |
 | `primary` | `primary-soft` | 4,70 | 4,5 | Bouton clair au survol, badge d'information, initiales d'avatar |
 | `error-text` | `surface` | 5,47 | 4,5 | Bouton destructif, erreur sur une carte |
 | `error-text` | `background` | 5,22 | 4,5 | Erreur sur la page |
@@ -296,13 +296,13 @@ Ils viennent du layout racine : une page ne rend que son `<main id="contenu">`.
 
 | Largeur | En-tête | Navigation | Langue |
 |---|---|---|---|
-| < 768 px | emblème, « Faire un don », menu hamburger | barre du bas, 5 entrées ; le reste dans le menu | menu et pied de page |
-| 768 à 1023 px | emblème et nom, « Faire un don », menu hamburger | tout dans le menu | menu et pied de page |
-| ≥ 1024 px | emblème et nom, langue, Connexion, Inscription, « Faire un don » | seconde ligne de l'en-tête | en-tête |
+| < 768 px | emblème, « Sponsoriser un arbre », menu hamburger | barre du bas, 5 entrées ; le reste dans le menu | menu et pied de page |
+| 768 à 1023 px | emblème et nom, « Sponsoriser un arbre », menu hamburger | tout dans le menu | menu et pied de page |
+| ≥ 1024 px | emblème et nom, langue, Connexion, Inscription, « Sponsoriser un arbre » | seconde ligne de l'en-tête | en-tête |
 
 Règles :
 
-- « Faire un don » est visible à toutes les tailles, sur toutes les pages, et n'entre jamais dans le menu hamburger.
+- « Sponsoriser un arbre » est visible à toutes les tailles, sur toutes les pages, et n'entre jamais dans le menu hamburger.
 - Une nouvelle entrée se déclare dans `src/constants/navigation.ts`, jamais dans un composant. Une entrée dont le module n'existe pas encore porte un indicateur de `src/constants/features.ts`.
 - L'entrée active de la barre du bas se voit à la couleur **et** à la forme.
 - Les coordonnées et les réseaux sociaux se lisent dans `src/constants/site.ts`. Un réseau sans adresse réelle ne s'affiche pas.

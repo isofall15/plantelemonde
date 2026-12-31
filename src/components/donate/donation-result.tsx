@@ -67,13 +67,13 @@ export function DonationResult({ txRef, token, initial }: DonationResultProps) {
         {text && <p className="text-body text-gray">{t(text)}</p>}
       </div>
       {status === "succeeded" && (
-        <Link href={{ pathname: "/don/recu", query }} prefetch={false} className={buttonVariants({ size: "lg" })}>
+        <Link href={{ pathname: "/sponsoring/recu", query }} prefetch={false} className={buttonVariants({ size: "lg" })}>
           <Receipt aria-hidden className="size-6 shrink-0" />
           {t("receipt")}
         </Link>
       )}
       {status === "failed" && (
-        <Link href="/don" prefetch={false} className={buttonVariants({ variant: "accent", size: "lg" })}>
+        <Link href="/sponsoring" prefetch={false} className={buttonVariants({ variant: "accent", size: "lg" })}>
           <RotateCcw aria-hidden className="size-6 shrink-0" />
           {t("retry")}
         </Link>

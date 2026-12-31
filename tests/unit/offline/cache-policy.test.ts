@@ -101,7 +101,7 @@ describe("gardé", () => {
     "/fr/a-propos",
     "/en/partners",
     "/fr/contact/",
-    "/fr/don",
+    "/fr/sponsoring",
     "/en/shop",
     "/fr/mentions-legales",
   ])("la page publique %s", (address) => {

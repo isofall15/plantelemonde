@@ -67,7 +67,7 @@ export const colorPairs: readonly ColorPair[] = [
   // Boutons
   { foreground: "surface", background: "primary", kind: "text", usage: "Bouton principal" },
   { foreground: "surface", background: "primary-dark", kind: "text", usage: "Bouton principal au survol" },
-  { foreground: "dark", background: "accent", kind: "text", usage: "Bouton « Faire un don »" },
+  { foreground: "dark", background: "accent", kind: "text", usage: "Bouton « Sponsoriser un arbre »" },
   { foreground: "primary", background: "primary-soft", kind: "text", usage: "Bouton secondaire ou discret au survol, badge d'information, initiales d'avatar" },
   { foreground: "error-text", background: "surface", kind: "text", usage: "Bouton destructif, message d'erreur sur une carte" },
   { foreground: "error-text", background: "error-soft", kind: "text", usage: "Bouton destructif au survol, badge d'erreur" },
