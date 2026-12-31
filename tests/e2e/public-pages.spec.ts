@@ -46,7 +46,7 @@ for (const path of ["/fr", "/fr/styleguide/accueil"]) {
 test.describe("les boutons de l'accueil", () => {
   for (const [name, scope, url] of [
     [fr.home.hero.plant, "main", /\/fr\/connexion\?/],
-    [fr.nav.donate, "header", /\/fr\/don$/],
+    [fr.nav.donate, "header", /\/fr\/sponsoring$/],
     [fr.nav.signup, "main", /\/fr\/inscription$/],
     [fr.nav.login, "main", /\/fr\/connexion$/],
     [fr.home.hero.map, "main", /\/fr\/carte$/],

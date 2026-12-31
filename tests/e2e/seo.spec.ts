@@ -17,7 +17,7 @@ const indexed: readonly (readonly [string, string])[] = [
   ["/fr/galerie", "/en/gallery"],
   ["/fr/statistiques", "/en/statistics"],
   ["/fr/statistiques/pays/1", "/en/statistics/countries/1"],
-  ["/fr/don", "/en/donate"],
+  ["/fr/sponsoring", "/en/sponsor"],
   ["/fr/inscription", "/en/signup"],
   ["/fr/connexion", "/en/login"],
   ["/fr/mot-de-passe-oublie", "/en/forgot-password"],

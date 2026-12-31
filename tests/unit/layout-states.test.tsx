@@ -121,7 +121,7 @@ describe("chargement", () => {
     "carte",
     "connexion",
     "contact",
-    "don",
+    "sponsoring",
     "galerie",
     "inscription",
     "partenaires",

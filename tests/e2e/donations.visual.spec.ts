@@ -12,7 +12,7 @@ test("la page de don correspond à sa référence visuelle", { tag: "@visual" },
   await page.route("https://challenges.cloudflare.com/**", (route) =>
     route.fulfill({ contentType: "application/javascript", body: "window.turnstile = { render: () => 'w', remove() {} };" }),
   );
-  await page.goto("/fr/don", { waitUntil: "networkidle" });
+  await page.goto("/fr/sponsoring", { waitUntil: "networkidle" });
   // La barre du bas est fixe : avec une fenêtre aussi haute que la page, elle ne masque rien.
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   await page.setViewportSize({ width: page.viewportSize()!.width, height });

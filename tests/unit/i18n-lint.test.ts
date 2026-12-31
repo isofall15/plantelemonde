@@ -17,7 +17,7 @@ describe("règle ESLint react/jsx-no-literals", { timeout: 60_000 }, () => {
     '<p>{"Bonjour"}</p>',
     "<p>{`Bonjour`}</p>",
     '<button type="button">Planter un arbre</button>',
-    "<>Faire un don</>",
+    "<>Sponsoriser un arbre</>",
     "<span>:</span>",
   ])("refuse %s", async (jsx) => {
     expect(await violations(jsx)).toHaveLength(1);

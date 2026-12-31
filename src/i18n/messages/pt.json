@@ -11,7 +11,7 @@
     "partners": "Parceiros",
     "contact": "Contacto",
     "marketplace": "Marketplace",
-    "donate": "Doar",
+    "donate": "Patrocinar uma árvore",
     "login": "Iniciar sessão",
     "signup": "Registar-se",
     "account": "Conta",
@@ -634,7 +634,7 @@
       "description": "Escreva-nos ou ligue-nos."
     },
     "donate": {
-      "title": "Doar",
+      "title": "Patrocinar uma árvore",
       "description": "Apoie a plantação de árvores com a PlanteleMonde."
     },
     "marketplace": {
@@ -745,8 +745,8 @@
   },
   "donate": {
     "title": "Apoie a PlanteleMonde",
-    "lead": "Cada donativo ajuda-nos a financiar a plantação de árvores e o crescimento da nossa comunidade verde.",
-    "speech": "Apoie a PlanteleMonde. Cada donativo ajuda-nos a plantar árvores. Escolha um montante e um meio de pagamento, escreva o seu nome e o seu e-mail e carregue no botão Doar.",
+    "lead": "Cada patrocínio ajuda-nos a financiar a plantação de árvores e o crescimento da nossa comunidade verde.",
+    "speech": "Apoie a PlanteleMonde. Cada patrocínio ajuda-nos a plantar árvores. Escolha um montante e um meio de pagamento, escreva o seu nome e o seu e-mail e carregue no botão Patrocinar uma árvore.",
     "listen": "Ouvir",
     "stopListening": "Parar a leitura",
     "amount": "Escolha um montante ({currency})",
@@ -771,10 +771,10 @@
       "name": "O seu nome",
       "email": "O seu e-mail"
     },
-    "submit": "Doar {amount}",
-    "submitEmpty": "Doar",
+    "submit": "Patrocinar uma árvore: {amount}",
+    "submitEmpty": "Patrocinar uma árvore",
     "secure": "O pagamento é feito na página segura da SasPay. A PlanteleMonde nunca vê o seu cartão nem o seu código.",
-    "closed": "Os donativos em linha abrem em breve.",
+    "closed": "O patrocínio em linha abre em breve.",
     "closedText": "Para nos ajudar desde já, ligue-nos.",
     "call": "Ligar",
     "validation": {
@@ -784,7 +784,7 @@
       "amountRange": "Escolha um montante entre {min} e {max}, sem casas decimais."
     },
     "errors": {
-      "network": "Sem ligação. O seu donativo não foi enviado: tente novamente quando a rede voltar.",
+      "network": "Sem ligação. O seu patrocínio não foi enviado: tente novamente quando a rede voltar.",
       "captcha": "Confirme que não é um robô.",
       "rateLimited": "Demasiadas tentativas. Tente novamente daqui a {minutes} min.",
       "unavailable": "O pagamento está indisponível de momento. Tente mais tarde.",
@@ -792,33 +792,33 @@
       "closed": "Esta função está fechada de momento."
     },
     "result": {
-      "pageTitle": "O seu donativo",
+      "pageTitle": "O seu patrocínio",
       "pending": "Aguardamos a confirmação do pagamento…",
       "slow": "A confirmação está a demorar mais do que o previsto. O recibo será enviado por e-mail assim que chegar.",
-      "succeeded": "Obrigado! O seu donativo está confirmado.",
+      "succeeded": "Obrigado! O seu patrocínio está confirmado.",
       "succeededText": "O recibo está a ser enviado por e-mail.",
       "failed": "O pagamento não foi concluído.",
       "failedText": "Não foi emitido nenhum recibo. Pode tentar novamente.",
       "anomaly": "O seu pagamento tem de ser verificado.",
       "anomalyText": "A nossa equipa vai analisá-lo e contactá-lo.",
-      "refunded": "Este donativo foi reembolsado.",
+      "refunded": "Este patrocínio foi reembolsado.",
       "unknown": "Esta ligação já não é válida.",
       "receipt": "Ver o meu recibo",
       "retry": "Tentar novamente",
       "home": "Voltar ao início",
-      "description": "O estado do seu donativo à PlanteleMonde."
+      "description": "O estado do seu patrocínio à PlanteleMonde."
     },
     "receipt": {
-      "pageTitle": "Recibo de donativo",
-      "title": "Recibo de donativo",
+      "pageTitle": "Recibo de patrocínio",
+      "title": "Recibo de patrocínio",
       "number": "Número",
       "date": "Data",
       "amount": "Montante",
-      "donor": "Doador",
+      "donor": "Patrocinador",
       "reference": "Referência",
-      "thanks": "Obrigado pelo seu donativo. Juntos, reflorestemos o mundo.",
+      "thanks": "Obrigado pelo seu patrocínio. Juntos, reflorestemos o mundo.",
       "print": "Imprimir",
-      "description": "O recibo do seu donativo à PlanteleMonde."
+      "description": "O recibo do seu patrocínio à PlanteleMonde."
     }
   },
   "errors": {
@@ -848,7 +848,7 @@
       "trees": "As minhas árvores",
       "settings": "Definições",
       "messages": "Mensagens",
-      "donations": "Donativos",
+      "donations": "Patrocínios",
       "shops": "Lojas"
     },
     "listen": "Ouvir",
@@ -1011,14 +1011,14 @@
     "outdated": "O sítio acabou de ser atualizado. Recarregue a página e recomece.",
     "reload": "Recarregar a página",
     "donations": {
-      "pageTitle": "Os meus donativos",
-      "description": "Os seus donativos à PlanteleMonde e os recibos.",
-      "title": "Os meus donativos",
-      "empty": "Ainda não fez nenhum donativo.",
-      "give": "Doar",
+      "pageTitle": "Os meus patrocínios",
+      "description": "Os seus patrocínios à PlanteleMonde e os recibos.",
+      "title": "Os meus patrocínios",
+      "empty": "Ainda não patrocinou nenhuma árvore.",
+      "give": "Patrocinar uma árvore",
       "receipt": "Ver o recibo",
-      "older": "Donativos mais antigos",
-      "newer": "Donativos mais recentes",
+      "older": "Patrocínios mais antigos",
+      "newer": "Patrocínios mais recentes",
       "status": {
         "pending": "Pendente",
         "succeeded": "Confirmado",
@@ -1288,16 +1288,16 @@
         "refund_record": "{name} registou um reembolso",
         "setting_update": "{name} mudou uma definição",
         "export_plantations": "{name} exportou as árvores",
-        "export_donations": "{name} exportou os donativos",
+        "export_donations": "{name} exportou os patrocínios",
         "export_subscriptions": "{name} exportou as subscrições",
         "export_transactions": "{name} exportou os pagamentos"
       },
       "planters": "Plantadores",
       "shops": "Lojas",
-      "business": "Donativos e subscrições",
+      "business": "Patrocínios e subscrições",
       "subscriptions": "Subscrições ativas",
-      "donations": "Donativos confirmados",
-      "totals": "Montante dos donativos confirmados"
+      "donations": "Patrocínios confirmados",
+      "totals": "Montante dos patrocínios confirmados"
     },
     "queue": {
       "title": "Árvores declaradas",
@@ -1782,10 +1782,10 @@
     },
     "finances": {
       "title": "Finanças",
-      "description": "Os donativos, as subscrições e os pagamentos.",
+      "description": "Os patrocínios, as subscrições e os pagamentos.",
       "empty": "Nada de momento.",
       "views": {
-        "dons": "Donativos",
+        "sponsoring": "Patrocínios",
         "abonnements": "Subscrições",
         "paiements": "Pagamentos",
         "anomalies": "Anomalias",
@@ -1888,13 +1888,13 @@
         "product_suspend": "Produto suspenso",
         "product_restore": "Produto novamente em linha",
         "product_reject": "Produto retirado",
-        "donation_created": "Donativo iniciado",
+        "donation_created": "Patrocínio iniciado",
         "subscription_created": "Subscrição iniciada",
         "payment_unknown_transaction": "Pagamento desconhecido recebido",
         "refund_record": "Reembolso registado",
         "setting_update": "Definição mudada",
         "export_plantations": "Exportação de árvores",
-        "export_donations": "Exportação de donativos",
+        "export_donations": "Exportação de patrocínios",
         "export_subscriptions": "Exportação de subscrições",
         "export_transactions": "Exportação de pagamentos",
         "auth_password_change": "Palavra-passe mudada",
@@ -1904,12 +1904,12 @@
         "auth_signup_password_discarded": "Inscrição não confirmada: palavra-passe descartada",
         "messaging_key_created": "Chave de mensagens criada",
         "messaging_key_replaced": "Chave de mensagens substituída",
-        "donation_succeeded": "Donativo: pagamento confirmado",
-        "donation_failed": "Donativo: pagamento falhado",
-        "donation_anomaly": "Donativo: anomalia",
-        "donation_duplicate_payment": "Donativo: segundo pagamento",
-        "donation_closed_shop": "Donativo: loja fechada",
-        "donation_ignored": "Donativo: pagamento ignorado",
+        "donation_succeeded": "Patrocínio: pagamento confirmado",
+        "donation_failed": "Patrocínio: pagamento falhado",
+        "donation_anomaly": "Patrocínio: anomalia",
+        "donation_duplicate_payment": "Patrocínio: segundo pagamento",
+        "donation_closed_shop": "Patrocínio: loja fechada",
+        "donation_ignored": "Patrocínio: pagamento ignorado",
         "subscription_succeeded": "Subscrição: pagamento confirmado",
         "subscription_failed": "Subscrição: pagamento falhado",
         "subscription_anomaly": "Subscrição: anomalia",
@@ -1923,7 +1923,7 @@
       "description": "Abrir ou fechar funções do sítio.",
       "text": "Cada alteração fica no registo.",
       "switches": {
-        "donations_open": "Receber donativos",
+        "donations_open": "Receber patrocínios",
         "shops_open": "Abrir lojas e subscrever",
         "comments_open": "Escrever comentários",
         "messaging_open": "Enviar mensagens"
@@ -1959,7 +1959,7 @@
         "article": "Uma notícia",
         "partners": "Parceiros",
         "contact": "Contacto",
-        "donate": "Doar",
+        "donate": "Patrocínio",
         "marketplace": "Marketplace",
         "product": "Ficha de um produto",
         "shop": "Loja",
@@ -2113,7 +2113,7 @@
         "social": "As suas trocas: os seus comentários, as suas reações, as suas mensagens privadas cifradas e as chaves que as protegem, as suas denúncias e as novidades que lhe são enviadas.",
         "contact": "O formulário de contacto: nome, e-mail, assunto e mensagem.",
         "technical": "A segurança: uma impressão digital cifrada do seu endereço IP, nunca o próprio endereço, para limitar os abusos.",
-        "donations": "Os seus donativos: nome, e-mail, montante, data e meio de pagamento. O número de telefone ou de cartão só é introduzido na SasPay: não o guardamos.",
+        "donations": "Os seus patrocínios: nome, e-mail, montante, data e meio de pagamento. O número de telefone ou de cartão só é introduzido na SasPay: não o guardamos.",
         "shops": "As suas lojas e produtos: o que introduz (nome, morada, cidade, país, telefone, descrição, logótipo, preço, categoria, fotografias, número de WhatsApp) e os pagamentos da subscrição (montante, data, meio de pagamento). As informações ocultas nas imagens são apagadas."
       },
       "publicTitle": "O que é público",
@@ -2129,10 +2129,10 @@
         "cloudflare": "Cloudflare Turnstile: verificação antirrobô dos formulários.",
         "resend": "Resend: envio de e-mails.",
         "osm": "OpenStreetMap: fundo do mapa. Recebe o seu endereço IP quando o mapa é mostrado.",
-        "saspay": "SasPay: pagamento dos donativos e das subscrições das lojas. Recebe o seu nome, o seu e-mail e o montante."
+        "saspay": "SasPay: pagamento dos patrocínios e das subscrições das lojas. Recebe o seu nome, o seu e-mail e o montante."
       },
       "durationTitle": "Durante quanto tempo",
-      "durationText": "Os dados de uma conta são guardados enquanto ela existir. As mensagens de contacto são guardadas o tempo de tratar o pedido. É mantido um registo das ações sensíveis, por segurança. Os donativos, os recibos e os pagamentos de subscrição são guardados para a contabilidade, mesmo depois de eliminada uma conta. Contra os abusos, o sítio conta as tentativas por endereço IP, endereço de e-mail (numa forma ilegível) ou conta; estes contadores são apagados ao fim de cerca de uma semana.",
+      "durationText": "Os dados de uma conta são guardados enquanto ela existir. As mensagens de contacto são guardadas o tempo de tratar o pedido. É mantido um registo das ações sensíveis, por segurança. Os patrocínios, os recibos e os pagamentos de subscrição são guardados para a contabilidade, mesmo depois de eliminada uma conta. Contra os abusos, o sítio conta as tentativas por endereço IP, endereço de e-mail (numa forma ilegível) ou conta; estes contadores são apagados ao fim de cerca de uma semana.",
       "durationShopsText": "Uma loja cuja subscrição terminou deixa de estar visível, mas nada é apagado. Um produto que retirar perde o nome, a descrição, o número de WhatsApp e as fotografias. Fechar uma loja retira-a do sítio e apaga os produtos; as outras informações deixam de ser mostradas.",
       "rightsTitle": "Os seus direitos",
       "rightsText": "Pode consultar, corrigir ou eliminar os seus dados. A conta elimina-se nas definições, de imediato: as árvores aprovadas continuam a ser contadas, sem o seu nome, e os seus comentários e reações são apagados, bem como as conversas privadas, para as duas pessoas. As suas lojas são fechadas: o nome, a morada, o telefone, a descrição e o logótipo são apagados, com os produtos e as fotografias. Para qualquer outro pedido, escreva-nos. Pode também recorrer à Comissão de Proteção de Dados Pessoais (CDP) do Senegal."

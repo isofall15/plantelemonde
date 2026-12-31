@@ -96,7 +96,7 @@ describe("URL localisées", () => {
     ["a-propos", "about"],
     ["partenaires", "partners"],
     ["contact", "contact"],
-    ["don", "donate"],
+    ["sponsoring", "sponsor"],
     ["marketplace", "marketplace"],
     ["boutique", "shop"],
     ["profil", "profile"],

@@ -1,4 +1,4 @@
-import { Heart, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { PageIcon } from "@/components/layout/page-icon";
@@ -6,6 +6,7 @@ import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SpeakButton } from "@/components/ui/speak-button";
+import { SponsorIcon } from "@/components/ui/sponsor-icon";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { phoneHref } from "@/lib/utils/contact";
 
@@ -25,7 +26,7 @@ export function DonateScreen({ open }: { open: boolean }) {
       >
         <Card className="flex w-full max-w-2xl flex-col items-center gap-6 p-5 md:p-8">
           <div className="flex flex-col items-center gap-3 text-center">
-            <PageIcon icon={Heart} />
+            <PageIcon icon={SponsorIcon} />
             <h1 className="text-h1">{t("title")}</h1>
             <p className="text-body text-gray text-balance">{t("lead")}</p>
             <SpeakButton text={t("speech")} label={t("listen")} stopLabel={t("stopListening")} className="size-14" />

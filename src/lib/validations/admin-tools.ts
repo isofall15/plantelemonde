@@ -125,10 +125,10 @@ export const deleteContentSchema = z.strictObject({ id, reason });
 
 // Finances, journal, réglages --------------------------------------------------------
 
-export const financeViews = ["dons", "abonnements", "paiements", "anomalies", "remboursements"] as const;
+export const financeViews = ["sponsoring", "abonnements", "paiements", "anomalies", "remboursements"] as const;
 export type FinanceView = (typeof financeViews)[number];
 
-export const financeSearchSchema = z.object({ vue: z.enum(financeViews).catch("dons"), suite: cursor });
+export const financeSearchSchema = z.object({ vue: z.enum(financeViews).catch("sponsoring"), suite: cursor });
 
 export const refundSchema = z.strictObject({
   transactionId: id,

@@ -33,7 +33,7 @@ export function ResultScreen({ donation, token }: ResultScreenProps) {
             <div className="flex flex-col items-center gap-4 text-center">
               <Link2Off aria-hidden className="size-16 text-gray" />
               <p className="text-h3">{t("unknown")}</p>
-              <Link href="/don" prefetch={false} className={buttonVariants({ size: "lg" })}>
+              <Link href="/sponsoring" prefetch={false} className={buttonVariants({ size: "lg" })}>
                 {t("retry")}
               </Link>
             </div>

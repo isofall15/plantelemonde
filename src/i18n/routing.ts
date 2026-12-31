@@ -39,10 +39,10 @@ export const routing = defineRouting({
     // Sans réseau : la page de repli et le formulaire, installés par le Service Worker.
     "/hors-ligne": { fr: "/hors-ligne", en: "/offline" },
     "/hors-ligne/planter": { fr: "/hors-ligne/planter", en: "/offline/plant" },
-    "/don": { fr: "/don", en: "/donate" },
-    // Suivi d'un paiement et reçu : l'adresse porte la référence du don et son lien signé.
-    "/don/retour": { fr: "/don/retour", en: "/donate/return" },
-    "/don/recu": { fr: "/don/recu", en: "/donate/receipt" },
+    "/sponsoring": { fr: "/sponsoring", en: "/sponsor" },
+    // Suivi d'un paiement et reçu : l'adresse porte la référence du sponsoring et son lien signé.
+    "/sponsoring/retour": { fr: "/sponsoring/retour", en: "/sponsor/return" },
+    "/sponsoring/recu": { fr: "/sponsoring/recu", en: "/sponsor/receipt" },
     "/marketplace": "/marketplace",
     "/marketplace/[id]": "/marketplace/[id]",
     "/boutique": { fr: "/boutique", en: "/shop" },
@@ -62,7 +62,7 @@ export const routing = defineRouting({
     "/dashboard/plantations/[id]/corriger": { fr: "/dashboard/plantations/[id]/corriger", en: "/dashboard/trees/[id]/edit" },
     "/dashboard/parametres": { fr: "/dashboard/parametres", en: "/dashboard/settings" },
     "/dashboard/notifications": "/dashboard/notifications",
-    "/dashboard/dons": { fr: "/dashboard/dons", en: "/dashboard/donations" },
+    "/dashboard/sponsoring": { fr: "/dashboard/sponsoring", en: "/dashboard/sponsorships" },
     "/dashboard/boutiques": { fr: "/dashboard/boutiques", en: "/dashboard/shops" },
     "/dashboard/boutiques/nouvelle": { fr: "/dashboard/boutiques/nouvelle", en: "/dashboard/shops/new" },
     "/dashboard/boutiques/[id]": { fr: "/dashboard/boutiques/[id]", en: "/dashboard/shops/[id]" },

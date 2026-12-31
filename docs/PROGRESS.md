@@ -55,6 +55,8 @@ Un seul prompt par session. Un prompt ne passe à ✅ que lorsque la définition
 
 **Podium des planteurs (en ligne le 28 décembre 2026)** : sur la page des statistiques, les trois premiers planteurs avec photo, nom et nombre d’arbres, à jour tout seul (D-142). Le compteur d’arbres lit désormais aussi les réponses refusées. Pas de migration. Mise en ligne par les pull requests 50 et 51. La fusion dans `main` n’ayant déclenché aucun déploiement dans Vercel, il a été créé à la main (*Deployments > Create Deployment > main*) : après une publication, vérifier le statut Vercel du commit. Vérifié sur le site : trois marches en français et en anglais, photo affichée.
 
+**Sponsoring à la place du don (31 décembre 2026, branche `feature/sponsoring-arbre`, pas encore publié)** : « Sponsoriser un arbre » remplace « Faire un don » dans les cinq langues, l’e-mail de reçu, le libellé envoyé à SasPay, les adresses (`/sponsoring`, les anciennes redirigent) et l’icône (D-143). Les noms internes et la référence `DON-…` restent ; pas de migration. Références visuelles à mettre à jour depuis la CI.
+
 ## Questions ouvertes
 
 À retirer d'ici une fois tranchées, et à consigner dans `docs/DECISIONS.md`.

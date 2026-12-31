@@ -15,7 +15,7 @@ import { ExportButton } from "./export-button";
 import { Disclosure, FilterTabs, RecordCard, RecordList } from "./list-parts";
 
 const exportsByView: Partial<Record<FinanceView, ExportKind>> = {
-  dons: "donations",
+  sponsoring: "donations",
   abonnements: "subscriptions",
   paiements: "transactions",
 };
@@ -26,7 +26,7 @@ const isStatus = (value: string): value is Status => (statuses as readonly strin
 
 type FinancesScreenProps = { page: Page<FinanceRow>; view: FinanceView };
 
-/** Les dons, abonnements, paiements et remboursements. Aucun argent n'est déplacé depuis ces pages. */
+/** Les sponsorings, abonnements, paiements et remboursements. Aucun argent n'est déplacé depuis ces pages. */
 export function FinancesScreen({ page, view }: FinancesScreenProps) {
   const t = useTranslations("admin.finances");
   const locale = useLocale();

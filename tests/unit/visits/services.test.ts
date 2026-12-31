@@ -50,11 +50,11 @@ describe("la page comptée", () => {
     ["/en/map", "map"],
     ["/fr/galerie/page/3", "gallery"],
     ["/fr/galerie/arbre/9f1c6c9e-2b1a-4d55-8f4e-0a2b7c3d4e5f", "tree"],
-    ["/en/donate", "donate"],
+    ["/en/sponsor", "donate"],
     ["/fr/profil/abc", "profile"],
   ])("%s est « %s »", (path, page) => expect(countedPageOf(path)).toBe(page));
 
-  it.each(["/fr/admin", "/fr/dashboard/messages", "/fr/don/recu", "/de/carte", "/fr/inconnue", "/fr/carte/autre", "carte"])(
+  it.each(["/fr/admin", "/fr/dashboard/messages", "/fr/sponsoring/recu", "/de/carte", "/fr/inconnue", "/fr/carte/autre", "carte"])(
     "%s n'est pas comptée",
     (path) => expect(countedPageOf(path)).toBeNull(),
   );

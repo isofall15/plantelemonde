@@ -71,8 +71,8 @@ describe("ouvrir un don", () => {
     const [[donation]] = db.args("donations", "insert") as [[Record<string, unknown>]];
     expect(donation).toMatchObject({ user_id: "awa", amount_minor: 500_000, currency: "XOF", donor_email: input.email });
     const [request] = session.mock.calls[0]!.slice(1) as [{ returnUrl: string; description: string; country?: string }];
-    expect(request.returnUrl).toMatch(/^https:\/\/www\.plantelemonde\.com\/fr\/don\/retour\?ref=DON-[A-Z0-9]{16}&t=/);
-    expect(request.description).toContain(donation.tx_ref as string);
+    expect(request.returnUrl).toMatch(/^https:\/\/www\.plantelemonde\.com\/fr\/sponsoring\/retour\?ref=DON-[A-Z0-9]{16}&t=/);
+    expect(request.description).toBe(`Sponsoring PlanteleMonde ${donation.tx_ref as string}`);
     expect(request.country).toBe("SN");
     expect(db.args("payment_transactions", "insert")[0]![0]).toMatchObject({
       donation_id: "don-1",
@@ -129,8 +129,8 @@ describe("ouvrir un don", () => {
   it("donne des références distinctes et des liens dans la langue", () => {
     expect(newReference()).toMatch(/^DON-[A-Z0-9]{16}$/);
     expect(newReference()).not.toBe(newReference());
-    expect(donationLink("/don/recu", "en", "DON-AAAAAAAAAAAAAAAA")).toMatch(
-      /^https:\/\/www\.plantelemonde\.com\/en\/donate\/receipt\?ref=DON-AAAAAAAAAAAAAAAA&t=\d+\./,
+    expect(donationLink("/sponsoring/recu", "en", "DON-AAAAAAAAAAAAAAAA")).toMatch(
+      /^https:\/\/www\.plantelemonde\.com\/en\/sponsor\/receipt\?ref=DON-AAAAAAAAAAAAAAAA&t=\d+\./,
     );
   });
 });
@@ -171,12 +171,12 @@ describe("le reçu par e-mail", () => {
     expect(mail.to).toBe(details.donorEmail);
     expect(mail.subject).toBe(`${subject} — PlanteleMonde`);
     expect(mail.text).toMatch(start);
-    expect(mail.text).toContain("Merci pour votre don");
-    expect(mail.text).toContain("Thank you for your donation");
+    expect(mail.text).toContain("Merci pour votre sponsoring");
+    expect(mail.text).toContain("Thank you for your sponsorship");
     expect(mail.text).toContain("23 décembre 2026");
     expect(mail.text).toContain("December 23, 2026");
-    expect(mail.text).toContain("/fr/don/recu?ref=");
-    expect(mail.text).toContain("/en/donate/receipt?ref=");
+    expect(mail.text).toContain("/fr/sponsoring/recu?ref=");
+    expect(mail.text).toContain("/en/sponsor/receipt?ref=");
     expect(mail.text).not.toContain("PlantèleMonde");
   });
 

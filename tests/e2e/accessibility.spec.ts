@@ -37,7 +37,7 @@ const visitorRoutes = [
   "/marketplace",
   "/marketplace/[id]",
   "/boutique/[id]",
-  "/don",
+  "/sponsoring",
   "/connexion",
   "/inscription",
   "/verification",
@@ -56,7 +56,7 @@ const userRoutes = [
   "/dashboard/plantations/[id]/corriger",
   "/dashboard/parametres",
   "/dashboard/notifications",
-  "/dashboard/dons",
+  "/dashboard/sponsoring",
   "/dashboard/messages",
   "/dashboard/boutiques",
   "/dashboard/boutiques/nouvelle",
@@ -74,8 +74,8 @@ const adminRoutes = Object.keys(routing.pathnames).filter(
 const coveredElsewhere: Partial<Record<Route, string>> = {
   "/boutique": "renvoie vers la marketplace (seo.spec.ts)",
   "/galerie/page/[page]": "gallery.spec.ts",
-  "/don/retour": "donations.spec.ts, après un paiement",
-  "/don/recu": "donations.spec.ts, avec un lien de reçu signé",
+  "/sponsoring/retour": "donations.spec.ts, après un paiement",
+  "/sponsoring/recu": "donations.spec.ts, avec un lien de reçu signé",
   "/dashboard/messages/[id]": "messaging.spec.ts, avec les clés de chiffrement",
 };
 

@@ -39,7 +39,7 @@ describe("typographie française des e-mails", () => {
     });
 
     const french = email.text.split("———")[0] ?? "";
-    expect(french).toContain("Merci pour votre don");
+    expect(french).toContain("Merci pour votre sponsoring");
     expect(errorsIn(french)).toEqual([]);
     expect(errorsIn(email.subject.split(" / ")[0] ?? "")).toEqual([]);
   });

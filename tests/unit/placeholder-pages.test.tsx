@@ -112,10 +112,10 @@ describe("pages provisoires", () => {
       "/mentions-legales",
       "/politique-de-confidentialite",
       // Les dons : la page, le retour du paiement, le reçu et « mes dons » (testés dans payments/).
-      "/don",
-      "/don/retour",
-      "/don/recu",
-      "/dashboard/dons",
+      "/sponsoring",
+      "/sponsoring/retour",
+      "/sponsoring/recu",
+      "/dashboard/sponsoring",
       // Les pages sans réseau (testées dans offline/).
       "/hors-ligne",
       "/hors-ligne/planter",

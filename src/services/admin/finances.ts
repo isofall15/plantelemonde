@@ -145,7 +145,7 @@ export async function listFinances(
 ): Promise<Page<FinanceRow>> {
   assertAdmin(viewer);
   switch (search.vue) {
-    case "dons":
+    case "sponsoring":
       return donations(search.suite);
     case "abonnements":
       return subscriptions(search.suite);

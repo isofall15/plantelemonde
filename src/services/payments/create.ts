@@ -28,7 +28,7 @@ export const donationsOpen = (): boolean => getSaspayConfig() !== null;
 export const newReference = (): string => randomReference("DON");
 
 /** Adresse d'une page de suivi d'un don, avec son lien signé. */
-export function donationLink(path: "/don/retour" | "/don/recu", locale: string, txRef: string, now = Date.now()) {
+export function donationLink(path: "/sponsoring/retour" | "/sponsoring/recu", locale: string, txRef: string, now = Date.now()) {
   const token = createReceiptToken(txRef, Math.floor(now / 1000) + donationLimits.receiptLinkSeconds);
   const url = new URL(getPathname({ href: path, locale: locale as Locale }), getPublicEnv().NEXT_PUBLIC_SITE_URL);
   url.search = new URLSearchParams({ ref: txRef, t: token }).toString();
@@ -81,8 +81,8 @@ export async function createDonation(
       customerName: input.name,
       customerEmail: input.email,
       // La référence dans le libellé aide à retrouver le don quand SasPay annonce le paiement.
-      description: `Don PlanteleMonde ${txRef}`,
-      returnUrl: donationLink("/don/retour", input.locale, txRef),
+      description: `Sponsoring PlanteleMonde ${txRef}`,
+      returnUrl: donationLink("/sponsoring/retour", input.locale, txRef),
       country: input.method === "mobileMoney" ? "SN" : undefined,
       metadata: { tx_ref: txRef },
       expiresAt: new Date(Date.now() + donationLimits.sessionSeconds * 1000),

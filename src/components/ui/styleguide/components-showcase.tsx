@@ -3,7 +3,6 @@ import {
   CircleAlert,
   CircleCheck,
   Clock,
-  Gift,
   Info,
   Map,
   MapPin,
@@ -24,6 +23,7 @@ import { MediaFrame } from "../media-frame";
 import { Skeleton } from "../skeleton";
 import { SpeakButton } from "../speak-button";
 import { Spinner } from "../spinner";
+import { SponsorIcon } from "../sponsor-icon";
 import { StepIndicator } from "../step-indicator";
 import { FormDemo } from "./form-demo";
 import { OverlayDemos } from "./overlay-demos";
@@ -32,7 +32,7 @@ import { Section } from "./section";
 const variants = [
   { variant: "primary", label: "Planter", icon: Sprout },
   { variant: "secondary", label: "Voir la carte", icon: Map },
-  { variant: "accent", label: "Faire un don", icon: Gift },
+  { variant: "accent", label: "Sponsoriser un arbre", icon: SponsorIcon },
   { variant: "ghost", label: "Plus tard", icon: Clock },
   { variant: "destructive", label: "Supprimer", icon: Trash2 },
 ] as const;
@@ -88,7 +88,7 @@ export function ComponentsShowcase() {
             <IconLabel icon={Map} label="Carte" />
           </button>
           <button type="button" className={buttonVariants({ variant: "accent" })}>
-            <IconLabel icon={Gift} label="Donner" />
+            <IconLabel icon={SponsorIcon} label="Sponsoriser" />
           </button>
           <SpeakButton
             text="Ensemble, reboisons le monde."

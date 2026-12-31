@@ -1,3 +1,3 @@
 import { breadcrumbLayout } from "@/components/layout/breadcrumb-layout";
 
-export default breadcrumbLayout("/don");
+export default breadcrumbLayout("/sponsoring");

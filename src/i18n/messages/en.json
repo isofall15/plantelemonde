@@ -11,7 +11,7 @@
     "partners": "Partners",
     "contact": "Contact",
     "marketplace": "Marketplace",
-    "donate": "Donate",
+    "donate": "Sponsor a tree",
     "login": "Log in",
     "signup": "Sign up",
     "account": "Account",
@@ -634,7 +634,7 @@
       "description": "Write to us or give us a call."
     },
     "donate": {
-      "title": "Donate",
+      "title": "Sponsor a tree",
       "description": "Support tree planting with PlanteleMonde."
     },
     "marketplace": {
@@ -745,8 +745,8 @@
   },
   "donate": {
     "title": "Support PlanteleMonde",
-    "lead": "Every donation helps us fund tree planting and grow our green community.",
-    "speech": "Support PlanteleMonde. Every donation helps us plant trees. Choose an amount and a payment method, write your name and email address, then press the Donate button.",
+    "lead": "Every sponsorship helps us fund tree planting and grow our green community.",
+    "speech": "Support PlanteleMonde. Every sponsorship helps us plant trees. Choose an amount and a payment method, write your name and email address, then press the Sponsor a tree button.",
     "listen": "Listen",
     "stopListening": "Stop reading",
     "amount": "Choose an amount ({currency})",
@@ -771,10 +771,10 @@
       "name": "Your name",
       "email": "Your email address"
     },
-    "submit": "Donate {amount}",
-    "submitEmpty": "Donate",
+    "submit": "Sponsor a tree: {amount}",
+    "submitEmpty": "Sponsor a tree",
     "secure": "Payment happens on SasPay’s secure page. PlanteleMonde never sees your card or your code.",
-    "closed": "Online donations are opening soon.",
+    "closed": "Online sponsorship is opening soon.",
     "closedText": "To help us right now, give us a call.",
     "call": "Call",
     "validation": {
@@ -784,7 +784,7 @@
       "amountRange": "Choose a whole amount between {min} and {max}."
     },
     "errors": {
-      "network": "No connection. Your donation was not sent: try again when the network is back.",
+      "network": "No connection. Your sponsorship was not sent: try again when the network is back.",
       "captcha": "Please confirm you are not a robot.",
       "rateLimited": "Too many attempts. Try again in {minutes} min.",
       "unavailable": "Payment is unavailable for now. Please try again later.",
@@ -792,33 +792,33 @@
       "closed": "This is closed for the moment."
     },
     "result": {
-      "pageTitle": "Your donation",
+      "pageTitle": "Your sponsorship",
       "pending": "We are waiting for the payment to be confirmed…",
       "slow": "Confirmation is taking longer than expected. Your receipt will be emailed to you as soon as it arrives.",
-      "succeeded": "Thank you! Your donation is confirmed.",
+      "succeeded": "Thank you! Your sponsorship is confirmed.",
       "succeededText": "Your receipt is being emailed to you.",
       "failed": "The payment did not go through.",
       "failedText": "No receipt was issued. You can try again.",
       "anomaly": "Your payment needs to be checked.",
       "anomalyText": "Our team will look into it and contact you.",
-      "refunded": "This donation was refunded.",
+      "refunded": "This sponsorship was refunded.",
       "unknown": "This link is no longer valid.",
       "receipt": "See my receipt",
       "retry": "Try again",
       "home": "Back to home",
-      "description": "The status of your donation to PlanteleMonde."
+      "description": "The status of your sponsorship of PlanteleMonde."
     },
     "receipt": {
-      "pageTitle": "Donation receipt",
-      "title": "Donation receipt",
+      "pageTitle": "Sponsorship receipt",
+      "title": "Sponsorship receipt",
       "number": "Number",
       "date": "Date",
       "amount": "Amount",
-      "donor": "Donor",
+      "donor": "Sponsor",
       "reference": "Reference",
-      "thanks": "Thank you for your donation. Together, let’s reforest the world.",
+      "thanks": "Thank you for your sponsorship. Together, let’s reforest the world.",
       "print": "Print",
-      "description": "The receipt for your donation to PlanteleMonde."
+      "description": "The receipt for your sponsorship of PlanteleMonde."
     }
   },
   "errors": {
@@ -848,7 +848,7 @@
       "trees": "My trees",
       "settings": "Settings",
       "messages": "Messages",
-      "donations": "Donations",
+      "donations": "Sponsorships",
       "shops": "Shops"
     },
     "listen": "Listen",
@@ -1011,14 +1011,14 @@
     "outdated": "The site has just been updated. Reload the page, then start again.",
     "reload": "Reload the page",
     "donations": {
-      "pageTitle": "My donations",
-      "description": "Your donations to PlanteleMonde and their receipts.",
-      "title": "My donations",
-      "empty": "You have not made a donation yet.",
-      "give": "Donate",
+      "pageTitle": "My sponsorships",
+      "description": "Your sponsorships of PlanteleMonde and their receipts.",
+      "title": "My sponsorships",
+      "empty": "You have not sponsored a tree yet.",
+      "give": "Sponsor a tree",
       "receipt": "See the receipt",
-      "older": "Older donations",
-      "newer": "Newer donations",
+      "older": "Older sponsorships",
+      "newer": "Newer sponsorships",
       "status": {
         "pending": "Pending",
         "succeeded": "Confirmed",
@@ -1288,16 +1288,16 @@
         "refund_record": "{name} recorded a refund",
         "setting_update": "{name} changed a setting",
         "export_plantations": "{name} exported the trees",
-        "export_donations": "{name} exported the donations",
+        "export_donations": "{name} exported the sponsorships",
         "export_subscriptions": "{name} exported the subscriptions",
         "export_transactions": "{name} exported the payments"
       },
       "planters": "Planters",
       "shops": "Shops",
-      "business": "Donations and subscriptions",
+      "business": "Sponsorships and subscriptions",
       "subscriptions": "Active subscriptions",
-      "donations": "Confirmed donations",
-      "totals": "Confirmed donation amounts"
+      "donations": "Confirmed sponsorships",
+      "totals": "Confirmed sponsorship amounts"
     },
     "queue": {
       "title": "Declared trees",
@@ -1782,10 +1782,10 @@
     },
     "finances": {
       "title": "Finance",
-      "description": "Donations, subscriptions and payments.",
+      "description": "Sponsorships, subscriptions and payments.",
       "empty": "Nothing yet.",
       "views": {
-        "dons": "Donations",
+        "sponsoring": "Sponsorships",
         "abonnements": "Subscriptions",
         "paiements": "Payments",
         "anomalies": "Anomalies",
@@ -1888,13 +1888,13 @@
         "product_suspend": "Product suspended",
         "product_restore": "Product back online",
         "product_reject": "Product removed",
-        "donation_created": "Donation started",
+        "donation_created": "Sponsorship started",
         "subscription_created": "Subscription started",
         "payment_unknown_transaction": "Unknown payment received",
         "refund_record": "Refund recorded",
         "setting_update": "Setting changed",
         "export_plantations": "Tree export",
-        "export_donations": "Donation export",
+        "export_donations": "Sponsorship export",
         "export_subscriptions": "Subscription export",
         "export_transactions": "Payment export",
         "auth_password_change": "Password changed",
@@ -1904,12 +1904,12 @@
         "auth_signup_password_discarded": "Unconfirmed signup: password discarded",
         "messaging_key_created": "Messaging key created",
         "messaging_key_replaced": "Messaging key replaced",
-        "donation_succeeded": "Donation: payment confirmed",
-        "donation_failed": "Donation: payment failed",
-        "donation_anomaly": "Donation: anomaly",
-        "donation_duplicate_payment": "Donation: second payment",
-        "donation_closed_shop": "Donation: closed shop",
-        "donation_ignored": "Donation: payment ignored",
+        "donation_succeeded": "Sponsorship: payment confirmed",
+        "donation_failed": "Sponsorship: payment failed",
+        "donation_anomaly": "Sponsorship: anomaly",
+        "donation_duplicate_payment": "Sponsorship: second payment",
+        "donation_closed_shop": "Sponsorship: closed shop",
+        "donation_ignored": "Sponsorship: payment ignored",
         "subscription_succeeded": "Subscription: payment confirmed",
         "subscription_failed": "Subscription: payment failed",
         "subscription_anomaly": "Subscription: anomaly",
@@ -1923,7 +1923,7 @@
       "description": "Open or close parts of the site.",
       "text": "Every change is written to the audit log.",
       "switches": {
-        "donations_open": "Accept donations",
+        "donations_open": "Accept sponsorships",
         "shops_open": "Open shops and subscribe",
         "comments_open": "Write comments",
         "messaging_open": "Send messages"
@@ -1959,7 +1959,7 @@
         "article": "News article",
         "partners": "Partners",
         "contact": "Contact",
-        "donate": "Donate",
+        "donate": "Sponsorship",
         "marketplace": "Marketplace",
         "product": "Product page",
         "shop": "Shop",
@@ -2113,7 +2113,7 @@
         "social": "Your exchanges: your comments, your reactions, your encrypted private messages and the keys that protect them, your reports and the news addressed to you.",
         "contact": "The contact form: name, email address, subject and message.",
         "technical": "Security: a scrambled fingerprint of your IP address, never the address itself, to limit abuse.",
-        "donations": "Your donations: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay’s page: we do not keep it.",
+        "donations": "Your sponsorships: name, email address, amount, date and payment method. Your phone or card number is only typed on SasPay’s page: we do not keep it.",
         "shops": "Your shops and products: what you type (name, address, city, country, phone, description, logo, price, category, photos, WhatsApp number) and your subscription payments (amount, date, payment method). The hidden information in your images is erased."
       },
       "publicTitle": "What is public",
@@ -2129,10 +2129,10 @@
         "cloudflare": "Cloudflare Turnstile: anti-robot check on forms.",
         "resend": "Resend: email delivery.",
         "osm": "OpenStreetMap: map background. Your IP address is sent to it when the map is shown.",
-        "saspay": "SasPay: donation and shop subscription payments. It receives your name, email address and the amount."
+        "saspay": "SasPay: sponsorship and shop subscription payments. It receives your name, email address and the amount."
       },
       "durationTitle": "For how long",
-      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security. Donations, their receipts and subscription payments are kept for accounting, even after an account is deleted. To stop abuse, the site counts attempts per IP address, email address (in an unreadable form) or account; these counters are erased after about a week.",
+      "durationText": "Account data is kept as long as the account exists. Contact messages are kept while your request is handled. A log of sensitive actions is kept for security. Sponsorships, their receipts and subscription payments are kept for accounting, even after an account is deleted. To stop abuse, the site counts attempts per IP address, email address (in an unreadable form) or account; these counters are erased after about a week.",
       "durationShopsText": "A shop whose subscription has ended is no longer visible, but nothing is erased. A product you remove loses its name, description, WhatsApp number and photos. Closing a shop takes it off the site and erases its products; its other information is no longer displayed.",
       "rightsTitle": "Your rights",
       "rightsText": "You can see, correct or delete your data. Account deletion is done in your settings and is immediate: your approved trees are still counted, without your name, and your comments and reactions are erased, as are your private conversations, for both people. Your shops are closed: their name, address, phone number, description and logo are erased, along with your products and their photos. For any other request, write to us. You may also contact the Personal Data Protection Commission (CDP) of Senegal."

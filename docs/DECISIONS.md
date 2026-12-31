@@ -1051,3 +1051,11 @@ Format : date, contexte, décision, justification, source.
 - **Mise à jour :** la page est revalidée par les étiquettes `map` et `statistics`. Ouverte, elle relit `GET /api/statistics/podium` chaque minute et ne se redessine que si le classement a changé. Mesuré en local : un nouveau premier apparaît sans recharger en 3 minutes environ, chaque cache servant une dernière fois l’ancienne version.
 - **Couleurs :** deux variantes, `silver` et `bronze`, pour ce seul usage. Tout est dessiné en CSS et en SVG : aucune image à charger, hors les photos de profil.
 - **Écarté :** un départage par ancienneté, qui demandait une migration de la base ; à décider si beaucoup de planteurs restent à égalité.
+
+## D-143 — « Sponsoriser un arbre » remplace « Faire un don »
+
+- **Date :** 2026-12-31
+- **Demande :** du porteur de projet : « Sponsoriser un arbre » à la place de « Faire un don », et partout les mots et les icônes du sponsoring à la place de ceux du don.
+- **Décision :** tout ce qu’une personne lit ou voit change : les cinq langues, l’e-mail de reçu, l’alerte à l’équipe, le libellé envoyé à SasPay (`Sponsoring PlanteleMonde …`), l’export, les adresses (`/fr/sponsoring`, `/en/sponsor`, `/dashboard/sponsoring`) et les icônes (`SponsorIcon`, une main qui porte une pousse). Les anciennes adresses redirigent pour toujours : les reçus déjà envoyés les portent.
+- **Restent en `don` ou `donation` :** les noms internes du code, de l’API et de la base, et la référence `DON-…` des paiements, contrôlée par une contrainte de la base : la changer demande une migration en production, à appliquer avant le code.
+- **À savoir :** le paiement n’est rattaché à aucun arbre. Les textes disent que le sponsoring finance la plantation, sans promettre un arbre précis ni un prix par arbre. La catégorie déclarée chez SasPay doit rester exacte (`docs/PAYMENTS.md`, 3.2).
