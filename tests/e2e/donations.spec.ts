@@ -57,12 +57,12 @@ test.afterAll(async () => {
 /** Choisit 5 000 francs en Mobile Money, écrit nom et adresse, et arrive sur la page de paiement. */
 async function startDonation(page: Page) {
   const email = `${randomUUID()}@${domain}`;
-  await page.goto("/fr/don");
+  await page.goto("/fr/sponsoring");
   await page.getByText(t.methods.mobileMoney.name, { exact: true }).click();
   await page.getByText(/^5\s000\sF\sCFA$/).click();
   await page.getByLabel(t.fields.name).fill("Awa Diatta");
   await page.getByLabel(t.fields.email).fill(email);
-  await page.getByRole("button", { name: /^Faire un don de 5\s000\sF\sCFA$/ }).click();
+  await page.getByRole("button", { name: /^Sponsoriser un arbre\s:\s5\s000\sF\sCFA$/ }).click();
   await expect(page.getByRole("heading", { name: "Faux SasPay" })).toBeVisible();
   await expect(page.getByText("5000.00 XOF")).toBeVisible();
   return email;
@@ -80,7 +80,7 @@ test("du choix du montant jusqu'au reçu", async ({ page }) => {
 
   await page.getByRole("button", { name: "Payer" }).click();
 
-  await expect(page).toHaveURL(/\/fr\/don\/retour\?ref=DON-[A-Z0-9]{16}&t=/);
+  await expect(page).toHaveURL(/\/fr\/sponsoring\/retour\?ref=DON-[A-Z0-9]{16}&t=/);
   await expect(main(page).getByRole("status")).toContainText("Merci");
   await expect.poll(async () => (await donationOf(email))?.status).toBe("succeeded");
   await main(page).getByRole("link", { name: t.result.receipt }).click();
@@ -129,7 +129,7 @@ test("un paiement abandonné reste en attente, quoi que dise l'adresse de retour
 
   // Le reçu n'existe pas, même avec le bon lien. (La réponse reste en 200 : le segment « don » a un
   // écran de chargement, qui la commence avant de savoir.)
-  returned.pathname = "/fr/don/recu";
+  returned.pathname = "/fr/sponsoring/recu";
   await page.goto(returned.toString());
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.fr.errors.notFoundTitle);
   await expect(page.getByText("Awa Diatta")).toHaveCount(0);
@@ -140,7 +140,7 @@ test("un lien falsifié ne montre rien, et aucun appel du navigateur ne confirme
   const email = await startDonation(page);
   const { tx_ref: ref } = (await donationOf(email))!;
 
-  await page.goto(`/fr/don/retour?ref=${ref}&t=4000000000.${"a".repeat(43)}`);
+  await page.goto(`/fr/sponsoring/retour?ref=${ref}&t=4000000000.${"a".repeat(43)}`);
   await expect(main(page).getByText(t.result.unknown)).toBeVisible();
 
   const forged = await page.request.post("/api/webhooks/saspay", {
@@ -152,13 +152,13 @@ test("un lien falsifié ne montre rien, et aucun appel du navigateur ne confirme
 });
 
 test("la page reste sûre et accessible", async ({ page }) => {
-  const response = await page.goto("/fr/don");
+  const response = await page.goto("/fr/sponsoring");
   const policy = response!.headers()["content-security-policy"]!;
   // Le navigateur ne parle jamais à SasPay : la page de paiement est une simple redirection.
   expect(policy).not.toContain("saspay");
   expect(policy).not.toContain("127.0.0.1:3199");
 
-  await expect(page.getByRole("button", { name: /Faire un don de/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Sponsoriser un arbre :/ })).toBeVisible();
   const results = await new AxeBuilder({ page }).include("main").analyze();
   expect(results.violations).toEqual([]);
 
@@ -170,7 +170,7 @@ test("la page reste sûre et accessible", async ({ page }) => {
 
 test("la page tient sur un téléphone, avec de gros boutons", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile", "Mesure faite à 375 px.");
-  await page.goto("/fr/don");
+  await page.goto("/fr/sponsoring");
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   for (const label of [/^10\s\$US$/, /Carte bancaire/]) {

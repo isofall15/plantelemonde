@@ -114,6 +114,9 @@ test.describe("marketplace", () => {
     await page.getByRole("button", { name: t.create }).click();
     // Sans l'engagement, rien n'est publié.
     await expect(page.getByText(t.validation.rulesRequired)).toBeVisible();
+    // Le clic a fait défiler la page : un champ à demi glissé sous l'en-tête collant serait jugé « zone
+    // tactile trop petite » selon la place que laissent ses boutons. Le contrôle se fait en haut de page.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await expectSoundScreen(page);
     await page.getByLabel(t.fields.rules).check();
     await page.getByRole("button", { name: t.create }).click();

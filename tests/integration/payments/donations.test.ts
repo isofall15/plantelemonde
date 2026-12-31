@@ -247,9 +247,9 @@ describe("le webhook", () => {
     expect(receipt?.emailed_at).not.toBeNull();
     expect(mails.sent).toHaveLength(1);
     expect(mails.sent[0]).toMatchObject({ to: body.email });
-    expect(mails.sent[0]!.text).toContain("Merci pour votre don");
-    expect(mails.sent[0]!.text).toContain("Thank you for your donation");
-    expect(mails.sent[0]!.text).toContain("/fr/don/recu?ref=");
+    expect(mails.sent[0]!.text).toContain("Merci pour votre sponsoring");
+    expect(mails.sent[0]!.text).toContain("Thank you for your sponsorship");
+    expect(mails.sent[0]!.text).toContain("/fr/sponsoring/recu?ref=");
     expect(await actions((await donation(ref)).id)).toEqual(["donation.created", "donation.succeeded"]);
   });
 
@@ -299,7 +299,7 @@ describe("le webhook", () => {
 
     expect((await donation(ref)).status).toBe("anomaly");
     expect(await receipts(ref)).toEqual([]);
-    expect(mails.sent.map((mail) => mail.subject)).toEqual([`[Dons] Paiement à vérifier : ${ref}`]);
+    expect(mails.sent.map((mail) => mail.subject)).toEqual([`[Sponsoring] Paiement à vérifier : ${ref}`]);
     expect(await actions((await donation(ref)).id)).toContain("donation.anomaly");
   });
 

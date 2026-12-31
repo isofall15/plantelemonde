@@ -9,7 +9,6 @@ import {
   EyeOff,
   Flag,
   Globe,
-  HandCoins,
   Handshake,
   Newspaper,
   PencilLine,
@@ -32,6 +31,7 @@ import type { ReactNode } from "react";
 import { statusLooks } from "@/components/dashboard/status";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { SponsorIcon } from "@/components/ui/sponsor-icon";
 import { Link } from "@/i18n/navigation";
 import { formatMoney } from "@/lib/payments/money";
 import { cn } from "@/lib/utils/cn";
@@ -143,8 +143,8 @@ function Business({ figures }: { figures: NonNullable<AdminOverview["business"]>
   const circle = "bg-accent-soft text-dark";
 
   return (
-    <section aria-labelledby="dons" className="flex flex-col gap-3">
-      <h2 id="dons" className="text-h3">
+    <section aria-labelledby="sponsoring" className="flex flex-col gap-3">
+      <h2 id="sponsoring" className="text-h3">
         {t("business")}
       </h2>
       <ul className="grid grid-cols-2 gap-2">
@@ -159,7 +159,7 @@ function Business({ figures }: { figures: NonNullable<AdminOverview["business"]>
         </li>
         <li className="flex" data-tile="donations">
           <Link href="/admin/finances" prefetch={false} className={cn(tileClasses, "no-underline transition-colors hover:border-primary")}>
-            <TileBody icon={HandCoins} circle={circle} value={figures.donations} label={t("donations")} />
+            <TileBody icon={SponsorIcon} circle={circle} value={figures.donations} label={t("donations")} />
           </Link>
         </li>
       </ul>

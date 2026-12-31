@@ -31,7 +31,7 @@ const verified: VerifiedTransaction = {
   status: "SUCCESS",
   amountMinor: 500_000,
   currency: "XOF",
-  description: `Don PlanteleMonde ${ref}`,
+  description: `Sponsoring PlanteleMonde ${ref}`,
   method: "wave_sn",
   payload: { requested_amount: "5000.00" },
 };

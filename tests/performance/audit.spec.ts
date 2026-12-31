@@ -23,7 +23,7 @@ const publicPages = [
   "/fr/actualites",
   `/fr/actualites/${DEMO_ARTICLE}`,
   "/fr/marketplace",
-  "/fr/don",
+  "/fr/sponsoring",
   "/fr/mentions-legales",
   "/fr/politique-de-confidentialite",
   "/en",
@@ -38,7 +38,7 @@ const userPages = [
   "/fr/dashboard/notifications",
   "/fr/dashboard/boutiques",
   "/fr/dashboard/parametres",
-  "/fr/dashboard/dons",
+  "/fr/dashboard/sponsoring",
 ];
 const adminPages = [
   "/fr/admin",

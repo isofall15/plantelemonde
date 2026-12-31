@@ -20,7 +20,7 @@ export const countedPages = {
   "/actualites/[slug]": "article",
   "/partenaires": "partners",
   "/contact": "contact",
-  "/don": "donate",
+  "/sponsoring": "donate",
   "/marketplace": "marketplace",
   "/marketplace/[id]": "product",
   "/boutique/[id]": "shop",

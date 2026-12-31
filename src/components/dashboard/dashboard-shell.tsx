@@ -1,7 +1,8 @@
-import { HeartHandshake, LayoutDashboard, Mail, Settings, Store, TreeDeciduous } from "lucide-react";
+import { LayoutDashboard, Mail, Settings, Store, TreeDeciduous } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { SponsorIcon } from "@/components/ui/sponsor-icon";
 import { features } from "@/constants/features";
 import { MAIN_CONTENT_ID } from "@/constants/navigation";
 import { Link } from "@/i18n/navigation";
@@ -15,7 +16,7 @@ const sections = [
   { id: "overview", href: "/dashboard", icon: LayoutDashboard },
   { id: "trees", href: "/dashboard/plantations", icon: TreeDeciduous },
   ...(features.messaging ? ([{ id: "messages", href: "/dashboard/messages", icon: Mail }] as const) : []),
-  { id: "donations", href: "/dashboard/dons", icon: HeartHandshake },
+  { id: "donations", href: "/dashboard/sponsoring", icon: SponsorIcon },
   { id: "shops", href: "/dashboard/boutiques", icon: Store },
   { id: "settings", href: "/dashboard/parametres", icon: Settings },
 ] as const;

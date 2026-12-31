@@ -83,7 +83,7 @@ const logged = () => audit.mock.calls.map(([entry]) => [entry.action, entry.enti
 
 describe("le rôle, revérifié par chaque service", () => {
   it.each([
-    ["les finances", () => finances.listFinances(moderator, { vue: "dons" })],
+    ["les finances", () => finances.listFinances(moderator, { vue: "sponsoring" })],
     ["un remboursement", () => finances.recordRefund(moderator, { transactionId: id, amount: "1", currency: "XOF", reference: "r", reason: "m" }, headers)],
     ["un export", () => exporting.exportCsv(moderator, "donations", {}, headers)],
     ["le journal", () => journal.listJournal(moderator, {})],
@@ -104,7 +104,7 @@ describe("le rôle, revérifié par chaque service", () => {
   });
 
   it("refuse un administrateur suspendu", async () => {
-    await expect(finances.listFinances(member(["admin"], "suspended"), { vue: "dons" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(finances.listFinances(member(["admin"], "suspended"), { vue: "sponsoring" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });
 
@@ -161,7 +161,7 @@ describe("confirmation du mot de passe", () => {
 
 describe("finances", () => {
   const rows = {
-    dons: {
+    sponsoring: {
       table: "donations",
       row: { id, donor_name: "Awa", donor_email: "a@b.test", amount_minor: 500_000, currency: "XOF", status: "succeeded", tx_ref: "DON-1", created_at: day, receipts: [{ number: 7, issued_at: day }] },
       expected: { label: "Awa", refundable: false, details: ["a@b.test", "DON-1", "PLM-2026-000007"] },
@@ -200,14 +200,14 @@ describe("finances", () => {
   });
 
   it("dit la suite quand il y a plus qu'une page", async () => {
-    db.answer("donations", { data: Array.from({ length: 21 }, () => ({ ...rows.dons.row, receipts: null })) });
+    db.answer("donations", { data: Array.from({ length: 21 }, () => ({ ...rows.sponsoring.row, receipts: null })) });
 
-    const page = await finances.listFinances(admin, { vue: "dons" });
+    const page = await finances.listFinances(admin, { vue: "sponsoring" });
 
     expect(page.items).toHaveLength(20);
     expect(page.nextCursor).toEqual(expect.any(String));
     db.answer("donations", { data: [] });
-    await finances.listFinances(admin, { vue: "dons", suite: page.nextCursor! });
+    await finances.listFinances(admin, { vue: "sponsoring", suite: page.nextCursor! });
     expect(db.args("donations", "or")).toHaveLength(1);
   });
 
@@ -255,7 +255,7 @@ describe("exports", () => {
     const file = await exporting.exportCsv(admin, kind, { from: "2026-12-01", to: "2026-12-31" }, headers);
 
     expect(file.rows).toBe(1);
-    expect(file.filename).toMatch(new RegExp(`^plantelemonde-${kind}-\\d{4}-\\d{2}-\\d{2}\\.csv$`));
+    expect(file.filename).toMatch(new RegExp(`^plantelemonde-${kind === "donations" ? "sponsorings" : kind}-\\d{4}-\\d{2}-\\d{2}\\.csv$`));
     expect(file.csv).toContain(expected);
     // Une cellule qui commencerait par « = » serait lue comme une formule.
     expect(file.csv).not.toMatch(/(^|;)=CMD/m);

@@ -59,7 +59,7 @@ async function build(kind: ExportKind, input: ExportInput): Promise<{ csv: strin
         .limit(limit);
       if (error) throw fromDatabase(error);
       return done(
-        ["reference", "donor", "email", "amount", "currency", "status", "created_at", "confirmed_at"],
+        ["reference", "sponsor", "email", "amount", "currency", "status", "created_at", "confirmed_at"],
         data.map((r) => [r.tx_ref, r.donor_name, r.donor_email, toDecimalString(r.amount_minor), r.currency, r.status, r.created_at, r.confirmed_at]),
       );
     }
@@ -122,5 +122,5 @@ export async function exportCsv(
     headers,
     metadata: { rows, ...input },
   });
-  return { filename: `plantelemonde-${kind}-${new Date().toISOString().slice(0, 10)}.csv`, csv, rows };
+  return { filename: `plantelemonde-${kind === "donations" ? "sponsorings" : kind}-${new Date().toISOString().slice(0, 10)}.csv`, csv, rows };
 }

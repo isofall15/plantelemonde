@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, Heart, Leaf, Smartphone, Sprout, TreeDeciduous, TreePine, Trees } from "lucide-react";
+import { CreditCard, Leaf, Smartphone, Sprout, TreeDeciduous, TreePine, Trees } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -11,6 +11,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { SponsorIcon } from "@/components/ui/sponsor-icon";
 import { donationLimits } from "@/constants/limits";
 import { amountBounds, chosenAmount, isAllowedAmount } from "@/lib/payments/donation-amount";
 import { currencyOfMethod, formatMoney, offeredMethods, toMinor } from "@/lib/payments/money";
@@ -221,7 +222,7 @@ export function DonateForm() {
 
       <TurnstileWidget round={round} onToken={setToken} locale={locale} />
       {failure && <Alert variant="error" title={explain(failure)} />}
-      <Button type="submit" variant="accent" size="lg" icon={Heart} loading={formState.isSubmitting || leaving} className="w-full">
+      <Button type="submit" variant="accent" size="lg" icon={SponsorIcon} loading={formState.isSubmitting || leaving} className="w-full">
         {validAmount ? t("submit", { amount: money(amount) }) : t("submitEmpty")}
       </Button>
       <p className="text-center text-caption text-gray">{t("secure")}</p>

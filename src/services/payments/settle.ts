@@ -28,7 +28,7 @@ const CANDIDATE_HOURS = 48;
 const donationTarget: PaymentTarget = {
   entity: "donation",
   rpc: "settle_donation",
-  label: "don",
+  label: "sponsoring",
 
   async load(txRef) {
     const { data, error } = await createAdminSupabase()
