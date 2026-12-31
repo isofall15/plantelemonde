@@ -1,8 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { SIGNED_IN_COOKIE } from "../../src/lib/auth/session-hint";
+
 import { openHydrated } from "./helpers/i18n";
 import { messages } from "./helpers/pages";
+import { localSupabase, temporaryAccount } from "./helpers/session";
 
 const { fr } = messages;
 
@@ -63,6 +66,44 @@ test.describe("en-tête", () => {
       expect(box.height).toBeGreaterThanOrEqual(48);
     }
   });
+});
+
+// La cloche s'ajoute au bouton de don et au menu : à 320 px, l'en-tête n'avait plus la place.
+test.describe("en-tête d'une personne connectée, à 320 px", () => {
+  test.skip(!localSupabase(), "Supabase local requis : npm run db:start");
+  // L'essai pose sa propre largeur : le faire avec le projet du téléphone suffit.
+  test.beforeEach(({ viewport }) => {
+    test.skip(viewport!.width >= 768, "Essai d'un petit téléphone.");
+  });
+
+  for (const locale of ["fr", "en"] as const) {
+    test(`tient dans l'écran, cloche et bouton de don compris (${locale})`, async ({ context, page, baseURL }) => {
+      const account = await temporaryAccount(baseURL!);
+      try {
+        await context.addCookies([...account.cookies, { name: SIGNED_IN_COOKIE, value: "1", url: baseURL! }]);
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto(`/${locale}`);
+
+        const header = page.locator("header");
+        const bell = header.locator("[data-bell]");
+        const donate = header.getByRole("link", { name: messages[locale].nav.donate });
+        const menu = header.getByRole("button", { name: messages[locale].a11y.openMenu });
+        await expect(bell).toBeVisible();
+        // Le pictogramme du bouton reste : il se lit sans savoir lire.
+        await expect(donate.locator("svg")).toBeVisible();
+
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+        for (const target of [header.getByRole("link").first(), bell, donate, menu]) {
+          const box = (await target.boundingBox())!;
+          expect(box.width).toBeGreaterThanOrEqual(48);
+          expect(box.height).toBeGreaterThanOrEqual(48);
+          expect(box.x + box.width).toBeLessThanOrEqual(320);
+        }
+      } finally {
+        await account.remove();
+      }
+    });
+  }
 });
 
 test.describe("lien d'évitement", () => {

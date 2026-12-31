@@ -303,6 +303,7 @@ Ils viennent du layout racine : une page ne rend que son `<main id="contenu">`.
 Règles :
 
 - « Sponsoriser un arbre » est visible à toutes les tailles, sur toutes les pages, et n'entre jamais dans le menu hamburger.
+- L'en-tête tient à **320 px**, personne connectée comprise (la cloche des nouvelles s'y ajoute) : sous 360 px, ses espaces et les marges du bouton se resserrent. Rien n'est retiré et les zones tactiles restent de 48 px (`tests/e2e/layout.spec.ts`).
 - Une nouvelle entrée se déclare dans `src/constants/navigation.ts`, jamais dans un composant. Une entrée dont le module n'existe pas encore porte un indicateur de `src/constants/features.ts`.
 - L'entrée active de la barre du bas se voit à la couleur **et** à la forme.
 - Les coordonnées et les réseaux sociaux se lisent dans `src/constants/site.ts`. Un réseau sans adresse réelle ne s'affiche pas.

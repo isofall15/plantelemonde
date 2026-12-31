@@ -37,7 +37,8 @@ export function Header() {
 
   return (
     <header data-site-chrome className="safe-top sticky top-0 z-40 border-b bg-surface">
-      <div className="container-page flex min-h-16 items-center gap-2">
+      {/* Sous 360 px, la cloche d’une personne connectée ne laisse plus la place : on resserre, sans rien retirer. */}
+      <div className="container-page flex min-h-16 items-center gap-2 max-[360px]:gap-1">
         <Link href="/" className="flex min-h-12 min-w-12 items-center gap-2 rounded-md no-underline">
           <SiteLogo variant="header" />
           <span className="text-body font-bold text-dark max-md:sr-only">
@@ -45,7 +46,7 @@ export function Header() {
           </span>
         </Link>
 
-        <div className="ms-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2 max-[360px]:gap-1">
           <div className="max-lg:hidden">{switcher}</div>
           <AccountArea
             variant="header"
@@ -73,7 +74,7 @@ export function Header() {
             </Link>
           </AccountArea>
           {features.social && <NotificationBellSlot labels={{ title: bell("title"), unread: bell("unread") }} />}
-          <Link href={DONATE_HREF} className={cn(buttonVariants({ variant: "accent" }), "px-3 md:px-4")}>
+          <Link href={DONATE_HREF} className={cn(buttonVariants({ variant: "accent" }), "px-3 max-[360px]:gap-1 max-[360px]:px-2 md:px-4")}>
             <SponsorIcon aria-hidden className="size-5 shrink-0" />
             {t("donate")}
           </Link>

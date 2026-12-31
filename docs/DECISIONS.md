@@ -994,6 +994,7 @@ Format : date, contexte, décision, justification, source.
 - **À décider avec la relecture, avant de publier :** les noms d'adresses (es, pt et ar gardent les noms français des dossiers : `/es/carte`) ; les images de partage (elles portent le slogan français) ; le sens du mot « Free » parmi les moyens de paiement, dans toutes les langues.
 - **Ce qui reste en français ou en anglais dans ces langues :** les contenus saisis dans la base (noms d'espèces et de catégories, actualités, passages de pages, équipe, partenaires) et les e-mails, qui n'existent qu'en français et en anglais.
 - **Justification :** ne pas faire passer une traduction automatique pour une traduction validée.
+- **Relecture du 2026-12-31 :** les trois fichiers ont été relus par Claude contre `fr.json` et `en.json`, et corrigés. Ce n'est **pas** la relecture par un locuteur natif : la décision ci-dessus tient toujours.
 
 ## D-136 — Audit de droite à gauche de l’arabe
 
