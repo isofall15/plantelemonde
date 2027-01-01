@@ -208,6 +208,19 @@ describe("findUsedKeys", () => {
     expect(prefixesIn(`const t = useTranslations("plant"); t(key);`)).toEqual(["plant."]);
   });
 
+  it("compte les titres et descriptions que seo.ts déclare pour les moteurs de recherche", () => {
+    const seo = source(
+      `export const staticPages = { "/carte": { title: "pages.map.title", description: "pages.map.description", sitemap: true } };`,
+      "src/constants/seo.ts",
+    );
+
+    expect(findUsedKeys([seo]).keys.map(({ key }) => key)).toEqual(["pages.map.title", "pages.map.description"]);
+  });
+
+  it("ne prend pas un titre ou une description écrit ailleurs pour une clé de traduction", () => {
+    expect(keysIn(`const card = { title: "Awa", description: "pages.map.description" };`)).toEqual([]);
+  });
+
   it("refuse un espace de noms calculé", () => {
     expect(findUsedKeys([source(`const t = useTranslations(namespace);`, "src/a.tsx")]).errors).toEqual([
       "src/a.tsx:1 : l'espace de noms doit être écrit en toutes lettres",

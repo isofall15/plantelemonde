@@ -106,6 +106,11 @@ export function findArgumentError(original, translation) {
   return found === expected ? null : `variables « ${found} » au lieu de « ${expected} »`;
 }
 
+// Les titres et descriptions des pages publiques y sont écrits en clés, puis lus par un traducteur
+// que ce contrôle ne peut pas suivre : il les relève donc à la source.
+const keyCatalogue = "src/constants/seo.ts";
+const catalogueFields = new Set(["title", "description"]);
+
 const factories = new Set(["useTranslations", "getTranslations"]);
 const translatorMethods = new Set(["rich", "markup", "raw", "has"]);
 
@@ -178,6 +183,15 @@ export function findUsedKeys(files) {
         const initializer = unwrap(node.initializer);
         const bound = initializer ? readFactoryCall(initializer) : undefined;
         scopes[0].set(node.name.text, bound?.namespace ?? null);
+      }
+
+      if (
+        path === keyCatalogue &&
+        ts.isPropertyAssignment(node) &&
+        catalogueFields.has(node.name.text) &&
+        ts.isStringLiteralLike(node.initializer)
+      ) {
+        keys.push({ key: node.initializer.text, location: locate(node), optional: false });
       }
 
       if (ts.isCallExpression(node)) {
