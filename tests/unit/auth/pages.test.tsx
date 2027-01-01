@@ -81,7 +81,7 @@ describe.each(pages)("page $segment", ({ segment, key, section, search, paths })
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(messages[locale].pages[key].title);
     expect(screen.getByText(messages[locale].auth[section].lead)).toBeInTheDocument();
-    expect(screen.queryByText(messages[locale].pages.comingSoon)).toBeNull();
+    expect(screen.queryByText(/arrive bientôt|coming soon/i)).toBeNull();
   });
 
   it.each(["fr", "en"] as const)("a ses métadonnées, en %s", async (locale) => {
