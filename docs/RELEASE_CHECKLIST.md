@@ -27,7 +27,7 @@ Cible, quand un projet de préproduction existera :
 - [ ] Double authentification sur GitHub, Vercel, Supabase, Cloudflare, Resend, SasPay et le registraire.
 - [ ] Turnstile : widget de production avec `www.plantelemonde.com` et `plantelemonde.com`.
 - [ ] Resend : domaine `plantelemonde.com` vérifié (SPF, DKIM), clé d’envoi.
-- [ ] SasPay : compte marchand validé pour l’argent réel (`docs/PAYMENTS.md`, 3.2).
+- [ ] SasPay : compte marchand validé pour l’argent réel (`docs/PAYMENTS.md`, 3.2). *Le 26 décembre : un don réel a réussi ; la confirmation écrite est toujours attendue.*
 
 ## 3. Base de données (Supabase)
 
@@ -64,7 +64,7 @@ Dans *Project Settings > Environment Variables*, chaque valeur pour **un seul** 
 
 - [ ] `NEXT_PUBLIC_I18N_PREVIEW_DRAFTS` **absente** en production.
 - [ ] Après tout changement : redéployer (les variables `NEXT_PUBLIC_` sont écrites au build).
-- [ ] Webhook SasPay de production : `https://www.plantelemonde.com/api/webhooks/saspay`, secret identique à `SASPAY_WEBHOOK_SECRET`.
+- [x] Webhook SasPay de production : `https://www.plantelemonde.com/api/webhooks/saspay`, secret identique à `SASPAY_WEBHOOK_SECRET`.
 
 ## 5. Vercel et GitHub
 
@@ -74,6 +74,7 @@ Dans *Project Settings > Environment Variables*, chaque valeur pour **un seul** 
 - [ ] Tâche planifiée : *Settings > Cron Jobs* montre `/api/cron/subscriptions`, tous les jours à 8 h UTC (`vercel.json`) ; le dernier passage a réussi.
 - [x] Protéger `main` et `development` : fusion par demande de fusion, CI verte exigée, ni poussée forcée ni suppression. Posé le 2026-12-26 : règle « Protection de main » (*Settings > Rules*), trois contrôles de la CI exigés, aucune approbation, aucune exception. Un contrôle exigé porte le nom exact de la tâche : un nom inconnu bloque toute fusion.
 - [ ] Dépôt repassé en privé (à partir du 1er janvier 2027), secrets de sauvegarde posés (`docs/BACKUP_RESTORE.md`, 2). La sauvegarde ne part pas tant que le dépôt est public. **Sur GitHub gratuit, la règle de protection cesse alors d’agir** : prendre GitHub Pro, ou s’en remettre à la discipline (`CLAUDE.md`, 12).
+- [ ] Offre Vercel à décider : Pro couvre l’usage commercial et permet une seconde personne (`docs/RUNBOOK.md`, 1).
 
 ## 6. La publication
 
@@ -82,12 +83,12 @@ Les cases disent où en est la publication du 25 décembre 2026. L’étape 1 es
 1. [x] **Créer `main` sur GitHub** depuis l’état de `development` qui précède la version (bouton *Branches > New branch*), **puis** *Vercel > Settings > Environments > Production > Branch Tracking* : `main`. On ne pousse rien sur `main` depuis un ordinateur. Vercel refuse ce réglage tant que la branche n’a aucun déploiement : d’abord *Deployments* > menu **⋯** > *Create Deployment* > `main`.
 2. [x] `npm run verify`, `npm run test:e2e` et `npm run test:e2e:rtl` verts sur la branche de travail.
 3. [x] Demande de fusion vers `development` : CI verte, relecture, fusion (avec `main` créée, elle ne publie plus).
-4. [ ] Préproduction : suite de fumée (section 7), essai à la main sur un téléphone (inscription avec une vraie adresse, plantation, validation, compteur). *Le 25 décembre : fumée jouée sur le build de production local ; l’essai sur téléphone reste à faire.*
+4. [ ] Préproduction : suite de fumée (section 7), essai à la main sur un téléphone (inscription avec une vraie adresse, plantation, validation, compteur). *Le 25 décembre : fumée jouée sur le build de production local. Le 26 décembre : essai sur téléphone fait sur la production ; aucun nouvel arbre validé (compteur resté à 1).*
 5. [x] Demande de fusion de `development` vers `main`. **Accord explicite exigé.**
 6. [x] Juste avant la fusion : sauvegarde de la production, puis `npx supabase db push --remote=<ref de production>` si la version porte des migrations.
 7. [x] Fusion : Vercel publie.
 8. [x] Suite de fumée **en lecture seule** sur la production (section 7), sans créer de données.
-9. [ ] Essai réel d’une restauration de la sauvegarde de production dans un projet neuf, consigné dans `docs/BACKUP_RESTORE.md`.
+9. [x] Essai réel d’une restauration de la sauvegarde de production, consigné dans `docs/BACKUP_RESTORE.md`. *Le 26 décembre : dans une base jetable du Supabase local, pas dans un projet Supabase neuf.*
 
 ## 7. La suite de fumée
 

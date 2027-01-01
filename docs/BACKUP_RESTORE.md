@@ -6,7 +6,7 @@
 |---|---|---|
 | Schéma de la base (tables, politiques, fonctions) | `supabase/migrations/`, dans Git | `npx supabase db push --remote=<référence>` |
 | Comptes (`auth.users`, `auth.identities`) et tables publiques | Sauvegarde chiffrée, chaque nuit | `scripts/db-restore.sh` |
-| **Photos** (buckets `plantation-pending`, `plantation-public`, `avatars`, `partner-logos`) | **Stockage Supabase seulement** | Voir section 6 |
+| **Photos** (buckets `plantation-pending`, `plantation-public`, `avatars`, `partner-logos`, `shop-logos`, `product-photos`) | **Stockage Supabase seulement** | Voir section 6 |
 | Sessions ouvertes, compteurs d'essais (`rate_limits`) | Nulle part, volontairement | Les personnes se reconnectent |
 | Variables d'environnement et clés | Gestionnaire de mots de passe de la personne responsable | Saisie dans Vercel |
 
@@ -79,7 +79,7 @@ Résultat du 19 décembre 2026, sur le Supabase local (PostgreSQL 17.12) :
 
 `pg_dump` avertit que `plantations` et `plantation_photos` se référencent l'une l'autre. C'est sans effet : la restauration suspend les contraintes pendant le rechargement.
 
-**Reste à faire une fois la production créée :** un essai réel, d'une sauvegarde de production vers le projet de développement, et l'inscrire ici.
+**Essai réel du 26 décembre 2026 :** la sauvegarde de production du 25 décembre (schéma `20261225090000`) a été rechargée avec `scripts/db-restore.sh` dans une base jetable du Supabase local, copie du schéma local à la même migration. Résultat : autant de profils que de comptes, et un compteur égal à celui du site public. La base jetable a été effacée aussitôt. **La restauration vers un projet Supabase hébergé n'a pas été essayée.**
 
 ## 6. Les photos
 
@@ -101,4 +101,4 @@ npx supabase storage cp -r --experimental --remote ss:///plantation-public backu
 
 La destination doit être un chemin **relatif** : un chemin commençant par `C:\` est refusé. Les photos arrivent dans `backups/photos/plantation-public/`, ignoré par Git.
 
-Faire de même pour `plantation-pending`, `avatars` et `partner-logos`. Commande essayée sur le stockage local (90 fichiers copiés le 19 décembre 2026), **pas encore sur un projet hébergé** : la vérifier au premier passage.
+Faire de même pour `plantation-pending`, `avatars`, `partner-logos`, `shop-logos` et `product-photos`. Commande essayée sur le stockage local (90 fichiers copiés le 19 décembre 2026), **pas encore sur un projet hébergé** : la vérifier au premier passage.
